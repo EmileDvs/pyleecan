@@ -127,6 +127,14 @@ the v1 imports, `_core/v1_imports.py`; `tests/src_pyleecan/core/test_v1_imports.
   has a docstring; a class module has none (its class describes it, no duplicate); a class summary describes the
   class, not only its name (`SlotW11`: its shape). Another attribute (of a module or class, constants included) has
   a docstring on the line below (hover text of the editors).
+- Comments of the steps (the style of the maintainer, `output/lut_dq.py`, `electrical/elec_lut_dq.py`): in the
+  code written or substantially modified, tutorials included, a short comment before each step of a function saying
+  what it does physically, starting with a verb ("# Calculate voltage (Ud/Uq)", "# Interpolate the losses of the
+  table"), the steps separated by a blank line; physical quantities in named variables, a one-line comment for the
+  ones not obvious ("# Electrical pulsation [rad/s]"); an if/else with a comment in each branch when the branches are
+  different physical cases (an inline `x if c else y` for a trivial default); no comment repeating the next line.
+  No restyling of whole modules apart from a change: a module takes the style when it is next edited, in a commit of
+  comments and layout only.
 - A test for each fix or feature; CHANGELOG and `docs/v2` up to date.
 - White space or renames of whole files: commit apart, listed in
   `.git-blame-ignore-revs` (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
