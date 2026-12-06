@@ -10,6 +10,8 @@ from pyleecan._core.lazy_modules import scipy_optimize
 from pyleecan._core.logger_context import get_logger
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.electrical import Electrical
+from pyleecan.magnetics.mag_lut_dq import MagLUTdq
+from pyleecan.magnetics.magnetics import Magnetics
 from pyleecan.output.lut_dq import LUTdq
 from pyleecan.simulation.op_dq import OPdq
 
@@ -19,7 +21,6 @@ if TYPE_CHECKING:
 
     from pyleecan.electrical.eec import EEC
     from pyleecan.machine.machine import Machine
-    from pyleecan.magnetics.magnetics import Magnetics
     from pyleecan.output.output import Output
     from pyleecan.simulation.op import OP
 
@@ -35,7 +36,10 @@ class ElecLUTdq(Electrical):
     of the largest torque, or of the torque or power asked, within the current and voltage limits, at the lowest
     current or losses (``objective``); then the equivalent circuit at these currents.
 
-    The table is computed apart (``UseCaseLUTdq``).
+    The table is computed apart (``UseCaseLUTdq``). A machine with a rotor skew and a table computed without: the
+    grid of the skewed machine (``MagLUTdq.get_skew_grid``: the mean over the slices of the table at the dq currents
+    of each slice, the slices of ``Magnetics`` by default), the magnetic losses of the search averaged over the
+    slices too; a table computed with the skew is the one of the skewed machine.
 
     Attributes
     ----------
@@ -112,11 +116,19 @@ class ElecLUTdq(Electrical):
         Omega = 2 * np.pi * N0 / 60  # Mechanical speed [rad/s]
         ws = Omega * p  # Electrical pulsation [rad/s]
         Rs = self._comp_Rs(machine=machine, N0=N0)
-        Id_min, Id_max, Iq_min, Iq_max, Nd, Nq = _search_grid(LUT, self.n_interp)
-        flux_d = LUT.get_interpolant("phid", self.interp_method)
-        flux_q = LUT.get_interpolant("phiq", self.interp_method)
+        grid, rotations = self._get_grid(machine)
+        Id_min, Id_max, Iq_min, Iq_max, Nd, Nq = _search_grid(grid, self.n_interp)
+        flux_d = grid.get_interpolant("phid", self.interp_method)
+        flux_q = grid.get_interpolant("phiq", self.interp_method)
         names = _get_loss_names(LUT, mag, logger)
         losses = LUT.get_loss_interpolant(names, N0=N0) if names else None
+        if losses is not None and rotations is not None:
+            losses = _skew_interpolant(
+                losses,
+                rotations,
+                Id_bounds=(Id_min, Id_max),
+                Iq_bounds=(Iq_min, Iq_max),
+            )
         factors = np.array([(loss_factors or {}).get(name, 1.0) for name in names])
         quantity, target, Tem_limit = _get_target(OP, Omega, logger)
         cache: dict = {}
@@ -303,7 +315,8 @@ class ElecLUTdq(Electrical):
         super().run(output=output)
 
     def set_eec_parameters(self, eec: EEC, *, machine: Machine) -> None:
-        """Set the parameters of the equivalent circuit at its operating point, interpolated in the look-up table.
+        """Set the parameters of the equivalent circuit at its operating point, interpolated in the look-up table
+        (the grid of the skewed machine for a rotor skew).
 
         Parameters
         ----------
@@ -312,12 +325,12 @@ class ElecLUTdq(Electrical):
         machine : Machine
             Machine of the simulation
         """
-        LUT = self.get_LUT()
         if not isinstance(eec, EEC_PMSM):
             raise ValueError(
                 f"The equivalent circuit of ElecLUTdq is an EEC_PMSM, not {type(eec).__name__}"
             )
-        eec.update_from_ref(LUT, machine=machine, method=self.interp_method)
+        grid = self._get_grid(machine)[0]
+        eec.update_from_ref(grid, machine=machine, method=self.interp_method)
 
     def solve(self, *, output: Output) -> OPdq:
         """Operating point of the output with its currents and voltages: the one searched in the table
@@ -393,6 +406,35 @@ class ElecLUTdq(Electrical):
         if eec.type_skin_effect:
             eec.comp_skin_effect(machine=machine)
         return eec.comp_R1(machine=machine)
+
+    def _get_grid(
+        self, machine: Machine
+    ) -> tuple[LUTdq, list[tuple[float, np.ndarray]] | None]:
+        """Grid of the machine: the table, or for a rotor skew and a table computed without, the grid of the skewed
+        machine with the rotations of the dq currents of its slices (``MagLUTdq.get_skew_grid``,
+        ``get_skew_rotations``; the slices of ``Magnetics``).
+        """
+        LUT = self.get_LUT()
+        if machine.rotor.skew is None:
+            return LUT, None
+        if len(LUT.output_list) == 0:
+            get_logger(self).warning(
+                "The look-up table has no outputs of its simulations: its grid is taken as the one of the skewed"
+                " machine (computed with its skew)"
+            )
+            return LUT, None
+        Slice = LUT.get_output(0).mag.Slice
+        if Slice is not None and Slice.angle_rotor is not None:
+            shifts = np.asarray(Slice.angle_rotor) - np.asarray(
+                Slice.angle_stator if Slice.angle_stator is not None else 0
+            )
+            if np.any(np.abs(shifts) > 1e-12):
+                return LUT, None  # Table computed with the skew
+        Slice = Magnetics().get_slice_model(machine=machine)
+        return (
+            MagLUTdq.get_skew_grid(LUT, Slice),
+            MagLUTdq.get_skew_rotations(LUT, Slice),
+        )
 
     def _is_check_needed(self, mag: Magnetics | None, point: dict) -> bool:
         """True if the losses of the search are checked by a simulation (``solve``)."""
@@ -542,6 +584,29 @@ def _optimize(
         )
         return x0
     return x
+
+
+def _skew_interpolant(
+    interpolant: Callable[[np.ndarray, np.ndarray], np.ndarray],
+    rotations: list[tuple[float, np.ndarray]],
+    *,
+    Id_bounds: tuple[float, float],
+    Iq_bounds: tuple[float, float],
+) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
+    """Interpolant of the table for a skewed machine: the mean over the slices (their fractions of the length) of
+    its values at the dq currents of each slice (``MagLUTdq.get_skew_rotations``), these currents kept in the grid
+    of the table (its edges).
+    """
+
+    def skewed(Id: np.ndarray, Iq: np.ndarray) -> np.ndarray:
+        total: np.ndarray | float = 0.0
+        for fraction, M in rotations:
+            Id_slice = np.clip(M[0, 0] * Id + M[0, 1] * Iq, *Id_bounds)
+            Iq_slice = np.clip(M[1, 0] * Id + M[1, 1] * Iq, *Iq_bounds)
+            total = total + fraction * interpolant(Id_slice, Iq_slice)
+        return np.asarray(total)
+
+    return skewed
 
 
 def _search_grid(

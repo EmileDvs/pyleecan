@@ -109,15 +109,15 @@ class LUTdq(LUT):
         values = self._get_OP_values("Tem_rip_pp")
         Tem_rip_pp = None if values is None else grid.values(values)
 
-        self.Id, self.Iq, self.phidm = grid.Id, grid.Iq, phidm
-        self.phid, self.phiq = phid, phiq
-        self.Tem_av, self.Tem_rip_pp = Tem_av, Tem_rip_pp
-        # Secant inductances (at a zero current: the value of the neighbouring currents)
-        self.Lds = _secant(phid - phidm, grid.Id, axis=0)
-        self.Lqs = _secant(phiq, grid.Iq, axis=1)
-        # Incremental inductances, by finite differences (a single current: the secant one)
-        self.Ldi = _gradient(phid - phidm, grid.Id, axis=0, secant=self.Lds)
-        self.Lqi = _gradient(phiq, grid.Iq, axis=1, secant=self.Lqs)
+        self.set_grid(
+            grid.Id,
+            grid.Iq,
+            phidm=phidm,
+            phid=phid,
+            phiq=phiq,
+            Tem_av=Tem_av,
+            Tem_rip_pp=Tem_rip_pp,
+        )
 
     def get_grid(self) -> LUTdq:
         """The table reduced to its grid, without the outputs of its simulations (computed first if needed).
@@ -488,6 +488,46 @@ class LUTdq(LUT):
         """
         value = self.get_interpolant(name, method)(Id, Iq)
         return float(value) if np.ndim(value) == 0 else value
+
+    def set_grid(
+        self,
+        Id: np.ndarray,
+        Iq: np.ndarray,
+        *,
+        phidm: float,
+        phid: np.ndarray,
+        phiq: np.ndarray,
+        Tem_av: np.ndarray | None = None,
+        Tem_rip_pp: np.ndarray | None = None,
+    ) -> None:
+        """Set the grid from its flux linkages: the secant and incremental inductances computed from them.
+
+        Parameters
+        ----------
+        Id : ndarray
+            d-axis RMS currents of the grid, increasing (Nd,) [Arms]
+        Iq : ndarray
+            q-axis RMS currents of the grid, increasing (Nq,) [Arms]
+        phidm : float
+            d-axis flux linkage of the magnets (open circuit) [Wbrms]
+        phid : ndarray
+            d-axis flux linkages (Nd, Nq) [Wbrms]
+        phiq : ndarray
+            q-axis flux linkages (Nd, Nq) [Wbrms]
+        Tem_av : ndarray or None
+            Average torques (Nd, Nq) [N.m]
+        Tem_rip_pp : ndarray or None
+            Peak to peak torque ripples (Nd, Nq) [N.m]
+        """
+        self.Id, self.Iq, self.phidm = Id, Iq, phidm
+        self.phid, self.phiq = phid, phiq
+        self.Tem_av, self.Tem_rip_pp = Tem_av, Tem_rip_pp
+        # Secant inductances (at a zero current: the value of the neighbouring currents)
+        self.Lds = _secant(phid - phidm, Id, axis=0)
+        self.Lqs = _secant(phiq, Iq, axis=1)
+        # Incremental inductances, by finite differences (a single current: the secant one)
+        self.Ldi = _gradient(phid - phidm, Id, axis=0, secant=self.Lds)
+        self.Lqi = _gradient(phiq, Iq, axis=1, secant=self.Lqs)
 
     def _get_OP_values(self, name: str) -> np.ndarray | None:
         """Values of a quantity of the magnetic outputs for each operating point: its data keeper, or the outputs

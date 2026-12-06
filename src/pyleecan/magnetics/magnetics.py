@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from pyleecan.output.output import Output
     from pyleecan.scidatatool.data import Data
     from pyleecan.scidatatool.data_pattern import DataPattern
-    from pyleecan.simulation.simulation import Simulation
 
 
 class Magnetics(PyleecanModel):
@@ -216,7 +215,7 @@ class Magnetics(PyleecanModel):
                 )
 
         # Compute slice axis
-        Slice = self.get_slice_model(simu=output.simu).get_data()
+        Slice = self.get_slice_model(machine=output.simu.machine).get_data()
 
         # Add slice axis
         axes_dict["z"] = Slice
@@ -430,13 +429,13 @@ class Magnetics(PyleecanModel):
         )
         return cast("dict[LossName, LossModel]", models)
 
-    def get_slice_model(self, *, simu: Simulation) -> SliceModel:
+    def get_slice_model(self, *, machine: Machine) -> SliceModel:
         """Compute the slice axis required in any Magnetics module.
 
         Parameters
         ----------
-        simu : Simulation
-            Simulation holding the model
+        machine : Machine
+            Machine of the simulation (its rotor length and skew)
 
         Returns
         -------
@@ -446,8 +445,6 @@ class Magnetics(PyleecanModel):
         """
 
         if self.Slice_enforced is None:
-            machine = simu.machine
-
             # Rotor length
             L = machine.rotor.L1
 
@@ -532,7 +529,7 @@ class Magnetics(PyleecanModel):
         get_logger(self).debug("Using " + self.__class__.__name__ + " object")
 
         # Get slice model and store it in output
-        slice_model = self.get_slice_model(simu=output.simu)
+        slice_model = self.get_slice_model(machine=output.simu.machine)
         output.mag.Slice = slice_model
 
         # Compute and store time and angle axes from elec output

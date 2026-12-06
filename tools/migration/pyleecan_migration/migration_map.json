@@ -14394,7 +14394,7 @@
   "Magnetics": {
    "get_slice_model": {
     "added": [
-     "simu"
+     "machine"
     ]
    },
    "run": {

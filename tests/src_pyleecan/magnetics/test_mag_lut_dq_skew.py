@@ -9,7 +9,7 @@ import pytest
 from pyleecan import load_machine
 from pyleecan.errors import InputError
 from pyleecan.machine import Skew
-from pyleecan.magnetics import MagFEMM, MagLUT, MagLUTdq
+from pyleecan.magnetics import MagFEMM, MagLUT, MagLUTdq, Magnetics
 from pyleecan.output import LUTdq
 from pyleecan.simulation import InputCurrent, OPdq, Simu1, SliceModel, VarLoadCurrent
 
@@ -115,6 +115,37 @@ def test_step_skew(LUT_fine):
         for z in currents
     ]
     assert model == pytest.approx(np.mean([out.mag.Tem_av for out in slices]), rel=1e-9)
+
+
+@pytest.mark.femm
+@pytest.mark.parametrize("is_step", [True, False])
+def test_skew_grid(LUT_fine, is_step):
+    """The grid of the skewed machine (get_skew_grid) at a dq current of the table: the winding flux linkage of
+    MagLUTdq integrated along z, its dq components averaged over time, and its torque (type_torque="model"); the
+    slices as rotations of the dq currents by p delta (get_skew_rotations).
+    """
+    skew = Skew(type_skew="linear", is_step=is_step, rate=1, Nstep=3)
+    out = simulation(-50, 100, mag_lut(LUT_fine, type_torque="model"), skew=skew).run()
+    label = next(iter(out.mag.Phi_wind_slice))
+    Phi = out.mag.Phi_wind_slice[label].get_data_along("time", "phase", "z=integrate")
+    Phi_dqh = Phi.n2dqh(is_dqh_rms=True, phase_dir=out.elec.phase_dir)
+    expected = Phi_dqh.get_along("time=mean", "phase")[Phi_dqh.symbol]
+    Slice = Magnetics().get_slice_model(machine=out.simu.machine)
+    grid = MagLUTdq.get_skew_grid(LUT_fine, Slice)
+    assert grid.interp("phid", -50, 100) == pytest.approx(expected[0], rel=1e-9)
+    assert grid.interp("phiq", -50, 100) == pytest.approx(expected[1], rel=1e-9)
+    assert grid.interp("Tem_av", -50, 100) == pytest.approx(out.mag.Tem_av, rel=1e-9)
+    rotations = MagLUTdq.get_skew_rotations(LUT_fine, Slice)
+    assert sum(fraction for fraction, _ in rotations) == pytest.approx(1)
+    angles = sorted(np.degrees(np.arctan2(M[1, 0], M[0, 0])) for _, M in rotations)
+    p_delta = [4 * np.degrees(delta) for delta in sorted(Slice.angle_rotor)]
+    np.testing.assert_allclose(angles, sorted(set(np.round(p_delta, 9))), atol=1e-9)
+    for _, M in rotations:
+        np.testing.assert_allclose(M @ M.T, np.eye(2), atol=1e-12)
+    # Flux linkage of the magnets: the mean of its d components turned by p delta
+    cos_mean = sum(fraction * M[0, 0] for fraction, M in rotations)
+    assert grid.phidm == pytest.approx(LUT_fine.phidm * cos_mean, rel=1e-12)
+    assert cos_mean < 1
 
 
 @pytest.mark.femm
