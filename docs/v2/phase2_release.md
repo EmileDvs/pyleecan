@@ -482,14 +482,19 @@ by the types only.
       its parameters given or computed; `Electrical.run` calls `set_eec_parameters`, which the models of a table
       replace: `ElecLUTdq` (the parameters interpolated in the `LUTdq` at the operating point, the resistance given
       or computed, not from the table) and `ElecLUTslip` (new: the SCIM tables, `EEC_SCIM.update_from_ref`, the
-      skin effect of the table as before). Same outputs as `Electrical`; `ElecLUTdq` no longer searches the
-      currents (`InputCurrent` without currents is an error), its Tem ripple and losses not stored any more. The
-      MTPA and the power search moved to the table: `LUTdq.comp_MTPA(N0, Rs, Urms_max, Irms_max, load_rate,
-      n_interp)`, `LUTdq.comp_power(..., Pem_av_ref, Pem_av_in, is_generator)` (the code of `solve_MTPA` and
-      `solve_power`, unchanged; no compatibility: the validation tests of `ElecLUTdq` left as they are). Tests:
+      skin effect of the table as before). Same outputs as `Electrical`, its Tem ripple and losses not stored any
+      more. The MTPA and the power search: first moved to the table (`LUTdq.comp_MTPA`, `comp_power`), then
+      (2026-12-06, the roles redesigned with the maintainer) back in `ElecLUTdq`: `solve` for an operating point
+      without currents, called by `run` (limits `Urms_max`, `Irms_max`, `objective`, `interp_method`, `n_interp`
+      fields of `ElecLUTdq`; the torque or power asked in the operating point; `comp_OP` the search without
+      simulation, SLSQP on the interpolated table; check simulations of the magnetic losses with "efficiency");
+      `MagLUT` follows `Magnetics.run` (`solve_slice`, `is_comp_flux_airgap`, `is_comp_flux_linkage`, the torque of
+      the table with `type_torque="model"`); `LUTdq` gives the interpolation tools only (`get_interpolant`,
+      `get_loss_interpolant`, `method` "linear" or "spline"). Tests:
       `electrical/test_elec_lut_dq` (same outputs as `Electrical` given the interpolated parameters),
-      `electrical/test_elec_lut_slip`, `electrical/test_eec_pmsm_grid` (resistance), `output/test_lut_dq` (MTPA of
-      the linear machine: exact point; voltage limit; power).
+      `electrical/test_elec_lut_slip`, `electrical/test_eec_pmsm_grid` (resistance), `output/test_lut_dq` (grid,
+      interpolation, losses of the table), `electrical/test_elec_lut_dq_solve` (MTPA of the linear machine: exact
+      point; voltage limit; torque, power asked; losses; FEMM: the check simulations).
 - [x] (2026-12-03, written, not tested yet) Magnetic models of the tables (maintainer): `MagLUT` (generic) and
       `MagLUTdq` (new). The quantities of the table are interpolated, the outputs computed from them as by
       `Magnetics.run` (`OutMag.store`, `comp_power`): the air gap flux density (`B_{rad}`, `B_{circ}`, `B_{ax}`),
@@ -552,8 +557,9 @@ by the types only.
       missing from the Elmer results: error naming the file. Open:
       `OutMag.get_demag` needs "H" (not in the default of MagFEMM). To do: tests (a label
       of each kind, the energy density, an unknown label).
-- [ ] MTPA and power: who calls `LUTdq.comp_MTPA` / `comp_power` (an MTPA use case, the efficiency maps), their
-      settings (`Irms_max` from `Jrms_max`), the losses of the table (`_interp_losses`, its names).
+- [ ] MTPA and power: the efficiency maps (a use case on `ElecLUTdq.solve`, by speed and torque); done: the MTPA use
+      case, the settings (`Irms_max`, no `Jrms_max`), the losses of the table (`UseCaseLUTdq.is_loss`, the names of
+      `Magnetics.loss_dict`).
 - [ ] Tolerance of `test_LossFEMM_Prius` with FEMM 5.0 (maintainer, 2026-12-02): it fails with the values of
       FEMM 4.2 and a tolerance of 1 % (other meshes; 2.7 % apart with the default mesh, 0.5 % with
       `Kmesh_fineness=4`); proposed: 1 % with FEMM 4.2, 4 % with 5.0.
@@ -627,16 +633,16 @@ the same definitions.
       Names of functions, arguments and variables in lowercase (PEP 8, ruff N802, N803, N806) in the modules new in v2
       (2026-12-05: `use_case` and its tests, `per-file-ignores` of `pyproject.toml`); the modules of v1 keep theirs
       in 2.0 (not to differ too much from v1), and so do the fields named after the quantities of v1 (`N0`, `Id`,
-      `n_Id`, `Urms_max`: the names of `OPdq`, `InputCurrent`, `LUTdq.comp_MTPA`).
+      `n_Id`, `Urms_max`: the names of `OPdq`, `InputCurrent`, `ElecLUTdq`).
 - [ ] Children of the studies of the maintainer (2026-12-02): losses at operating points (`MagLUT` and `LossFEA`
       on a table, sine currents), losses with PWM currents (after the port of the PWM model), a look-up table
       compared with a reference table, simulations compared between them (variants of one use case, done), the
       MTPA (`UseCaseMTPA`: its table given by `lut_case`, a `UseCaseLUTdq` run first, `lut_path`, its file, or
       `lut_dq`, the table).
       Validated locally on the private data first, nothing of it public.
-  - [ ] `UseCaseMTPA` (2026-12-05): MTPA by load rate and speed from the table (`LUTdq.comp_MTPA`, `n_interp`
-        100: 10 misses the limit circle), then `ElecLUTdq` at these points (a `VarLoadCurrent` without magnetic
-        model; the same resistance as the search). Shown in the marimo tutorial `tutorials/tuto_mtpa_pmsm.py`
+  - [ ] `UseCaseMTPA` (2026-12-05): MTPA by load rate and speed from the table: operating points asking a fraction
+        of the largest torque of each speed, solved by `ElecLUTdq` (2026-12-06; `n_interp` 100: 10 misses the limit
+        circle) in a `VarLoadCurrent`, with `MagLUTdq` and the magnetic losses (`is_loss`). Shown in the marimo tutorial `tutorials/tuto_mtpa_pmsm.py`
         (Toyota Prius, 400 Vrms, 200 Arms; run by the maintainer first). Tests: `use_case/test_use_case_mtpa` (the
         three forms of the table on a linear table, no FEMM). To do: the v1 validation `test_elec_lut_dq_solve_mtpa.py` as a use case at
         "full", marimo notebooks in `tests/tutorials`.

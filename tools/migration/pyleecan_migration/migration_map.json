@@ -8012,7 +8012,10 @@
     "Tsta",
     "Trot",
     "type_skin_effect",
-    "is_skin_effect_inductance"
+    "is_skin_effect_inductance",
+    "n_interp",
+    "Urms_max",
+    "Irms_max"
    ],
    "renamed": {},
    "removed": [
@@ -8024,10 +8027,7 @@
     "n_Iq",
     "LUT_simu",
     "is_grid_dq",
-    "n_interp",
-    "Urms_max",
     "Jrms_max",
-    "Irms_max",
     "load_rate"
    ]
   },
@@ -17610,7 +17610,7 @@
   "Pickle files (.pkl) do not load: save them as .json with v1 before upgrading. .h5 files are converted by tools/migration.",
   "Functions given by their source (lambda or .py file of ParamExplorer, DataKeeper, PostFunction) may hold v1 imports: convert them too.",
   "SciDataTool is the sub-package pyleecan.scidatatool.",
-  "ElecLUTdq computes no look-up table (comp_LUTdq, LUT_simu, is_grid_dq, n_Id, n_Iq, Id_min, Id_max, Iq_min and Iq_max removed): compute it with UseCaseLUTdq (pyleecan.use_case) and give it in LUT_enforced. ElecLUTdq solves the equivalent circuit at the operating point of the input, its parameters interpolated in the table: the MTPA and the power search are methods of the table, LUTdq.comp_MTPA and LUTdq.comp_power (solve_MTPA, solve_power, n_interp, Urms_max, Jrms_max, Irms_max and load_rate of ElecLUTdq removed). Electrical takes no table (LUT_enforced removed): ElecLUTdq for a LUTdq, ElecLUTslip for a LUTslip.",
+  "ElecLUTdq computes no look-up table (comp_LUTdq, LUT_simu, is_grid_dq, n_Id, n_Iq, Id_min, Id_max, Iq_min and Iq_max removed): compute it with UseCaseLUTdq (pyleecan.use_case) and give it in LUT_enforced. ElecLUTdq solves the equivalent circuit at the operating point of the input, its parameters interpolated in the table; an operating point without currents (Id_ref, Iq_ref None) is solved first, the MTPA and the power search of v1 (solve_MTPA, solve_power -> ElecLUTdq.solve, called by run; ElecLUTdq.comp_OP without simulation): the largest torque within Urms_max and Irms_max, or the torque (OP.Tem_av_ref) or power (OP.Pem_av_ref, OP.Pem_av_in) asked; load_rate removed (the torque asked: UseCaseMTPA.load_rate), Jrms_max removed (give Irms_max). Electrical takes no table (LUT_enforced removed): ElecLUTdq for a LUTdq, ElecLUTslip for a LUTslip.",
   "MagFEMM.is_calc_torque_energy is replaced by Magnetics.type_torque (every magnetic model): is_calc_torque_energy=True -> type_torque=\"model\" (the torque of the solver: FEMM weighted stress tensor on the rotor), False -> type_torque=\"MST\" (Maxwell stress tensor in the air gap, from the air gap flux density). The default is now \"MST\" (it was the FEMM torque): give type_torque=\"model\" to keep the torques of v1. Files of v1 load without the flag (the default applies).",
   "The structural model is the mechanical model (package pyleecan.mechanics): simu.struct -> simu.mech, a Mechanics holding the stress model (StructElmer -> Mechanics(stress=StressElmer(...)), Structural -> Stress), output.struct -> output.mech (OutStruct -> OutMech); the struct of a material (MatStructural) is unchanged."
  ]

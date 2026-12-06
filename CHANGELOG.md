@@ -77,25 +77,33 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   incremental inductances, torque and its ripple, interpolated on the grid by `interp("Lds", Id, Iq)`, linearly
   (scipy `RegularGridInterpolator`) or by a spline (`method="spline"`), NaN outside; `get_interpolant`, the
   function of (Id, Iq) built once for a search; `get_loss_interpolant`, the losses of the simulations of the table
-  at a speed (`get_loss_names`). `LUTdq.comp_MTPA` and `LUTdq.comp_power`: the operating point
-  of maximum torque per ampere, or of a power asked, at a speed within the voltage and current limits, searched on
-  the grid of the table. `ElecLUTdq(LUT_enforced=LUT)`: the outputs of `Electrical`, the parameters of the
+  at a speed (`get_loss_names`). `ElecLUTdq(LUT_enforced=LUT)`: the outputs of `Electrical`, the parameters of the
   equivalent circuit interpolated in the table at the operating point (`EEC_PMSM.update_from_ref`: flux linkages,
   secant and incremental inductances, new fields `Ld_inc`, `Lq_inc`), the resistance given or computed (not in the
   table); `ElecLUTslip(LUT_enforced=LUT)` for the tables of the induction machines. `Electrical` has no table: its
   parameters are given or computed (`set_eec_parameters`, the step a model of a table replaces). `MagLUT` and `MagLUTdq` (`pyleecan.magnetics`): the air gap flux density, the winding flux linkage and the mesh solutions of the table (for the losses), at the operating point (`MagLUT`) or interpolated linearly on the grid at the dq currents of each time step, PWM included (`MagLUTdq`), at any speed (same electrical angles); the torque from the interpolated flux density (Maxwell stress tensor) or of the table (`type_torque="model"`). They follow the steps of `Magnetics.run` (`solve_slice` gives every slice at once); `is_comp_flux_airgap` and `is_comp_flux_linkage` (True by default) skip the interpolation of the air gap flux density and of the winding flux linkage. `OP.is_same_OP`, `LUT.is_same_OP`, `LUT.get_index_OP`, `LUTdq.get_interp_weights`; `angle_elec_deg` normalization of the time axis.
-- **MTPA by optimization**: `LUTdq.comp_MTPA` maximizes the torque within the current and voltage limits, then
-  below full load finds the best point giving the torque asked (`scipy.optimize.minimize`, SLSQP, started from the
-  best point of a grid of `n_interp` currents): the torque asked reached, the limits met. Options: `interp_method`,
-  the interpolation of the flux linkages, "linear" (default, as `LUTdq.interp`) or "spline" (smooth, faster: 8 against
-  27 ms a point on the Prius table); `objective`, "torque" (default: the lowest current, MTPA) or "efficiency" (the
-  lowest losses: Joule and the losses of the simulations of the table); the same options in `UseCaseMTPA`.
+- **Operating points solved by `ElecLUTdq`**: an operating point without currents (`Id_ref`, `Iq_ref` None; an
+  `InputCurrent` accepts it when the electrical model solves it, `Electrical.SOLVES_OP`) is solved by
+  `ElecLUTdq.solve`, called by its `run` before the equivalent circuit (PWM included): the largest torque within
+  `Irms_max` and `Urms_max` (fields of `ElecLUTdq`, None: no limit), or the torque (`OP.Tem_av_ref`) or power asked
+  (`OP.Pem_av_ref`, the torque of this power at the speed, limited by `Tem_av_ref` when both are given;
+  `OP.Pem_av_in`, the input power) at the lowest current (`objective="torque"`, MTPA) or losses (`"efficiency"`).
+  The search (`ElecLUTdq.comp_OP`, no simulation): `scipy.optimize.minimize` (SLSQP) started from the best point of
+  a grid of `n_interp` currents, on the table interpolated (`interp_method`: "linear", or "spline", smooth and faster:
+  8 against 27 ms a point on the Prius table, also for the parameters of the equivalent circuit), the Joule losses
+  and the magnetic losses of the magnetic model of the simulation interpolated in the losses of the table
+  (`UseCaseLUTdq.is_loss`). With "efficiency" and the losses on the mesh solution (`MagLUT`, `type_loss_interp="mesh"`),
+  simulations at the point found (the magnetic model without the air gap flux density and the winding flux linkage,
+  the torque of the table) correct the losses of the search, until the currents change by less than 0.1 % (3 at
+  most): on the Prius table, the stator core losses of the interpolated mesh solution are 40 % below the
+  interpolated losses. `UseCaseMTPA` asks a fraction of the largest torque at each speed (`load_rate`) and lets
+  `ElecLUTdq` solve the points.
 - **Use cases** (`pyleecan.use_case`): a study defined once and called, `use_case(fidelity="fast")`. A kind of
   study is a class which builds its simulation from a few choices (`UseCaseLUTdq`: the currents of the grid, by
   their values or their bounds and number, the speed, the steps, the magnetic models; `UseCaseMTPA`: the
   Maximum Torque Per Ampere of a PMSM from its table (`lut_case`: a `UseCaseLUTdq` run first, `lut_path`: the file
-  of a table, or `lut_dq`: the table), by load rate and speed within `Urms_max` and `Irms_max`, the electrical
-  model of the table at these points, and its magnetic model with the magnetic losses (`is_loss`, the table computed
+  of a table, or `lut_dq`: the table), by load rate and speed within `Urms_max` and `Irms_max`, solved by the
+  electrical model of the table (`ElecLUTdq.solve`), and its magnetic model with the magnetic losses (`is_loss`, the table computed
   with its mesh solutions);
   `UseCaseSimu`: the objects given, for any other study); a use case is an object of it. `UseCase`, the engine shared by all of them: the
   machines (objects or names of library machines), the variants compared (several machines, magnetic models, or
@@ -291,10 +299,10 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - `get_machine_from_parent` (`OP`, `EEC`), container methods of `Notch`.
 - Look-up tables: `ElecLUTdq` computes no table (`comp_LUTdq`, `LUT_simu`, `is_grid_dq`, `n_Id`, `n_Iq`, `Id_min`,
   `Id_max`, `Iq_min`, `Iq_max` removed): the table is computed by `UseCaseLUTdq` and given in `LUT_enforced`
-  (required); it solves the equivalent circuit at the operating point of the input, the MTPA and the power search
-  are methods of the table (`solve_MTPA`, `solve_power`, `n_interp`, `Urms_max`, `Jrms_max`, `Irms_max`,
-  `load_rate` of `ElecLUTdq` removed: arguments of `LUTdq.comp_MTPA` and `comp_power`); `Electrical.LUT_enforced`
-  removed (`ElecLUTdq`, `ElecLUTslip`); `InputCurrent` without currents is an error. `LUTdq` interpolates on its grid only: `get_L_dqh`, `get_Lm_dqh`, `interp_Phi_dqh`,
+  (required); the MTPA and the power search of v1 (`solve_MTPA`, `solve_power`) are `ElecLUTdq.solve`, called
+  for an operating point without currents (`load_rate` removed: the torque asked, `OP.Tem_av_ref`, or
+  `UseCaseMTPA.load_rate`; `Jrms_max` removed: `Irms_max`); `Electrical.LUT_enforced` removed (`ElecLUTdq`,
+  `ElecLUTslip`); `InputCurrent` without currents is an error, unless the electrical model solves them. `LUTdq` interpolates on its grid only: `get_L_dqh`, `get_Lm_dqh`, `interp_Phi_dqh`,
   `interp_Ploss_dqh`, `interp_Tem_rip_dqh` and the tables on a cross of currents (Id at Iq = 0, Iq at Id = 0)
   removed.
 
@@ -519,9 +527,9 @@ Files and configuration:
 
 Machine, slots and windings:
 
-- `LUTdq.comp_MTPA` below full load: the torque asked was computed again on each refined grid (the maximum of the
-  smaller grid), so the point gave 7 to 10 % less torque than asked (Toyota Prius table: 175.3 N.m for 187.8 asked);
-  near the voltage limit the refinement could leave the optimum. Now an optimization (below).
+- MTPA below full load (`solve_MTPA` of v1): the torque asked was computed again on each refined grid (the maximum
+  of the smaller grid), so the point gave 7 to 10 % less torque than asked (Toyota Prius table: 175.3 N.m for 187.8
+  asked); near the voltage limit the refinement could leave the optimum. Now an optimization (`ElecLUTdq.solve`).
 - `check_var` with a type given by its module (`"numpy.ndarray"`): always a `NameError` (the module imported
   was never named); the type is now imported and checked.
 - `VentilationPolar.get_center`: the same wrong point for every duct (the radius `H0` added to an offset, the index of

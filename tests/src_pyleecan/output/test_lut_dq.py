@@ -6,7 +6,6 @@ import pytest
 from pyleecan import load, load_machine
 from pyleecan.electrical import EEC_PMSM, Electrical
 from pyleecan.output import LUTdq, OutLossModel, Output
-from pyleecan.output.lut_dq import _search_grid
 from pyleecan.simulation import DataKeeper, Simu1, VarLoadCurrent
 
 LD, LQ, PHIM = 1e-3, 2e-3, 0.1
@@ -197,97 +196,3 @@ def LUT_Prius(LUT):
     """The table of the linear machine with the 3 phases and 4 pole pairs of the Toyota Prius."""
     LUT.simu.machine = load_machine("Toyota_Prius")
     return LUT
-
-
-def test_comp_MTPA(LUT_Prius):
-    """Maximum torque at 100 A (voltage not limiting), the one of the linear machine: Id = -50 A, Iq = 86.6 A
-    (dT/dId = 0 on the circle: Id = (PHIM - sqrt(PHIM^2 + 8 (LQ - LD)^2 I^2)) / (4 (LQ - LD))).
-    """
-    out = LUT_Prius.comp_MTPA(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, n_interp=40)
-    Id, Iq = -50, np.sqrt(100**2 - 50**2)
-    expected = 3 * 4 * ((PHIM + LD * Id) * Iq - LQ * Iq * Id)
-    assert out["Tem_av"] == pytest.approx(expected, rel=1e-6)
-    assert np.hypot(out["Id"], out["Iq"]) <= 100
-    assert out["Phid"] == pytest.approx(PHIM + LD * out["Id"])
-    assert out["Phiq"] == pytest.approx(LQ * out["Iq"])
-
-
-def test_comp_MTPA_voltage_limit(LUT_Prius):
-    """A voltage limit lower than the voltage of the maximum torque: a lower torque, the voltage kept."""
-    free = LUT_Prius.comp_MTPA(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100)
-    U_free = np.hypot(free["Ud"], free["Uq"])
-    out = LUT_Prius.comp_MTPA(N0=1000, Rs=0.05, Urms_max=0.8 * U_free, Irms_max=100)
-    assert np.hypot(out["Ud"], out["Uq"]) <= 0.8 * U_free
-    assert out["Tem_av"] < free["Tem_av"]
-
-
-def mtpa_Id(current):
-    """Id of the MTPA of the linear machine at a current magnitude (dT/dId = 0 on the circle)."""
-    return (PHIM - np.sqrt(PHIM**2 + 8 * (LQ - LD) ** 2 * current**2)) / (4 * (LQ - LD))
-
-
-@pytest.mark.parametrize("interp_method", ["linear", "spline"])
-def test_comp_MTPA_load_rate(LUT_Prius, interp_method):
-    """Below full load: the torque asked (a fraction of the maximum torque) at the lowest current, on the MTPA
-    curve; the linear and spline interpolations of a linear machine give the same point.
-    """
-    kwargs = dict(
-        N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, interp_method=interp_method
-    )
-    full = LUT_Prius.comp_MTPA(**kwargs)
-    half = LUT_Prius.comp_MTPA(**kwargs, load_rate=0.5)
-    assert half["Tem_av"] == pytest.approx(0.5 * full["Tem_av"], rel=1e-6)
-    current = np.hypot(half["Id"], half["Iq"])
-    assert half["Id"] == pytest.approx(mtpa_Id(current), abs=1e-3)
-    # The torque objective without losses in the table: the efficiency one gives the same point
-    best = LUT_Prius.comp_MTPA(**kwargs, load_rate=0.5, objective="efficiency")
-    assert best["Id"] == pytest.approx(half["Id"], abs=1e-3)
-    assert best["Iq"] == pytest.approx(half["Iq"], abs=1e-3)
-
-
-def test_comp_MTPA_no_load(LUT_Prius):
-    """No torque: no current below the voltage limit; above it, the d-axis current which keeps the voltage (field
-    weakening), still no torque.
-    """
-    out = LUT_Prius.comp_MTPA(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, load_rate=0)
-    assert np.hypot(out["Id"], out["Iq"]) == pytest.approx(0, abs=1e-6)
-    ws = 2 * np.pi * 1000 / 60 * 4
-    Urms_max = 0.8 * ws * PHIM  # Below the back-EMF
-    out = LUT_Prius.comp_MTPA(
-        N0=1000, Rs=0.05, Urms_max=Urms_max, Irms_max=100, load_rate=0
-    )
-    assert out["Tem_av"] == pytest.approx(0, abs=1e-6)
-    assert np.hypot(out["Ud"], out["Uq"]) <= Urms_max
-    assert out["Iq"] == pytest.approx(0, abs=1e-6)
-    assert out["Id"] < 0
-
-
-def test_comp_MTPA_options(LUT_Prius):
-    kwargs = dict(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100)
-    with pytest.raises(ValueError, match="interp_method"):
-        LUT_Prius.comp_MTPA(**kwargs, interp_method="cubic")
-    with pytest.raises(ValueError, match="objective"):
-        LUT_Prius.comp_MTPA(**kwargs, objective="power")
-    with pytest.raises(ValueError, match="load_rate"):
-        LUT_Prius.comp_MTPA(**kwargs, load_rate=1.5)
-
-
-def test_comp_power(LUT_Prius):
-    """An output power reached within the limits, the torque from it."""
-    out = LUT_Prius.comp_power(
-        N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, Pem_av_ref=5000, n_interp=40
-    )
-    assert out["P_out"] == pytest.approx(5000, rel=1e-2)
-    assert out["Tem_av"] == pytest.approx(out["P_out"] / (2 * np.pi * 1000 / 60))
-    assert np.hypot(out["Id"], out["Iq"]) <= 100
-    with pytest.raises(ValueError, match="Give the power asked"):
-        LUT_Prius.comp_power(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100)
-
-
-def test_search_grid():
-    """Bounds of the currents of the table, n_interp shared in proportion to its currents."""
-    LUT = LUTdq(Id=np.linspace(-200, 0, 5), Iq=np.linspace(0, 300, 15))
-    assert _search_grid(LUT, 100) == (-200, 0, 0, 300, 25, 75)
-    # A single current along an axis: kept
-    LUT = LUTdq(Id=np.zeros(1), Iq=np.linspace(0, 300, 15))
-    assert _search_grid(LUT, 100)[4:] == (1, 93)

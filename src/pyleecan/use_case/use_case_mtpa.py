@@ -24,11 +24,13 @@ from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
 class UseCaseMTPA(UseCase):
     """Maximum Torque Per Ampere of a PMSM from its look-up table.
 
-    At each speed and load rate, the dq currents of the largest torque within the voltage and current limits
-    (``LUTdq.comp_MTPA``), then the electrical model of the table (``ElecLUTdq``) at these operating points (one
-    ``VarLoadCurrent``) and, with ``is_loss``, its magnetic model (``MagLUTdq``) computing the magnetic losses
-    (``Magnetics.get_loss_models``: cores, proximity, magnets) on the mesh solutions of the table interpolated;
-    values: the currents, voltages, torque, power and Joule losses by load rate and speed, and the ``results``.
+    At each speed and load rate, an operating point without currents asking a fraction of the largest torque within
+    the voltage and current limits (``ElecLUTdq.comp_OP``; the largest one at the load rate 1), solved by the
+    electrical model of the table (``ElecLUTdq.solve``: the currents of the torque at the lowest current or losses)
+    in one ``VarLoadCurrent``; with ``is_loss``, its magnetic model (``MagLUTdq``) computes the magnetic losses
+    (``Magnetics.get_loss_models``: cores, proximity, magnets) on the mesh solutions of the table interpolated (in
+    the search with the objective "efficiency": the losses of the table, ``UseCaseLUTdq.is_loss``); values: the
+    currents, voltages, torque, power and Joule losses by load rate and speed, and the ``results``.
 
     The table is given in one of three forms: the use case computing it (``lut_case``, run first at the same
     fidelity), the file of a table (``lut_path``), or the table itself (``lut_dq``).
@@ -56,9 +58,9 @@ class UseCaseMTPA(UseCase):
     is_loss : bool, default True
         True to compute the magnetic losses (MagLUTdq): the table needs its mesh solutions (UseCaseLUTdq.is_get_meshsolution)
     interp_method : {'linear', 'spline'}, default "linear"
-        Interpolation of the flux linkages of the table in the search of the MTPA (LUTdq.comp_MTPA)
+        Interpolation on the grid of the table (ElecLUTdq.interp_method)
     objective : {'torque', 'efficiency'}, default "torque"
-        Point below full load: the lowest current (MTPA) or the lowest losses (LUTdq.comp_MTPA)
+        Point below full load: the lowest current (MTPA) or the lowest losses (ElecLUTdq.objective)
     """
 
     lut_case: UseCaseLUTdq | LUTdq | None = None
@@ -114,7 +116,7 @@ class UseCaseMTPA(UseCase):
         return lut
 
     def get_simu(self) -> Simu1:
-        """Simulation of the MTPA: the operating points searched in the table, by load rate then speed, solved by the
+        """Simulation of the MTPA: operating points without currents, by load rate then speed, solved by the
         electrical model of the table (all outputs kept).
 
         Returns
@@ -124,37 +126,39 @@ class UseCaseMTPA(UseCase):
         """
         lut = self.get_lut()
         machine = lut.simu.machine.model_copy(deep=True)
-        eec = EEC_PMSM(Tsta=self.Tsta)
-        rs = eec.comp_R1(machine=machine)
-        points = []
-        for load_rate in np.atleast_1d(self.load_rate):
-            for speed in np.atleast_1d(self.N0):
-                point = lut.comp_MTPA(
-                    N0=float(speed),
-                    Rs=rs,
-                    Urms_max=self.Urms_max,
-                    Irms_max=self.Irms_max,
-                    load_rate=float(load_rate),
-                    n_interp=self.n_interp,
-                    interp_method=self.interp_method,
-                    objective=self.objective,
-                )
-                points.append([speed, point["Id"], point["Iq"]])
-        simu = Simu1(name=self.name, machine=machine)
-        simu.input = InputCurrent(OP=OPdq(N0=float(points[0][0])), Nt_tot=8, Na_tot=64)
-        simu.elec = ElecLUTdq(eec=eec, LUT_enforced=lut, Tsta=self.Tsta)
+        elec = ElecLUTdq(
+            eec=EEC_PMSM(Tsta=self.Tsta),
+            LUT_enforced=lut,
+            Tsta=self.Tsta,
+            Urms_max=self.Urms_max,
+            Irms_max=self.Irms_max,
+            n_interp=self.n_interp,
+            interp_method=self.interp_method,
+            objective=self.objective,
+        )
+        mag = None
         if self.is_loss:
             mag = MagLUTdq(
                 LUT_enforced=lut, is_get_meshsolution=True, type_loss_interp="mesh"
             )
             mag.loss_dict = mag.get_loss_models(machine=machine)
-            simu.mag = mag
+        # Largest torque at each speed, the torques asked are fractions of it (the largest one at the load rate 1)
+        largest = [
+            elec.comp_OP(OPdq(N0=float(speed)), machine=machine)["Tem_av"]
+            for speed in np.atleast_1d(self.N0)
+        ]
+        points = [
+            [speed, load_rate * Tem]
+            for load_rate in np.atleast_1d(self.load_rate)
+            for speed, Tem in zip(np.atleast_1d(self.N0), largest, strict=True)
+        ]
+        simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
+        simu.input = InputCurrent(OP=OPdq(N0=float(points[0][0])), Nt_tot=8, Na_tot=64)
         simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
         simu.var_simu.set_OP_array(
             np.array(points),
             "N0",
-            "Id",
-            "Iq",
+            "Tem_av_ref",
             is_update_input=True,
             input_index=0,
             simu=simu,

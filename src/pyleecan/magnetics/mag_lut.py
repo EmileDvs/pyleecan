@@ -224,7 +224,9 @@ class MagLUT(Magnetics):
                     angle=angle,
                 )
         if self.type_torque == "model":
-            out_dict["Tem"] = self._interp_torque(output, axes_dict=axes_dict, ratio=ratio)
+            out_dict["Tem"] = self._interp_torque(
+                output, axes_dict=axes_dict, ratio=ratio
+            )
         if self.is_comp_flux_linkage and outmag_ref.Phi_wind_slice:
             out_dict["Phi_wind"] = {
                 label: _weighted_sum(

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import numpy as np
 
@@ -792,7 +792,13 @@ class EEC_PMSM(EEC):
             "Iq": Idqh_val[Ifund, 1].real,
         }
 
-    def update_from_ref(self, LUT_ref: LUTdq, *, machine: Machine) -> None:
+    def update_from_ref(
+        self,
+        LUT_ref: LUTdq,
+        *,
+        machine: Machine,
+        method: Literal["linear", "spline"] = "linear",
+    ) -> None:
         """Set the parameters of the EEC at its operating point from a look-up table, interpolated on its grid:
         flux linkages, secant and incremental inductances; the skin effect factors and the resistance (the one
         given, else computed) do not come from the table.
@@ -803,6 +809,8 @@ class EEC_PMSM(EEC):
             a LUTdq object
         machine : Machine
             Machine of the equivalent circuit
+        method : {"linear", "spline"}
+            Interpolation on the grid (``LUTdq.interp``)
         """
         OP = self.OP
         if OP is None:
@@ -820,12 +828,12 @@ class EEC_PMSM(EEC):
         # Flux linkages and inductances of the grid at the operating point
         Idq = OP.get_Id_Iq()
         Id, Iq = Idq["Id"], Idq["Iq"]
-        self.Phid = LUT_ref.interp("phid", Id, Iq)
-        self.Phiq = LUT_ref.interp("phiq", Id, Iq)
-        self.Ld = LUT_ref.interp("Lds", Id, Iq)
-        self.Lq = LUT_ref.interp("Lqs", Id, Iq)
-        self.Ld_inc = LUT_ref.interp("Ldi", Id, Iq)
-        self.Lq_inc = LUT_ref.interp("Lqi", Id, Iq)
+        self.Phid = LUT_ref.interp("phid", Id, Iq, method)
+        self.Phiq = LUT_ref.interp("phiq", Id, Iq, method)
+        self.Ld = LUT_ref.interp("Lds", Id, Iq, method)
+        self.Lq = LUT_ref.interp("Lqs", Id, Iq, method)
+        self.Ld_inc = LUT_ref.interp("Ldi", Id, Iq, method)
+        self.Lq_inc = LUT_ref.interp("Lqi", Id, Iq, method)
         # Flux linkage of the magnets (open circuit)
         self.Phid_mag = LUT_ref.phidm
         self.Phiq_mag = 0

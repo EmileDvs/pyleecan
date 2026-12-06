@@ -120,9 +120,12 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   the synchronous and reluctant components given by `EEC_PMSM.comp_torque_sync_rel` (new fields of `OutElec`).
   Linked to the removal of `OutElec.Pj_losses` (the Joule losses by `LossModelJoule` of `Electrical.loss_dict`).
 
-- **MTPA by optimization** (done 2026-12-05, `LUTdq.comp_MTPA`: SLSQP, `interp_method`, `objective`). Left: the
-  maximum torque of a speed computed again for each load rate (`UseCaseMTPA` calls `comp_MTPA` by load rate and
-  speed: to reuse); `comp_power` still searches a refined grid (no drift of its target, a given power).
+- **Operating points solved by `ElecLUTdq`** (done 2026-12-06: `ElecLUTdq.solve` in `run`, `comp_OP` without
+  simulation, check simulations of the losses with "efficiency"; `MagLUT` on `Magnetics.run`; `LUTdq` the
+  interpolation only). Left: the largest torque of a speed is searched again by each `solve` (`UseCaseMTPA` asks a
+  fraction of it: 2 searches a point, milliseconds); a generator (`Input.is_generator`, negative torque or power)
+  needs a table with negative Iq (not tested); the torque ripple is not an objective or a limit of the search (the
+  magnetic model gives it after); the check simulations copy the input (PWM included: slow with PWM).
 - **Temperatures of the magnetic losses** (2026-12-04, to confirm with the maintainer): `Magnetics.comp_losses`
   gives the loss models the temperature of the magnets (`T_mag`) for the rotor, and the one of the windings of the
   electrical model (`simu.elec.Tsta`, 20 degrees Celsius without it) for the stator (proximity losses). The loss

@@ -1,15 +1,27 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar, Literal
 
-from pyleecan._core.errors import FieldMissingError
+import numpy as np
+from pydantic import Field
+
+from pyleecan._core.errors import FieldMissingError, InputError
+from pyleecan._core.lazy_modules import scipy_optimize
+from pyleecan._core.logger_context import get_logger
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.electrical import Electrical
 from pyleecan.output.lut_dq import LUTdq
+from pyleecan.simulation.op_dq import OPdq
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from logging import Logger
+
     from pyleecan.electrical.eec import EEC
     from pyleecan.machine.machine import Machine
+    from pyleecan.magnetics.magnetics import Magnetics
+    from pyleecan.output.output import Output
+    from pyleecan.simulation.op import OP
 
 
 class ElecLUTdq(Electrical):
@@ -19,15 +31,276 @@ class ElecLUTdq(Electrical):
     incremental inductances) interpolated on the grid of the table at the operating point; the resistance is the
     one given, else computed (not in the table).
 
+    An operating point without currents (``Id_ref`` or ``Iq_ref`` None) is solved first (``solve``): the currents
+    of the largest torque, or of the torque or power asked, within the current and voltage limits, at the lowest
+    current or losses (``objective``); then the equivalent circuit at these currents.
+
     The table is computed apart (``UseCaseLUTdq``).
 
     Attributes
     ----------
     LUT_enforced : LUTdq or None, default None
         Look-up table of the machine on a grid of dq currents (UseCaseLUTdq)
+    interp_method : {'linear', 'spline'}, default "linear"
+        Interpolation on the grid of the table, of the parameters of the equivalent circuit and in the search of the operating point (LUTdq.get_interpolant)
+    Urms_max : float or None, default None
+        Maximum RMS phase voltage of the search of the operating point (None: no limit) [Vrms]
+    Irms_max : float or None, default None
+        Maximum RMS phase current of the search of the operating point (None: the currents of the table) [Arms]
+    objective : {'torque', 'efficiency'}, default "torque"
+        Operating point of a torque or power asked: "torque" the lowest current (MTPA), "efficiency" the lowest losses (Joule and magnetic losses)
+    n_interp : int, default 100, minimum 2
+        Number of points of the grid of currents starting the search of the operating point, shared between d and q in proportion to the table
     """
 
     LUT_enforced: LUTdq | None = None
+    interp_method: Literal["linear", "spline"] = "linear"
+    Urms_max: float | None = Field(default=None, gt=0)
+    Irms_max: float | None = Field(default=None, gt=0)
+    objective: Literal["torque", "efficiency"] = "torque"
+    n_interp: int = Field(default=100, ge=2)
+
+    SOLVES_OP: ClassVar[bool] = True
+    """An operating point without currents is solved (``solve``)"""
+
+    def comp_OP(
+        self,
+        OP: OP,
+        *,
+        machine: Machine,
+        mag: Magnetics | None = None,
+        loss_factors: dict[str, float] | None = None,
+    ) -> dict:
+        """Operating point searched in the table: the currents of the largest torque, or of the torque or power
+        asked, within the limits (the interpolations of the table only, no simulation).
+
+        An optimization (``scipy.optimize.minimize``, SLSQP) started from the best point of a grid of currents
+        (``n_interp``), on the quantities of the table interpolated (``interp_method``): the largest torque within
+        the current and voltage limits (``Irms_max``, ``Urms_max``), then, when a torque or a power is asked, the
+        point giving it at the lowest current or losses (``objective``). Asked (fields of the operating point): an
+        input power ``Pem_av_in``, else an output power ``Pem_av_ref`` (the torque of this power at the speed),
+        else a torque ``Tem_av_ref``; with a power, a torque given too limits the torque. Nothing asked, or more
+        than the largest torque or power within the limits: the largest one (with a warning when more was asked).
+
+        The losses: the Joule losses of the resistance (at ``Tsta``) and, with a magnetic model, the losses of its
+        ``loss_dict`` interpolated in the losses of the simulations of the table (``LUTdq.get_loss_interpolant``:
+        the ones the table has).
+
+        Parameters
+        ----------
+        OP : OP
+            Operating point: its speed and what is asked (its currents are not used)
+        machine : Machine
+            Machine of the simulation
+        mag : Magnetics or None
+            Magnetic model of the simulation, for its magnetic losses (``loss_dict``)
+        loss_factors : dict or None
+            Factors of the magnetic losses of the table by name (the corrections of ``solve``; 1 by default)
+
+        Returns
+        -------
+        point : dict
+            "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "Phid", "Phiq" [Wbrms], "Tem_av" [N.m], "Pem_av" (Tem_av times
+            the speed), "P_in" (electrical power and magnetic losses), "Pj_losses", "Pmag_losses" [W],
+            "Pmag_losses_dict" (magnetic losses by name) and "efficiency" (Pem_av / P_in)
+        """
+        LUT = self.get_LUT()
+        logger = get_logger(self)
+        N0 = OP.get_N0()
+        qs = machine.stator.winding.qs
+        p = machine.get_pole_pair_number()
+        Omega = 2 * np.pi * N0 / 60  # Mechanical speed [rad/s]
+        ws = Omega * p  # Electrical pulsation [rad/s]
+        Rs = self._comp_Rs(machine=machine, N0=N0)
+        Id_min, Id_max, Iq_min, Iq_max, Nd, Nq = _search_grid(LUT, self.n_interp)
+        flux_d = LUT.get_interpolant("phid", self.interp_method)
+        flux_q = LUT.get_interpolant("phiq", self.interp_method)
+        names = _get_loss_names(LUT, mag, logger)
+        losses = LUT.get_loss_interpolant(names, N0=N0) if names else None
+        factors = np.array([(loss_factors or {}).get(name, 1.0) for name in names])
+        quantity, target, Tem_limit = _get_target(OP, Omega, logger)
+        cache: dict = {}
+
+        def values(Id, Iq) -> dict[str, np.ndarray]:
+            """Quantities at the currents (arrays)."""
+            Id, Iq = (
+                np.atleast_1d(np.asarray(Id, float)),
+                np.atleast_1d(np.asarray(Iq, float)),
+            )
+            Phid, Phiq = np.atleast_1d(flux_d(Id, Iq)), np.atleast_1d(flux_q(Id, Iq))
+            if np.any(np.isnan(Phid)) or np.any(np.isnan(Phiq)):
+                raise ValueError(
+                    f"Currents out of the grid of the look-up table: Id in [{Id_min}, {Id_max}], Iq in"
+                    f" [{Iq_min}, {Iq_max}]"
+                )
+            Ud = Rs * Id - ws * Phiq
+            Uq = Rs * Iq + ws * Phid
+            Tem = qs * p * (Phid * Iq - Phiq * Id)
+            Pj = qs * Rs * (Id**2 + Iq**2)
+            Pmag_dict = (
+                losses(Id, Iq) * factors
+                if losses is not None
+                else np.zeros((Id.size, 0))
+            )
+            Pmag = np.sum(Pmag_dict, axis=1)
+            P_in = qs * (Ud * Id + Uq * Iq) + Pmag
+            return {
+                "Id": Id,
+                "Iq": Iq,
+                "Phid": Phid,
+                "Phiq": Phiq,
+                "Ud": Ud,
+                "Uq": Uq,
+                "U": np.hypot(Ud, Uq),
+                "I": np.hypot(Id, Iq),
+                "Tem": Tem,
+                "Pj": Pj,
+                "Pmag": Pmag,
+                "Pmag_dict": Pmag_dict,
+                "Ploss": Pj + Pmag,
+                "P_in": P_in,
+            }
+
+        def value(name: str) -> Callable[[np.ndarray], float]:
+            """Function of the currents [Id, Iq] giving one quantity (for the optimizer, the last point kept)."""
+
+            def function(x: np.ndarray) -> float:
+                key = (float(x[0]), float(x[1]))
+                if cache.get("key") != key:
+                    cache["key"], cache["values"] = key, values(x[0], x[1])
+                return float(cache["values"][name][0])
+
+            return function
+
+        Id_grid, Iq_grid = np.meshgrid(
+            np.linspace(Id_min, Id_max, Nd), np.linspace(Iq_min, Iq_max, Nq)
+        )
+        grid = values(Id_grid.ravel(), Iq_grid.ravel())
+        constraints = []
+        feasible = np.ones(grid["I"].size, dtype=bool)
+        if self.Urms_max is not None:
+            Urms_max = self.Urms_max
+            constraints.append(
+                {
+                    "type": "ineq",
+                    "fun": lambda x: 1 - _MARGIN - value("U")(x) / Urms_max,
+                }
+            )
+            feasible &= grid["U"] <= Urms_max
+        if self.Irms_max is not None:
+            Irms_max = self.Irms_max
+            constraints.append(
+                {
+                    "type": "ineq",
+                    "fun": lambda x: 1 - _MARGIN - value("I")(x) / Irms_max,
+                }
+            )
+            feasible &= grid["I"] <= Irms_max
+        if Tem_limit is not None and Tem_limit != 0:
+            limit = Tem_limit
+            constraints.append(
+                {"type": "ineq", "fun": lambda x: 1 - value("Tem")(x) / limit}
+            )
+            feasible &= grid["Tem"] / limit <= 1
+        bounds = [(Id_min, Id_max), (Iq_min, Iq_max)]
+        sign = -1 if target is not None and target < 0 else 1
+
+        # Largest torque (or input power) within the limits
+        x = _optimize(
+            lambda x: -sign * value(quantity)(x),
+            grid,
+            score=-sign * grid[quantity],
+            feasible=feasible,
+            constraints=constraints,
+            bounds=bounds,
+            logger=logger,
+        )
+        if target is not None:
+            largest = value(quantity)(x)
+            if sign * target > sign * largest * (1 + _TOLERANCE):
+                logger.warning(
+                    f"{quantity} = {target:g} asked cannot be reached within the limits: {largest:g}, the largest"
+                )
+            elif sign * target < sign * largest * (1 - _TOLERANCE):
+                cost = "I" if self.objective == "torque" else "Ploss"
+                if target == 0:
+                    scale = max(1.0, abs(largest))
+                    asked = {"type": "eq", "fun": lambda x: value(quantity)(x) / scale}
+                    is_asked = np.abs(grid[quantity]) <= np.min(
+                        np.abs(grid[quantity][feasible]), initial=np.inf
+                    )
+                else:
+                    asked = {
+                        "type": "ineq",
+                        "fun": lambda x: value(quantity)(x) / target - 1,
+                    }
+                    is_asked = grid[quantity] / target >= 1
+                x = _optimize(
+                    value(cost),
+                    grid,
+                    score=grid[cost],
+                    feasible=feasible & is_asked,
+                    constraints=[*constraints, asked],
+                    bounds=bounds,
+                    logger=logger,
+                    start=x,
+                )
+        point = values(x[0], x[1])
+        if self.Urms_max is not None and point["U"][0] > self.Urms_max * (
+            1 + _TOLERANCE
+        ):
+            logger.warning("Voltage constraint cannot be reached")
+        if self.Irms_max is not None and point["I"][0] > self.Irms_max * (
+            1 + _TOLERANCE
+        ):
+            logger.warning("Current constraint cannot be reached")
+        Pem_av = float(point["Tem"][0]) * Omega
+        P_in = float(point["P_in"][0])
+        return {
+            **{
+                name: float(point[name][0])
+                for name in ("Id", "Iq", "Ud", "Uq", "Phid", "Phiq")
+            },
+            "Tem_av": float(point["Tem"][0]),
+            "Pem_av": Pem_av,
+            "P_in": P_in,
+            "Pj_losses": float(point["Pj"][0]),
+            "Pmag_losses": float(point["Pmag"][0]),
+            "Pmag_losses_dict": {
+                name: float(point["Pmag_dict"][0, k]) for k, name in enumerate(names)
+            },
+            "efficiency": max(0.0, Pem_av / P_in) if P_in != 0 else 0.0,
+        }
+
+    def get_LUT(self) -> LUTdq:
+        """Look-up table of the model.
+
+        Returns
+        -------
+        LUT : LUTdq
+            Look-up table of the model
+        """
+        if self.LUT_enforced is None:
+            raise FieldMissingError(
+                "ElecLUTdq.LUT_enforced is not set: compute the look-up table with UseCaseLUTdq and give it"
+            )
+        return self.LUT_enforced
+
+    def run(self, *, output: Output) -> None:
+        """Run the electrical model: the currents of an operating point without them solved first (``solve``),
+        then the equivalent circuit (``Electrical.run``).
+
+        Parameters
+        ----------
+        output : Output
+            Output of the simulation
+        """
+        OP = output.elec.OP
+        if OP is not None and None in OP.get_Id_Iq().values():
+            solved = self.solve(output=output)
+            # The voltages from the equivalent circuit at these currents (Electrical.run)
+            OP.set_Id_Iq(**solved.get_Id_Iq())
+        super().run(output=output)
 
     def set_eec_parameters(self, eec: EEC, *, machine: Machine) -> None:
         """Set the parameters of the equivalent circuit at its operating point, interpolated in the look-up table.
@@ -39,12 +312,255 @@ class ElecLUTdq(Electrical):
         machine : Machine
             Machine of the simulation
         """
-        if self.LUT_enforced is None:
-            raise FieldMissingError(
-                "ElecLUTdq.LUT_enforced is not set: compute the look-up table with UseCaseLUTdq and give it"
-            )
+        LUT = self.get_LUT()
         if not isinstance(eec, EEC_PMSM):
             raise ValueError(
                 f"The equivalent circuit of ElecLUTdq is an EEC_PMSM, not {type(eec).__name__}"
             )
-        eec.update_from_ref(self.LUT_enforced, machine=machine)
+        eec.update_from_ref(LUT, machine=machine, method=self.interp_method)
+
+    def solve(self, *, output: Output) -> OPdq:
+        """Operating point of the output with its currents and voltages: the one searched in the table
+        (``comp_OP``), checked by a simulation with the objective "efficiency".
+
+        With the objective "efficiency" and the magnetic losses of a ``MagLUT`` computed on the mesh solution
+        (``type_loss_interp="mesh"``), the losses of the search (interpolated in the losses of the simulations of the
+        table) are checked by a simulation at the point found (this model and the magnetic model of the
+        simulation, without the air gap flux density and the winding flux linkage, the torque of the table): the
+        search is done again with the losses corrected (their ratio), until the currents change by less than 0.1 %
+        (3 simulations at most).
+
+        Parameters
+        ----------
+        output : Output
+            Output of the simulation (its operating point, ``output.elec.OP``: the speed and what is asked)
+
+        Returns
+        -------
+        OP : OPdq
+            Operating point of the output with the currents, voltages and efficiency found
+        """
+        OP = output.elec.OP
+        if not isinstance(OP, OPdq):
+            raise InputError(
+                f"ElecLUTdq solves an operating point OPdq (output.elec.OP), not {type(OP).__name__}"
+            )
+        machine = output.simu.machine
+        mag = getattr(output.simu, "mag", None)
+        logger = get_logger(self)
+        point = self.comp_OP(OP, machine=machine, mag=mag)
+        if self._is_check_needed(mag, point):
+            assert mag is not None  # Checked by _is_check_needed
+            factors: dict[str, float] = {}
+            n_check = 0
+            while n_check < _N_CHECK:
+                n_check += 1
+                checked = self._run_check(output, point, mag=mag)
+                for name, estimate in point["Pmag_losses_dict"].items():
+                    value = checked.get(name)
+                    if estimate > 0 and value is not None:
+                        factors[name] = factors.get(name, 1.0) * value / estimate
+                new = self.comp_OP(OP, machine=machine, mag=mag, loss_factors=factors)
+                change = np.hypot(new["Id"] - point["Id"], new["Iq"] - point["Iq"])
+                point = new
+                if change <= _CHECK_TOLERANCE * max(
+                    1.0, np.hypot(point["Id"], point["Iq"])
+                ):
+                    break
+            logger.info(
+                f"Magnetic losses of the table corrected by {n_check} simulation(s): factors "
+                + ", ".join(f"{name} {factor:.4g}" for name, factor in factors.items())
+            )
+        logger.info(
+            f"Operating point at {OP.get_N0():g} rpm: Id = {point['Id']:.4g} Arms, Iq = {point['Iq']:.4g} Arms,"
+            f" Tem = {point['Tem_av']:.4g} N.m"
+        )
+        solved = OP.model_copy(deep=True)
+        solved.set_Id_Iq(point["Id"], point["Iq"])
+        solved.set_Ud_Uq(point["Ud"], point["Uq"])
+        solved.efficiency = point["efficiency"]
+        return solved
+
+    def _comp_Rs(self, *, machine: Machine, N0: float) -> float:
+        """Stator phase resistance at the temperature of the model and the frequency of the speed (skin effect):
+        the one given (``eec.R1``), else computed, as in the equivalent circuit.
+        """
+        eec = self.eec.model_copy(deep=True) if self.eec is not None else EEC_PMSM()
+        if eec.R1 is not None:
+            return eec.R1
+        eec.Tsta, eec.Trot = self.Tsta, self.Trot
+        eec.OP = OPdq(N0=N0, felec=N0 / 60 * machine.get_pole_pair_number())
+        if eec.type_skin_effect:
+            eec.comp_skin_effect(machine=machine)
+        return eec.comp_R1(machine=machine)
+
+    def _is_check_needed(self, mag: Magnetics | None, point: dict) -> bool:
+        """True if the losses of the search are checked by a simulation (``solve``)."""
+        return (
+            self.objective == "efficiency"
+            and mag is not None
+            and getattr(mag, "type_loss_interp", None) == "mesh"
+            and bool(point["Pmag_losses_dict"])
+        )
+
+    def _run_check(
+        self, output: Output, point: dict, *, mag: Magnetics
+    ) -> dict[str, float | None]:
+        """Magnetic losses by name of a simulation at the currents of the point: this model and the magnetic model
+        without the air gap flux density and the winding flux linkage (the torque of the table).
+        """
+        # Imported here: the simulation imports the electrical models
+        from pyleecan.simulation.simu1 import Simu1
+
+        simu = output.simu
+        simu_input = simu.input.model_copy(deep=True)
+        OP = output.elec.OP
+        assert OP is not None  # Checked by solve
+        simu_input.OP = OPdq(N0=OP.get_N0(), Id_ref=point["Id"], Iq_ref=point["Iq"])
+        check = Simu1(
+            name=f"{simu.name} (check of the operating point)",
+            machine=simu.machine,
+            input=simu_input,
+            elec=self.model_copy(),
+            mag=mag.model_copy(
+                update={
+                    "is_comp_flux_airgap": False,
+                    "is_comp_flux_linkage": False,
+                    "type_torque": "model",
+                    "is_get_meshsolution": False,
+                }
+            ),
+            layer=simu.layer + 1,
+        )
+        check_output = check.run()
+        felec = (
+            check_output.elec.OP.get_felec()
+            if check_output.elec.OP is not None
+            else None
+        )
+        return {
+            name: check_output.loss.loss_dict[name].get_loss_scalar(felec)
+            for name in point["Pmag_losses_dict"]
+            if name in check_output.loss.loss_dict
+        }
+
+
+_TOLERANCE = 1e-6
+"""Relative tolerance of the constraints of the search (voltage, current, torque)"""
+_MARGIN = 1e-9
+"""Relative margin of the optimizer inside the voltage and current limits: a point on a limit stays below it"""
+_N_CHECK = 3
+"""Largest number of simulations checking the losses of the search (``solve``)"""
+_CHECK_TOLERANCE = 1e-3
+"""Relative change of the currents ending the checks of the losses of the search"""
+
+
+def _get_loss_names(LUT: LUTdq, mag: Magnetics | None, logger: Logger) -> list[str]:
+    """Magnetic losses of the search: the ones of the magnetic model which the table has (a warning for the
+    others).
+    """
+    if mag is None or not mag.loss_dict:
+        return []
+    in_table = LUT.get_loss_names()
+    missing = [name for name in mag.loss_dict if name not in in_table]
+    if missing:
+        logger.warning(
+            f"The losses {', '.join(missing)} are not in the look-up table (UseCaseLUTdq.is_loss): not counted in the"
+            " search of the operating point"
+        )
+    return [name for name in mag.loss_dict if name in in_table]
+
+
+def _get_target(
+    OP: OP, Omega: float, logger: Logger
+) -> tuple[str, float | None, float | None]:
+    """Quantity asked ("Tem" or "P_in"), its value (None: the largest torque) and the limit of the torque."""
+    if OP.Pem_av_in is not None:
+        return "P_in", OP.Pem_av_in, OP.Tem_av_ref
+    if OP.Pem_av_ref is not None:
+        if Omega == 0:
+            raise InputError(
+                "An output power asked (OP.Pem_av_ref) needs a speed (OP.N0)"
+            )
+        Tem = OP.Pem_av_ref / Omega
+        if OP.Tem_av_ref is not None and abs(Tem) > abs(OP.Tem_av_ref):
+            logger.warning(
+                f"The torque of the power asked ({Tem:g} N.m) is above the torque limit (OP.Tem_av_ref ="
+                f" {OP.Tem_av_ref:g} N.m): the limit"
+            )
+            Tem = OP.Tem_av_ref
+        return "Tem", Tem, None
+    return "Tem", OP.Tem_av_ref, None
+
+
+def _optimize(
+    fun: Callable[[np.ndarray], float],
+    grid: dict[str, np.ndarray],
+    *,
+    score: np.ndarray,
+    feasible: np.ndarray,
+    constraints: list[dict],
+    bounds: list[tuple[float, float]],
+    logger: Logger,
+    start: np.ndarray | None = None,
+) -> np.ndarray:
+    """Currents [Id, Iq] minimizing fun within the constraints, by SLSQP.
+
+    Started from the feasible point of the grid of lowest score (else from start, or the point of the grid nearest
+    the constraints); the starting point kept when the result of SLSQP does not meet the constraints or is not
+    better.
+    """
+
+    def violation(x: np.ndarray) -> float:
+        """Sum of the violations of the constraints (relative)."""
+        return sum(
+            abs(c["fun"](x)) if c["type"] == "eq" else max(0.0, -c["fun"](x))
+            for c in constraints
+        )
+
+    points = np.column_stack([grid["Id"], grid["Iq"]])
+    if np.any(feasible):
+        x0 = points[np.flatnonzero(feasible)[np.argmin(score[feasible])]]
+    elif start is not None:
+        x0 = np.asarray(start, dtype=float)
+    else:
+        x0 = points[np.argmin([violation(point) for point in points])]
+    result = scipy_optimize.minimize(
+        fun,
+        x0,
+        method="SLSQP",
+        bounds=bounds,
+        constraints=constraints,
+        options={"ftol": 1e-10, "maxiter": 200},
+    )
+    x = np.clip(result.x, [b[0] for b in bounds], [b[1] for b in bounds])
+    if violation(x) <= _TOLERANCE and (violation(x0) > _TOLERANCE or fun(x) <= fun(x0)):
+        return x
+    if violation(x0) <= violation(x):
+        logger.debug(
+            f"Search of the operating point: SLSQP did not improve the starting point ({result.message})"
+        )
+        return x0
+    return x
+
+
+def _search_grid(
+    LUT: LUTdq, n_interp: int
+) -> tuple[float, float, float, float, int, int]:
+    """Bounds of the currents of the table and numbers of currents of the search grid along d and q (n_interp shared
+    in proportion to the currents of the table, the grid computed if needed).
+    """
+    if LUT.Id is None or LUT.Iq is None:
+        LUT.comp_grid()
+    assert LUT.Id is not None and LUT.Iq is not None  # Set by comp_grid
+    n_Id, n_Iq = LUT.Id.size, LUT.Iq.size
+    Nd = n_Id if n_Id == 1 else max(2, int(n_Id * n_interp / (n_Id + n_Iq)))
+    Nq = n_Iq if n_Iq == 1 else max(2, int(n_Iq * n_interp / (n_Id + n_Iq)))
+    return (
+        float(LUT.Id.min()),
+        float(LUT.Id.max()),
+        float(LUT.Iq.min()),
+        float(LUT.Iq.max()),
+        Nd,
+        Nq,
+    )

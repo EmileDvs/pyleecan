@@ -72,6 +72,15 @@ def test_get_simu():
     assert isinstance(simu.input, InputCurrent) and simu.input.Nt_tot == 120
     assert isinstance(simu.mag, MagFEMM) and simu.mag.nb_worker == 4
     assert simu.mag.is_periodicity_a and not simu.mag.is_get_meshsolution
+    assert simu.mag.loss_dict == {}
+    # The magnetic losses of each simulation
+    simu = USE_CASE.model_copy(update={"is_loss": True}).get_simu()
+    assert list(simu.mag.loss_dict) == [
+        "stator core",
+        "stator proximity",
+        "rotor core",
+        "rotor magnets",
+    ]
     assert simu.loss is None and simu.elec is None
     assert isinstance(simu.var_simu, VarLoadCurrent)
     assert simu.var_simu.is_keep_all_output

@@ -614,8 +614,14 @@ class VarSimu(PyleecanModel):
             value = param_exp.get_value()[index]
             if isinstance(value, InputCurrent):
                 msg += "N0=" + format(value.OP.N0, ".6g") + " [rpm]"
-                msg += ", Id=" + format(value.OP.Id_ref, ".4g") + " [Arms]"
-                msg += ", Iq=" + format(value.OP.Iq_ref, ".4g") + " [Arms], "
+                if value.OP.Id_ref is not None and value.OP.Iq_ref is not None:
+                    msg += ", Id=" + format(value.OP.Id_ref, ".4g") + " [Arms]"
+                    msg += ", Iq=" + format(value.OP.Iq_ref, ".4g") + " [Arms], "
+                elif value.OP.Tem_av_ref is not None:
+                    # Currents solved by the electrical model
+                    msg += ", Tem=" + format(value.OP.Tem_av_ref, ".4g") + " [N.m], "
+                else:
+                    msg += ", "
             elif isinstance(value, InputVoltage):
                 msg += "N0=" + format(value.OP.N0, ".6g") + " [rpm]"
                 msg += ", U0=" + format(value.OP.U0_ref, ".4g") + " [Vrms]"

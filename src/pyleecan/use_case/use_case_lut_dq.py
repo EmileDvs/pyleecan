@@ -66,6 +66,8 @@ class UseCaseLUTdq(UseCase):
         Number of processes of the magnetic models
     is_get_meshsolution : bool, default False
         True to keep the magnetic fields on the mesh of each simulation (needed by the loss models on the mesh)
+    is_loss : bool, default False
+        True to compute the magnetic losses of each simulation (Magnetics.get_loss_models of the first machine), for the search of the operating points with the objective "efficiency" (ElecLUTdq)
     """
 
     N0: float = Field(default=1000, gt=0)
@@ -85,6 +87,7 @@ class UseCaseLUTdq(UseCase):
     Kmesh_fineness: float = 1
     nb_worker: int = Field(default=1, ge=1)
     is_get_meshsolution: bool = False
+    is_loss: bool = False
 
     def convert_output(self, output: Output) -> LUTdq:
         """The look-up table of the simulations of a variant, with its grid.
@@ -138,7 +141,7 @@ class UseCaseLUTdq(UseCase):
         )
 
     def get_magnetics(self, name: MagneticModel) -> MagFEMM | MagElmer:
-        """Magnetic model of the table, with the settings of the use case.
+        """Magnetic model of the table, with the settings of the use case (the loss models with ``is_loss``).
 
         Parameters
         ----------
@@ -151,13 +154,17 @@ class UseCaseLUTdq(UseCase):
             Magnetic model
         """
         model = {"MagFEMM": MagFEMM, "MagElmer": MagElmer}[name]
-        return model(
+        mag = model(
             is_periodicity_t=self.is_periodicity_t,
             is_periodicity_a=self.is_periodicity_a,
             Kmesh_fineness=self.Kmesh_fineness,
             nb_worker=self.nb_worker,
             is_get_meshsolution=self.is_get_meshsolution,
         )
+        if self.is_loss:
+            machine = next(iter(self.get_machines().values()))
+            mag.loss_dict = mag.get_loss_models(machine=machine)
+        return mag
 
     def get_simu(self) -> Simu1:
         """Simulation of the grid: the currents of the grid at N0 (VarLoadCurrent, all outputs kept), the first

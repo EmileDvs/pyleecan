@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import numpy as np
 
@@ -56,6 +56,9 @@ class Electrical(PyleecanModel):
     Trot: float = 20
     type_skin_effect: int = 1
     is_skin_effect_inductance: bool = True
+
+    SOLVES_OP: ClassVar[bool] = False
+    """True if the model solves an operating point without currents (``ElecLUTdq.solve``)"""
 
     def comp_power(self, out_dict: dict, machine):
         """Compute the electrical average power.

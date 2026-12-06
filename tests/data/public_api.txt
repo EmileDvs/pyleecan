@@ -59,7 +59,7 @@ pyleecan.electrical.EEC_PMSM.comp_parameters(self, *, machine)
 pyleecan.electrical.EEC_PMSM.comp_torque_sync_rel(self, *, machine)
 pyleecan.electrical.EEC_PMSM.solve(self)
 pyleecan.electrical.EEC_PMSM.solve_PWM(self, output, *, Us, is_skin_effect_inductance=False, is_filter_freqs=False, rtol=1e-06)
-pyleecan.electrical.EEC_PMSM.update_from_ref(self, LUT_ref, *, machine)
+pyleecan.electrical.EEC_PMSM.update_from_ref(self, LUT_ref, *, machine, method='linear')
 pyleecan.electrical.EEC_SCIM(EEC)
 pyleecan.electrical.EEC_SCIM.I1: complex | None
 pyleecan.electrical.EEC_SCIM.I2: complex | None
@@ -88,8 +88,17 @@ pyleecan.electrical.EEC_SCIM.solve(self)
 pyleecan.electrical.EEC_SCIM.solve_elementary(self)
 pyleecan.electrical.EEC_SCIM.update_from_ref(self, LUT_ref, *, machine)
 pyleecan.electrical.ElecLUTdq(Electrical)
+pyleecan.electrical.ElecLUTdq.Irms_max: float | None
 pyleecan.electrical.ElecLUTdq.LUT_enforced: LUTdq | None
+pyleecan.electrical.ElecLUTdq.Urms_max: float | None
+pyleecan.electrical.ElecLUTdq.comp_OP(self, OP, *, machine, mag=None, loss_factors=None)
+pyleecan.electrical.ElecLUTdq.get_LUT(self)
+pyleecan.electrical.ElecLUTdq.interp_method: Literal['linear', 'spline']
+pyleecan.electrical.ElecLUTdq.n_interp: int
+pyleecan.electrical.ElecLUTdq.objective: Literal['torque', 'efficiency']
+pyleecan.electrical.ElecLUTdq.run(self, *, output)
 pyleecan.electrical.ElecLUTdq.set_eec_parameters(self, eec, *, machine)
+pyleecan.electrical.ElecLUTdq.solve(self, *, output)
 pyleecan.electrical.ElecLUTslip(Electrical)
 pyleecan.electrical.ElecLUTslip.LUT_enforced: LUTslip | None
 pyleecan.electrical.ElecLUTslip.set_eec_parameters(self, eec, *, machine)
@@ -1748,9 +1757,7 @@ pyleecan.output.LUTdq.Phi_dqh_mag: DataND | None
 pyleecan.output.LUTdq.Phi_dqh_mean: ndarray | None
 pyleecan.output.LUTdq.Tem_av: ndarray | None
 pyleecan.output.LUTdq.Tem_rip_pp: ndarray | None
-pyleecan.output.LUTdq.comp_MTPA(self, *, N0, Rs, Urms_max, Irms_max, load_rate=1, n_interp=10, interp_method='linear', objective='torque')
 pyleecan.output.LUTdq.comp_grid(self)
-pyleecan.output.LUTdq.comp_power(self, *, N0, Rs, Urms_max, Irms_max, Pem_av_ref=None, Pem_av_in=None, is_generator=False, n_interp=10)
 pyleecan.output.LUTdq.get_Phi_dqh_mag(self)
 pyleecan.output.LUTdq.get_Phi_dqh_mag_mean(self)
 pyleecan.output.LUTdq.get_Phi_dqh_mean(self)
@@ -3405,6 +3412,7 @@ pyleecan.use_case.UseCaseLUTdq.get_magnetics(self, name)
 pyleecan.use_case.UseCaseLUTdq.get_simu(self)
 pyleecan.use_case.UseCaseLUTdq.get_values(self, *, output)
 pyleecan.use_case.UseCaseLUTdq.is_get_meshsolution: bool
+pyleecan.use_case.UseCaseLUTdq.is_loss: bool
 pyleecan.use_case.UseCaseLUTdq.is_periodicity_a: bool
 pyleecan.use_case.UseCaseLUTdq.is_periodicity_t: bool
 pyleecan.use_case.UseCaseLUTdq.magnetic_models: list[Literal['MagFEMM', 'MagElmer']]

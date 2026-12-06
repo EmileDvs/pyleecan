@@ -91,8 +91,14 @@ def test_loss_models():
 
 
 def test_mtpa_options():
-    """The interpolation and the objective given to LUTdq.comp_MTPA: on a linear table without losses, the same
-    points."""
+    """The interpolation and the objective given to the electrical model (ElecLUTdq): on a linear table without
+    losses, the same points.
+    """
+    simu = mtpa_case(
+        lut_dq=linear_lut(), interp_method="spline", objective="efficiency"
+    ).get_simu()
+    assert simu.elec.interp_method == "spline" and simu.elec.objective == "efficiency"
+    assert simu.elec.Urms_max == 1e4 and simu.elec.Irms_max == 100
     linear = mtpa_case(lut_dq=linear_lut())().values
     spline = mtpa_case(
         lut_dq=linear_lut(), interp_method="spline", objective="efficiency"

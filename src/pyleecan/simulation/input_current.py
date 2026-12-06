@@ -134,7 +134,10 @@ class InputCurrent(InputVoltage):
                 )
                 outelec.Is.axes[0].symmetries = Time.symmetries.copy()
             elif self.Is is None:
-                if OP.get_Id_Iq()["Id"] is None and OP.get_Id_Iq()["Iq"] is None:
+                elec = getattr(simu, "elec", None)
+                if None in OP.get_Id_Iq().values() and not (
+                    elec is not None and elec.SOLVES_OP
+                ):
                     raise InputError(
                         "InputCurrent.Is, InputCurrent.OP.Id_ref, and InputCurrent.OP.Iq_ref missing"
                     )
