@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from logging import Logger
 from typing import ClassVar, Literal, cast
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from pyleecan._core.lazy_modules import scipy_interpolate, scipy_optimize
 from pyleecan._core.logger_context import get_logger
@@ -670,6 +671,41 @@ class LUTdq(LUT):
 
         return index
 
+    def get_interpolant(
+        self, name: str, method: Literal["linear", "spline"] = "linear"
+    ) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
+        """Interpolant of a quantity of the grid: a function of (Id, Iq) giving its values (NaN out of the grid).
+
+        Built once for the evaluations of a search (vectorized). The grid is computed from the simulations of the
+        table when it is not set (``comp_grid``).
+
+        Parameters
+        ----------
+        name : str
+            Quantity of the grid (``GRID_QUANTITIES``: "phid", "Lds", "Tem_av"...)
+        method : {"linear", "spline"}
+            "linear": bilinear in each cell of the grid; "spline": cubic spline (of the degree the number of currents
+            allows: smooth, but it may overshoot between the points of the table)
+
+        Returns
+        -------
+        interpolant : callable
+            Function of the d- and q-axis RMS currents [Arms] (floats or arrays) giving the values, of their shape
+        """
+        if name not in self.GRID_QUANTITIES:
+            raise ValueError(
+                f"{name} is not a quantity of the grid: {', '.join(self.GRID_QUANTITIES)}"
+            )
+        if self.Id is None or self.Iq is None:
+            self.comp_grid()
+        Id_grid, Iq_grid, values = self.Id, self.Iq, getattr(self, name)
+        assert Id_grid is not None and Iq_grid is not None  # Set by comp_grid
+        if values is None:
+            raise ValueError(
+                f"The grid has no {name} values: the simulations of the table did not compute it"
+            )
+        return _interpolant(Id_grid, Iq_grid, values, method)
+
     def get_interp_weights(self, Id, Iq) -> dict[int, np.ndarray]:
         """Weights of the simulations of the table interpolating the operating points (Id, Iq) linearly on the grid:
         the (at most) 4 corners of the cell of each point.
@@ -709,6 +745,71 @@ class LUTdq(LUT):
             int(index): weights_OP[index]
             for index in np.flatnonzero(np.any(weights_OP != 0, axis=1))
         }
+
+    def get_loss_interpolant(
+        self, names: Sequence[str], *, N0: float
+    ) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
+        """Interpolant of the losses of the simulations of the table at a speed: a function of (Id, Iq) giving them,
+        linear on the grid (NaN out of it).
+
+        The losses of each simulation (``OutLoss.loss_dict``, computed by the loss models of its magnetic model) at
+        the electrical frequency of the speed (``OutLossModel.get_loss_scalar``).
+
+        Parameters
+        ----------
+        names : list of str
+            Names of the losses ("stator core", "rotor magnets"...: ``get_loss_names``)
+        N0 : float
+            Speed [rpm]
+
+        Returns
+        -------
+        interpolant : callable
+            Function of the d- and q-axis RMS currents [Arms] (arrays of N values) giving the losses (N, len(names))
+            [W]
+        """
+        missing = [name for name in names if name not in self.get_loss_names()]
+        if missing:
+            raise ValueError(
+                f"The losses {', '.join(missing)} are not computed by the simulations of the look-up table: compute"
+                " the table with their loss models (UseCaseLUTdq.is_loss)"
+            )
+        felec = N0 / 60 * self.simu.machine.get_pole_pair_number()
+        Ploss_OP = np.array(
+            [
+                [
+                    self.get_output(ii).loss.loss_dict[name].get_loss_scalar(felec)
+                    for name in names
+                ]
+                for ii in range(len(self.output_list))
+            ]
+        ).reshape(len(self.output_list), len(names))
+        if self.Id is None or self.Iq is None:
+            self.comp_grid()
+        assert self.Id is not None and self.Iq is not None  # Set by comp_grid
+        interpolant = _interpolant(
+            self.Id, self.Iq, self.get_grid_values(Ploss_OP), "linear"
+        )
+        return lambda Id, Iq: np.atleast_2d(interpolant(Id, Iq))
+
+    def get_loss_names(self) -> list[str]:
+        """Names of the losses computed by every simulation of the table (``OutLoss.loss_dict``).
+
+        Returns
+        -------
+        names : list of str
+            Names of the losses, in the order of the first simulation (none without the outputs of the simulations)
+        """
+        if len(self.output_list) == 0:
+            return []
+        loss_dicts = [
+            self.get_output(ii).loss.loss_dict for ii in range(len(self.output_list))
+        ]
+        return [
+            name
+            for name in loss_dicts[0]
+            if all(name in loss_dict for loss_dict in loss_dicts)
+        ]
 
     def get_Phi_dqh_mag(self) -> DataND | None:
         """Get magnet flux linkage over time in DQH frame.
@@ -863,10 +964,11 @@ class LUTdq(LUT):
 
         return self.Phi_dqh_mean
 
-    def interp(self, name: str, Id, Iq):
-        """Value of a quantity of the grid at (Id, Iq), interpolated linearly (NaN out of the grid).
+    def interp(self, name: str, Id, Iq, method: Literal["linear", "spline"] = "linear"):
+        """Value of a quantity of the grid at (Id, Iq), interpolated (NaN out of the grid).
 
-        The grid is computed from the simulations of the table when it is not set (``comp_grid``).
+        The grid is computed from the simulations of the table when it is not set (``comp_grid``); for many
+        evaluations, build the interpolant once (``get_interpolant``).
 
         Parameters
         ----------
@@ -876,28 +978,15 @@ class LUTdq(LUT):
             d-axis RMS current(s) [Arms]
         Iq : float or ndarray
             q-axis RMS current(s) [Arms]
+        method : {"linear", "spline"}
+            Interpolation on the grid (``get_interpolant``)
 
         Returns
         -------
         value : float or ndarray
             Interpolated value(s), of the shape of Id and Iq
         """
-        if name not in self.GRID_QUANTITIES:
-            raise ValueError(
-                f"{name} is not a quantity of the grid: {', '.join(self.GRID_QUANTITIES)}"
-            )
-        if self.Id is None or self.Iq is None:
-            self.comp_grid()
-        Id_grid, Iq_grid, values = self.Id, self.Iq, getattr(self, name)
-        assert Id_grid is not None and Iq_grid is not None  # Set by comp_grid
-        if values is None:
-            raise ValueError(
-                f"The grid has no {name} values: the simulations of the table did not compute it"
-            )
-        interpolant = scipy_interpolate.RegularGridInterpolator(
-            (Id_grid, Iq_grid), values, method="linear", bounds_error=False
-        )
-        value = interpolant((Id, Iq))
+        value = self.get_interpolant(name, method)(Id, Iq)
         return float(value) if np.ndim(value) == 0 else value
 
     def _get_OP_values(self, name: str) -> np.ndarray | None:
@@ -990,6 +1079,35 @@ def _along(axis: int, index: int) -> tuple:
     return (index, slice(None)) if axis == 0 else (slice(None), index)
 
 
+def _interpolant(
+    Id: np.ndarray, Iq: np.ndarray, values: np.ndarray, method: str
+) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
+    """Function of (Id, Iq) interpolating values on the grid (Nd, Nq, ...): linear, or spline (2D values only);
+    NaN out of the grid.
+    """
+    if method == "linear":
+        linear = scipy_interpolate.RegularGridInterpolator(
+            (Id, Iq), values, method="linear", bounds_error=False
+        )
+        return lambda i_d, i_q: linear((i_d, i_q))
+    if method != "spline":
+        raise ValueError(f"Interpolation method: 'linear' or 'spline', not {method!r}")
+    if Id.size < 2 or Iq.size < 2:
+        raise ValueError(
+            "The spline interpolation needs at least two currents along d and q in the table: use 'linear'"
+        )
+    spline = scipy_interpolate.RectBivariateSpline(
+        Id, Iq, values, kx=min(3, Id.size - 1), ky=min(3, Iq.size - 1)
+    )
+
+    def interpolant(i_d: ArrayLike, i_q: ArrayLike) -> np.ndarray:
+        i_d, i_q = np.broadcast_arrays(np.asarray(i_d, float), np.asarray(i_q, float))
+        inside = (i_d >= Id[0]) & (i_d <= Id[-1]) & (i_q >= Iq[0]) & (i_q <= Iq[-1])
+        return np.where(inside, spline.ev(i_d, i_q), np.nan)
+
+    return interpolant
+
+
 def _interp_flux(
     LUT: LUTdq, Id: np.ndarray, Iq: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -1047,53 +1165,22 @@ _MARGIN = 1e-9
 
 
 def _flux_interpolant(
-    LUT: LUTdq, method: str
+    LUT: LUTdq, method: Literal["linear", "spline"]
 ) -> Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
-    """Flux linkages of the grid of the table as a function of (Id, Iq), built once.
-
-    Linear or spline interpolation; an error out of the grid.
-    """
-    if LUT.Id is None or LUT.Iq is None:
-        LUT.comp_grid()
-    Id, Iq, phid, phiq = LUT.Id, LUT.Iq, LUT.phid, LUT.phiq
-    assert Id is not None and Iq is not None  # Set by comp_grid
-    if phid is None or phiq is None:
-        raise ValueError(
-            "The grid has no flux linkages: the simulations of the table did not compute them"
-        )
-    if method == "linear":
-        interp_d = scipy_interpolate.RegularGridInterpolator(
-            (Id, Iq), phid, method="linear", bounds_error=False
-        )
-        interp_q = scipy_interpolate.RegularGridInterpolator(
-            (Id, Iq), phiq, method="linear", bounds_error=False
-        )
-
-        def interp(name_values, i_d, i_q):
-            return np.atleast_1d(name_values((i_d, i_q)))
-
-        functions = (interp_d, interp_q)
-    else:
-        if Id.size < 2 or Iq.size < 2:
-            raise ValueError(
-                "The spline interpolation needs at least two currents along d and q in the table: use 'linear'"
-            )
-        kx, ky = min(3, Id.size - 1), min(3, Iq.size - 1)
-        spline_d = scipy_interpolate.RectBivariateSpline(Id, Iq, phid, kx=kx, ky=ky)
-        spline_q = scipy_interpolate.RectBivariateSpline(Id, Iq, phiq, kx=kx, ky=ky)
-
-        def interp(spline, i_d, i_q):
-            inside = (i_d >= Id[0]) & (i_d <= Id[-1]) & (i_q >= Iq[0]) & (i_q <= Iq[-1])
-            return np.where(inside, spline.ev(i_d, i_q), np.nan)
-
-        functions = (spline_d, spline_q)
+    """Flux linkages of the grid of the table as a function of (Id, Iq), built once; an error out of the grid."""
+    interp_d = LUT.get_interpolant("phid", method)
+    interp_q = LUT.get_interpolant("phiq", method)
 
     def flux(i_d: np.ndarray, i_q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        Phid, Phiq = (interp(function, i_d, i_q) for function in functions)
+        Phid, Phiq = (
+            np.atleast_1d(interp_d(i_d, i_q)),
+            np.atleast_1d(interp_q(i_d, i_q)),
+        )
         if np.any(np.isnan(Phid)) or np.any(np.isnan(Phiq)):
+            assert LUT.Id is not None and LUT.Iq is not None  # Set by get_interpolant
             raise ValueError(
                 "Currents out of the grid of the look-up table: Id in"
-                f" [{np.min(Id)}, {np.max(Id)}], Iq in [{np.min(Iq)}, {np.max(Iq)}]"
+                f" [{np.min(LUT.Id)}, {np.max(LUT.Id)}], Iq in [{np.min(LUT.Iq)}, {np.max(LUT.Iq)}]"
             )
         return Phid, Phiq
 

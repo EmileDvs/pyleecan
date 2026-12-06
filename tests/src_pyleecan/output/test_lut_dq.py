@@ -5,7 +5,7 @@ import pytest
 
 from pyleecan import load, load_machine
 from pyleecan.electrical import EEC_PMSM, Electrical
-from pyleecan.output import LUTdq
+from pyleecan.output import LUTdq, OutLossModel, Output
 from pyleecan.output.lut_dq import _search_grid
 from pyleecan.simulation import DataKeeper, Simu1, VarLoadCurrent
 
@@ -104,6 +104,56 @@ def test_interp(LUT):
         LUT.interp("Phid", 0, 0)
 
 
+def test_interp_spline(LUT):
+    """Spline interpolation: exact on the bilinear torque of the linear machine, NaN out of the grid; one
+    interpolant for many evaluations, of the shape of the currents.
+    """
+    Id, Iq = -75.0, 150.0
+    Tem = (PHIM + LD * Id) * Iq - LQ * Iq * Id
+    assert LUT.interp("Tem_av", Id, Iq, method="spline") == pytest.approx(Tem)
+    interpolant = LUT.get_interpolant("phid", "spline")
+    values = interpolant(np.array([[-75.0, -200.0]]), np.array([[150.0, 0.0]]))
+    assert values.shape == (1, 2)
+    assert values[0, 0] == pytest.approx(PHIM - 75 * LD) and np.isnan(values[0, 1])
+    with pytest.raises(ValueError, match="'linear' or 'spline', not 'cubic'"):
+        LUT.get_interpolant("phid", "cubic")
+    with pytest.raises(ValueError, match="at least two currents"):
+        linear_LUTdq(np.zeros(3), IQ).get_interpolant("phiq", "spline")
+
+
+def add_losses(LUT, *, names=("stator core", "rotor magnets")):
+    """Outputs of the simulations of the table with losses linear in the currents: 2 W/Hz per ampere of Id, and
+    1 W/Hz^2 per ampere of Iq, by loss name (each name doubled after the first).
+    """
+    OP = LUT.get_OP_array("Id", "Iq")
+    LUT.output_list = []
+    for Id, Iq in OP:
+        output = Output()
+        for k, name in enumerate(names):
+            output.loss.loss_dict[name] = OutLossModel(
+                name=name, coeff_dict={"1": 2**k * 2 * abs(Id), "2": 2**k * Iq}
+            )
+        LUT.output_list.append(output)
+
+
+def test_loss_interpolant(LUT_Prius):
+    """Losses of the simulations of the table at a speed, interpolated on the grid: exact for linear losses."""
+    add_losses(LUT_Prius)
+    assert LUT_Prius.get_loss_names() == ["stator core", "rotor magnets"]
+    felec = 1500 / 60 * 4
+    losses = LUT_Prius.get_loss_interpolant(["rotor magnets", "stator core"], N0=1500)
+    values = losses(np.array([-75.0, -200.0]), np.array([150.0, 0.0]))
+    core = 2 * 75 * felec + 150 * felec**2
+    np.testing.assert_allclose(values[0], [2 * core, core])
+    assert np.all(np.isnan(values[1]))  # Out of the grid
+    with pytest.raises(ValueError, match="rotor core are not computed"):
+        LUT_Prius.get_loss_interpolant(["rotor core"], N0=1500)
+    # A loss missing in one simulation: not a loss of the table
+    del LUT_Prius.output_list[3].loss.loss_dict["rotor magnets"]
+    assert LUT_Prius.get_loss_names() == ["stator core"]
+    assert LUTdq().get_loss_names() == []
+
+
 def test_interp_computes_grid():
     """The grid is computed from the simulations of the table when it is first needed."""
     LUT = linear_LUTdq(np.array([0.0, 0, -100, -100]), np.array([0.0, 100, 0, 100]))
@@ -181,7 +231,9 @@ def test_comp_MTPA_load_rate(LUT_Prius, interp_method):
     """Below full load: the torque asked (a fraction of the maximum torque) at the lowest current, on the MTPA
     curve; the linear and spline interpolations of a linear machine give the same point.
     """
-    kwargs = dict(N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, interp_method=interp_method)
+    kwargs = dict(
+        N0=1000, Rs=0.05, Urms_max=1e4, Irms_max=100, interp_method=interp_method
+    )
     full = LUT_Prius.comp_MTPA(**kwargs)
     half = LUT_Prius.comp_MTPA(**kwargs, load_rate=0.5)
     assert half["Tem_av"] == pytest.approx(0.5 * full["Tem_av"], rel=1e-6)
@@ -201,7 +253,9 @@ def test_comp_MTPA_no_load(LUT_Prius):
     assert np.hypot(out["Id"], out["Iq"]) == pytest.approx(0, abs=1e-6)
     ws = 2 * np.pi * 1000 / 60 * 4
     Urms_max = 0.8 * ws * PHIM  # Below the back-EMF
-    out = LUT_Prius.comp_MTPA(N0=1000, Rs=0.05, Urms_max=Urms_max, Irms_max=100, load_rate=0)
+    out = LUT_Prius.comp_MTPA(
+        N0=1000, Rs=0.05, Urms_max=Urms_max, Irms_max=100, load_rate=0
+    )
     assert out["Tem_av"] == pytest.approx(0, abs=1e-6)
     assert np.hypot(out["Ud"], out["Uq"]) <= Urms_max
     assert out["Iq"] == pytest.approx(0, abs=1e-6)

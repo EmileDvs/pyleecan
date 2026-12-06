@@ -74,8 +74,10 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   or missing value is shown, and stops the run or the save.
 - **Look-up tables on a grid of dq currents**: a `LUTdq` is computed on a rectangular grid of (Id, Iq) and reduced
   to it (`comp_grid`, `get_grid()`: the table without the outputs of its simulations): flux linkages, secant and
-  incremental inductances, torque and its ripple, interpolated linearly on the grid by `interp("Lds", Id, Iq)`
-  (scipy `RegularGridInterpolator`, NaN outside). `LUTdq.comp_MTPA` and `LUTdq.comp_power`: the operating point
+  incremental inductances, torque and its ripple, interpolated on the grid by `interp("Lds", Id, Iq)`, linearly
+  (scipy `RegularGridInterpolator`) or by a spline (`method="spline"`), NaN outside; `get_interpolant`, the
+  function of (Id, Iq) built once for a search; `get_loss_interpolant`, the losses of the simulations of the table
+  at a speed (`get_loss_names`). `LUTdq.comp_MTPA` and `LUTdq.comp_power`: the operating point
   of maximum torque per ampere, or of a power asked, at a speed within the voltage and current limits, searched on
   the grid of the table. `ElecLUTdq(LUT_enforced=LUT)`: the outputs of `Electrical`, the parameters of the
   equivalent circuit interpolated in the table at the operating point (`EEC_PMSM.update_from_ref`: flux linkages,

@@ -1756,7 +1756,10 @@ pyleecan.output.LUTdq.get_grid(self)
 pyleecan.output.LUTdq.get_grid_values(self, values_OP)
 pyleecan.output.LUTdq.get_index_open_circuit(self)
 pyleecan.output.LUTdq.get_interp_weights(self, Id, Iq)
-pyleecan.output.LUTdq.interp(self, name, Id, Iq)
+pyleecan.output.LUTdq.get_interpolant(self, name, method='linear')
+pyleecan.output.LUTdq.get_loss_interpolant(self, names, *, N0)
+pyleecan.output.LUTdq.get_loss_names(self)
+pyleecan.output.LUTdq.interp(self, name, Id, Iq, method='linear')
 pyleecan.output.LUTdq.phid: ndarray | None
 pyleecan.output.LUTdq.phidm: float | None
 pyleecan.output.LUTdq.phiq: ndarray | None
