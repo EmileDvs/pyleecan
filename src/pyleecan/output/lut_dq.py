@@ -89,14 +89,18 @@ class LUTdq(LUT):
         """Compute the grid from the simulations of the table: flux linkages, secant and incremental inductances,
         torque.
         """
+        # Check that there is something to reduce to a grid
         if len(self.output_list) == 0 and self.Phi_dqh_mean is None:
             raise ValueError(
                 "The look-up table has no grid and no simulation output: run its simulation first (keep the"
                 " outputs: is_keep_all_output)"
             )
+
+        # Get the rectangular grid of the operating points (Id, Iq)
         OP_matrix = self.get_OP_array("N0", "Id", "Iq")
         grid = _Grid(OP_matrix[:, 1], OP_matrix[:, 2])
 
+        # Get the flux linkage of the magnets from the open circuit simulation
         Phi_dqh_mag_mean = self.get_Phi_dqh_mag_mean()
         if Phi_dqh_mag_mean is None:
             raise ValueError(
@@ -104,15 +108,19 @@ class LUTdq(LUT):
                 " magnets is not known"
             )
         phidm = float(Phi_dqh_mag_mean[0])
+
+        # Put the mean dq flux linkages of the operating points on the grid
         Phi_dqh_mean = self.get_Phi_dqh_mean()
         phid = grid.values(Phi_dqh_mean[:, 0])
         phiq = grid.values(Phi_dqh_mean[:, 1])
 
+        # Put the average torque and the torque ripple on the grid (when the simulations computed them)
         values = self._get_OP_values("Tem_av")
         Tem_av = None if values is None else grid.values(values)
         values = self._get_OP_values("Tem_rip_pp")
         Tem_rip_pp = None if values is None else grid.values(values)
 
+        # Store the grid and compute the inductances
         self.set_grid(
             grid.Id,
             grid.Iq,
@@ -133,6 +141,8 @@ class LUTdq(LUT):
         """
         if self.Id is None:
             self.comp_grid()
+
+        # Copy the simulation and the quantities of the grid only (not the outputs of the simulations)
         names = ("Id", "Iq", "phidm", "angle_skew_max") + self.GRID_QUANTITIES
         return LUTdq(
             simu=self.simu.model_copy(deep=True),
@@ -194,13 +204,20 @@ class LUTdq(LUT):
         weights : dict
             Weights (N,) by index of the simulation in the table, for the simulations of nonzero weight
         """
+        # Get the grid of the operating points
         OP_matrix = self.get_OP_array("Id", "Iq")
         grid = _Grid(OP_matrix[:, 0], OP_matrix[:, 1])
+
+        # Index of the simulation at each point of the grid
         index_grid = np.zeros((grid.Id.size, grid.Iq.size), dtype=int)
         index_grid[grid.jd, grid.jq] = np.arange(OP_matrix.shape[0])
+
+        # Find the cell of each current and its position in the cell along d and q
         Id, Iq = np.broadcast_arrays(np.atleast_1d(Id), np.atleast_1d(Iq))
         d0, d1, td = _cell(grid.Id, Id, "Id")
         q0, q1, tq = _cell(grid.Iq, Iq, "Iq")
+
+        # Bilinear weights of the 4 corners of the cells, summed by simulation
         weights_OP = np.zeros((OP_matrix.shape[0], Id.size))
         points = np.arange(Id.size)
         for jd, jq, weight in (
@@ -210,10 +227,13 @@ class LUTdq(LUT):
             (d1, q1, td * tq),
         ):
             np.add.at(weights_OP, (index_grid[jd, jq], points), weight)
-        return {
-            int(index): weights_OP[index]
-            for index in np.flatnonzero(np.any(weights_OP != 0, axis=1))
-        }
+
+        # Keep the simulations of nonzero weight only
+        weights = dict()
+        for index in np.flatnonzero(np.any(weights_OP != 0, axis=1)):
+            weights[int(index)] = weights_OP[index]
+
+        return weights
 
     def get_interpolant(
         self, name: str, method: Literal["linear", "spline"] = "linear"
@@ -240,14 +260,18 @@ class LUTdq(LUT):
             raise ValueError(
                 f"{name} is not a quantity of the grid: {', '.join(self.GRID_QUANTITIES)}"
             )
+
         if self.Id is None or self.Iq is None:
             self.comp_grid()
         Id_grid, Iq_grid, values = self.Id, self.Iq, getattr(self, name)
         assert Id_grid is not None and Iq_grid is not None  # Set by comp_grid
+
+        # Check that the simulations computed the quantity
         if values is None:
             raise ValueError(
                 f"The grid has no {name} values: the simulations of the table did not compute it"
             )
+
         return _interpolant(Id_grid, Iq_grid, values, method)
 
     def get_loss_interpolant(
@@ -272,25 +296,30 @@ class LUTdq(LUT):
             Function of the d- and q-axis RMS currents [Arms] (arrays of N values) giving the losses (N, len(names))
             [W]
         """
+        # Check that every simulation computed the losses asked
         missing = [name for name in names if name not in self.get_loss_names()]
         if missing:
             raise ValueError(
                 f"The losses {', '.join(missing)} are not computed by the simulations of the look-up table: compute"
                 " the table with their loss models (UseCaseLUTdq.is_loss)"
             )
+
+        # Electrical frequency of the speed
         felec = N0 / 60 * self.simu.machine.get_pole_pair_number()
-        Ploss_OP = np.array(
-            [
-                [
-                    self.get_output(ii).loss.loss_dict[name].get_loss_scalar(felec)
-                    for name in names
-                ]
-                for ii in range(len(self.output_list))
-            ]
-        ).reshape(len(self.output_list), len(names))
+
+        # Losses of each simulation at this frequency (N_OP, len(names))
+        N_OP = len(self.output_list)
+        Ploss_OP = np.zeros((N_OP, len(names)))
+        for ii in range(N_OP):
+            loss_dict = self.get_output(ii).loss.loss_dict
+            for jj, name in enumerate(names):
+                Ploss_OP[ii, jj] = loss_dict[name].get_loss_scalar(felec)
+
         if self.Id is None or self.Iq is None:
             self.comp_grid()
         assert self.Id is not None and self.Iq is not None  # Set by comp_grid
+
+        # Linear interpolant of the losses put on the grid
         interpolant = _interpolant(
             self.Id, self.Iq, self.get_grid_values(Ploss_OP), "linear"
         )
@@ -304,16 +333,20 @@ class LUTdq(LUT):
         names : list of str
             Names of the losses, in the order of the first simulation (none without the outputs of the simulations)
         """
+        # No losses without the outputs of the simulations
         if len(self.output_list) == 0:
             return []
+
+        # Keep the losses of the first simulation that every simulation computed
         loss_dicts = [
             self.get_output(ii).loss.loss_dict for ii in range(len(self.output_list))
         ]
-        return [
-            name
-            for name in loss_dicts[0]
-            if all(name in loss_dict for loss_dict in loss_dicts)
-        ]
+        names = list()
+        for name in loss_dicts[0]:
+            if all(name in loss_dict for loss_dict in loss_dicts):
+                names.append(name)
+
+        return names
 
     def get_Phi_dqh_mag(self) -> DataND | None:
         """Get magnet flux linkage over time in DQH frame.
@@ -376,6 +409,7 @@ class LUTdq(LUT):
         eec = self.get_eec()
 
         if eec is not None and eec.Phid_mag is not None and eec.Phiq_mag is not None:
+            # Get values from eec
             Phi_dqh_mag_mean = np.array([eec.Phid_mag, eec.Phiq_mag, 0])
         else:
             # Get stator winding flux due to magnets
@@ -398,6 +432,7 @@ class LUTdq(LUT):
                 eec.Phiq_mag = float(Phi_dqh_mag_mean[1])
 
             else:
+                # No open circuit simulation in the table
                 Phi_dqh_mag_mean = None
 
         return Phi_dqh_mag_mean
@@ -491,7 +526,12 @@ class LUTdq(LUT):
             Interpolated value(s), of the shape of Id and Iq
         """
         value = self.get_interpolant(name, method)(Id, Iq)
-        return float(value) if np.ndim(value) == 0 else value
+
+        # Return a float for a single current
+        if np.ndim(value) == 0:
+            return float(value)
+        else:
+            return value
 
     def set_grid(
         self,
@@ -526,9 +566,11 @@ class LUTdq(LUT):
         self.Id, self.Iq, self.phidm = Id, Iq, phidm
         self.phid, self.phiq = phid, phiq
         self.Tem_av, self.Tem_rip_pp = Tem_av, Tem_rip_pp
+
         # Secant inductances (at a zero current: the value of the neighbouring currents)
         self.Lds = _secant(phid - phidm, Id, axis=0)
         self.Lqs = _secant(phiq, Iq, axis=1)
+
         # Incremental inductances, by finite differences (a single current: the secant one)
         self.Ldi = _gradient(phid - phidm, Id, axis=0, secant=self.Lds)
         self.Lqi = _gradient(phiq, Iq, axis=1, secant=self.Lqs)
@@ -538,14 +580,19 @@ class LUTdq(LUT):
         of the simulations (None when they do not have it).
         """
         N_OP = self.get_OP_array("Id").shape[0]
+
+        # Get the values from the data keeper of the quantity
         keeper = self.xoutput_dict.get(name)
         if keeper is not None and len(keeper.result) == N_OP:
             return np.array(keeper.result, dtype=float)
+
+        # Else get them from the outputs of the simulations (all of them needed)
         if len(self.output_list) != N_OP:
             return None
         values = [getattr(self.get_output(ii).mag, name) for ii in range(N_OP)]
         if any(value is None for value in values):
             return None
+
         return np.array(values, dtype=float)
 
 
@@ -557,6 +604,8 @@ class _Grid:
         """Currents of the grid, increasing, and the position of each operating point on them"""
         self.Iq, self.jq = np.unique(Iq_OP, return_inverse=True)
         """Currents of the grid, increasing, and the position of each operating point on them"""
+
+        # Check that each (Id, Iq) of the grid is given once
         N = Id_OP.size
         points = np.unique(np.column_stack([self.jd, self.jq]), axis=0)
         if self.Id.size * self.Iq.size != N or points.shape[0] != N:
@@ -577,17 +626,23 @@ def _secant(flux: np.ndarray, current: np.ndarray, axis: int) -> np.ndarray:
     """Flux / current along an axis; at a zero current, the mean of the values at the neighbouring currents
     (NaN for a single current of 0).
     """
+    # Shape of the currents along the axis
     shape = [1, 1]
     shape[axis] = -1
+
+    # Flux / current (NaN at a zero current)
     is_zero = current == 0
     with np.errstate(divide="ignore", invalid="ignore"):
         L = flux / np.where(is_zero, np.nan, current).reshape(shape)
+
+    # At a zero current: mean of the values at the neighbouring currents
     for index in np.flatnonzero(is_zero).tolist():
         neighbours = [ii for ii in (index - 1, index + 1) if 0 <= ii < current.size]
         if neighbours:
             L[_along(axis, index)] = np.mean(
                 [L[_along(axis, ii)] for ii in neighbours], axis=0
             )
+
     return L
 
 
@@ -595,18 +650,23 @@ def _cell(values: np.ndarray, x: np.ndarray, name: str):
     """Cell of increasing grid values holding each x: indices of its bounds and position in it (0 to 1); a single
     value is a cell of its own.
     """
+    # Check that x is in the grid (with a tolerance)
     tol = 1e-9 * max(1.0, float(np.max(np.abs(values))))
     if np.any(x < values[0] - tol) or np.any(x > values[-1] + tol):
         raise ValueError(
             f"{name} = {x.min():g} to {x.max():g} A out of the grid of the look-up table ({values[0]:g} to"
             f" {values[-1]:g} A)"
         )
+
     if values.size == 1:
+        # Single value: a cell of its own
         zero = np.zeros(x.size, dtype=int)
         return zero, zero, np.zeros(x.size)
-    i0 = np.clip(np.searchsorted(values, x, side="right") - 1, 0, values.size - 2)
-    position = (x - values[i0]) / (values[i0 + 1] - values[i0])
-    return i0, i0 + 1, np.clip(position, 0, 1)
+    else:
+        # Lower bound of the cell of each x and position in the cell
+        i0 = np.clip(np.searchsorted(values, x, side="right") - 1, 0, values.size - 2)
+        position = (x - values[i0]) / (values[i0 + 1] - values[i0])
+        return i0, i0 + 1, np.clip(position, 0, 1)
 
 
 def _gradient(
@@ -614,8 +674,11 @@ def _gradient(
 ) -> np.ndarray:
     """d(flux) / d(current) along an axis, by finite differences (a single current: the secant inductance)."""
     if current.size == 1:
+        # Single current: the secant inductance
         return secant.copy()
-    return np.asarray(np.gradient(flux, current, axis=axis))
+    else:
+        # Finite differences along the axis
+        return np.asarray(np.gradient(flux, current, axis=axis))
 
 
 def _along(axis: int, index: int) -> tuple:
@@ -630,21 +693,27 @@ def _interpolant(
     NaN out of the grid.
     """
     if method == "linear":
+        # Bilinear interpolation on the regular grid (NaN out of it)
         linear = scipy_interpolate.RegularGridInterpolator(
             (Id, Iq), values, method="linear", bounds_error=False
         )
         return lambda i_d, i_q: linear((i_d, i_q))
+
+    # Check the method and the number of currents of the spline
     if method != "spline":
         raise ValueError(f"Interpolation method: 'linear' or 'spline', not {method!r}")
     if Id.size < 2 or Iq.size < 2:
         raise ValueError(
             "The spline interpolation needs at least two currents along d and q in the table: use 'linear'"
         )
+
+    # Spline of the degree allowed by the number of currents (cubic at most)
     spline = scipy_interpolate.RectBivariateSpline(
         Id, Iq, values, kx=min(3, Id.size - 1), ky=min(3, Iq.size - 1)
     )
 
     def interpolant(i_d: ArrayLike, i_q: ArrayLike) -> np.ndarray:
+        # Evaluate the spline in the grid, NaN out of it
         i_d, i_q = np.broadcast_arrays(np.asarray(i_d, float), np.asarray(i_q, float))
         inside = (i_d >= Id[0]) & (i_d <= Id[-1]) & (i_q >= Iq[0]) & (i_q <= Iq[-1])
         return np.where(inside, spline.ev(i_d, i_q), np.nan)

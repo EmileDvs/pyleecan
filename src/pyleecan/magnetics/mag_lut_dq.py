@@ -70,8 +70,12 @@ class MagLUTdq(MagLUT):
             raise InputError(
                 f"MagLUTdq.LUT_enforced is a LUTdq, not {type(LUT).__name__}"
             )
+
+        # Time steps of the simulation (smallest period)
         time = Time.get_values(is_smallestperiod=True)
+
         if delta == 0:
+            # dq currents of the electrical output at the time steps
             Is_dqh = output.elec.get_Is(Time=Time, is_dqh=True, output=output)
             Idq = np.asarray(
                 Is_dqh.get_along(
@@ -99,11 +103,14 @@ class MagLUTdq(MagLUT):
                 Is_n, angle_elec, is_dqh_rms=True, phase_dir=output.elec.phase_dir
             )
         Id, Iq = Idq[:, 0], Idq[:, 1]
+
         if np.allclose(Id, Id[0], atol=1e-6) and np.allclose(Iq, Iq[0], atol=1e-6):
             # Constant currents (no PWM): the simulation of the table at the same operating point
             index = LUT.get_index_OP(OPdq(Id_ref=float(Id[0]), Iq_ref=float(Iq[0])))
             if index is not None:
                 return {index: np.ones(time.size)}
+
+        # Bilinear weights on the grid at the dq currents of each time step
         return LUT.get_interp_weights(Id, Iq)
 
     @staticmethod
@@ -129,10 +136,15 @@ class MagLUTdq(MagLUT):
             Grid of the skewed machine on the dq currents of the table (``LUTdq.get_grid``), without the outputs of
             the simulations
         """
+        # Grid of the table without skew
         grid = LUT.get_grid()
         assert grid.Id is not None and grid.Iq is not None and grid.phidm is not None
+
+        # dq currents of the grid (2, Nd, Nq)
         Id, Iq = np.meshgrid(grid.Id, grid.Iq, indexing="ij")
-        currents = np.stack([Id, Iq])  # (2, Nd, Nq)
+        currents = np.stack([Id, Iq])
+
+        # Linear interpolants of the dq flux linkages and of the torque (extrapolated out of the grid)
         flux = np.stack([grid.phid, grid.phiq])
         interpolants = [
             scipy_interpolate.RegularGridInterpolator(
@@ -141,12 +153,21 @@ class MagLUTdq(MagLUT):
             for values in (*flux, grid.Tem_av)
             if values is not None
         ]
+        # Init the quantities of the skewed machine
         phid, phiq = np.zeros(Id.shape), np.zeros(Id.shape)
-        Tem_av = None if grid.Tem_av is None else np.zeros(Id.shape)
+        if grid.Tem_av is None:
+            Tem_av = None
+        else:
+            Tem_av = np.zeros(Id.shape)
         phidm = 0.0
+
+        # Mean over the slices weighted by their fractions of the length of the machine
         for fraction, M in MagLUTdq.get_skew_rotations(LUT, Slice):
+            # dq currents of the slice: M @ [Id, Iq]
             turned = np.einsum("ij,jkl->ikl", M, currents)
             points = (turned[0], turned[1])
+
+            # Flux linkages of the table at these currents, turned back: M.T @ [Phid, Phiq]
             flux_slice = np.einsum(
                 "ji,jkl->ikl",
                 M,
@@ -154,9 +175,15 @@ class MagLUTdq(MagLUT):
             )
             phid += fraction * flux_slice[0]
             phiq += fraction * flux_slice[1]
-            phidm += fraction * float(M[0, 0]) * grid.phidm  # M.T @ [phidm, 0]
+
+            # Flux linkage of the magnets: M.T @ [phidm, 0] along d
+            phidm += fraction * float(M[0, 0]) * grid.phidm
+
+            # Torque of the table at the dq currents of the slice
             if Tem_av is not None:
                 Tem_av += fraction * interpolants[2](points)
+
+        # Store the grid of the skewed machine and compute its inductances
         grid.set_grid(
             grid.Id, grid.Iq, phidm=phidm, phid=phid, phiq=phiq, Tem_av=Tem_av
         )
@@ -187,12 +214,15 @@ class MagLUTdq(MagLUT):
             By slice of a different shift: its fraction of the length of the machine (integration along z) and the
             matrix M (2, 2) turning the dq currents of the machine into the ones of the table
         """
+        # Check the table: its outputs needed, the skew covered by its grid
         if len(LUT.output_list) == 0:
             raise InputError(
                 "The look-up table has no outputs of its simulations: compute it keeping them"
                 " (is_keep_all_output=True)"
             )
         _check_skew_covered(LUT, Slice)
+
+        # Get the phase direction and the time axis of the table
         output = LUT.get_output(0)
         phase_dir = output.elec.phase_dir
         axes_dict = output.mag.axes_dict
@@ -216,9 +246,13 @@ class MagLUTdq(MagLUT):
         )
         rotations = []
         for delta, fraction in _get_slice_fractions(Slice):
+            # Electrical angle of the time the rotor takes to turn by the shift of the slice
             angle = float(norm.normalize(_time_shift(Time, delta)))
+
+            # dq currents of Id = 1 and Iq = 1 at this angle: the columns of M
             turned = n2dqh(phases, np.full(2, angle), phase_dir=phase_dir)
             rotations.append((fraction, turned[:, :2].T))
+
         return rotations
 
     def solve_slice(
@@ -247,9 +281,12 @@ class MagLUTdq(MagLUT):
         out_dict : dict
             Quantities of the slice for ``OutMag.store`` (``interp_outputs``)
         """
+        # Check that the table covers the skew of the slices
         LUT = self.get_LUT()
         if isinstance(LUT, LUTdq):
             _check_skew_covered(LUT, output.mag.Slice)
+
+        # Check that no mesh solution is needed for a skewed machine
         if self._is_mesh_needed() and any(
             delta != 0 for delta, _ in _get_slice_fractions(output.mag.Slice)
         ):
@@ -257,6 +294,8 @@ class MagLUTdq(MagLUT):
                 "MagLUTdq: the mesh solution of a skewed machine (a slice whose rotor is shifted) is not"
                 ' interpolated: is_get_meshsolution=False, and type_loss_interp="coeff" for the losses'
             )
+
+        # Interpolate the table for the slice (MagLUT.solve_slice)
         return super().solve_slice(output, axes_dict, Is_val=Is_val, Ir_val=Ir_val)
 
     def _comp_mean_weights(self, output: Output, *, Time: Data) -> dict[int, float]:
@@ -265,6 +304,7 @@ class MagLUTdq(MagLUT):
         """
         weights: dict[int, float] = {}
         for delta, fraction in _get_slice_fractions(output.mag.Slice):
+            # Mean weight over the time steps of the slice, times its fraction of the length
             for index, weight in self.comp_weights(
                 output, Time=Time, delta=delta
             ).items():
@@ -287,7 +327,9 @@ class MagLUTdq(MagLUT):
         """Shifts of the slice being solved: of the times of the table, the time the rotor takes to turn by its shift
         relative to the stator [s]; of the angles of the air gap, its stator shift [rad] (as ``MagFEMM``).
         """
+        # Shift of the rotor relative to the stator
         delta = self.angle_rotor_shift - self.angle_stator_shift
+
         return _time_shift(Time, delta), self.angle_stator_shift
 
 
@@ -295,7 +337,9 @@ def _check_skew_covered(LUT: LUTdq, Slice: SliceModel | None) -> None:
     """Error if a slice is shifted more than the table covers (``LUTdq.angle_skew_max``: the dq currents of the
     slice may leave its grid).
     """
+    # Largest shift of the rotor relative to the stator of the slices
     largest = max(abs(delta) for delta, _ in _get_slice_fractions(Slice))
+
     if largest > LUT.angle_skew_max * (1 + 1e-9) + 1e-12:
         raise InputError(
             f"The look-up table covers a rotor skew up to {np.degrees(LUT.angle_skew_max):g} deg (LUTdq.angle_skew_max),"
@@ -309,30 +353,36 @@ def _get_slice_fractions(Slice: SliceModel | None) -> list[tuple[float, float]]:
     """Shift of the rotor relative to the stator [rad] and fraction of the length of the machine (integration along
     z of the slice axis) of each slice of a different shift; a single slice without shift for no slices.
     """
+    # No slices: a single slice without shift
     if Slice is None or Slice.angle_rotor is None:
         return [(0.0, 1.0)]
+
+    # Slice axis: the slices of different shifts (unique_indices)
     axis = Slice.get_data()
     assert axis.unique_indices is not None  # Set by SliceModel.get_data
+
+    # Rotor and stator shifts of the slices
     angle_rotor = np.asarray(Slice.angle_rotor)
-    angle_stator = (
-        np.zeros(angle_rotor.size)
-        if Slice.angle_stator is None
-        else np.asarray(Slice.angle_stator)
-    )
+    if Slice.angle_stator is None:
+        angle_stator = np.zeros(angle_rotor.size)
+    else:
+        angle_stator = np.asarray(Slice.angle_stator)
+
+    # Length of each slice: integrate along z a value of 1 on this slice only
     N = len(axis.unique_indices)
-    lengths = [
-        float(
-            DataTime(
-                name="slice", symbol="w", unit="", axes=[axis], values=row
-            ).get_along("z=integrate")["w"]
-        )
-        for row in np.eye(N)
-    ]
+    lengths = list()
+    for row in np.eye(N):
+        data = DataTime(name="slice", symbol="w", unit="", axes=[axis], values=row)
+        lengths.append(float(data.get_along("z=integrate")["w"]))
     total = sum(lengths)
-    return [
-        (float(angle_rotor[index] - angle_stator[index]), length / total)
-        for index, length in zip(axis.unique_indices, lengths, strict=True)
-    ]
+
+    # Shift and fraction of the length of each slice
+    fractions = list()
+    for index, length in zip(axis.unique_indices, lengths, strict=True):
+        delta = float(angle_rotor[index] - angle_stator[index])
+        fractions.append((delta, length / total))
+
+    return fractions
 
 
 def _time_shift(Time: Data, delta: float) -> float:
@@ -341,6 +391,8 @@ def _time_shift(Time: Data, delta: float) -> float:
     """
     if delta == 0:
         return 0.0
+
+    # Affine normalization of the rotor angle [deg]: its slope is the speed [deg/s]
     norm = Time.normalizations.get("angle_rotor")
     if not isinstance(norm, NormAffine) or norm.slope == 0:
         raise ValueError(
