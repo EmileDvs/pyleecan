@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 
@@ -10,6 +10,7 @@ from pyleecan.mesh.solution_data import SolutionData
 from pyleecan.mesh.solution_vector import SolutionVector
 from pyleecan.output.lut import LUT
 from pyleecan.output.out_loss_model import OutLossModel
+from pyleecan.scidatatool.norm_affine import NormAffine
 from pyleecan.scidatatool.vector_field import VectorField
 
 if TYPE_CHECKING:
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from pyleecan.output.output import Output
     from pyleecan.scidatatool.data import Data
     from pyleecan.scidatatool.data_nd import DataND
+    from pyleecan.simulation.slice_model import SliceModel
 
 
 class MagLUT(Magnetics):
@@ -28,9 +30,13 @@ class MagLUT(Magnetics):
     The steps of ``Magnetics.run``; the quantities of the table (air gap flux density, winding flux linkage,
     torque, solutions of the mesh) are taken at the same electrical angles (``angle_elec`` normalization of the time
     axes: the speed can differ from the one of the table), on the smallest periods of the axes of the simulation,
-    interpolated linearly when the discretization differs, every slice at once (``solve_slice``). The torque is
+    interpolated linearly when the discretization differs, slice by slice (``solve_slice``). The torque is
     computed from the air gap flux density (``type_torque="MST"``, Maxwell stress tensor, ``OutMag.store``) or
     taken in the table (``type_torque="model"``: the torque of its simulations, without the air gap flux density).
+
+    The table is computed without skew (one slice); the skew of the simulation is applied by ``MagLUTdq``: a slice
+    whose rotor is shifted by an angle is the machine without skew at a later time (the rotor position shifted) with
+    the same phase currents, at other dq currents (their angle shifted by the pole pair number times the angle).
 
     Attributes
     ----------
@@ -48,9 +54,6 @@ class MagLUT(Magnetics):
     type_loss_interp: Literal["mesh", "coeff"] = "mesh"
     is_comp_flux_airgap: bool = True
     is_comp_flux_linkage: bool = True
-
-    _SOLVES_ALL_SLICES: ClassVar[bool] = True
-    """The quantities of the table hold every slice (their last axis)"""
 
     def comp_losses(self, *, output: Output) -> None:
         """Compute the losses of ``loss_dict``, stored in ``output.loss.loss_dict``: on the mesh solution
@@ -86,12 +89,16 @@ class MagLUT(Magnetics):
             raise InputError(
                 "The losses of the table are interpolated after the magnetic model (OutElec.OP, OutMag.axes_dict)"
             )
-        weights = {
-            index: float(np.mean(weight))
+        # Mean weights over the time steps and the slices (their rotor shifts, skew)
+        shifts = _get_slice_shifts(output)
+        weights: dict[int, float] = {}
+        for delta in shifts:
             for index, weight in self.comp_weights(
-                output, Time=axes_dict["time"]
-            ).items()
-        }
+                output, Time=axes_dict["time"], delta=delta
+            ).items():
+                weights[index] = weights.get(index, 0) + float(np.mean(weight)) / len(
+                    shifts
+                )
         felec = OP.get_felec()
         for name in self.loss_dict:
             coeff_dict: dict[str, float] = {}
@@ -127,7 +134,9 @@ class MagLUT(Magnetics):
         """
         super().comp_losses(output=output)
 
-    def comp_weights(self, output: Output, *, Time: Data) -> dict[int, np.ndarray]:
+    def comp_weights(
+        self, output: Output, *, Time: Data, delta: float = 0
+    ) -> dict[int, np.ndarray]:
         """Weights of the simulations of the table at the time steps of the simulation: the simulation of the table
         at the operating point of the output (``LUT.get_index_OP``).
 
@@ -137,12 +146,19 @@ class MagLUT(Magnetics):
             Output of the simulation (its operating point: ``output.elec.OP``)
         Time : Data
             Time axis of the simulation (its smallest period)
+        delta : float
+            Shift of the rotor of the slice relative to the stator (skew) [rad]: 0 only (``MagLUTdq`` for a skew)
 
         Returns
         -------
         weights : dict
             Weights on the time steps (Nt,) by index of the simulation in the table
         """
+        if delta != 0:
+            raise InputError(
+                "A slice of a skewed machine is at other dq currents than the operating point: interpolate the table"
+                " with MagLUTdq"
+            )
         LUT = self.get_LUT()
         OP = output.elec.OP
         if OP is None:
@@ -177,8 +193,19 @@ class MagLUT(Magnetics):
             )
         return LUT
 
-    def interp_outputs(self, output: Output, *, axes_dict: dict[str, Data]) -> dict:
-        """Magnetic quantities of the simulation from the ones of the table, weighted (``comp_weights``).
+    def interp_outputs(
+        self,
+        output: Output,
+        *,
+        axes_dict: dict[str, Data],
+        angle_rotor: float = 0,
+        angle_stator: float = 0,
+    ) -> dict:
+        """Magnetic quantities of a slice of the simulation from the ones of the table, weighted (``comp_weights``).
+
+        A slice whose rotor is shifted by delta = angle_rotor - angle_stator: the table at the times shifted by the
+        time the rotor takes to turn by delta, weighted at the dq currents of the slice (``comp_weights``), the air
+        gap flux density at the angles shifted back by angle_stator (as ``MagFEMM``).
 
         Parameters
         ----------
@@ -186,27 +213,35 @@ class MagLUT(Magnetics):
             Output of the simulation
         axes_dict : dict
             Axes of the simulation (``comp_axes``)
+        angle_rotor : float
+            Shift of the rotor of the slice (skew) [rad]
+        angle_stator : float
+            Shift of the stator of the slice (skew) [rad]
 
         Returns
         -------
         out_dict : dict
-            Quantities for ``OutMag.store``: air gap flux density "B_{rad}", "B_{circ}", "B_{ax}" (Nt, Na, Nz) with
-            ``is_comp_flux_airgap``, winding flux linkage "Phi_wind" by lamination (Nt, qs, Nz) with
-            ``is_comp_flux_linkage``, torque "Tem" (Nt, Nz) with ``type_torque="model"``, "Rag", "meshsolution"
-            when the mesh solution is needed
+            Quantities of the slice for ``OutMag.store``: air gap flux density "B_{rad}", "B_{circ}", "B_{ax}" (Nt,
+            Na) with ``is_comp_flux_airgap``, winding flux linkage "Phi_wind" by lamination (Nt, qs) with
+            ``is_comp_flux_linkage``, torque "Tem" (Nt,) with ``type_torque="model"``, "Rag", "meshsolution" when the
+            mesh solution is needed (a machine without skew only)
         """
         LUT = self.get_LUT()
+        delta = angle_rotor - angle_stator
         Time, Angle = axes_dict["time"], axes_dict["angle"]
-        weights = self.comp_weights(output, Time=Time)
+        weights = self.comp_weights(output, Time=Time, delta=delta)
         outmags = {index: LUT.get_output(index).mag for index in weights}
         outmag_ref = next(iter(outmags.values()))
         if outmag_ref.axes_dict is None:
             raise ValueError(
                 "The outputs of the look-up table have no axes (OutMag.axes_dict)"
             )
+        _check_no_skew(outmag_ref.Slice)
         ratio = _time_ratio(Time, outmag_ref.axes_dict["time"])
-        time = Time.get_values(is_smallestperiod=True) * ratio
-        angle = Angle.get_values(is_smallestperiod=True)
+        time = (
+            Time.get_values(is_smallestperiod=True) + _time_shift(Time, delta)
+        ) * ratio
+        angle = Angle.get_values(is_smallestperiod=True) - angle_stator
 
         out_dict: dict = {"Rag": outmag_ref.Rag}
         for component, key in (
@@ -222,10 +257,12 @@ class MagLUT(Magnetics):
                     list(weights.values()),
                     time=time,
                     angle=angle,
+                    is_slice=True,
+                    is_full_time=delta != 0,
                 )
         if self.type_torque == "model":
             out_dict["Tem"] = self._interp_torque(
-                output, axes_dict=axes_dict, ratio=ratio
+                output, axes_dict=axes_dict, ratio=ratio, delta=delta
             )
         if self.is_comp_flux_linkage and outmag_ref.Phi_wind_slice:
             out_dict["Phi_wind"] = {
@@ -233,10 +270,17 @@ class MagLUT(Magnetics):
                     [mag.Phi_wind_slice[label] for mag in outmags.values()],
                     list(weights.values()),
                     time=time,
+                    is_slice=True,
+                    is_full_time=delta != 0,
                 )
                 for label in outmag_ref.Phi_wind_slice
             }
         if self._is_mesh_needed():
+            if any(shift != 0 for shift in _get_slice_shifts(output)):
+                raise InputError(
+                    f"{type(self).__name__}: the mesh solution of a skewed machine (a slice whose rotor is shifted) is not"
+                    ' interpolated: is_get_meshsolution=False, and type_loss_interp="coeff" for the losses'
+                )
             if outmag_ref.meshsolution is None:
                 raise InputError(
                     "The look-up table has no mesh solution: compute it with is_get_meshsolution=True"
@@ -261,7 +305,7 @@ class MagLUT(Magnetics):
         Is_val: np.ndarray | None = None,
         Ir_val: np.ndarray | None = None,
     ) -> dict:
-        """Magnetic quantities of every slice from the outputs of the look-up table (``interp_outputs``).
+        """Magnetic quantities of a slice from the outputs of the look-up table (``interp_outputs``).
 
         Parameters
         ----------
@@ -278,7 +322,8 @@ class MagLUT(Magnetics):
         Returns
         -------
         out_dict : dict
-            Quantities of every slice for ``OutMag.store`` (``interp_outputs``)
+            Quantities of the slice (its shifts: ``angle_rotor_shift``, ``angle_stator_shift``, set by
+            ``Magnetics.run``) for ``OutMag.store`` (``interp_outputs``)
         """
         if self.type_torque == "MST" and not self.is_comp_flux_airgap:
             raise InputError(
@@ -288,7 +333,12 @@ class MagLUT(Magnetics):
         if self._is_mesh_needed() and self.is_periodicity_t and "time_S" in axes_dict:
             # Quantities of the air gap in the stator frame (Magnetics.run stores them on this axis)
             axes_dict["time"] = axes_dict["time_S"].model_copy(deep=True)
-        return self.interp_outputs(output, axes_dict=axes_dict)
+        return self.interp_outputs(
+            output,
+            axes_dict=axes_dict,
+            angle_rotor=self.angle_rotor_shift,
+            angle_stator=self.angle_stator_shift,
+        )
 
     def _interp_meshsolution(
         self,
@@ -332,12 +382,14 @@ class MagLUT(Magnetics):
         return result
 
     def _interp_torque(
-        self, output: Output, *, axes_dict: dict[str, Data], ratio: float
+        self, output: Output, *, axes_dict: dict[str, Data], ratio: float, delta: float
     ) -> np.ndarray:
-        """Torque of the simulations of the table weighted on the time axis of the torque of the simulation (Nt, Nz)."""
+        """Torque of the simulations of the table weighted on the time axis of the torque of the simulation, for a
+        slice whose rotor is shifted by delta [rad] (Nt,).
+        """
         LUT = self.get_LUT()
         Time = axes_dict["time_Tem"]
-        weights = self.comp_weights(output, Time=Time)
+        weights = self.comp_weights(output, Time=Time, delta=delta)
         torques = []
         for index in weights:
             Tem_slice = LUT.get_output(index).mag.Tem_slice
@@ -346,8 +398,10 @@ class MagLUT(Magnetics):
                     f"The simulation {index} of the look-up table has no torque (OutMag.Tem_slice)"
                 )
             torques.append(Tem_slice)
-        time = Time.get_values(is_smallestperiod=True) * ratio
-        return _weighted_sum(torques, list(weights.values()), time=time)
+        time = (
+            Time.get_values(is_smallestperiod=True) + _time_shift(Time, delta)
+        ) * ratio
+        return _weighted_sum(torques, list(weights.values()), time=time, is_slice=True)
 
     def _is_mesh_needed(self) -> bool:
         """True if the mesh solution is interpolated: asked (``is_get_meshsolution``) or needed by the losses
@@ -358,11 +412,67 @@ class MagLUT(Magnetics):
         )
 
 
+def _check_no_skew(Slice: SliceModel | None) -> None:
+    """Error if the table was computed with a skew (the skew of the simulation is applied to a table without)."""
+    if Slice is None:
+        return
+    shifts = [
+        angle
+        for angles in (Slice.angle_rotor, Slice.angle_stator)
+        if angles is not None
+        for angle in np.atleast_1d(angles)
+    ]
+    if np.any(np.abs(shifts) > 1e-12):
+        raise InputError(
+            "The look-up table was computed with a skew: compute it on the machine without skew (MagLUTdq applies the"
+            " skew of the simulation)"
+        )
+
+
+def _get_slice_shifts(output: Output) -> list[float]:
+    """Shifts of the rotor relative to the stator of the different slices of the simulation (skew) [rad]."""
+    Slice = output.mag.Slice
+    if Slice is None or Slice.angle_rotor is None:
+        return [0.0]
+    angle_stator = (
+        np.zeros(len(Slice.angle_rotor))
+        if Slice.angle_stator is None
+        else np.asarray(Slice.angle_stator)
+    )
+    return sorted(
+        {float(r - s) for r, s in zip(Slice.angle_rotor, angle_stator, strict=True)}
+    )
+
+
+def _interp_fourier(values: np.ndarray, position: np.ndarray, index: int) -> np.ndarray:
+    """Values along an axis sampled uniformly on one period, at positions counted in samples: the real Fourier series
+    of the samples (the term at half the sampling frequency as a cosine), equal to the samples at whole positions.
+    """
+    N = values.shape[index]
+    spectrum = np.moveaxis(np.fft.rfft(values, axis=index), index, 0)
+    orders = np.arange(spectrum.shape[0])
+    factors = np.full(orders.size, 2.0)
+    factors[0] = 1
+    if N % 2 == 0:
+        factors[-1] = (
+            1  # Term at half the sampling frequency: its cosine only (real part)
+        )
+    phase = np.exp(2j * np.pi * np.outer(position, orders) / N) * factors / N
+    result = np.real(np.tensordot(phase, spectrum, axes=(1, 0)))
+    return np.moveaxis(result, 0, index)
+
+
 def _interp_periodic(
-    values: np.ndarray, axis_values: np.ndarray, new_values: np.ndarray, index: int
+    values: np.ndarray,
+    axis_values: np.ndarray,
+    new_values: np.ndarray,
+    index: int,
+    *,
+    is_fourier: bool = False,
 ) -> np.ndarray:
-    """Values along an axis sampled uniformly on one period, interpolated linearly at new values of the axis (taken
-    modulo the period); no interpolation at the values of the axis.
+    """Values along an axis sampled uniformly on one period, interpolated at new values of the axis (taken modulo the
+    period): linearly, or by the Fourier series of the samples with is_fourier (exact for a quantity without
+    harmonics above half the sampling frequency); no interpolation at the values of the axis.
     """
     N = axis_values.size
     if N == 1:
@@ -382,6 +492,8 @@ def _interp_periodic(
         if i0.size == N and np.all(i0 == np.arange(N)):
             return values  # Same axis
         return np.take(values, i0, axis=index)
+    if is_fourier:
+        return _interp_fourier(values, position, index)
     shape = [1] * values.ndim
     shape[index] = -1
     v0 = np.take(values, i0, axis=index)
@@ -390,23 +502,40 @@ def _interp_periodic(
 
 
 def _interp_values(
-    data: DataND, *, time: np.ndarray, angle: np.ndarray | None = None
+    data: DataND,
+    *,
+    time: np.ndarray,
+    angle: np.ndarray | None = None,
+    is_slice: bool = False,
+    is_full_time: bool = False,
 ) -> np.ndarray:
     """Values of a quantity of the table at times (and angles) of the table: its time and angle axes on one period,
-    interpolated periodically; the other axes as stored (smallest period).
+    interpolated periodically; the other axes as stored (smallest period), but the slice axis "z" with is_slice (its
+    first slice: the table has no skew).
+
+    With is_full_time, the whole time axis (times out of the first period: the air gap flux density and the phase
+    quantities repeat after a period of the time axis only turned or with the phases permuted).
     """
     names = [axis.name for axis in data.axes]
     args = [
-        f"{name}[oneperiod]" if name in ("time", "angle") else f"{name}[smallestperiod]"
+        "time"
+        if name == "time" and is_full_time
+        else f"{name}[oneperiod]"
+        if name in ("time", "angle")
+        else f"{name}[smallestperiod]"
         for name in names
     ]
     result = data.get_along(*args, is_squeeze=False)
     values = np.asarray(result[data.symbol])
     for index, name in enumerate(names):
         if name == "time":
-            values = _interp_periodic(values, np.asarray(result["time"]), time, index)
+            values = _interp_periodic(
+                values, np.asarray(result["time"]), time, index, is_fourier=True
+            )
         elif name == "angle" and angle is not None:
             values = _interp_periodic(values, np.asarray(result["angle"]), angle, index)
+    if is_slice and "z" in names:
+        values = np.take(values, 0, axis=names.index("z"))
     return values
 
 
@@ -437,6 +566,20 @@ def _time_ratio(Time: Data, Time_LUT: Data) -> float:
             "The currents of the simulation do not turn as the ones of the look-up table (Input.current_dir)"
         )
     return float(ratio)
+
+
+def _time_shift(Time: Data, delta: float) -> float:
+    """Time the rotor takes to turn by delta [rad] (signed: the direction of rotation; ``angle_rotor``
+    normalization of the time axis, in degrees) [s].
+    """
+    norm = Time.normalizations.get("angle_rotor")
+    if delta == 0:
+        return 0.0
+    if not isinstance(norm, NormAffine) or norm.slope == 0:
+        raise ValueError(
+            "The time axis needs the angle_rotor normalization, at a speed, for a slice whose rotor is shifted (skew)"
+        )
+    return float(np.degrees(delta) / norm.slope)
 
 
 def _weighted_field(
@@ -471,14 +614,19 @@ def _weighted_sum(
     *,
     time: np.ndarray,
     angle: np.ndarray | None = None,
+    is_slice: bool = False,
+    is_full_time: bool = False,
 ) -> np.ndarray:
     """Sum of quantities of the simulations of the table, each at the times (and angles) of the table, multiplied by
-    their weights on the time steps (the mean weight for a quantity without time axis).
+    their weights on the time steps (the mean weight for a quantity without time axis); one slice with is_slice, the
+    whole time axis with is_full_time (``_interp_values``).
     """
     total = None
     for data, weight in zip(data_list, weights, strict=True):
-        values = _interp_values(data, time=time, angle=angle)
-        names = [axis.name for axis in data.axes]
+        values = _interp_values(
+            data, time=time, angle=angle, is_slice=is_slice, is_full_time=is_full_time
+        )
+        names = [axis.name for axis in data.axes if not (is_slice and axis.name == "z")]
         if "time" in names:
             shape = [1] * values.ndim
             shape[names.index("time")] = -1

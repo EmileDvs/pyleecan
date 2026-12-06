@@ -490,7 +490,11 @@ by the types only.
       simulation, SLSQP on the interpolated table; check simulations of the magnetic losses with "efficiency");
       `MagLUT` follows `Magnetics.run` (`solve_slice`, `is_comp_flux_airgap`, `is_comp_flux_linkage`, the torque of
       the table with `type_torque="model"`); `LUTdq` gives the interpolation tools only (`get_interpolant`,
-      `get_loss_interpolant`, `method` "linear" or "spline"). Tests:
+      `get_loss_interpolant`, `method` "linear" or "spline"). (2026-12-06, maintainer) Skew with `MagLUTdq`: slice
+      by slice (`_SOLVES_ALL_SLICES` removed), a rotor shift delta seen as the currents turned by p delta and the
+      times shifted by delta / rotor speed (sign checked against FEMM: exact for whole time steps), the times
+      interpolated by the Fourier series of the table (half time steps: MST torque 5 % low linearly, 0.8 % now);
+      test `magnetics/test_mag_lut_dq_skew` (FEMM). Tests:
       `electrical/test_elec_lut_dq` (same outputs as `Electrical` given the interpolated parameters),
       `electrical/test_elec_lut_slip`, `electrical/test_eec_pmsm_grid` (resistance), `output/test_lut_dq` (grid,
       interpolation, losses of the table), `electrical/test_elec_lut_dq_solve` (MTPA of the linear machine: exact

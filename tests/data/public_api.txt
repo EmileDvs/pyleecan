@@ -1332,16 +1332,16 @@ pyleecan.magnetics.MagLUT.LUT_enforced: LUT | None
 pyleecan.magnetics.MagLUT.comp_losses(self, *, output)
 pyleecan.magnetics.MagLUT.comp_losses_interp_coeff(self, *, output)
 pyleecan.magnetics.MagLUT.comp_losses_interp_mesh(self, *, output)
-pyleecan.magnetics.MagLUT.comp_weights(self, output, *, Time)
+pyleecan.magnetics.MagLUT.comp_weights(self, output, *, Time, delta=0)
 pyleecan.magnetics.MagLUT.get_LUT(self)
-pyleecan.magnetics.MagLUT.interp_outputs(self, output, *, axes_dict)
+pyleecan.magnetics.MagLUT.interp_outputs(self, output, *, axes_dict, angle_rotor=0, angle_stator=0)
 pyleecan.magnetics.MagLUT.is_comp_flux_airgap: bool
 pyleecan.magnetics.MagLUT.is_comp_flux_linkage: bool
 pyleecan.magnetics.MagLUT.solve_slice(self, output, axes_dict, Is_val=None, Ir_val=None)
 pyleecan.magnetics.MagLUT.type_loss_interp: Literal['mesh', 'coeff']
 pyleecan.magnetics.MagLUTdq(MagLUT)
 pyleecan.magnetics.MagLUTdq.LUT_enforced: LUTdq | None
-pyleecan.magnetics.MagLUTdq.comp_weights(self, output, *, Time)
+pyleecan.magnetics.MagLUTdq.comp_weights(self, output, *, Time, delta=0)
 pyleecan.magnetics.Magnetics(PyleecanModel)
 pyleecan.magnetics.Magnetics.Nslices_enforced: int | None
 pyleecan.magnetics.Magnetics.Slice_enforced: SliceModel | None
