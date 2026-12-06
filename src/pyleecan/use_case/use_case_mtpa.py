@@ -85,6 +85,7 @@ class UseCaseMTPA(UseCase):
         lut : LUTdq
             Look-up table with its grid
         """
+        # Forms of the table given: exactly one
         given = [
             name
             for name, is_given in (
@@ -99,7 +100,9 @@ class UseCaseMTPA(UseCase):
                 f"{self.name}: give the look-up table by one of lut_case, lut_path and lut_dq"
                 f" ({', '.join(given) if given else 'none'} given)"
             )
+
         if self.lut_case is not None:
+            # Use case of the table, replaced by its table when the use case is called
             if not isinstance(self.lut_case, LUTdq):
                 raise TypeError(
                     f"{self.name}: the table of lut_case is computed by calling the use case (use_case() or"
@@ -107,12 +110,17 @@ class UseCaseMTPA(UseCase):
                 )
             lut = self.lut_case
         elif self.lut_path:
+            # File of the table
             lut = load(self.lut_path, LUTdq)
         else:
+            # Table given
             assert self.lut_dq is not None  # The one given (checked above)
             lut = self.lut_dq
+
+        # Compute the grid of the table if needed
         if lut.Id is None or lut.Iq is None:
             lut.comp_grid()
+
         return lut
 
     def get_simu(self) -> Simu1:
@@ -124,8 +132,11 @@ class UseCaseMTPA(UseCase):
         simu : Simu1
             Simulation of the MTPA
         """
+        # Table and machine of the table
         lut = self.get_lut()
         machine = lut.simu.machine.model_copy(deep=True)
+
+        # Electrical model of the table: solves the operating points within the limits
         elec = ElecLUTdq(
             eec=EEC_PMSM(Tsta=self.Tsta),
             LUT_enforced=lut,
@@ -136,24 +147,33 @@ class UseCaseMTPA(UseCase):
             interp_method=self.interp_method,
             objective=self.objective,
         )
+
+        # Magnetic model of the table for the magnetic losses (on its mesh solutions)
         mag = None
         if self.is_loss:
             mag = MagLUTdq(
                 LUT_enforced=lut, is_get_meshsolution=True, type_loss_interp="mesh"
             )
             mag.loss_dict = mag.get_loss_models(machine=machine)
-        # Largest torque at each speed, the torques asked are fractions of it (the largest one at the load rate 1)
+
+        # Largest torque at each speed within the limits
         largest = [
             elec.comp_OP(OPdq(N0=float(speed)), machine=machine)["Tem_av"]
             for speed in np.atleast_1d(self.N0)
         ]
+
+        # Torques asked: fractions of the largest torque, by load rate then speed
         points = [
             [speed, load_rate * Tem]
             for load_rate in np.atleast_1d(self.load_rate)
             for speed, Tem in zip(np.atleast_1d(self.N0), largest, strict=True)
         ]
+
+        # Simulation of the operating points without currents (solved by ElecLUTdq)
         simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
         simu.input = InputCurrent(OP=OPdq(N0=float(points[0][0])), Nt_tot=8, Na_tot=64)
+
+        # One simulation per (speed, torque asked), all outputs kept
         simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
         simu.var_simu.set_OP_array(
             np.array(points),
@@ -163,6 +183,7 @@ class UseCaseMTPA(UseCase):
             input_index=0,
             simu=simu,
         )
+
         return simu
 
     def get_values(self, *, output: Output) -> dict[str, Any]:
@@ -184,9 +205,13 @@ class UseCaseMTPA(UseCase):
             raise TypeError(
                 f"The output of a UseCaseMTPA is an XOutput, not {type(output).__name__}"
             )
+
+        # Shape of the values: by load rate (rows) and speed (columns)
         load_rate = np.atleast_1d(self.load_rate)
         speeds = np.atleast_1d(self.N0)
         shape = (load_rate.size, speeds.size)
+
+        # Values of each operating point, in the order of the simulations
         columns: dict[str, list[float]] = {
             name: []
             for name in ("Id", "Iq", "Ud", "Uq", "Tem_av", "Pem_av", "Pj_losses")
@@ -210,12 +235,19 @@ class UseCaseMTPA(UseCase):
             columns["Tem_av"].append(tem_av)
             columns["Pem_av"].append(pem_av)
             columns["Pj_losses"].append(pj_losses)
+
+        # Reshape by load rate and speed
         values = {
             name: np.array(column, dtype=float).reshape(shape)
             for name, column in columns.items()
         }
+
+        # RMS current and voltage
         values["I0"] = np.hypot(values["Id"], values["Iq"])
         values["U0"] = np.hypot(values["Ud"], values["Uq"])
+
+        # Speed and load rate of each point
         values["N0"] = np.broadcast_to(speeds, shape).copy()
         values["load_rate"] = np.broadcast_to(load_rate[:, None], shape).copy()
+
         return values | super().get_values(output=output)

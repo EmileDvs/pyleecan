@@ -116,11 +116,20 @@ class UseCaseLUTdq(UseCase):
         lut : LUTdq
             Look-up table with the outputs of its simulations and its grid
         """
-        lut = output if isinstance(output, LUTdq) else LUTdq.from_object(output)
+        # Look-up table of the outputs of the simulations
+        if isinstance(output, LUTdq):
+            lut = output
+        else:
+            lut = LUTdq.from_object(output)
+
+        # Reduce the simulations to the grid
         lut.comp_grid()
+
+        # Rotor skew covered by the grid: the electrical angle of the widening / p of the machine
         lut.angle_skew_max = self._get_angle_skew_elec() / (
             lut.simu.machine.get_pole_pair_number()
         )
+
         return lut
 
     def get_axes(self) -> dict[str, dict[str, dict[str, Any]]]:
@@ -132,6 +141,8 @@ class UseCaseLUTdq(UseCase):
             By axis name, the changes of the simulation by variant label
         """
         axes = super().get_axes()
+
+        # Several magnetic models: an axis of comparison, a table for each
         if len(self.magnetic_models) > 1:
             if len(set(self.magnetic_models)) < len(self.magnetic_models):
                 raise ValueError(
@@ -153,19 +164,26 @@ class UseCaseLUTdq(UseCase):
         Iq : ndarray
             q-axis RMS currents [Arms]
         """
+        # Currents asked along d and q
         i_d = _currents("d", self.Id, self.Id_min, self.Id_max, self.n_Id)
         i_q = _currents("q", self.Iq, self.Iq_min, self.Iq_max, self.n_Iq)
+
+        # Largest electrical angle the dq currents of the slices are turned by (0 without skew)
         angle = self._get_angle_skew_elec()
         if angle == 0:
             return i_d, i_q
-        # Bounds of the corners of the currents asked turned by -angle to angle (the extremes of a rectangle turned
-        # are at its corners)
-        turns = np.linspace(-angle, angle, 361)[:, None]
+
+        # Corners of the rectangle of the currents asked (the extremes of a rectangle turned are at its corners)
         corners = np.array(
             [(d, q) for d in (i_d.min(), i_d.max()) for q in (i_q.min(), i_q.max())]
         )
+
+        # Corners turned by -angle to angle
+        turns = np.linspace(-angle, angle, 361)[:, None]
         i_d_turned = np.cos(turns) * corners[:, 0] - np.sin(turns) * corners[:, 1]
         i_q_turned = np.sin(turns) * corners[:, 0] + np.cos(turns) * corners[:, 1]
+
+        # Widen the grid until it covers the turned corners
         return (
             _widen(i_d, i_d_turned.min(), i_d_turned.max()),
             _widen(i_q, i_q_turned.min(), i_q_turned.max()),
@@ -180,9 +198,11 @@ class UseCaseLUTdq(UseCase):
         machines : dict
             Machine objects (copies) by label
         """
+        # Copies of the machines, their rotor skew removed (the table is computed on one slice)
         machines = super().get_machines()
         for machine in machines.values():
             machine.rotor.skew = None
+
         return machines
 
     def get_magnetics(self, name: MagneticModel) -> MagFEMM | MagElmer:
@@ -198,6 +218,7 @@ class UseCaseLUTdq(UseCase):
         mag : MagFEMM or MagElmer
             Magnetic model
         """
+        # Magnetic model with the settings of the use case
         model = {"MagFEMM": MagFEMM, "MagElmer": MagElmer}[name]
         mag = model(
             is_periodicity_t=self.is_periodicity_t,
@@ -206,9 +227,12 @@ class UseCaseLUTdq(UseCase):
             nb_worker=self.nb_worker,
             is_get_meshsolution=self.is_get_meshsolution,
         )
+
+        # Loss models of the magnetic losses of the first machine
         if self.is_loss:
             machine = next(iter(self.get_machines().values()))
             mag.loss_dict = mag.get_loss_models(machine=machine)
+
         return mag
 
     def get_simu(self) -> Simu1:
@@ -220,19 +244,27 @@ class UseCaseLUTdq(UseCase):
         simu : Simu1
             Simulation of the table
         """
+        # Operating points of the grid: (N0, Id, Iq) for each pair of currents
         i_d, i_q = np.meshgrid(*self.get_currents(), indexing="ij")
         points = np.column_stack([np.full(i_d.size, self.N0), i_d.ravel(), i_q.ravel()])
+
+        # Simulation of the first machine, imposed currents
         simu = super().get_simu()
         simu.input = InputCurrent(
             OP=OPdq(N0=self.N0),
             Nt_tot=self.Nt_tot,
             Na_tot=self.Na_tot,
         )
+
+        # First magnetic model (the others are an axis of comparison)
         simu.mag = self.get_magnetics(self.magnetic_models[0])
+
+        # One simulation per operating point of the grid, all outputs kept for MagLUTdq
         simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
         simu.var_simu.set_OP_array(
             points, "N0", "Id", "Iq", is_update_input=True, input_index=0, simu=simu
         )
+
         return simu
 
     def get_values(self, *, output: Output) -> dict[str, Any]:
@@ -251,6 +283,7 @@ class UseCaseLUTdq(UseCase):
         """
 
         def grid(lut: Output) -> LUTdq:
+            # The table of a variant reduced to its grid
             if not isinstance(lut, LUTdq):
                 raise TypeError(
                     f"The output of a UseCaseLUTdq is a LUTdq, not {type(lut).__name__}"
@@ -265,18 +298,27 @@ class UseCaseLUTdq(UseCase):
         """Largest electrical angle the dq currents of the slices are turned by: p times ``angle_skew_max``, or
         times the largest rotor shift of the skew of each machine (``Magnetics.get_slice_model``) [rad].
         """
+        # No widening asked, or no machine
         if self.angle_skew_max == 0 or not self.machines:
             return 0.0
+
         angle = 0.0
-        for machine in UseCase.get_machines(self).values():  # With their skew
+        # The machines with their skew (UseCase.get_machines)
+        for machine in UseCase.get_machines(self).values():
             if self.angle_skew_max is not None:
+                # Rotor shift given
                 shift = self.angle_skew_max
             elif machine.rotor.skew is None:
+                # No skew
                 continue
             else:
+                # Largest rotor shift of the slices of the skew
                 slices = Magnetics().get_slice_model(machine=machine)
                 shift = max(abs(delta) for delta, _ in _get_slice_fractions(slices))
+
+            # Electrical angle: p times the rotor shift
             angle = max(angle, machine.get_pole_pair_number() * shift)
+
         return float(angle)
 
 
@@ -285,12 +327,22 @@ def _widen(values: np.ndarray, low: float, high: float) -> np.ndarray:
     current), until low and high are covered.
     """
     values = np.sort(values)
+
+    # Extent to cover below and above the currents
     below = values[0] - low
     above = high - values[-1]
-    step_low = values[1] - values[0] if values.size > 1 else max(below, above)
-    step_high = values[-1] - values[-2] if values.size > 1 else max(below, above)
+
+    # Steps of the edges (a single current: the extent itself)
+    if values.size > 1:
+        step_low = values[1] - values[0]
+        step_high = values[-1] - values[-2]
+    else:
+        step_low = step_high = max(below, above)
+
+    # Number of currents to add below and above
     n_low = int(np.ceil(below / step_low - 1e-9)) if below > 0 else 0
     n_high = int(np.ceil(above / step_high - 1e-9)) if above > 0 else 0
+
     return np.concatenate(
         [
             values[0] - step_low * np.arange(n_low, 0, -1),
@@ -309,14 +361,19 @@ def _currents(
 ) -> np.ndarray:
     """Currents of an axis of the grid: the values given, or their bounds and number (one or the other)."""
     bounds = (minimum, maximum, number)
+
     if values is not None:
+        # Values given (not with the bounds)
         if any(value is not None for value in bounds):
             raise ValueError(
                 f"I{axis} and I{axis}_min, I{axis}_max, n_I{axis} are given: give one or the other"
             )
         return np.asarray(values, dtype=float)
+
+    # Else the bounds and the number, all of them
     if minimum is None or maximum is None or number is None:
         raise ValueError(
             f"The currents of the {axis}-axis are not set: give I{axis}, or I{axis}_min, I{axis}_max and n_I{axis}"
         )
+
     return np.linspace(minimum, maximum, number)
