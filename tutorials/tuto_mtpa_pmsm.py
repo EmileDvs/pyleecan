@@ -63,9 +63,12 @@ def _(mo):
 
 @app.cell
 def _(MachineIPMSM, load_machine):
-    machine = load_machine("Toyota_Prius", MachineIPMSM)  # The class types the machine
-    machine.plot()  # In the interactive viewer of marimo (pan, zoom), as every figure
-    return (machine,)
+    # Load the machine of the library (the class types the machine)
+    machine = load_machine("Toyota_Prius", MachineIPMSM)
+
+    # Plot the machine in the interactive viewer of marimo (pan, zoom), as every figure
+    machine.plot()
+    return
 
 
 @app.cell
@@ -80,16 +83,14 @@ def _(mo):
 
 
 @app.cell
-def _(machine, mo):
-    Urms_max = 400  # [Vrms]
-    Jrms_max = 30e6  # [A/m2]
-    winding = machine.stator.winding
-    Irms_max = Jrms_max * winding.conductor.comp_surface_active() * winding.Npcp
-    mo.md(
-        f"Urms_max = **{Urms_max} Vrms**, Jrms_max = **{Jrms_max / 1e6:g} A/mm²**, so Irms_max = "
-        f"**{Irms_max:.1f} Arms**"
-    )
-    return Irms_max, Jrms_max, Urms_max
+def _(mo):
+    # Maximum RMS phase voltage [Vrms]
+    Urms_max = 400
+    # Maximum RMS phase current [Arms]
+    Irms_max = 200
+
+    mo.md(f"Urms_max = **{Urms_max} Vrms**, Irms_max = **{Irms_max:.1f} Arms**")
+    return Irms_max, Urms_max
 
 
 @app.cell
@@ -105,63 +106,75 @@ def _(mo):
 
 
 @app.cell
-def _(
-    Irms_max,
-    Jrms_max,
-    USER_DIR,
-    Urms_max,
-    UseCaseLUTdq,
-    UseCaseMTPA,
-    cpu_count,
-    np,
-):
-    LUT_case = UseCaseLUTdq(
+def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count):
+    lut_case = UseCaseLUTdq(
         name="LUT_Prius",
         description="Look-up table of the Toyota Prius on a 5 x 5 grid of dq currents (FEMM)",
         machines=["Toyota_Prius"],
+        # Grid of currents: Id from -Irms_max to 0 (flux weakening), Iq from 0 to Irms_max (motor)
         Id_min=-Irms_max,
         Id_max=0,
         n_Id=5,
         Iq_min=0,
         Iq_max=Irms_max,
         n_Iq=5,
-        Nt_tot=32,
+        # Time and angle steps of each FEMM simulation
+        Nt_tot=64,
         Na_tot=1600,
-        nb_worker=max(1, cpu_count() // 2),
+        # FEMM simulations in parallel on every processor
+        nb_worker=cpu_count(),
+        # Coarser grid and fewer time steps at the fidelity "fast"
         fast={"n_Id": 3, "n_Iq": 3, "Nt_tot": 8},
-        save_path=f"{USER_DIR}/tutorials/LUT_Prius.json",  # USER_DIR: a str
+        # Table saved in the folder of the user, loaded again on the next runs
+        save_path=f"{USER_DIR}/tutorials/LUT_Prius.json",
         is_reuse_output=True,
     )
-    MTPA_case = UseCaseMTPA(
+    return (lut_case,)
+
+
+@app.cell
+def _(Irms_max, lut_case, Urms_max, UseCaseMTPA, np):
+    mtpa_case = UseCaseMTPA(
         name="MTPA_Prius",
         description="MTPA of the Toyota Prius from 50 to 8000 rpm, at 5 load rates",
-        LUT=LUT_case,
+        # Look-up table of the machine (computed first, or loaded)
+        lut_case=lut_case,
+        # Speeds [rpm] and load rates (fractions of the largest torque at each speed)
         N0=np.linspace(50, 8000, 50),
         load_rate=np.linspace(0, 1, 5),
+        # Limits of the drive
         Urms_max=Urms_max,
-        Jrms_max=Jrms_max,
+        Irms_max=Irms_max,
+        # Fewer speeds at the fidelity "fast"
         fast={"N0": np.linspace(50, 8000, 10)},
     )
-    return (MTPA_case,)
+    return (mtpa_case,)
 
 
 @app.cell
 def _(mo):
+    # Choice of the fidelity and button running the use cases
     fidelity = mo.ui.dropdown(options=["fast", "full"], value="fast", label="Fidelity")
     run_button = mo.ui.run_button(label="Run the use cases")
+
     mo.hstack([fidelity, run_button], justify="start")
     return fidelity, run_button
 
 
 @app.cell
-def _(MTPA_case, fidelity, mo, run_button):
+def _(mtpa_case, fidelity, mo, run_button):
+    # Wait for the button
     mo.stop(
         not run_button.value,
         mo.md(
             "Choose the fidelity and press **Run the use cases** (FEMM computes the table first)."
         ),
     )
-    result = MTPA_case(fidelity=fidelity.value)
+
+    # Run the MTPA (the table first)
+    result = mtpa_case(fidelity=fidelity.value)
+
+    # Values by load rate (rows) and speed (columns)
     values = result.values
     return (values,)
 
@@ -177,10 +190,14 @@ def _(mo):
 @app.cell
 def _(plt, values):
     fig_torque, ax_torque = plt.subplots()
+
+    # One torque-speed curve per load rate
     for i_load, rate in enumerate(values["load_rate"][:, 0]):
         ax_torque.plot(
             values["N0"][i_load], values["Tem_av"][i_load], label=f"load {rate:.0%}"
         )
+
+    # Labels of the axes
     ax_torque.set_xlabel("Speed [rpm]")
     ax_torque.set_ylabel("Average torque [N.m]")
     ax_torque.legend()
@@ -203,7 +220,11 @@ def _(mo):
 @app.cell
 def _(Irms_max, Urms_max, plt, values):
     fig_dq, (ax_I, ax_U) = plt.subplots(1, 2, figsize=(11, 4))
+
+    # Speeds at full load (last load rate)
     N0_full = values["N0"][-1]
+
+    # dq currents and RMS current, with the current limit
     for name in ("Id", "Iq", "I0"):
         ax_I.plot(N0_full, values[name][-1], label=name)
     ax_I.axhline(Irms_max, color="k", linestyle="--", label="Irms_max")
@@ -211,6 +232,8 @@ def _(Irms_max, Urms_max, plt, values):
     ax_I.set_ylabel("Current [Arms]")
     ax_I.legend()
     ax_I.grid(True)
+
+    # dq voltages and RMS voltage, with the voltage limit
     for name in ("Ud", "Uq", "U0"):
         ax_U.plot(N0_full, values[name][-1], label=name)
     ax_U.axhline(Urms_max, color="k", linestyle="--", label="Urms_max")
@@ -218,13 +241,16 @@ def _(Irms_max, Urms_max, plt, values):
     ax_U.set_ylabel("Voltage [Vrms]")
     ax_U.legend()
     ax_U.grid(True)
+
     fig_dq
     return
 
 
 @app.cell
 def _(mo, values):
+    # Torques at full load (last load rate)
     Tem_full = values["Tem_av"][-1]
+
     mo.md(
         f"""
     ## Comparison with v1
