@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 import numpy as np
 
 from pyleecan._core.errors import InputError
-from pyleecan._core.logger_context import get_logger
 from pyleecan.magnetics.magnetics import Magnetics
 from pyleecan.mesh.solution_data import SolutionData
 from pyleecan.mesh.solution_vector import SolutionVector
@@ -26,11 +25,12 @@ class MagLUT(Magnetics):
     The outputs of the simulation of the table at the same operating point, on the time and angle axes of the
     simulation.
 
-    The quantities of the table (air gap flux density, winding flux linkage, solutions of the mesh) are taken at the
-    same electrical angles (``angle_elec`` normalization of the time axes: the speed can differ from the one of the
-    table), on the smallest periods of the axes of the simulation, interpolated linearly when the discretization
-    differs. The torque is computed from the air gap flux density (Maxwell stress tensor, ``OutMag.store``):
-    ``type_torque="MST"`` only.
+    The steps of ``Magnetics.run``; the quantities of the table (air gap flux density, winding flux linkage,
+    torque, solutions of the mesh) are taken at the same electrical angles (``angle_elec`` normalization of the time
+    axes: the speed can differ from the one of the table), on the smallest periods of the axes of the simulation,
+    interpolated linearly when the discretization differs, every slice at once (``solve_slice``). The torque is
+    computed from the air gap flux density (``type_torque="MST"``, Maxwell stress tensor, ``OutMag.store``) or
+    taken in the table (``type_torque="model"``: the torque of its simulations, without the air gap flux density).
 
     Attributes
     ----------
@@ -38,10 +38,19 @@ class MagLUT(Magnetics):
         Look-up table with the outputs of its simulations (computed with ``is_keep_all_output=True``)
     type_loss_interp : {'mesh', 'coeff'}, default "mesh"
         Losses of ``loss_dict``: "mesh" computed by its loss models on the mesh solution of the table interpolated (the most accurate), "coeff" the coefficients of the losses of the table (``OutLoss.loss_dict``, computed with the table) interpolated with the same weights
+    is_comp_flux_airgap : bool, default True
+        True to interpolate the air gap flux density (needed by the torque of the Maxwell stress tensor, ``type_torque="MST"``)
+    is_comp_flux_linkage : bool, default True
+        True to interpolate the winding flux linkage
     """
 
     LUT_enforced: LUT | None = None
     type_loss_interp: Literal["mesh", "coeff"] = "mesh"
+    is_comp_flux_airgap: bool = True
+    is_comp_flux_linkage: bool = True
+
+    _SOLVES_ALL_SLICES: ClassVar[bool] = True
+    """The quantities of the table hold every slice (their last axis)"""
 
     def comp_losses(self, *, output: Output) -> None:
         """Compute the losses of ``loss_dict``, stored in ``output.loss.loss_dict``: on the mesh solution
@@ -181,9 +190,10 @@ class MagLUT(Magnetics):
         Returns
         -------
         out_dict : dict
-            Quantities for ``OutMag.store``: air gap flux density "B_{rad}", "B_{circ}", "B_{ax}" (Nt, Na, Nz),
-            winding flux linkage "Phi_wind" by lamination (Nt, qs, Nz), "Rag", "meshsolution" with
-            ``is_get_meshsolution``
+            Quantities for ``OutMag.store``: air gap flux density "B_{rad}", "B_{circ}", "B_{ax}" (Nt, Na, Nz) with
+            ``is_comp_flux_airgap``, winding flux linkage "Phi_wind" by lamination (Nt, qs, Nz) with
+            ``is_comp_flux_linkage``, torque "Tem" (Nt, Nz) with ``type_torque="model"``, "Rag", "meshsolution"
+            when the mesh solution is needed
         """
         LUT = self.get_LUT()
         Time, Angle = axes_dict["time"], axes_dict["angle"]
@@ -204,6 +214,8 @@ class MagLUT(Magnetics):
             ("tangential", "B_{circ}"),
             ("axial", "B_{ax}"),
         ):
+            if not self.is_comp_flux_airgap:
+                break
             if outmag_ref.B is not None and component in outmag_ref.B.components:
                 out_dict[key] = _weighted_sum(
                     [mag.B.components[component] for mag in outmags.values()],  # ty: ignore[unresolved-attribute]
@@ -211,7 +223,9 @@ class MagLUT(Magnetics):
                     time=time,
                     angle=angle,
                 )
-        if outmag_ref.Phi_wind_slice:
+        if self.type_torque == "model":
+            out_dict["Tem"] = self._interp_torque(output, axes_dict=axes_dict, ratio=ratio)
+        if self.is_comp_flux_linkage and outmag_ref.Phi_wind_slice:
             out_dict["Phi_wind"] = {
                 label: _weighted_sum(
                     [mag.Phi_wind_slice[label] for mag in outmags.values()],
@@ -238,35 +252,41 @@ class MagLUT(Magnetics):
                     axes_dict[key] = axis.model_copy(deep=True)
         return out_dict
 
-    def run(self, *, output: Output) -> None:
-        """Set the magnetic output from the outputs of the look-up table (``interp_outputs``), the torque and power
-        computed from them (``OutMag.store``).
+    def solve_slice(
+        self,
+        output: Output,
+        axes_dict: dict[str, Data],
+        Is_val: np.ndarray | None = None,
+        Ir_val: np.ndarray | None = None,
+    ) -> dict:
+        """Magnetic quantities of every slice from the outputs of the look-up table (``interp_outputs``).
 
         Parameters
         ----------
         output : Output
             Output of the simulation
-        """
-        get_logger(self).info("Starting Magnetic module")
-        get_logger(self).debug("Using " + type(self).__name__ + " object")
-        if self.type_torque != "MST":
-            raise InputError(
-                f'{type(self).__name__} computes the torque from the air gap flux density: type_torque="MST"'
-            )
+        axes_dict : dict
+            Axes of the simulation (``comp_axes``); with the mesh solution and the time periodicity, the time axis
+            is the one of the stator frame (as the outputs of ``Magnetics.run``)
+        Is_val : ndarray or None
+            Stator currents (not used: the table is weighted at the currents of the electrical output)
+        Ir_val : ndarray or None
+            Rotor currents (not used)
 
-        output.mag.Slice = self.get_slice_model(simu=output.simu)
-        axes_dict = self.comp_axes(output)
+        Returns
+        -------
+        out_dict : dict
+            Quantities of every slice for ``OutMag.store`` (``interp_outputs``)
+        """
+        if self.type_torque == "MST" and not self.is_comp_flux_airgap:
+            raise InputError(
+                f'{type(self).__name__}: the torque of the Maxwell stress tensor (type_torque="MST") needs the air gap'
+                ' flux density: is_comp_flux_airgap=True, or the torque of the table (type_torque="model")'
+            )
         if self._is_mesh_needed() and self.is_periodicity_t and "time_S" in axes_dict:
-            # Quantities of the air gap in the stator frame (as Magnetics.run)
+            # Quantities of the air gap in the stator frame (Magnetics.run stores them on this axis)
             axes_dict["time"] = axes_dict["time_S"].model_copy(deep=True)
-        out_dict = self.interp_outputs(output, axes_dict=axes_dict)
-        output.mag.Rag = out_dict[
-            "Rag"
-        ]  # Radius of the torque by Maxwell stress tensor
-        output.mag.store(out_dict, axes_dict, output=output)
-        output.mag.comp_power(output=output)
-        # Losses of loss_dict (as Magnetics.run): interpolated mesh solution or coefficients of the table
-        self.comp_losses(output=output)
+        return self.interp_outputs(output, axes_dict=axes_dict)
 
     def _interp_meshsolution(
         self,
@@ -308,6 +328,24 @@ class MagLUT(Magnetics):
                 fields, list(weights_frame[frame].values()), time=time, Time=Time
             )
         return result
+
+    def _interp_torque(
+        self, output: Output, *, axes_dict: dict[str, Data], ratio: float
+    ) -> np.ndarray:
+        """Torque of the simulations of the table weighted on the time axis of the torque of the simulation (Nt, Nz)."""
+        LUT = self.get_LUT()
+        Time = axes_dict["time_Tem"]
+        weights = self.comp_weights(output, Time=Time)
+        torques = []
+        for index in weights:
+            Tem_slice = LUT.get_output(index).mag.Tem_slice
+            if Tem_slice is None:
+                raise InputError(
+                    f"The simulation {index} of the look-up table has no torque (OutMag.Tem_slice)"
+                )
+            torques.append(Tem_slice)
+        time = Time.get_values(is_smallestperiod=True) * ratio
+        return _weighted_sum(torques, list(weights.values()), time=time)
 
     def _is_mesh_needed(self) -> bool:
         """True if the mesh solution is interpolated: asked (``is_get_meshsolution``) or needed by the losses

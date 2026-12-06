@@ -509,6 +509,10 @@ class OutMag(PyleecanModel):
         # Axes for each airgap flux component
         axis_list: list[Data] = [ax1, ax2, axes_dict["z"]]
 
+        if "Rag" in out_dict:
+            # Radius of the torque of the Maxwell stress tensor (comp_torque_MT, below)
+            self.Rag = out_dict.pop("Rag")
+
         # Create VectorField with empty components
         if "B_{rad}" in out_dict or "B_{circ}" in out_dict or "B_{ax}" in out_dict:
             B = VectorField(
@@ -626,6 +630,3 @@ class OutMag(PyleecanModel):
         # Store MeshSolution object
         if "meshsolution" in out_dict:
             self.meshsolution = out_dict.pop("meshsolution")
-
-        if "Rag" in out_dict:
-            self.Rag = out_dict.pop("Rag")

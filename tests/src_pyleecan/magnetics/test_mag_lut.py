@@ -74,11 +74,31 @@ def test_other_speed(LUT):
     np.testing.assert_allclose(
         output.mag.Tem.axes[0].get_values(), ref.mag.Tem.axes[0].get_values() / 2
     )
+    assert output.mag.Rag == ref.mag.Rag  # The radius of the torque of the table
     B, B_ref = output.mag.B.components["radial"], ref.mag.B.components["radial"]
     np.testing.assert_array_equal(B.values, B_ref.values)
     assert set(output.mag.meshsolution.solution_dict) == set(
         ref.mag.meshsolution.solution_dict
     )
+
+
+@pytest.mark.femm
+def test_torque_of_table(LUT):
+    """The torque of the table, without the air gap flux density and the winding flux linkage."""
+    mag = mag_lut(
+        LUT, type_torque="model", is_comp_flux_airgap=False, is_comp_flux_linkage=False
+    )
+    output = simulation(2000, -50, 100, mag).run()
+    ref = LUT.output_list[4]  # Id = -50, Iq = 100
+    assert output.mag.B is None and not output.mag.Phi_wind
+    np.testing.assert_allclose(output.mag.Tem.values, ref.mag.Tem.values)
+    assert output.mag.Tem_av == pytest.approx(ref.mag.Tem_av)
+    assert output.mag.Tem_rip_pp == pytest.approx(ref.mag.Tem_rip_pp)
+    assert output.mag.Pem_av == pytest.approx(2 * ref.mag.Pem_av)
+    # The Maxwell stress tensor needs the air gap flux density
+    mag = mag_lut(LUT, is_comp_flux_airgap=False)
+    with pytest.raises(InputError, match="needs the air gap flux density"):
+        simulation(2000, -50, 100, mag).run()
 
 
 @pytest.mark.femm

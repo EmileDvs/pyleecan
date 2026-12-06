@@ -1326,7 +1326,9 @@ pyleecan.magnetics.MagLUT.comp_losses_interp_mesh(self, *, output)
 pyleecan.magnetics.MagLUT.comp_weights(self, output, *, Time)
 pyleecan.magnetics.MagLUT.get_LUT(self)
 pyleecan.magnetics.MagLUT.interp_outputs(self, output, *, axes_dict)
-pyleecan.magnetics.MagLUT.run(self, *, output)
+pyleecan.magnetics.MagLUT.is_comp_flux_airgap: bool
+pyleecan.magnetics.MagLUT.is_comp_flux_linkage: bool
+pyleecan.magnetics.MagLUT.solve_slice(self, output, axes_dict, Is_val=None, Ir_val=None)
 pyleecan.magnetics.MagLUT.type_loss_interp: Literal['mesh', 'coeff']
 pyleecan.magnetics.MagLUTdq(MagLUT)
 pyleecan.magnetics.MagLUTdq.LUT_enforced: LUTdq | None

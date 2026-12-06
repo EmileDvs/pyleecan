@@ -83,7 +83,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   equivalent circuit interpolated in the table at the operating point (`EEC_PMSM.update_from_ref`: flux linkages,
   secant and incremental inductances, new fields `Ld_inc`, `Lq_inc`), the resistance given or computed (not in the
   table); `ElecLUTslip(LUT_enforced=LUT)` for the tables of the induction machines. `Electrical` has no table: its
-  parameters are given or computed (`set_eec_parameters`, the step a model of a table replaces). `MagLUT` and `MagLUTdq` (`pyleecan.magnetics`): the air gap flux density, the winding flux linkage and the mesh solutions of the table (for the losses), at the operating point (`MagLUT`) or interpolated linearly on the grid at the dq currents of each time step, PWM included (`MagLUTdq`), at any speed (same electrical angles); the torque from the interpolated flux density (Maxwell stress tensor). `OP.is_same_OP`, `LUT.is_same_OP`, `LUT.get_index_OP`, `LUTdq.get_interp_weights`; `angle_elec_deg` normalization of the time axis.
+  parameters are given or computed (`set_eec_parameters`, the step a model of a table replaces). `MagLUT` and `MagLUTdq` (`pyleecan.magnetics`): the air gap flux density, the winding flux linkage and the mesh solutions of the table (for the losses), at the operating point (`MagLUT`) or interpolated linearly on the grid at the dq currents of each time step, PWM included (`MagLUTdq`), at any speed (same electrical angles); the torque from the interpolated flux density (Maxwell stress tensor) or of the table (`type_torque="model"`). They follow the steps of `Magnetics.run` (`solve_slice` gives every slice at once); `is_comp_flux_airgap` and `is_comp_flux_linkage` (True by default) skip the interpolation of the air gap flux density and of the winding flux linkage. `OP.is_same_OP`, `LUT.is_same_OP`, `LUT.get_index_OP`, `LUTdq.get_interp_weights`; `angle_elec_deg` normalization of the time axis.
 - **MTPA by optimization**: `LUTdq.comp_MTPA` maximizes the torque within the current and voltage limits, then
   below full load finds the best point giving the torque asked (`scipy.optimize.minimize`, SLSQP, started from the
   best point of a grid of `n_interp` currents): the torque asked reached, the limits met. Options: `interp_method`,
@@ -163,7 +163,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   `"MST"` (default) the Maxwell stress tensor in the air gap, from the air gap flux density; `"model"` the torque of
   the solver (FEMM: weighted stress tensor on the rotor, the default of v1, its docstring said "energy" by mistake;
   Elmer: torque of the rotor group, given before whatever the setting). Give `type_torque="model"` to keep the
-  torques of v1. The look-up tables and `MagLUT` / `MagLUTdq` use the Maxwell stress tensor only.
+  torques of v1. `MagLUT` / `MagLUTdq`: the Maxwell stress tensor from the interpolated flux density (`"MST"`), or the
+  torque of the simulations of the table interpolated (`"model"`).
 - **Layout**: class packages at the root (`pyleecan.slot`, `pyleecan.machine`...), functions of a
   package in `<package>/utils`, `interfaces` (FEMM, GMSH, PyVista, Elmer, Motor-CAD), `gui`, `library`. Old
   and new paths: `tools/migration/name_map.csv`.
@@ -634,6 +635,8 @@ Machine, slots and windings:
 
 Simulation:
 
+- `OutMag.store`: the radius of the air gap given by the magnetic model (`MagFEMM.Rag_enforced`, the table of
+  `MagLUT`) was set after the torque of the Maxwell stress tensor, computed at the mechanical air gap radius.
 - Time axis with one time step per period (`Nt_tot` equal to the number of (anti-)periods, the fidelity
   "fast"): the periodic axis keeps the step of the full one (`delta` of the symmetries, `get_axis_periodic`),
   instead of failing with "must provide delta for symmetries with one sample".

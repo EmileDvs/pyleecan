@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 
 import numpy as np
 from pydantic import Field
@@ -96,6 +96,9 @@ class Magnetics(PyleecanModel):
     is_get_meshsolution: bool = False
     type_torque: Literal["MST", "model"] = "MST"
     loss_dict: dict[LossName, LossModel] = Field(default_factory=dict)
+
+    _SOLVES_ALL_SLICES: ClassVar[bool] = False
+    """True if ``solve_slice`` gives the quantities of every slice at once (their last axis): no loop on the slices"""
 
     if TYPE_CHECKING:
         # Members of the daughter classes, for the type checkers
@@ -570,7 +573,10 @@ class Magnetics(PyleecanModel):
 
         is_loop = True
 
-        if Nslices == 1:
+        if self._SOLVES_ALL_SLICES:
+            # The quantities of every slice at once, their last axis
+            is_loop = False
+        elif Nslices == 1:
             is_loop = False
             is_resize = True
             for key in ["B_{rad}", "B_{circ}", "B_{ax}", "Tem"]:
