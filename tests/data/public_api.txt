@@ -1760,6 +1760,7 @@ pyleecan.output.LUTdq.Phi_dqh_mag: DataND | None
 pyleecan.output.LUTdq.Phi_dqh_mean: ndarray | None
 pyleecan.output.LUTdq.Tem_av: ndarray | None
 pyleecan.output.LUTdq.Tem_rip_pp: ndarray | None
+pyleecan.output.LUTdq.angle_skew_max: float
 pyleecan.output.LUTdq.comp_grid(self)
 pyleecan.output.LUTdq.get_Phi_dqh_mag(self)
 pyleecan.output.LUTdq.get_Phi_dqh_mag_mean(self)
@@ -3409,9 +3410,11 @@ pyleecan.use_case.UseCaseLUTdq.Kmesh_fineness: float
 pyleecan.use_case.UseCaseLUTdq.N0: float
 pyleecan.use_case.UseCaseLUTdq.Na_tot: int
 pyleecan.use_case.UseCaseLUTdq.Nt_tot: int
+pyleecan.use_case.UseCaseLUTdq.angle_skew_max: float | None
 pyleecan.use_case.UseCaseLUTdq.convert_output(self, output)
 pyleecan.use_case.UseCaseLUTdq.get_axes(self)
 pyleecan.use_case.UseCaseLUTdq.get_currents(self)
+pyleecan.use_case.UseCaseLUTdq.get_machines(self)
 pyleecan.use_case.UseCaseLUTdq.get_magnetics(self, name)
 pyleecan.use_case.UseCaseLUTdq.get_simu(self)
 pyleecan.use_case.UseCaseLUTdq.get_values(self, *, output)

@@ -7,6 +7,7 @@ import pytest
 
 from pyleecan import load_machine
 from pyleecan.electrical import EEC_PMSM, ElecLUTdq
+from pyleecan.errors import InputError
 from pyleecan.machine import Skew
 from pyleecan.magnetics import MagLUTdq, Magnetics
 from pyleecan.simulation import OPdq
@@ -20,7 +21,8 @@ from tests.src_pyleecan.magnetics.test_mag_lut_dq_skew import (  # noqa: F401 (f
 @pytest.mark.femm
 def test_skewed_machine(LUT_fine):  # noqa: F811 (fixture)
     """The largest torque at 100 A lowered by the skew, from the flux linkages of the skewed grid; the equivalent
-    circuit of a simulation at these flux linkages; a table computed with the skew taken as it is.
+    circuit of a simulation at these flux linkages; a table computed with the skew taken as it is; a skew larger
+    than the table covers.
     """
     skew = Skew(type_skew="linear", is_step=True, rate=1, Nstep=3)
     machine = load_machine("Toyota_Prius")
@@ -50,3 +52,7 @@ def test_skewed_machine(LUT_fine):  # noqa: F811 (fixture)
     elec = ElecLUTdq(LUT_enforced=skewed, Irms_max=100)
     point = elec.comp_OP(OPdq(N0=1000), machine=machine)
     assert point["Tem_av"] == pytest.approx(unskewed["Tem_av"])
+
+    small = LUT_fine.model_copy(update={"angle_skew_max": np.radians(1)})
+    with pytest.raises(InputError, match="covers a rotor skew up to 1 deg"):
+        ElecLUTdq(LUT_enforced=small).comp_OP(OPdq(N0=1000), machine=machine)

@@ -5,6 +5,7 @@ from typing import ClassVar, Literal, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
+from pydantic import Field
 
 from pyleecan._core.lazy_modules import scipy_interpolate
 from pyleecan._core.pyleecan_model import NDArray
@@ -53,6 +54,8 @@ class LUTdq(LUT):
         Average electromagnetic torque (Nd, Nq) [N.m]
     Tem_rip_pp : ndarray or None, default None
         Peak to peak torque ripple (Nd, Nq) [N.m]
+    angle_skew_max : float, default 0, minimum 0
+        Largest rotor shift relative to the stator of a skewed machine that the grid covers, computed without skew: the dq currents of its slices turned by up to p times it stay in the grid (UseCaseLUTdq widens it) [rad]
     """
 
     GRID_QUANTITIES: ClassVar[tuple[str, ...]] = (
@@ -80,6 +83,7 @@ class LUTdq(LUT):
     Lqi: NDArray | None = None
     Tem_av: NDArray | None = None
     Tem_rip_pp: NDArray | None = None
+    angle_skew_max: float = Field(default=0, ge=0)
 
     def comp_grid(self) -> None:
         """Compute the grid from the simulations of the table: flux linkages, secant and incremental inductances,
@@ -129,7 +133,7 @@ class LUTdq(LUT):
         """
         if self.Id is None:
             self.comp_grid()
-        names = ("Id", "Iq", "phidm") + self.GRID_QUANTITIES
+        names = ("Id", "Iq", "phidm", "angle_skew_max") + self.GRID_QUANTITIES
         return LUTdq(
             simu=self.simu.model_copy(deep=True),
             **{name: getattr(self, name) for name in names},

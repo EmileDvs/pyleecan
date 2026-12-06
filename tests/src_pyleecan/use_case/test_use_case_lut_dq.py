@@ -5,11 +5,13 @@ simulation, the grid and the comparisons without FEMM.
 import numpy as np
 import pytest
 
-from pyleecan import load
+from pyleecan import load, load_machine
+from pyleecan.machine import Skew
 from pyleecan.magnetics import MagElmer, MagFEMM
 from pyleecan.output import LUTdq
 from pyleecan.simulation import InputCurrent, VarLoadCurrent
 from pyleecan.use_case import Reference, UseCaseLUTdq
+from tests.src_pyleecan.output.test_lut_dq import ID, IQ, linear_LUTdq
 
 USE_CASE = UseCaseLUTdq(
     name="Toyota_Prius_LUT",
@@ -101,6 +103,34 @@ def test_currents():
         UseCaseLUTdq(Iq=np.zeros(1)).get_currents()
     with pytest.raises(ValueError, match="give one or the other"):
         UseCaseLUTdq(Id=np.zeros(1), n_Id=2, Iq=np.zeros(1)).get_currents()
+
+
+def test_skew():
+    """A machine with a rotor skew: the table computed without it, its grid widened at the steps of its edges for the
+    currents asked turned by p times the largest rotor shift (4 x 3.75 = 15 degrees), the angle recorded in the
+    table.
+    """
+    machine = load_machine("Toyota_Prius")
+    machine.rotor.skew = Skew(type_skew="linear", is_step=True, rate=1, Nstep=3)
+    case = UseCaseLUTdq(
+        machines=[machine], Id=np.array([-100.0, -50, 0]), Iq=np.array([0.0, 100, 200])
+    )
+    i_d, i_q = case.get_currents()
+    # Id: up to 200 sin(15) = 52 A (corner 0, 200), down to -100 cos(15) - 200 sin(15) = -148 A
+    np.testing.assert_allclose(i_d, [-150, -100, -50, 0, 50, 100])
+    # Iq: down to -100 sin(15) = -26 A (corner -100, 0), up to 100 sin(15) + 200 cos(15) = 219 A
+    np.testing.assert_allclose(i_q, [-100, 0, 100, 200, 300])
+    assert case.get_simu().machine.rotor.skew is None
+    assert machine.rotor.skew is not None  # The machine given unchanged
+    lut = linear_LUTdq(*(values.ravel() for values in np.meshgrid(ID, IQ)))
+    lut.simu.machine = load_machine("Toyota_Prius")
+    assert case.convert_output(lut).angle_skew_max == pytest.approx(np.radians(3.75))
+    # The angle given: 2 x 4 = 8 degrees; 0: no widening
+    case.angle_skew_max = np.radians(2)
+    np.testing.assert_allclose(case.get_currents()[0], [-150, -100, -50, 0, 50])
+    case.angle_skew_max = 0
+    np.testing.assert_allclose(case.get_currents()[0], [-100, -50, 0])
+    assert case.convert_output(lut).angle_skew_max == 0
 
 
 def test_magnetic_models():

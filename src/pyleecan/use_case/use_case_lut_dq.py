@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 from pydantic import Field
@@ -8,6 +8,8 @@ from pydantic import Field
 from pyleecan._core.pyleecan_model import NDArray
 from pyleecan.magnetics.mag_elmer import MagElmer
 from pyleecan.magnetics.mag_femm import MagFEMM
+from pyleecan.magnetics.mag_lut_dq import _get_slice_fractions
+from pyleecan.magnetics.magnetics import Magnetics
 from pyleecan.output.lut_dq import LUTdq
 from pyleecan.output.output import Output
 from pyleecan.simulation.input_current import InputCurrent
@@ -15,6 +17,9 @@ from pyleecan.simulation.op_dq import OPdq
 from pyleecan.simulation.simu1 import Simu1
 from pyleecan.simulation.var_load_current import VarLoadCurrent
 from pyleecan.use_case.use_case import UseCase
+
+if TYPE_CHECKING:
+    from pyleecan.machine.machine import Machine
 
 MagneticModel = Literal["MagFEMM", "MagElmer"]
 """Names of the magnetic models of a look-up table"""
@@ -29,6 +34,11 @@ class UseCaseLUTdq(UseCase):
 
     The currents of each axis are given by their values (``Id``) or by their bounds and number (``Id_min``,
     ``Id_max``, ``n_Id``). Several magnetic models (``magnetic_models``) or machines: a table for each, compared.
+
+    A machine with a rotor skew: the table is computed without the skew (one slice), for ``MagLUTdq`` and
+    ``ElecLUTdq`` to apply it (each slice at the dq currents turned by p times its rotor shift): the grid is widened,
+    at the steps of its edges, so that the currents asked turned by up to p times ``angle_skew_max`` stay in it, and
+    the table records the angle it covers (``LUTdq.angle_skew_max``).
 
     Attributes
     ----------
@@ -68,6 +78,8 @@ class UseCaseLUTdq(UseCase):
         True to keep the magnetic fields on the mesh of each simulation (needed by the loss models on the mesh)
     is_loss : bool, default False
         True to compute the magnetic losses of each simulation (Magnetics.get_loss_models of the first machine), for the search of the operating points with the objective "efficiency" (ElecLUTdq)
+    angle_skew_max : float or None, default None, minimum 0
+        Largest rotor shift relative to the stator that the table covers (its grid widened for it, the table computed without skew); None: the largest one of the rotor skews of the machines (0 without skew) [rad]
     """
 
     N0: float = Field(default=1000, gt=0)
@@ -88,9 +100,11 @@ class UseCaseLUTdq(UseCase):
     nb_worker: int = Field(default=1, ge=1)
     is_get_meshsolution: bool = False
     is_loss: bool = False
+    angle_skew_max: float | None = Field(default=None, ge=0)
 
     def convert_output(self, output: Output) -> LUTdq:
-        """The look-up table of the simulations of a variant, with its grid.
+        """The look-up table of the simulations of a variant, with its grid and the rotor skew it covers
+        (``angle_skew_max``).
 
         Parameters
         ----------
@@ -104,6 +118,9 @@ class UseCaseLUTdq(UseCase):
         """
         lut = output if isinstance(output, LUTdq) else LUTdq.from_object(output)
         lut.comp_grid()
+        lut.angle_skew_max = self._get_angle_skew_elec() / (
+            lut.simu.machine.get_pole_pair_number()
+        )
         return lut
 
     def get_axes(self) -> dict[str, dict[str, dict[str, Any]]]:
@@ -126,7 +143,8 @@ class UseCaseLUTdq(UseCase):
         return axes
 
     def get_currents(self) -> tuple[np.ndarray, np.ndarray]:
-        """RMS currents of the grid, along d and q: the values given, or their bounds and number.
+        """RMS currents of the grid, along d and q: the values given, or their bounds and number; widened for a
+        rotor skew (``angle_skew_max``): the currents asked turned by up to p times it stay in the grid.
 
         Returns
         -------
@@ -135,10 +153,37 @@ class UseCaseLUTdq(UseCase):
         Iq : ndarray
             q-axis RMS currents [Arms]
         """
-        return (
-            _currents("d", self.Id, self.Id_min, self.Id_max, self.n_Id),
-            _currents("q", self.Iq, self.Iq_min, self.Iq_max, self.n_Iq),
+        i_d = _currents("d", self.Id, self.Id_min, self.Id_max, self.n_Id)
+        i_q = _currents("q", self.Iq, self.Iq_min, self.Iq_max, self.n_Iq)
+        angle = self._get_angle_skew_elec()
+        if angle == 0:
+            return i_d, i_q
+        # Bounds of the corners of the currents asked turned by -angle to angle (the extremes of a rectangle turned
+        # are at its corners)
+        turns = np.linspace(-angle, angle, 361)[:, None]
+        corners = np.array(
+            [(d, q) for d in (i_d.min(), i_d.max()) for q in (i_q.min(), i_q.max())]
         )
+        i_d_turned = np.cos(turns) * corners[:, 0] - np.sin(turns) * corners[:, 1]
+        i_q_turned = np.sin(turns) * corners[:, 0] + np.cos(turns) * corners[:, 1]
+        return (
+            _widen(i_d, i_d_turned.min(), i_d_turned.max()),
+            _widen(i_q, i_q_turned.min(), i_q_turned.max()),
+        )
+
+    def get_machines(self) -> dict[str, Machine]:
+        """Machines of the table, without their rotor skew (``UseCase.get_machines``): the skew is applied to the
+        table by the models reading it, within ``angle_skew_max``.
+
+        Returns
+        -------
+        machines : dict
+            Machine objects (copies) by label
+        """
+        machines = super().get_machines()
+        for machine in machines.values():
+            machine.rotor.skew = None
+        return machines
 
     def get_magnetics(self, name: MagneticModel) -> MagFEMM | MagElmer:
         """Magnetic model of the table, with the settings of the use case (the loss models with ``is_loss``).
@@ -215,6 +260,44 @@ class UseCaseLUTdq(UseCase):
         return {"grid": self.map_variants(output, grid)} | super().get_values(
             output=output
         )
+
+    def _get_angle_skew_elec(self) -> float:
+        """Largest electrical angle the dq currents of the slices are turned by: p times ``angle_skew_max``, or
+        times the largest rotor shift of the skew of each machine (``Magnetics.get_slice_model``) [rad].
+        """
+        if self.angle_skew_max == 0 or not self.machines:
+            return 0.0
+        angle = 0.0
+        for machine in UseCase.get_machines(self).values():  # With their skew
+            if self.angle_skew_max is not None:
+                shift = self.angle_skew_max
+            elif machine.rotor.skew is None:
+                continue
+            else:
+                slices = Magnetics().get_slice_model(machine=machine)
+                shift = max(abs(delta) for delta, _ in _get_slice_fractions(slices))
+            angle = max(angle, machine.get_pole_pair_number() * shift)
+        return float(angle)
+
+
+def _widen(values: np.ndarray, low: float, high: float) -> np.ndarray:
+    """Currents of an axis with the ones added below and above, at the step of their edge (the extension of a single
+    current), until low and high are covered.
+    """
+    values = np.sort(values)
+    below = values[0] - low
+    above = high - values[-1]
+    step_low = values[1] - values[0] if values.size > 1 else max(below, above)
+    step_high = values[-1] - values[-2] if values.size > 1 else max(below, above)
+    n_low = int(np.ceil(below / step_low - 1e-9)) if below > 0 else 0
+    n_high = int(np.ceil(above / step_high - 1e-9)) if above > 0 else 0
+    return np.concatenate(
+        [
+            values[0] - step_low * np.arange(n_low, 0, -1),
+            values,
+            values[-1] + step_high * np.arange(1, n_high + 1),
+        ]
+    )
 
 
 def _currents(

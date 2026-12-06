@@ -497,7 +497,10 @@ by the types only.
       test `magnetics/test_mag_lut_dq_skew` (FEMM). The skew and the dq rotations in `MagLUTdq` only (`MagLUT` refuses a
       shifted slice); `ElecLUTdq` of a skewed machine on the grid of the skewed machine (`MagLUTdq.get_skew_grid`, equal to the
       winding flux linkage and the torque of `MagLUTdq` integrated along z at the points of the table), the magnetic losses of
-      the search averaged over the slices; test `electrical/test_elec_lut_dq_skew` (FEMM). Tests:
+      the search averaged over the slices; test `electrical/test_elec_lut_dq_skew` (FEMM). (2026-12-06, maintainer)
+      `LUTdq.angle_skew_max`: the rotor skew the grid covers, checked by `MagLUTdq` and `ElecLUTdq`; `UseCaseLUTdq`
+      computes a skewed machine without its skew, the grid widened for the currents turned by p times the angle
+      (`use_case/test_use_case_lut_dq::test_skew`). Tests:
       `electrical/test_elec_lut_dq` (same outputs as `Electrical` given the interpolated parameters),
       `electrical/test_elec_lut_slip`, `electrical/test_eec_pmsm_grid` (resistance), `output/test_lut_dq` (grid,
       interpolation, losses of the table), `electrical/test_elec_lut_dq_solve` (MTPA of the linear machine: exact

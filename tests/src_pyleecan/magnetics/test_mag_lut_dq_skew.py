@@ -57,7 +57,7 @@ def LUT_fine():
     simu.var_simu.set_OP_array(
         OP, "N0", "Id", "Iq", is_update_input=True, input_index=0, simu=simu
     )
-    LUT = LUTdq(simu=simu)
+    LUT = LUTdq(simu=simu, angle_skew_max=np.radians(22.5))  # Shifts of the tests
     LUT.simu.run(output=LUT)
     return LUT
 
@@ -151,7 +151,7 @@ def test_skew_grid(LUT_fine, is_step):
 @pytest.mark.femm
 def test_errors(LUT_fine):
     """MagLUT reads an operating point of the table: not the slices of a skewed machine; a table computed with a
-    skew; the mesh solution of a skewed machine.
+    skew; the mesh solution of a skewed machine; a skew larger than the table covers (angle_skew_max).
     """
     shifts = [0, -22.5]
     with pytest.raises(InputError, match="interpolate the table with MagLUTdq"):
@@ -169,3 +169,6 @@ def test_errors(LUT_fine):
     skewed.output_list = [output, *skewed.output_list[1:]]
     with pytest.raises(InputError, match="computed with a skew"):
         simulation(-100, 0, mag_lut(skewed)).run()
+    small = LUT_fine.model_copy(update={"angle_skew_max": np.radians(10)})
+    with pytest.raises(InputError, match="covers a rotor skew up to 10 deg"):
+        simulation(0, 100, mag_lut(small), shifts=shifts).run()

@@ -192,6 +192,7 @@ class MagLUTdq(MagLUT):
                 "The look-up table has no outputs of its simulations: compute it keeping them"
                 " (is_keep_all_output=True)"
             )
+        _check_skew_covered(LUT, Slice)
         output = LUT.get_output(0)
         phase_dir = output.elec.phase_dir
         axes_dict = output.mag.axes_dict
@@ -227,8 +228,8 @@ class MagLUTdq(MagLUT):
         Is_val: np.ndarray | None = None,
         Ir_val: np.ndarray | None = None,
     ) -> dict:
-        """Magnetic quantities of a slice from the outputs of the look-up table (``MagLUT.solve_slice``); the mesh
-        solution of a machine without skew only.
+        """Magnetic quantities of a slice from the outputs of the look-up table (``MagLUT.solve_slice``); a skew
+        covered by the table (``LUTdq.angle_skew_max``), the mesh solution of a machine without skew only.
 
         Parameters
         ----------
@@ -246,6 +247,9 @@ class MagLUTdq(MagLUT):
         out_dict : dict
             Quantities of the slice for ``OutMag.store`` (``interp_outputs``)
         """
+        LUT = self.get_LUT()
+        if isinstance(LUT, LUTdq):
+            _check_skew_covered(LUT, output.mag.Slice)
         if self._is_mesh_needed() and any(
             delta != 0 for delta, _ in _get_slice_fractions(output.mag.Slice)
         ):
@@ -285,6 +289,20 @@ class MagLUTdq(MagLUT):
         """
         delta = self.angle_rotor_shift - self.angle_stator_shift
         return _time_shift(Time, delta), self.angle_stator_shift
+
+
+def _check_skew_covered(LUT: LUTdq, Slice: SliceModel | None) -> None:
+    """Error if a slice is shifted more than the table covers (``LUTdq.angle_skew_max``: the dq currents of the
+    slice may leave its grid).
+    """
+    largest = max(abs(delta) for delta, _ in _get_slice_fractions(Slice))
+    if largest > LUT.angle_skew_max * (1 + 1e-9) + 1e-12:
+        raise InputError(
+            f"The look-up table covers a rotor skew up to {np.degrees(LUT.angle_skew_max):g} deg (LUTdq.angle_skew_max),"
+            f" a slice is shifted by {np.degrees(largest):g} deg: compute the table with UseCaseLUTdq on the skewed"
+            " machine (its grid widened for the skew), or set angle_skew_max if its grid covers the dq currents of"
+            " the slices"
+        )
 
 
 def _get_slice_fractions(Slice: SliceModel | None) -> list[tuple[float, float]]:
