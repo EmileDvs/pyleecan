@@ -1,11 +1,13 @@
 """LUTdq: grid of the table, inductances, interpolation, files (a linear machine: exact values)."""
 
+import gc
+
 import numpy as np
 import pytest
 
 from pyleecan import load, load_machine
 from pyleecan.electrical import EEC_PMSM, Electrical
-from pyleecan.output import LUTdq, OutLossModel, Output
+from pyleecan.output import LUTdq, OutLossModel, Output, lut_dq
 from pyleecan.simulation import DataKeeper, Simu1, VarLoadCurrent
 
 LD, LQ, PHIM = 1e-3, 2e-3, 0.1
@@ -151,6 +153,47 @@ def test_loss_interpolant(LUT_Prius):
     del LUT_Prius.output_list[3].loss.loss_dict["rotor magnets"]
     assert LUT_Prius.get_loss_names() == ["stator core"]
     assert LUTdq().get_loss_names() == []
+
+
+def test_cache(LUT_Prius, monkeypatch):
+    """Interpolants and loss coefficients computed once by table, again when the grid or the outputs are replaced;
+    the losses at another speed from the same coefficients; the cache removed with the table.
+    """
+    interpolant = LUT_Prius.get_interpolant("phid")
+    assert LUT_Prius.get_interpolant("phid") is interpolant
+    assert LUT_Prius.get_interpolant("phid", "spline") is not interpolant
+    LUT_Prius.phid = LUT_Prius.phid + 0.1  # Replaced: built again
+    assert LUT_Prius.get_interpolant("phid")(-75, 150) == pytest.approx(
+        interpolant(-75, 150) + 0.1
+    )
+    # Loss coefficients read once from the outputs, the speed applied to them
+    add_losses(LUT_Prius)
+    calls = []
+    read = LUTdq._get_loss_coefficients
+    monkeypatch.setattr(
+        LUTdq,
+        "_get_loss_coefficients",
+        lambda self, names: calls.append(1) or read(self, names),
+    )
+    for N0 in (1500, 3000):
+        felec = N0 / 60 * 4
+        core = 2 * 75 * felec + 150 * felec**2
+        values = LUT_Prius.get_loss_interpolant(["stator core"], N0=N0)(
+            np.array([-75.0]), np.array([150.0])
+        )
+        np.testing.assert_allclose(values, [[core]])
+    assert len(calls) == 1
+    add_losses(LUT_Prius)  # New outputs: read again
+    LUT_Prius.get_loss_interpolant(["stator core"], N0=1500)
+    assert len(calls) == 2
+    # Removed with the table
+    table = linear_LUTdq(np.zeros(3), IQ)
+    table.get_interpolant("phiq")
+    key = id(table)
+    assert key in lut_dq._CACHES
+    del table
+    gc.collect()
+    assert key not in lut_dq._CACHES
 
 
 def test_interp_computes_grid():

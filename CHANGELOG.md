@@ -491,6 +491,11 @@ v2 is faster.
 | load 37 machine files | 38 ms | 38 ms | 1.0 |
 | `==` of two machines | 32 us | 33 us | 1.05 |
 
+- `LUTdq` computes once its interpolants (`get_interpolant`), the loss coefficients of its simulations on the grid
+  (`get_loss_interpolant`: the losses at a speed from them, the speed applied analytically) and the grid of a skewed
+  machine (`MagLUTdq.get_skew_grid`, with its torque ripple), shared by the simulations and the searches of
+  `ElecLUTdq` which hold the table (again when the fields they come from are replaced): a search of `ElecLUTdq` on
+  a skewed Prius, 3 x 3 table, 26 to 21 ms.
 - The values are checked, yet the objects are built faster: the usual values (numbers, texts, booleans with
   their limits) are checked by pyleecan (`_core/fast_fields.py`), the others go through pydantic. It is a second
   implementation of these checks, tested to give the same values and errors as pydantic for each field of each

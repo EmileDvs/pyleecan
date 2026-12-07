@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from typing import ClassVar, Literal, cast
+import weakref
+from collections.abc import Callable, Hashable, Sequence
+from typing import Any, ClassVar, Literal, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -16,12 +17,16 @@ from pyleecan.output.out_loss import LossName
 from pyleecan.scidatatool.data_nd import DataND
 from pyleecan.scidatatool.data_time import DataTime
 
+_CACHES: dict[int, dict] = {}
+"""Values computed once by table (``LUTdq._cached``), by id of the table (removed with it)"""
+
 
 class LUTdq(LUT):
     """Look-up table on a grid of dq currents: the simulations of its operating points and their grid.
 
     The grid is reduced from the simulations (flux linkages, inductances, torque); the values are interpolated
-    on it.
+    on it. The interpolants, the loss coefficients on the grid and the grid of a skewed machine are computed once
+    by table (shared by the simulations which hold it), again when the fields they come from are replaced.
 
     The operating points are a rectangular grid of (Id, Iq) (``UseCaseLUTdq``). The grid is computed from the
     simulations when it is first needed (``comp_grid``); a table may hold the grid only, without the outputs of its
@@ -273,7 +278,12 @@ class LUTdq(LUT):
                 f"The grid has no {name} values: the simulations of the table did not compute it"
             )
 
-        return _interpolant(Id_grid, Iq_grid, values, method)
+        # Build the interpolant once (again if the grid is replaced)
+        return self._cached(
+            ("interpolant", name, method),
+            (Id_grid, Iq_grid, values),
+            lambda: _interpolant(Id_grid, Iq_grid, values, method),
+        )
 
     def get_loss_interpolant(
         self, names: Sequence[LossName], *, N0: float
@@ -305,25 +315,38 @@ class LUTdq(LUT):
                 " the table with their loss models (UseCaseLUTdq.is_loss)"
             )
 
-        # Electrical frequency of the speed
-        felec = N0 / 60 * self.simu.machine.get_pole_pair_number()
-
-        # Losses of each simulation at this frequency (N_OP, len(names))
-        N_OP = len(self.output_list)
-        Ploss_OP = np.zeros((N_OP, len(names)))
-        for ii in range(N_OP):
-            loss_dict = self.get_output(ii).loss.loss_dict
-            for jj, name in enumerate(names):
-                Ploss_OP[ii, jj] = loss_dict[name].get_loss_scalar(felec)
-
+        # Compute the grid if needed
         if self.Id is None or self.Iq is None:
             self.comp_grid()
         assert self.Id is not None and self.Iq is not None  # Set by comp_grid
 
-        # Linear interpolant of the losses put on the grid
-        interpolant = _interpolant(
-            self.Id, self.Iq, self.get_grid_values(Ploss_OP), "linear"
+        # Loss coefficients of the simulations on the grid, by name (computed once)
+        coefficients = self._cached(
+            ("loss coefficients", tuple(names)),
+            (self.output_list, len(self.output_list), self.Id, self.Iq),
+            lambda: self._get_loss_coefficients(names),
         )
+
+        # Electrical frequency of the speed
+        felec = N0 / 60 * self.simu.machine.get_pole_pair_number()
+
+        # Losses on the grid at this frequency: the coefficients times the frequency to their exponents
+        Ploss = np.stack(
+            [
+                sum(
+                    (
+                        values * felec**exponent
+                        for exponent, values in by_exponent.items()
+                    ),
+                    start=np.zeros((self.Id.size, self.Iq.size)),
+                )
+                for by_exponent in coefficients
+            ],
+            axis=-1,
+        )
+
+        # Linear interpolant of the losses (the one of the coefficients at the frequency: linear in them)
+        interpolant = _interpolant(self.Id, self.Iq, Ploss, "linear")
         return lambda Id, Iq: np.atleast_2d(interpolant(Id, Iq))
 
     def get_loss_names(self) -> list[LossName]:
@@ -576,6 +599,56 @@ class LUTdq(LUT):
         self.Ldi = _gradient(phid - phidm, Id, axis=0, secant=self.Lds)
         self.Lqi = _gradient(phiq, Iq, axis=1, secant=self.Lqs)
 
+    def _cached(self, key: Hashable, sources: tuple, build: Callable[[], Any]) -> Any:
+        """Value computed once for the table (``_CACHES``), built again when one of its sources (fields of the table,
+        their lengths) is replaced.
+        """
+        # Cache of the table, removed with it
+        cache = _CACHES.get(id(self))
+        if cache is None:
+            cache = _CACHES[id(self)] = {}
+            weakref.finalize(self, _CACHES.pop, id(self), None)
+
+        # Build the value when it is not cached, or its sources changed
+        entry = cache.get(key)
+        if entry is None or not all(
+            _is_same(old, new) for old, new in zip(entry[0], sources, strict=True)
+        ):
+            entry = cache[key] = (sources, build())
+        return entry[1]
+
+    def _get_loss_coefficients(
+        self, names: Sequence[LossName]
+    ) -> list[dict[float, np.ndarray]]:
+        """Coefficients of the losses of the simulations on the grid (``OutLossModel.coeff_dict``: the losses the sum
+        of the coefficients times the electrical frequency to their exponents; the losses without coefficients
+        constant), by name and exponent (Nd, Nq).
+        """
+        N_OP = len(self.output_list)
+        coefficients = []
+        for name in names:
+            # Coefficients of each simulation by exponent (N_OP,)
+            by_exponent: dict[float, np.ndarray] = {}
+            for ii in range(N_OP):
+                loss = self.get_output(ii).loss.loss_dict[name]
+                if loss.coeff_dict:
+                    items = [
+                        (float(key), value) for key, value in loss.coeff_dict.items()
+                    ]
+                else:
+                    items = [(0.0, loss.scalar_value or 0.0)]
+                for exponent, value in items:
+                    by_exponent.setdefault(exponent, np.zeros(N_OP))[ii] += value
+
+            # Put them on the grid
+            coefficients.append(
+                {
+                    exponent: self.get_grid_values(values)
+                    for exponent, values in by_exponent.items()
+                }
+            )
+        return coefficients
+
     def _get_OP_values(self, name: str) -> np.ndarray | None:
         """Values of a quantity of the magnetic outputs for each operating point: its data keeper, or the outputs
         of the simulations (None when they do not have it).
@@ -685,6 +758,11 @@ def _gradient(
 def _along(axis: int, index: int) -> tuple:
     """Index of the row (axis 0) or column (axis 1) of a matrix."""
     return (index, slice(None)) if axis == 0 else (slice(None), index)
+
+
+def _is_same(old: Any, new: Any) -> bool:
+    """True if a source of a cached value is the same: the same object, or an equal length."""
+    return old is new or (type(old) is int and type(new) is int and old == new)
 
 
 def _interpolant(

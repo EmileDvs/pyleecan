@@ -127,7 +127,7 @@ class MagLUTdq(MagLUT):
         edges). The peak-to-peak torque ripple: the one of the sum in time of the torques of the slices (the ripples
         of the slices do not add), each the torque of the table interpolated at the dq currents of the slice and
         shifted in time by its Fourier series (``_comp_skew_ripple``); None when the outputs of the table have no
-        torque.
+        torque. Computed once for the table and the slices (``LUTdq._cached``: shared, not to be modified).
 
         Parameters
         ----------
@@ -142,69 +142,24 @@ class MagLUTdq(MagLUT):
             Grid of the skewed machine on the dq currents of the table (``LUTdq.get_grid``), without the outputs of
             the simulations
         """
-        # Grid of the table without skew
-        grid = LUT.get_grid()
-        assert grid.Id is not None and grid.Iq is not None and grid.phidm is not None
+        # Compute the grid of the table if needed
+        if LUT.Id is None:
+            LUT.comp_grid()
 
-        # dq currents of the grid (2, Nd, Nq)
-        Id, Iq = np.meshgrid(grid.Id, grid.Iq, indexing="ij")
-        currents = np.stack([Id, Iq])
-
-        # Linear interpolants of the dq flux linkages and of the torque (extrapolated out of the grid)
-        flux = np.stack([grid.phid, grid.phiq])
-        interpolants = [
-            scipy_interpolate.RegularGridInterpolator(
-                (grid.Id, grid.Iq), values, bounds_error=False, fill_value=None
-            )
-            for values in (*flux, grid.Tem_av)
-            if values is not None
-        ]
-        # Init the quantities of the skewed machine
-        phid, phiq = np.zeros(Id.shape), np.zeros(Id.shape)
-        if grid.Tem_av is None:
-            Tem_av = None
-        else:
-            Tem_av = np.zeros(Id.shape)
-        phidm = 0.0
-
-        # Mean over the slices weighted by their fractions of the length of the machine
-        rotations = MagLUTdq.get_skew_rotations(LUT, Slice)
-        for fraction, M in rotations:
-            # dq currents of the slice: M @ [Id, Iq]
-            turned = np.einsum("ij,jkl->ikl", M, currents)
-            points = (turned[0], turned[1])
-
-            # Flux linkages of the table at these currents, turned back: M.T @ [Phid, Phiq]
-            flux_slice = np.einsum(
-                "ji,jkl->ikl",
-                M,
-                np.stack([interpolants[0](points), interpolants[1](points)]),
-            )
-            phid += fraction * flux_slice[0]
-            phiq += fraction * flux_slice[1]
-
-            # Flux linkage of the magnets: M.T @ [phidm, 0] along d
-            phidm += fraction * float(M[0, 0]) * grid.phidm
-
-            # Torque of the table at the dq currents of the slice
-            if Tem_av is not None:
-                Tem_av += fraction * interpolants[2](points)
-
-        # Calculate the torque ripple of the skewed machine (the torques of the slices summed in time)
-        shifts = [delta for delta, _ in _get_slice_fractions(Slice)]
-        Tem_rip_pp = _comp_skew_ripple(LUT, grid, currents, rotations, shifts)
-
-        # Store the grid of the skewed machine and compute its inductances
-        grid.set_grid(
-            grid.Id,
-            grid.Iq,
-            phidm=phidm,
-            phid=phid,
-            phiq=phiq,
-            Tem_av=Tem_av,
-            Tem_rip_pp=Tem_rip_pp,
+        # Build the grid of the skewed machine once for the table and these slices (again if the table changes)
+        sources = (
+            LUT.output_list,
+            len(LUT.output_list),
+            LUT.Id,
+            LUT.Iq,
+            LUT.phid,
+            LUT.phiq,
         )
-        return grid
+        return LUT._cached(
+            ("skew grid", tuple(_get_slice_fractions(Slice))),
+            sources,
+            lambda: _comp_skew_grid(LUT, Slice),
+        )
 
     @staticmethod
     def get_skew_rotations(
@@ -355,6 +310,73 @@ def _check_skew_covered(LUT: LUTdq, Slice: SliceModel | None) -> None:
             " machine (its grid widened for the skew), or set angle_skew_max if its grid covers the dq currents of"
             " the slices"
         )
+
+
+def _comp_skew_grid(LUT: LUTdq, Slice: SliceModel) -> LUTdq:
+    """Grid of a skewed machine from a table computed without skew (``MagLUTdq.get_skew_grid``)."""
+    # Grid of the table without skew
+    grid = LUT.get_grid()
+    assert grid.Id is not None and grid.Iq is not None and grid.phidm is not None
+
+    # dq currents of the grid (2, Nd, Nq)
+    Id, Iq = np.meshgrid(grid.Id, grid.Iq, indexing="ij")
+    currents = np.stack([Id, Iq])
+
+    # Linear interpolants of the dq flux linkages and of the torque (extrapolated out of the grid)
+    flux = np.stack([grid.phid, grid.phiq])
+    interpolants = [
+        scipy_interpolate.RegularGridInterpolator(
+            (grid.Id, grid.Iq), values, bounds_error=False, fill_value=None
+        )
+        for values in (*flux, grid.Tem_av)
+        if values is not None
+    ]
+    # Init the quantities of the skewed machine
+    phid, phiq = np.zeros(Id.shape), np.zeros(Id.shape)
+    if grid.Tem_av is None:
+        Tem_av = None
+    else:
+        Tem_av = np.zeros(Id.shape)
+    phidm = 0.0
+
+    # Mean over the slices weighted by their fractions of the length of the machine
+    rotations = MagLUTdq.get_skew_rotations(LUT, Slice)
+    for fraction, M in rotations:
+        # dq currents of the slice: M @ [Id, Iq]
+        turned = np.einsum("ij,jkl->ikl", M, currents)
+        points = (turned[0], turned[1])
+
+        # Flux linkages of the table at these currents, turned back: M.T @ [Phid, Phiq]
+        flux_slice = np.einsum(
+            "ji,jkl->ikl",
+            M,
+            np.stack([interpolants[0](points), interpolants[1](points)]),
+        )
+        phid += fraction * flux_slice[0]
+        phiq += fraction * flux_slice[1]
+
+        # Flux linkage of the magnets: M.T @ [phidm, 0] along d
+        phidm += fraction * float(M[0, 0]) * grid.phidm
+
+        # Torque of the table at the dq currents of the slice
+        if Tem_av is not None:
+            Tem_av += fraction * interpolants[2](points)
+
+    # Calculate the torque ripple of the skewed machine (the torques of the slices summed in time)
+    shifts = [delta for delta, _ in _get_slice_fractions(Slice)]
+    Tem_rip_pp = _comp_skew_ripple(LUT, grid, currents, rotations, shifts)
+
+    # Store the grid of the skewed machine and compute its inductances
+    grid.set_grid(
+        grid.Id,
+        grid.Iq,
+        phidm=phidm,
+        phid=phid,
+        phiq=phiq,
+        Tem_av=Tem_av,
+        Tem_rip_pp=Tem_rip_pp,
+    )
+    return grid
 
 
 def _comp_skew_ripple(
