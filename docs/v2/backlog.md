@@ -183,15 +183,6 @@ the fields accepting None (2026-12-05) and before.
       2026-12-02).
 - [ ] Not implemented (None): `jacobian`, `get_ref_point` of `RefLine3`, `RefQuad4`, `RefQuad9`, `RefTriangle6`.
 
-## Step 17: variables possibly unbound
-
-ty `possibly-unresolved-reference` (Step 17 of the plan): remove the package from `[[tool.ty.overrides]]` of
-`pyproject.toml` once clean; a test for each bug found. Cases on 2026-12-07 (672; clean: `_core`, `geometry`,
-`mechanics`, `post`, `use_case`, `electrical`, `force`, `magnetics`, `material`, `optimization`, `loss`, `output`, `machine`, `import_data`, `simulation`, `mesh`, `interfaces`, `gui`, `scidatatool`; to count them:
-a `ty.toml` with the `[tool.ty]` settings of `pyproject.toml` without the overrides, `ty check --config-file`):
-
-- [ ] `slot` (314, mostly `if` / `elif` chains of the geometry: `hole_m61.py`, `slot_w30.py`)
-
 ## Bugs and small fixes
 
 - [ ] Summaries of functions and methods over several lines (456, mostly of v1; PEP 257: one line, the details in a

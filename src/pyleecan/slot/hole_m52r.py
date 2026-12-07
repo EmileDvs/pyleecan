@@ -123,8 +123,10 @@ class HoleM52R(HoleMag):
         Z10 = point_dict["Z10"]
         Z11 = point_dict["Z11"]
 
-        # modify points for void radius in case
+        # Modify points for void radius in case (the sharp corners without)
         is_radius = False
+        Z1R = Z1L = Z1
+        Z9R = Z9L = Z9
         if self.R0 > 0:
             if self.R0 < (self.H1 - self.H2) and self.R0 < self.W1:
                 is_radius = True
@@ -140,10 +142,10 @@ class HoleM52R(HoleMag):
         curve_list: list[Line] = []
         if is_radius:
             curve_list.append(Arc1(begin=Z1R, end=Z1L, radius=self.R0))
-        curve_list.append(Segment(begin=Z1L if is_radius else Z1, end=Z2))
+        curve_list.append(Segment(begin=Z1L, end=Z2))
         curve_list.append(Segment(begin=Z2, end=Z3))
         curve_list.append(Segment(begin=Z3, end=Z11))
-        curve_list.append(Segment(begin=Z11, end=Z1R if is_radius else Z1))
+        curve_list.append(Segment(begin=Z11, end=Z1R))
         point_ref = (Z1 + Z2 + Z3 + Z11) / 4
         S1 = SurfLine(line_list=curve_list, point_ref=point_ref)
 
@@ -165,10 +167,10 @@ class HoleM52R(HoleMag):
         # Creation of the second air curve
         curve_list = []
         curve_list.append(Segment(begin=Z7, end=Z8))
-        curve_list.append(Segment(begin=Z8, end=Z9R if is_radius else Z9))
+        curve_list.append(Segment(begin=Z8, end=Z9R))
         if is_radius:
             curve_list.append(Arc1(begin=Z9R, end=Z9L, radius=self.R0))
-        curve_list.append(Segment(begin=Z9L if is_radius else Z9, end=Z10))
+        curve_list.append(Segment(begin=Z9L, end=Z10))
         curve_list.append(Segment(begin=Z10, end=Z7))
         point_ref = (Z7 + Z8 + Z9 + Z10) / 4
         S3 = SurfLine(line_list=curve_list, point_ref=point_ref)
@@ -177,7 +179,7 @@ class HoleM52R(HoleMag):
         curve_list = []
         if is_radius:
             curve_list.append(Arc1(begin=Z1R, end=Z1L, radius=self.R0))
-        curve_list.append(Segment(begin=Z1L if is_radius else Z1, end=Z2))
+        curve_list.append(Segment(begin=Z1L, end=Z2))
         curve_list.append(Segment(begin=Z2, end=Z3))
         if self.H2 > 0:
             curve_list.append(Segment(begin=Z3, end=Z4))
@@ -185,12 +187,10 @@ class HoleM52R(HoleMag):
         if self.H2 > 0:
             curve_list.append(Segment(begin=Z6, end=Z7))
         curve_list.append(Segment(begin=Z7, end=Z8))
-        curve_list.append(Segment(begin=Z8, end=Z9R if is_radius else Z9))
+        curve_list.append(Segment(begin=Z8, end=Z9R))
         if is_radius:
             curve_list.append(Arc1(begin=Z9R, end=Z9L, radius=self.R0))
-        curve_list.append(
-            Segment(begin=Z9L if is_radius else Z9, end=Z1R if is_radius else Z1)
-        )
+        curve_list.append(Segment(begin=Z9L, end=Z1R))
         point_ref = (Z11 + Z4 + Z6 + Z10) / 4
         S4 = SurfLine(line_list=curve_list, point_ref=point_ref)
 

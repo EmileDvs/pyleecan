@@ -544,7 +544,8 @@ class Hole(PyleecanModel):
 
         # Duplicate to have Zh/sym all the hole surfaces
         surf_list = []
-        for ii in range(Zh // sym):
+        Nhole = Zh // sym  # Number of holes drawn
+        for ii in range(Nhole):
             for surf in hole_surf_list:
                 new_surf = surf.model_copy(deep=True)
                 new_surf.rotate(ii * 2 * np.pi / Zh)
@@ -557,9 +558,9 @@ class Hole(PyleecanModel):
             # Add an extra surface for each cut (alpha0 > 0)
             for surf in hole_surf_list:
                 last_surf = surf.model_copy(deep=True)
-                last_surf.rotate((ii + 1) * 2 * np.pi / Zh)
+                last_surf.rotate(Nhole * 2 * np.pi / Zh)
                 # Update label like "Rotor-0_HoleVoid_R0-T0-S0"
-                last_surf.label = update_RTS_index(label=last_surf.label, S_id=ii + 1)
+                last_surf.label = update_RTS_index(label=last_surf.label, S_id=Nhole)
                 surf_list.append(last_surf)
 
                 first_surf = surf.model_copy(deep=True)

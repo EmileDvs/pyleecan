@@ -144,19 +144,12 @@ class Slot(PyleecanModel):
             "Can't find the two points of the intersection with 0x axis"
         )
 
-        # Sort the intersection points (Ztan1 is closest to the bore)
-        if abs(inter_list[0]) < abs(inter_list[1]) and self.is_outwards(lam=lam):
-            Ztan1 = inter_list[0]
-            Ztan2 = inter_list[1]
-        elif abs(inter_list[0]) > abs(inter_list[1]) and self.is_outwards(lam=lam):
-            Ztan1 = inter_list[1]
-            Ztan2 = inter_list[0]
-        elif abs(inter_list[0]) < abs(inter_list[1]) and not self.is_outwards(lam=lam):
-            Ztan1 = inter_list[1]
-            Ztan2 = inter_list[0]
-        elif abs(inter_list[0]) > abs(inter_list[1]) and not self.is_outwards(lam=lam):
-            Ztan1 = inter_list[0]
-            Ztan2 = inter_list[1]
+        # Sort the intersection points (Ztan1 is closest to the bore: the inner one of an outward slot)
+        is_first_inner = abs(inter_list[0]) <= abs(inter_list[1])
+        if is_first_inner == self.is_outwards(lam=lam):
+            Ztan1, Ztan2 = inter_list[0], inter_list[1]
+        else:
+            Ztan1, Ztan2 = inter_list[1], inter_list[0]
 
         # First Tan split
         tan_list = []

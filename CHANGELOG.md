@@ -402,8 +402,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - **No parent link**: the inputs of a method are its arguments, seen and checked by the tools.
 - **Type hints**: 75 % of the parameters without the GUI (1 % in v1); checked with `ty`
   by the CI, without any error in the whole package (but the vendored code and the modules
-  compiled from the `.ui` files). ty is still a preview (0.0.x), and its check of the variables which may be
-  unbound is off in 15 packages not cleaned yet (`[[tool.ty.overrides]]` of `pyproject.toml`).
+  compiled from the `.ui` files). ty is still a preview (0.0.x); its check of the variables which may be unbound
+  (`possibly-unresolved-reference`, off by default) is an error in the whole package: the 819 cases (the bugs
+  among them in the Bug fixes) cleaned by an `else`, a value before the branches or an explicit error.
 - **Names**: packages and modules in snake_case, absolute imports, checked by `ruff` and
   tests; editors can navigate, complete and rename.
 - **Lint rules** (`ruff check`, `[tool.ruff.lint]` of `pyproject.toml`, checked by the CI without any warning; the

@@ -395,7 +395,7 @@ class HoleM53(HoleMag):
             S8.label = vent_label + "T0-S0"  # Hole
             S9.label = vent_label + "T1-S0"  # Hole
             surf_list = [S8, S9]
-        elif not self.magnet_0 and not self.magnet_1 and self.W1 == 0:
+        else:  # No magnet, W1 == 0
             S12.label = vent_label + "T0-S0"  # Hole
             surf_list = [S12]
 

@@ -88,58 +88,11 @@ class SlotW30(Slot):
         """
 
         line_dict = self._comp_line_dict(lam=lam)
-
-        if self.R1 != 0 and self.R2 != 0:
-            curve_list = [
-                line_dict["1-2"],
-                line_dict["2-3"],
-                line_dict["3-4"],
-                line_dict["4-5"],
-                line_dict["5-6"],
-                line_dict["6-7"],
-                line_dict["7-8"],
-                line_dict["8-9"],
-                line_dict["9-10"],
-                line_dict["10-11"],
-                line_dict["11-12"],
-            ]
-
-        elif self.R1 == 0 and self.R2 != 0:
-            curve_list = [
-                line_dict["1-2"],
-                line_dict["2-40"],
-                line_dict["40-5"],
-                line_dict["5-6"],
-                line_dict["6-7"],
-                line_dict["7-8"],
-                line_dict["8-100"],
-                line_dict["100-11"],
-                line_dict["11-12"],
-            ]
-
-        elif self.R1 != 0 and self.R2 == 0:
-            curve_list = [
-                line_dict["1-2"],
-                line_dict["2-3"],
-                line_dict["3-4"],
-                line_dict["4-60"],
-                line_dict["60-80"],
-                line_dict["80-9"],
-                line_dict["9-10"],
-                line_dict["10-11"],
-                line_dict["11-12"],
-            ]
-
-        elif self.R1 == 0 and self.R2 == 0:
-            curve_list = [
-                line_dict["1-2"],
-                line_dict["2-40"],
-                line_dict["40-60"],
-                line_dict["60-80"],
-                line_dict["80-100"],
-                line_dict["100-11"],
-                line_dict["11-12"],
-            ]
+        curve_list = [
+            line_dict["1-2"],
+            *(line_dict[key] for key in self._side_keys()),
+            line_dict["11-12"],
+        ]
 
         return [line for line in curve_list if line is not None]
 
@@ -368,53 +321,10 @@ class SlotW30(Slot):
 
         # Create curve list
         line_dict = self._comp_line_dict(lam=lam)
-        if self.R1 != 0 and self.R2 != 0:
-            curve_list: list[Line] = [
-                line_dict["2-3"],
-                line_dict["3-4"],
-                line_dict["4-5"],
-                line_dict["5-6"],
-                line_dict["6-7"],
-                line_dict["7-8"],
-                line_dict["8-9"],
-                line_dict["9-10"],
-                line_dict["10-11"],
-                line_dict["11-2"],
-            ]
-
-        elif self.R1 == 0 and self.R2 != 0:
-            curve_list: list[Line] = [
-                line_dict["2-40"],
-                line_dict["40-5"],
-                line_dict["5-6"],
-                line_dict["6-7"],
-                line_dict["7-8"],
-                line_dict["8-100"],
-                line_dict["100-11"],
-                line_dict["11-2"],
-            ]
-
-        elif self.R1 != 0 and self.R2 == 0:
-            curve_list: list[Line] = [
-                line_dict["2-3"],
-                line_dict["3-4"],
-                line_dict["4-60"],
-                line_dict["60-80"],
-                line_dict["80-9"],
-                line_dict["9-10"],
-                line_dict["10-11"],
-                line_dict["11-2"],
-            ]
-
-        elif self.R1 == 0 and self.R2 == 0:
-            curve_list: list[Line] = [
-                line_dict["2-40"],
-                line_dict["40-60"],
-                line_dict["60-80"],
-                line_dict["80-100"],
-                line_dict["100-11"],
-                line_dict["11-2"],
-            ]
+        curve_list: list[Line] = [
+            *(line_dict[key] for key in self._side_keys()),
+            line_dict["11-2"],
+        ]
 
         curve_list = [line for line in curve_list if line is not None]
 
@@ -855,26 +765,6 @@ class SlotW30(Slot):
         point_dict = self._comp_point_coordinate(lam=lam)
         Z1 = point_dict["Z1"]
         Z2 = point_dict["Z2"]
-        if self.R1 != 0:
-            Z3 = point_dict["Z3"]
-            Z4 = point_dict["Z4"]
-            Z9 = point_dict["Z9"]
-            Z10 = point_dict["Z10"]
-
-        else:
-            Z40 = point_dict["Z40"]
-            Z100 = point_dict["Z100"]
-
-        if self.R2 != 0:
-            Z5 = point_dict["Z5"]
-            Z6 = point_dict["Z6"]
-            Z7 = point_dict["Z7"]
-            Z8 = point_dict["Z8"]
-
-        else:
-            Z60 = point_dict["Z60"]
-            Z80 = point_dict["Z80"]
-
         Z11 = point_dict["Z11"]
         Z12 = point_dict["Z12"]
 
@@ -897,95 +787,23 @@ class SlotW30(Slot):
             line_dict["1-2"] = None
             line_dict["11-12"] = None
 
-        if self.is_outwards(lam=lam):
-            if self.R1 != 0 and self.R2 != 0:
-                line_dict["2-3"] = Segment(begin=Z2, end=Z3)
-                line_dict["3-4"] = Arc1(begin=Z3, end=Z4, radius=self.R1)
-                line_dict["4-5"] = Segment(begin=Z4, end=Z5)
-                line_dict["5-6"] = Arc1(begin=Z5, end=Z6, radius=self.R2)
-                line_dict["6-7"] = Segment(begin=Z6, end=Z7)
-                line_dict["7-8"] = Arc1(begin=Z7, end=Z8, radius=self.R2)
-                line_dict["8-9"] = Segment(begin=Z8, end=Z9)
-                line_dict["9-10"] = Arc1(begin=Z9, end=Z10, radius=self.R1)
-                line_dict["10-11"] = Segment(begin=Z10, end=Z11)
+        # Fillets turned away from the bore in an outward slot, towards it otherwise
+        is_outwards = self.is_outwards(lam=lam)
+        sign = 1 if is_outwards else -1
 
-            elif self.R1 == 0 and self.R2 != 0:
-                line_dict["2-40"] = Segment(begin=Z2, end=Z40)
-                line_dict["40-5"] = Segment(begin=Z40, end=Z5)
-                line_dict["5-6"] = Arc1(begin=Z5, end=Z6, radius=self.R2)
-                line_dict["6-7"] = Segment(begin=Z6, end=Z7)
-                line_dict["7-8"] = Arc1(begin=Z7, end=Z8, radius=self.R2)
-                line_dict["8-100"] = Segment(begin=Z8, end=Z100)
-                line_dict["100-11"] = Segment(begin=Z100, end=Z11)
-
-            elif self.R1 != 0 and self.R2 == 0:
-                line_dict["2-3"] = Segment(begin=Z2, end=Z3)
-                line_dict["3-4"] = Arc1(begin=Z3, end=Z4, radius=self.R1)
-                line_dict["4-60"] = Segment(begin=Z4, end=Z60)
-                line_dict["60-80"] = Segment(begin=Z60, end=Z80)
-                line_dict["80-9"] = Segment(begin=Z80, end=Z9)
-                line_dict["9-10"] = Arc1(begin=Z9, end=Z10, radius=self.R1)
-                line_dict["10-11"] = Segment(begin=Z10, end=Z11)
-
-            elif self.R1 == 0 and self.R2 == 0:
-                line_dict["2-40"] = Segment(begin=Z2, end=Z40)
-                line_dict["40-60"] = Segment(begin=Z40, end=Z60)
-                line_dict["60-80"] = Segment(begin=Z60, end=Z80)
-                line_dict["80-100"] = Segment(begin=Z80, end=Z100)
-                line_dict["100-11"] = Segment(begin=Z100, end=Z11)
-
-        else:
-            if self.R1 != 0 and self.R2 != 0:
-                line_dict["2-3"] = Segment(begin=Z2, end=Z3)
-                line_dict["3-4"] = Arc1(
-                    begin=Z3, end=Z4, radius=-self.R1, is_trigo_direction=False
+        # Draw the sides and the bottom of the slot, from Z2 to Z11 (fillets R1 and R2, or corners)
+        radius_dict = {"3-4": self.R1, "9-10": self.R1, "5-6": self.R2, "7-8": self.R2}
+        for key in self._side_keys():
+            begin, end = (point_dict["Z" + name] for name in key.split("-"))
+            if key in radius_dict:
+                line_dict[key] = Arc1(
+                    begin=begin,
+                    end=end,
+                    radius=sign * radius_dict[key],
+                    is_trigo_direction=is_outwards,
                 )
-                line_dict["4-5"] = Segment(begin=Z4, end=Z5)
-                line_dict["5-6"] = Arc1(
-                    begin=Z5, end=Z6, radius=-self.R2, is_trigo_direction=False
-                )
-                line_dict["6-7"] = Segment(begin=Z6, end=Z7)
-                line_dict["7-8"] = Arc1(
-                    begin=Z7, end=Z8, radius=-self.R2, is_trigo_direction=False
-                )
-                line_dict["8-9"] = Segment(begin=Z8, end=Z9)
-                line_dict["9-10"] = Arc1(
-                    begin=Z9, end=Z10, radius=-self.R1, is_trigo_direction=False
-                )
-                line_dict["10-11"] = Segment(begin=Z10, end=Z11)
-
-            elif self.R1 == 0 and self.R2 != 0:
-                line_dict["2-40"] = Segment(begin=Z2, end=Z40)
-                line_dict["40-5"] = Segment(begin=Z40, end=Z5)
-                line_dict["5-6"] = Arc1(
-                    begin=Z5, end=Z6, radius=-self.R2, is_trigo_direction=False
-                )
-                line_dict["6-7"] = Segment(begin=Z6, end=Z7)
-                line_dict["7-8"] = Arc1(
-                    begin=Z7, end=Z8, radius=-self.R2, is_trigo_direction=False
-                )
-                line_dict["8-100"] = Segment(begin=Z8, end=Z100)
-                line_dict["100-11"] = Segment(begin=Z100, end=Z11)
-
-            elif self.R1 != 0 and self.R2 == 0:
-                line_dict["2-3"] = Segment(begin=Z2, end=Z3)
-                line_dict["3-4"] = Arc1(
-                    begin=Z3, end=Z4, radius=-self.R1, is_trigo_direction=False
-                )
-                line_dict["4-60"] = Segment(begin=Z4, end=Z60)
-                line_dict["60-80"] = Segment(begin=Z60, end=Z80)
-                line_dict["80-9"] = Segment(begin=Z80, end=Z9)
-                line_dict["9-10"] = Arc1(
-                    begin=Z9, end=Z10, radius=-self.R1, is_trigo_direction=False
-                )
-                line_dict["10-11"] = Segment(begin=Z10, end=Z11)
-
-            elif self.R1 == 0 and self.R2 == 0:
-                line_dict["2-40"] = Segment(begin=Z2, end=Z40)
-                line_dict["40-60"] = Segment(begin=Z40, end=Z60)
-                line_dict["60-80"] = Segment(begin=Z60, end=Z80)
-                line_dict["80-100"] = Segment(begin=Z80, end=Z100)
-                line_dict["100-11"] = Segment(begin=Z100, end=Z11)
+            else:
+                line_dict[key] = Segment(begin=begin, end=end)
 
         return line_dict
 
@@ -1011,6 +829,7 @@ class SlotW30(Slot):
         Z0 = Rbo * np.exp(1j * 0)
         Z12 = Z0 * np.exp(1j * alpha)
 
+        half = {}  # Points of the upper half (fillets or corners), mirrored below
         if self.is_outwards(lam=lam):
             Z11 = Z12 + self.H0
 
@@ -1028,6 +847,7 @@ class SlotW30(Slot):
             if self.R2 == 0:
                 Zc1 = inter_line_line(Zp1, Zp2, Zp3, Zp4)
                 Z80 = Zc1[0]
+                half["Z80"] = Z80
 
             else:
                 ZR1 = Rbo * np.exp(1j * hsp)
@@ -1056,6 +876,7 @@ class SlotW30(Slot):
                 Z8 = Z8[0]
                 Z7 = Z7[0]
                 Zc3 = ZcenterR2[0]
+                half.update(Z8=Z8, Z7=Z7, Zc3=Zc3)
 
             Zp5 = Z11
             Zp6 = Z11 + 1j
@@ -1063,6 +884,7 @@ class SlotW30(Slot):
             if self.R1 == 0:
                 Zc2 = inter_line_line(Zp5, Zp6, Zp1, Zp2)
                 Z100 = Zc2[0]
+                half["Z100"] = Z100
 
             else:
                 Zt1 = Rbo * np.exp(1j * hsp)
@@ -1091,6 +913,7 @@ class SlotW30(Slot):
                 Z9 = Z9[0]
                 Z10 = Z10[0]
                 Zc4 = ZcenterR1[0]
+                half.update(Z10=Z10, Z9=Z9, Zc4=Zc4)
 
         # is internal
         else:
@@ -1110,6 +933,7 @@ class SlotW30(Slot):
             if self.R2 == 0:
                 Zc1 = inter_line_line(Zp1, Zp2, Zp3, Zp4)
                 Z80 = Zc1[0]
+                half["Z80"] = Z80
 
             else:
                 ZR1 = Rbo * np.exp(1j * hsp)
@@ -1138,6 +962,7 @@ class SlotW30(Slot):
                 Z8 = Z8[0]
                 Z7 = Z7[0]
                 Zc3 = ZcenterR2[0]
+                half.update(Z8=Z8, Z7=Z7, Zc3=Zc3)
 
             Zp5 = Z11
             Zp6 = Z11 + 1j
@@ -1145,6 +970,7 @@ class SlotW30(Slot):
             if self.R1 == 0:
                 Zc2 = inter_line_line(Zp5, Zp6, Zp1, Zp2)
                 Z100 = Zc2[0]
+                half["Z100"] = Z100
 
             else:
                 Zt1 = Rbo * np.exp(1j * hsp)
@@ -1173,6 +999,7 @@ class SlotW30(Slot):
                 Z9 = Z9[0]
                 Z10 = Z10[0]
                 Zc4 = ZcenterR1[0]
+                half.update(Z10=Z10, Z9=Z9, Zc4=Zc4)
 
         point_dict = {}
         # symetry
@@ -1181,28 +1008,36 @@ class SlotW30(Slot):
         point_dict["Z2"] = Z11.conjugate()
         point_dict["Z1"] = Z12.conjugate()
 
-        if self.R1 != 0:
-            point_dict["Z10"] = Z10
-            point_dict["Z9"] = Z9
-            point_dict["Z4"] = Z9.conjugate()
-            point_dict["Z3"] = Z10.conjugate()
-            point_dict["Zc4"] = Zc4
-            point_dict["Zc1"] = Zc4.conjugate()
-
-        else:
-            point_dict["Z100"] = Z100
-            point_dict["Z40"] = Z100.conjugate()
-
-        if self.R2 != 0:
-            point_dict["Z8"] = Z8
-            point_dict["Z7"] = Z7
-            point_dict["Z6"] = Z7.conjugate()
-            point_dict["Z5"] = Z8.conjugate()
-            point_dict["Zc3"] = Zc3
-            point_dict["Zc2"] = Zc3.conjugate()
-
-        else:
-            point_dict["Z80"] = Z80
-            point_dict["Z60"] = Z80.conjugate()
+        # Points of the fillets (or corners) and their images by symmetry
+        mirror = {
+            "Z10": "Z3",
+            "Z9": "Z4",
+            "Zc4": "Zc1",
+            "Z100": "Z40",
+            "Z8": "Z5",
+            "Z7": "Z6",
+            "Zc3": "Zc2",
+            "Z80": "Z60",
+        }
+        for name, Z in half.items():
+            point_dict[name] = Z
+            point_dict[mirror[name]] = Z.conjugate()
 
         return point_dict
+
+    def _side_keys(self) -> list[str]:
+        """Keys of the lines from Z2 to Z11 (_comp_line_dict): the fillets R1 and R2, or the corners 40 to 100."""
+        keys = ["2-3", "3-4"] if self.R1 != 0 else ["2-40"]
+        last = "4" if self.R1 != 0 else "40"
+        if self.R2 != 0:
+            keys += [last + "-5", "5-6", "6-7", "7-8"]
+            last = "8"
+        else:
+            keys += [last + "-60", "60-80"]
+            last = "80"
+        keys += (
+            [last + "-9", "9-10", "10-11"]
+            if self.R1 != 0
+            else [last + "-100", "100-11"]
+        )
+        return keys

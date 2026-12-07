@@ -757,7 +757,8 @@ found two bugs of a kind ty does not report by default, a variable set in some b
 `possibly-unresolved-reference` reports the same ones (819 against 825 for pyright) and is an error since
 2026-12-05, ignored in the packages not cleaned yet (`[[tool.ty.overrides]]` of `pyproject.toml`). Each package
 leaves the list when it is clean (`else` or a value before the branches, an explicit error for a case not handled,
-a test for each bug found). The counts are in the backlog.
+a test for each bug found). Done 2026-12-08: no package left, the overrides removed (672 cases on 2026-12-07; the
+bugs found are in the CHANGELOG, Bug fixes).
 
 ### Step 18: conventions and standards
 
