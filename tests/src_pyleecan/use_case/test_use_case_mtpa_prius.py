@@ -41,9 +41,7 @@ def values():
 
 def test_torque_speed(values):
     """The torque-speed curve: 395 N.m at 200 A below the base speed, then the voltage limit."""
-    full, half = (
-        {name: values[name][index] for name in values} for index in (1, 0)
-    )
+    full, half = ({name: values[name][index] for name in values} for index in (1, 0))
     # Below the base speed: the current limit, the same point at 500 and 2000 rpm (FEMM 5.0)
     np.testing.assert_allclose(full["I0"][:3], IRMS_MAX, rtol=1e-6)
     assert np.all(full["U0"][:2] < URMS_MAX)
@@ -57,9 +55,7 @@ def test_torque_speed(values):
     np.testing.assert_allclose(full["U0"][2:], URMS_MAX, rtol=1e-4)
     assert np.all(np.diff(full["Tem_av"]) <= 1e-6)
     assert np.all(full["I0"][3:] < IRMS_MAX)
-    np.testing.assert_allclose(
-        full["Tem_av"][2:], [393.2, 244.1, 168.5], rtol=5e-3
-    )
+    np.testing.assert_allclose(full["Tem_av"][2:], [393.2, 244.1, 168.5], rtol=5e-3)
 
     # Half load: half the torque at a lower current
     np.testing.assert_allclose(half["Tem_av"], 0.5 * full["Tem_av"], rtol=1e-4)
@@ -84,7 +80,9 @@ def test_largest_torque_on_circle(values):
     i_d, i_q = IRMS_MAX * np.cos(angle), IRMS_MAX * np.sin(angle)
 
     # Torque of the flux linkages, and the one of the table
-    phid, phiq = (lut.interp(name, i_d, i_q, method="spline") for name in ("phid", "phiq"))
+    phid, phiq = (
+        lut.interp(name, i_d, i_q, method="spline") for name in ("phid", "phiq")
+    )
     torque = 3 * 4 * (phid * i_q - phiq * i_d)
     torque_table = lut.interp("Tem_av", i_d, i_q, method="spline")
 
@@ -111,9 +109,7 @@ def test_power():
         interp_method="spline",
     )
     for speed, i_d, i_q in ((1200, -76.0, 80.3), (5000, -12.1, 26.2)):
-        point = model.comp_OP(
-            OPdq(N0=speed, Pem_av_ref=3e4), machine=lut.simu.machine
-        )
+        point = model.comp_OP(OPdq(N0=speed, Pem_av_ref=3e4), machine=lut.simu.machine)
         assert point["Pem_av"] == pytest.approx(3e4, rel=1e-6)
         assert np.hypot(point["Ud"], point["Uq"]) <= URMS_MAX + 1e-6
         assert np.hypot(point["Id"], point["Iq"]) < IRMS_MAX
@@ -165,5 +161,8 @@ def test_stored_table():
     for name in ("phid", "phiq", "Tem_av"):
         reference = getattr(stored, name)
         np.testing.assert_allclose(
-            getattr(grid, name), reference, atol=1e-3 * np.abs(reference).max(), err_msg=name
+            getattr(grid, name),
+            reference,
+            atol=1e-3 * np.abs(reference).max(),
+            err_msg=name,
         )

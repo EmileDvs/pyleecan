@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, NamedTuple
 
 import numpy as np
 from pydantic import Field
@@ -67,6 +67,78 @@ class ElecLUTdq(Electrical):
     SOLVES_OP: ClassVar[bool] = True
     """An operating point without currents is solved (``solve``)"""
 
+    def comp_dq_values(
+        self,
+        Id: np.ndarray,
+        Iq: np.ndarray,
+        *,
+        N0: float,
+        machine: Machine,
+        mag: Magnetics | None = None,
+    ) -> dict[str, Any]:
+        """Quantities of the table at dq currents and a speed, without search: the ones ``comp_OP`` evaluates (the
+        grid of the skewed machine for a rotor skew), for the maps in the dq plane.
+
+        Parameters
+        ----------
+        Id : ndarray
+            d-axis RMS currents [Arms]
+        Iq : ndarray
+            q-axis RMS currents, of the shape of Id [Arms]
+        N0 : float
+            Speed [rpm]
+        machine : Machine
+            Machine of the simulation
+        mag : Magnetics or None
+            Magnetic model, for its magnetic losses (``loss_dict``) interpolated in the losses of the simulations of
+            the table (none without it)
+
+        Returns
+        -------
+        values : dict
+            Arrays of the shape of Id (NaN out of the grid of the table): "Id", "Iq", "Ud", "Uq", "U", "I" [Arms,
+            Vrms], "Phid", "Phiq" [Wbrms], "Tem" [N.m], "Pem" (Tem times the speed), "Pj", "Pmag", "Ploss" (Joule
+            and magnetic losses), "P_in" [W], "efficiency" (Pem / P_in, 0 without input power), "is_feasible"
+            (within Urms_max and Irms_max); "Pmag_dict": the magnetic losses by name
+        """
+        Id, Iq = np.broadcast_arrays(np.asarray(Id, float), np.asarray(Iq, float))
+        shape = Id.shape
+
+        # Quantities of the table at the currents (NaN out of its grid)
+        model = self._get_dq_model(N0, machine=machine, mag=mag)
+        values = model.values(Id.ravel(), Iq.ravel(), is_strict=False)
+
+        # Output power and efficiency (0 without input power)
+        Pem = values["Tem"] * model.Omega
+        P_in = values["P_in"]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            efficiency = np.where(P_in > 0, np.maximum(Pem / P_in, 0), 0.0)
+        efficiency[np.isnan(P_in)] = np.nan
+
+        # Points within the voltage and current limits
+        is_feasible = ~np.isnan(P_in)
+        if self.Urms_max is not None:
+            is_feasible &= values["U"] <= self.Urms_max
+        if self.Irms_max is not None:
+            is_feasible &= values["I"] <= self.Irms_max
+
+        # Arrays of the shape of the currents, the magnetic losses by name
+        result: dict[str, Any] = {
+            name: np.reshape(value, shape)
+            for name, value in values.items()
+            if name != "Pmag_dict"
+        }
+        result |= {
+            "Pem": Pem.reshape(shape),
+            "efficiency": efficiency.reshape(shape),
+            "is_feasible": is_feasible.reshape(shape),
+            "Pmag_dict": {
+                name: values["Pmag_dict"][:, k].reshape(shape)
+                for k, name in enumerate(model.names)
+            },
+        }
+        return result
+
     def comp_OP(
         self,
         OP: OP,
@@ -108,107 +180,21 @@ class ElecLUTdq(Electrical):
             the speed), "P_in" (electrical power and magnetic losses), "Pj_losses", "Pmag_losses" [W],
             "Pmag_losses_dict" (magnetic losses by name) and "efficiency" (Pem_av / P_in)
         """
-        LUT = self.get_LUT()
         logger = get_logger(self)
 
-        # Speed
-        N0 = OP.get_N0()
-        # Stator winding number of phases
-        qs = machine.stator.winding.qs
-        # Number of pole pairs
-        p = machine.get_pole_pair_number()
-        # Mechanical speed [rad/s]
-        Omega = 2 * np.pi * N0 / 60
-        # Electrical pulsation [rad/s]
-        ws = Omega * p
-        # Stator phase resistance at the temperature and frequency of the operating point
-        Rs = self._comp_Rs(machine=machine, N0=N0)
-
-        # Get the grid of the machine (the grid of the skewed machine for a rotor skew)
-        grid, rotations = self._get_grid(machine)
-
-        # Bounds of the currents of the table and size of the grid of the search
-        Id_min, Id_max, Iq_min, Iq_max, Nd, Nq = _search_grid(grid, self.n_interp)
-
-        # Interpolants of the dq flux linkages
-        flux_d = grid.get_interpolant("phid", self.interp_method)
-        flux_q = grid.get_interpolant("phiq", self.interp_method)
-
-        # Interpolant of the magnetic losses of the table (averaged over the slices for a rotor skew)
-        names = _get_loss_names(LUT, mag, logger)
-        if names:
-            losses = LUT.get_loss_interpolant(names, N0=N0)
-        else:
-            losses = None
-        if losses is not None and rotations is not None:
-            losses = _skew_interpolant(
-                losses,
-                rotations,
-                Id_bounds=(Id_min, Id_max),
-                Iq_bounds=(Iq_min, Iq_max),
-            )
-
-        # Correction factors of the magnetic losses (1 by default)
-        if loss_factors is None:
-            loss_factors = dict()
-        factors = np.array([loss_factors.get(name, 1.0) for name in names])
+        # Quantities of the table at dq currents (interpolated) at the speed, and the bounds of the search
+        model = self._get_dq_model(
+            OP.get_N0(), machine=machine, mag=mag, loss_factors=loss_factors
+        )
+        values, names, Omega = model.values, model.names, model.Omega
+        Id_min, Id_max, Iq_min, Iq_max = model.bounds
+        Nd, Nq = model.Nd, model.Nq
 
         # Get the quantity asked (torque or input power), its value and the torque limit
         quantity, target, Tem_limit = _get_target(OP, Omega, logger)
 
         # Quantities of the last point evaluated by the optimizer
         cache: dict = {}
-
-        def values(Id, Iq) -> dict[str, np.ndarray]:
-            """Quantities at the currents (arrays)."""
-            Id = np.atleast_1d(np.asarray(Id, float))
-            Iq = np.atleast_1d(np.asarray(Iq, float))
-
-            # Interpolate Phid/Phiq at the currents
-            Phid = np.atleast_1d(flux_d(Id, Iq))
-            Phiq = np.atleast_1d(flux_q(Id, Iq))
-            if np.any(np.isnan(Phid)) or np.any(np.isnan(Phiq)):
-                raise ValueError(
-                    f"Currents out of the grid of the look-up table: Id in [{Id_min}, {Id_max}], Iq in"
-                    f" [{Iq_min}, {Iq_max}]"
-                )
-
-            # Calculate voltage (Ud/Uq)
-            Ud = Rs * Id - ws * Phiq
-            Uq = Rs * Iq + ws * Phid
-
-            # Calculate electromagnetic torque from the flux linkages
-            Tem = qs * p * (Phid * Iq - Phiq * Id)
-
-            # Stator Joule losses
-            Pj = qs * Rs * (Id**2 + Iq**2)
-
-            # Magnetic losses of the table (corrected), by name
-            if losses is not None:
-                Pmag_dict = losses(Id, Iq) * factors
-            else:
-                Pmag_dict = np.zeros((Id.size, 0))
-            Pmag = np.sum(Pmag_dict, axis=1)
-
-            # The input power must cover electrical power + magnetic losses
-            P_in = qs * (Ud * Id + Uq * Iq) + Pmag
-
-            return {
-                "Id": Id,
-                "Iq": Iq,
-                "Phid": Phid,
-                "Phiq": Phiq,
-                "Ud": Ud,
-                "Uq": Uq,
-                "U": np.hypot(Ud, Uq),
-                "I": np.hypot(Id, Iq),
-                "Tem": Tem,
-                "Pj": Pj,
-                "Pmag": Pmag,
-                "Pmag_dict": Pmag_dict,
-                "Ploss": Pj + Pmag,
-                "P_in": P_in,
-            }
 
         def value(name: str) -> Callable[[np.ndarray], float]:
             """Function of the currents [Id, Iq] giving one quantity (for the optimizer, the last point kept)."""
@@ -506,6 +492,121 @@ class ElecLUTdq(Electrical):
 
         return eec.comp_R1(machine=machine)
 
+    def _get_dq_model(
+        self,
+        N0: float,
+        *,
+        machine: Machine,
+        mag: Magnetics | None = None,
+        loss_factors: dict[str, float] | None = None,
+    ) -> _DQModel:
+        """Function of the dq currents giving the quantities of the table at a speed (interpolated: flux linkages,
+        voltages, torque, Joule and magnetic losses, input power), with the bounds of the currents and the size of
+        the grid of the search (``comp_OP``, ``comp_dq_values``).
+        """
+        LUT = self.get_LUT()
+        logger = get_logger(self)
+
+        # Stator winding number of phases
+        qs = machine.stator.winding.qs
+        # Number of pole pairs
+        p = machine.get_pole_pair_number()
+        # Mechanical speed [rad/s]
+        Omega = 2 * np.pi * N0 / 60
+        # Electrical pulsation [rad/s]
+        ws = Omega * p
+        # Stator phase resistance at the temperature and frequency of the operating point
+        Rs = self._comp_Rs(machine=machine, N0=N0)
+
+        # Get the grid of the machine (the grid of the skewed machine for a rotor skew)
+        grid, rotations = self._get_grid(machine)
+
+        # Bounds of the currents of the table and size of the grid of the search
+        Id_min, Id_max, Iq_min, Iq_max, Nd, Nq = _search_grid(grid, self.n_interp)
+
+        # Interpolants of the dq flux linkages
+        flux_d = grid.get_interpolant("phid", self.interp_method)
+        flux_q = grid.get_interpolant("phiq", self.interp_method)
+
+        # Interpolant of the magnetic losses of the table (averaged over the slices for a rotor skew)
+        names = _get_loss_names(LUT, mag, logger)
+        if names:
+            losses = LUT.get_loss_interpolant(names, N0=N0)
+        else:
+            losses = None
+        if losses is not None and rotations is not None:
+            losses = _skew_interpolant(
+                losses,
+                rotations,
+                Id_bounds=(Id_min, Id_max),
+                Iq_bounds=(Iq_min, Iq_max),
+            )
+
+        # Correction factors of the magnetic losses (1 by default)
+        if loss_factors is None:
+            loss_factors = dict()
+        factors = np.array([loss_factors.get(name, 1.0) for name in names])
+
+        def values(Id, Iq, is_strict: bool = True) -> dict[str, np.ndarray]:
+            """Quantities at the currents (arrays); out of the grid: an error, or NaN without is_strict."""
+            Id = np.atleast_1d(np.asarray(Id, float))
+            Iq = np.atleast_1d(np.asarray(Iq, float))
+
+            # Interpolate Phid/Phiq at the currents
+            Phid = np.atleast_1d(flux_d(Id, Iq))
+            Phiq = np.atleast_1d(flux_q(Id, Iq))
+            if is_strict and (np.any(np.isnan(Phid)) or np.any(np.isnan(Phiq))):
+                raise ValueError(
+                    f"Currents out of the grid of the look-up table: Id in [{Id_min}, {Id_max}], Iq in"
+                    f" [{Iq_min}, {Iq_max}]"
+                )
+
+            # Calculate voltage (Ud/Uq)
+            Ud = Rs * Id - ws * Phiq
+            Uq = Rs * Iq + ws * Phid
+
+            # Calculate electromagnetic torque from the flux linkages
+            Tem = qs * p * (Phid * Iq - Phiq * Id)
+
+            # Stator Joule losses
+            Pj = qs * Rs * (Id**2 + Iq**2)
+
+            # Magnetic losses of the table (corrected), by name
+            if losses is not None:
+                Pmag_dict = losses(Id, Iq) * factors
+            else:
+                Pmag_dict = np.zeros((Id.size, 0))
+            Pmag = np.sum(Pmag_dict, axis=1)
+
+            # The input power must cover electrical power + magnetic losses
+            P_in = qs * (Ud * Id + Uq * Iq) + Pmag
+
+            return {
+                "Id": Id,
+                "Iq": Iq,
+                "Phid": Phid,
+                "Phiq": Phiq,
+                "Ud": Ud,
+                "Uq": Uq,
+                "U": np.hypot(Ud, Uq),
+                "I": np.hypot(Id, Iq),
+                "Tem": Tem,
+                "Pj": Pj,
+                "Pmag": Pmag,
+                "Pmag_dict": Pmag_dict,
+                "Ploss": Pj + Pmag,
+                "P_in": P_in,
+            }
+
+        return _DQModel(
+            values=values,
+            names=names,
+            Omega=Omega,
+            bounds=(Id_min, Id_max, Iq_min, Iq_max),
+            Nd=Nd,
+            Nq=Nq,
+        )
+
     def _get_grid(
         self, machine: Machine
     ) -> tuple[LUTdq, list[tuple[float, np.ndarray]] | None]:
@@ -762,3 +863,20 @@ def _search_grid(
         Nd,
         Nq,
     )
+
+
+class _DQModel(NamedTuple):
+    """Quantities of the table at a speed as a function of the dq currents (``ElecLUTdq._get_dq_model``)."""
+
+    values: Callable[..., dict[str, np.ndarray]]
+    """Quantities at the currents (Id, Iq, is_strict=True): arrays ("Pmag_dict": the magnetic losses, a column by name)"""
+    names: list[str]
+    """Names of the magnetic losses (columns of "Pmag_dict")"""
+    Omega: float
+    """Mechanical speed [rad/s]"""
+    bounds: tuple[float, float, float, float]
+    """Bounds of the currents of the grid: Id_min, Id_max, Iq_min, Iq_max [Arms]"""
+    Nd: int
+    """Number of d-axis currents of the grid of the search"""
+    Nq: int
+    """Number of q-axis currents of the grid of the search"""

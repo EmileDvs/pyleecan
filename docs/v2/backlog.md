@@ -110,7 +110,12 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   where its parameters say 9 A, 24.6 N.m, 50 W (MotorAnalysis): its equivalent circuit (`R2` 1.4 µOhm, `L2` 44 nH,
   `Lm_table` times 10) to set from the machine (with the decision on `OutElec` and the `EEC_SCIM` solve), then the
   parameters as references. v1 printed the losses, asserted nothing.
-- **Efficiency map**: `test_efficiency_map.py` (skipped) waits for its use case on `ElecLUTdq.solve`.
+- **Losses of the mesh solutions between the points of a coarse table** (2026-12-07): `MagLUTdq` gives the losses
+  of FEMM at the points of the table; between them, on the 5 x 5 table of `tests/validation/test_efficiency_map.py`
+  (Prius, 229 Arms; at -117.7, 18.9 Arms and 6000 rpm, 40 time steps), the stator core losses of FEMM are 1287 W,
+  883 W from the interpolated mesh solution ("mesh", -31 %), 1504 W from the interpolated loss coefficients
+  ("coeff", +17 %). To choose: a finer table, the spline interpolation of the coefficients, or both bounds in the
+  map. The rotor losses depend much on the time steps of the table (rotor core 24 W at 40 steps, 331 W at 120).
 - **`type_torque="model"` and `solution_list` with Elmer** (2026-12-07): tested with FEMM (Step 13 of
   [phase2_release.md](phase2_release.md)); with `MagElmer` (torque of the rotor group, a label missing from the
   Elmer results) to run where Elmer is installed.

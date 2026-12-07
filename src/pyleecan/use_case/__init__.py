@@ -11,6 +11,7 @@ from pyleecan._core.lazy_classes import lazy_classes
 if TYPE_CHECKING:
     from pyleecan.use_case.reference import Reference
     from pyleecan.use_case.use_case import UseCase
+    from pyleecan.use_case.use_case_efficiency_map import UseCaseEfficiencyMap
     from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
     from pyleecan.use_case.use_case_mtpa import UseCaseMTPA
     from pyleecan.use_case.use_case_result import UseCaseResult
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 __all__ = [
     "Reference",
     "UseCase",
+    "UseCaseEfficiencyMap",
     "UseCaseLUTdq",
     "UseCaseMTPA",
     "UseCaseResult",
@@ -30,6 +32,7 @@ __getattr__, __dir__ = lazy_classes(
     {
         "Reference": "reference",
         "UseCase": "use_case",
+        "UseCaseEfficiencyMap": "use_case_efficiency_map",
         "UseCaseLUTdq": "use_case_lut_dq",
         "UseCaseMTPA": "use_case_mtpa",
         "UseCaseResult": "use_case_result",

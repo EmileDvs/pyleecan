@@ -255,9 +255,11 @@ def _(mo, values):
         f"""
     ## Comparison with v1
 
-    At full load, at the fidelity "full", pyleecan v1 gave a maximum torque of 342 N.m and 164 N.m at 8000 rpm
-    (`tests/validation/test_elec_lut_dq_solve_mtpa.py`). Here: **{Tem_full.max():.0f} N.m** and
-    **{Tem_full[-1]:.0f} N.m** at {values["N0"][-1, -1]:.0f} rpm.
+    At full load, at the fidelity "full": **{Tem_full.max():.0f} N.m** and **{Tem_full[-1]:.0f} N.m** at
+    {values["N0"][-1, -1]:.0f} rpm. The v1 validation (`tests/validation/test_elec_lut_dq_solve_mtpa.py`, 400 Vrms
+    and 254.8 Arms, 30 A/mm2) gave 342 N.m and 164 N.m at 8000 rpm with pyleecan v1; v2 gives 455 N.m and 171 N.m
+    there, its table checked against FEMM at the operating points of the MTPA (within 1 %). At 200 Arms, the
+    table of 9 x 9 currents gives 395 N.m (`tests/src_pyleecan/use_case/test_use_case_mtpa_prius.py`).
     """
     )
     return

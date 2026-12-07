@@ -151,8 +151,14 @@ class UseCaseMTPA(UseCase):
         # Magnetic model of the table for the magnetic losses (on its mesh solutions)
         mag = None
         if self.is_loss:
+            # The periodicities of the simulations of the table (their mesh solutions)
+            mag_table = lut.simu.mag
             mag = MagLUTdq(
-                LUT_enforced=lut, is_get_meshsolution=True, type_loss_interp="mesh"
+                LUT_enforced=lut,
+                is_get_meshsolution=True,
+                type_loss_interp="mesh",
+                is_periodicity_a=getattr(mag_table, "is_periodicity_a", True),
+                is_periodicity_t=getattr(mag_table, "is_periodicity_t", True),
             )
             mag.loss_dict = mag.get_loss_models(machine=machine)
 
@@ -171,7 +177,16 @@ class UseCaseMTPA(UseCase):
 
         # Simulation of the operating points without currents (solved by ElecLUTdq)
         simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
-        simu.input = InputCurrent(OP=OPdq(N0=float(points[0][0])), Nt_tot=8, Na_tot=64)
+        # Time and angle steps: the ones of the table for the magnetic losses (its mesh solutions interpolated at
+        # the same steps), a few without (the electrical model only)
+        input_table = lut.simu.input
+        if self.is_loss and input_table is not None:
+            n_time, n_angle = input_table.Nt_tot, input_table.Na_tot
+        else:
+            n_time, n_angle = 8, 64
+        simu.input = InputCurrent(
+            OP=OPdq(N0=float(points[0][0])), Nt_tot=n_time, Na_tot=n_angle
+        )
 
         # One simulation per (speed, torque asked), all outputs kept
         simu.var_simu = VarLoadCurrent(is_keep_all_output=True)

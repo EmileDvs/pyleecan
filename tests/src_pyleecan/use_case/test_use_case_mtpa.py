@@ -75,11 +75,23 @@ def test_one_lut():
 
 
 def test_loss_models():
-    """With is_loss, the magnetic model of the table computes the magnetic losses of the machine."""
+    """With is_loss, the magnetic model of the table computes the magnetic losses of the machine, at the time and
+    angle steps of the table (its mesh solutions; 8 time steps gave a fraction of the core losses).
+    """
     case = mtpa_case(lut_dq=linear_lut())
-    assert case.get_simu().mag is None
+    simu = case.get_simu()
+    assert simu.mag is None
+    assert (simu.input.Nt_tot, simu.input.Na_tot) == (
+        8,
+        64,
+    )  # The electrical model only
     case.is_loss = True
-    mag = case.get_simu().mag
+    simu = case.get_simu()
+    assert (simu.input.Nt_tot, simu.input.Na_tot) == (
+        2048,
+        2048,
+    )  # The ones of the table
+    mag = simu.mag
     assert type(mag).__name__ == "MagLUTdq"
     assert mag.LUT_enforced is not None and mag.type_loss_interp == "mesh"
     assert list(mag.loss_dict) == [

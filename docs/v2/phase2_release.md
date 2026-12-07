@@ -675,6 +675,18 @@ the same definitions.
         (Toyota Prius, 400 Vrms, 200 Arms; run by the maintainer first). Tests: `use_case/test_use_case_mtpa` (the
         three forms of the table on a linear table, no FEMM). The v1 validation `test_elec_lut_dq_solve_mtpa.py` as a use case with its
         references (2026-12-07). To do: marimo notebooks in `tests/tutorials`.
+  - [x] `UseCaseEfficiencyMap` (2026-12-07): a child of `UseCaseMTPA` (the operating points of the map are the
+        ones of the MTPA, no grid of points given by hand): by load rate and speed, the losses by name (Joule and
+        the magnetic ones of `MagLUTdq`), output and input powers, efficiency; at the speeds `N0_dq`, the maps of
+        the dq plane on a fine grid of currents (`ElecLUTdq.comp_dq_values`, no simulation). Plots with SciDataTool
+        `plot_3D` (pcolormesh and contours): `plot_map` (speed on x, torque on y), `plot_dq_map` (the feasible
+        currents, the voltage and current limits). `UseCaseMTPA` with `is_loss` now takes the time and angle steps
+        of the table (8 time steps gave a fraction of the core losses, none in the rotor). Marimo tutorial
+        `tutorials/tuto_efficiency_map.py` (replaces `tuto_efficiency_map.ipynb` of v1). Tests:
+        `electrical/test_elec_lut_dq_maps`, `use_case/test_use_case_efficiency_map` (the stored table, and a 3 x 3
+        table with losses, FEMM); the v1 validation `test_efficiency_map.py` with v2 references (153 Vrms,
+        27 A/mm2, 5 x 5 table: best efficiency 97.6 % at 2520 rpm, 60 N.m). Interpolation of the losses of the
+        mesh solutions between the points of a coarse table: backlog.
 - [ ] Each validation case of `tests/validation` becomes a use case (with its reference); its test runs it at
       `full`; the non-regression test of the same feature runs it at `fast` (one definition instead of two copies).
 - [ ] New physical validations: new use cases.

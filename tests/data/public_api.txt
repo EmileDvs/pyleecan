@@ -92,6 +92,7 @@ pyleecan.electrical.ElecLUTdq.Irms_max: float | None
 pyleecan.electrical.ElecLUTdq.LUT_enforced: LUTdq | None
 pyleecan.electrical.ElecLUTdq.Urms_max: float | None
 pyleecan.electrical.ElecLUTdq.comp_OP(self, OP, *, machine, mag=None, loss_factors=None)
+pyleecan.electrical.ElecLUTdq.comp_dq_values(self, Id, Iq, *, N0, machine, mag=None)
 pyleecan.electrical.ElecLUTdq.get_LUT(self)
 pyleecan.electrical.ElecLUTdq.interp_method: Literal['linear', 'spline']
 pyleecan.electrical.ElecLUTdq.n_interp: int
@@ -3399,6 +3400,13 @@ pyleecan.use_case.UseCase.results: dict[str, str]
 pyleecan.use_case.UseCase.run_simu(self)
 pyleecan.use_case.UseCase.save_path: str
 pyleecan.use_case.UseCase.simu_changes: dict[str, Any]
+pyleecan.use_case.UseCaseEfficiencyMap(UseCaseMTPA)
+pyleecan.use_case.UseCaseEfficiencyMap.N0_dq: ndarray
+pyleecan.use_case.UseCaseEfficiencyMap.get_values(self, *, output)
+pyleecan.use_case.UseCaseEfficiencyMap.load_rate: ndarray
+pyleecan.use_case.UseCaseEfficiencyMap.n_dq: int
+pyleecan.use_case.UseCaseEfficiencyMap.plot_dq_map(self, values, name='efficiency', *, index=0, is_feasible_only=True, fig=None, ax=None, is_show_fig=None, **kwargs)
+pyleecan.use_case.UseCaseEfficiencyMap.plot_map(self, values, name='efficiency', *, fig=None, ax=None, is_show_fig=None, **kwargs)
 pyleecan.use_case.UseCaseLUTdq(UseCase)
 pyleecan.use_case.UseCaseLUTdq.Id: ndarray | None
 pyleecan.use_case.UseCaseLUTdq.Id_max: float | None

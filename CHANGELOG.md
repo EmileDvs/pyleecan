@@ -104,7 +104,12 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   Maximum Torque Per Ampere of a PMSM from its table (`lut_case`: a `UseCaseLUTdq` run first, `lut_path`: the file
   of a table, or `lut_dq`: the table), by load rate and speed within `Urms_max` and `Irms_max`, solved by the
   electrical model of the table (`ElecLUTdq.solve`), and its magnetic model with the magnetic losses (`is_loss`, the table computed
-  with its mesh solutions);
+  with its mesh solutions, at the time and angle steps of the table); `UseCaseEfficiencyMap`: the efficiency map
+  of a PMSM on the operating points of its MTPA, the losses by name (Joule, and the magnetic ones of the mesh
+  solutions of the table), output and input powers, efficiency, and at the speeds `N0_dq` the same quantities on a
+  fine grid of dq currents (`ElecLUTdq.comp_dq_values`, no simulation); `plot_map` (speed and torque) and
+  `plot_dq_map` (the feasible currents, the voltage and current limits) with SciDataTool (marimo tutorial
+  `tutorials/tuto_efficiency_map.py`, replacing the notebook of v1);
   `UseCaseSimu`: the objects given, for any other study); a use case is an object of it. `UseCase`, the engine shared by all of them: the
   machines (objects or names of library machines), the variants compared (several machines, magnetic models, or
   `axes` of changes of the simulation: a `VarParamSweep` around the multi-simulation of the study), the changes
