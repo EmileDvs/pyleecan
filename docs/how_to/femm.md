@@ -21,7 +21,7 @@ or `config_dict["MAIN"]["FEMM_VERSION"]` (`from pyleecan.definitions import conf
 |---|---|
 | `is_periodicity_a=True` | draws one period of the machine only |
 | `is_periodicity_t=True` | solves one period of time only |
-| `nb_worker=4` | solves the time steps in 4 FEMM instances in parallel |
+| `nb_worker=4` | solves the time steps in 4 FEMM instances in parallel (default: one per logical core) |
 | `Kmesh_fineness=0.5` | coarser mesh (`> 1`: finer) |
 | `is_fast_draw=True` (default) | uses the symmetries of the laminations to draw faster |
 | `is_set_previous=True` (default) | starts each step from the solution of the previous one |

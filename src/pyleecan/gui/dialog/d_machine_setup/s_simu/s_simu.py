@@ -148,7 +148,7 @@ class SSimu(Ui_SSimu, QWidget):
         self.si_Nt_tot.setValue(self.simu.input.Nt_tot)
         self.is_per_a.setChecked(True)
         self.is_per_t.setChecked(True)
-        self.si_nb_worker.setValue(self.simu.mag.nb_worker)
+        self.si_nb_worker.setValue(self.simu.mag.get_nb_worker())
         self.le_name.setText(self.simu.name)
 
         # Setup path result selection

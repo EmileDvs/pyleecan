@@ -15,6 +15,7 @@ from pyleecan.magnetics.mag_femm import MagFEMM
 from pyleecan.simulation import var_simu
 from pyleecan.simulation.data_keeper import DataKeeper
 from pyleecan.simulation.utils.parallel import find_shared, run_in_processes
+from pyleecan.simulation.var_load_current import VarLoadCurrent
 from pyleecan.use_case import UseCaseMTPA
 from tests.data import REPO_DIR
 from tests.data.lut import prius_lut
@@ -47,6 +48,20 @@ def keeper_results(simu):
     }, xoutput
 
 
+@pytest.fixture
+def steps(monkeypatch):
+    """Indices of the simulations run in processes."""
+    indices = []
+
+    def counted(*args, **kwargs):
+        for step in run_in_processes(*args, **kwargs):
+            indices.append(step.index)
+            yield step
+
+    monkeypatch.setattr(var_simu, "run_in_processes", counted)
+    return indices
+
+
 def test_copy_simu_shares_lut():
     """The copies of the simulations share the table with is_reuse_LUT, a copy of it otherwise."""
     simu = mtpa_simu()
@@ -63,19 +78,10 @@ def test_copy_simu_shares_lut():
 
 
 @pytest.mark.slow
-def test_processes_same_results(monkeypatch):
+def test_processes_same_results(steps):
     """Two processes give the values of one after the other; the outputs hold the table of the main process."""
     reference, _ = keeper_results(mtpa_simu())
-
-    # Count the simulations run in the processes
-    steps = []
-
-    def counted(*args, **kwargs):
-        for step in run_in_processes(*args, **kwargs):
-            steps.append(step.index)
-            yield step
-
-    monkeypatch.setattr(var_simu, "run_in_processes", counted)
+    assert steps == []
 
     simu = mtpa_simu(nb_worker=2)
     lut = simu.elec.LUT_enforced
@@ -93,20 +99,39 @@ def test_processes_same_results(monkeypatch):
     assert all(output.simu.elec.LUT_enforced is lut for output in xoutput.output_list)
 
 
+def test_auto_short(steps):
+    """nb_worker None: simulations short one after the other (less than AUTO_PROCESS_DURATION) not in processes."""
+    simu = mtpa_simu(nb_worker=None)
+    assert VarLoadCurrent().nb_worker is None
+    simu.run()
+    assert steps == []
+
+
+@pytest.mark.slow
+def test_auto_long(steps, monkeypatch):
+    """nb_worker None: simulations long one after the other in processes, one per physical core."""
+    monkeypatch.setattr(var_simu, "AUTO_PROCESS_DURATION", 0.0)
+    monkeypatch.setattr(var_simu, "get_nb_cores", lambda *, logical: 2)
+    mtpa_simu(nb_worker=None).run()
+    assert sorted(steps) == list(range(1, 12))
+
+
 def test_femm_one_after_the_other(caplog):
     """MagFEMM has its own workers: the simulations run one after the other (the processes not started)."""
     simu = mtpa_simu(nb_worker=2)
     simu.mag = MagFEMM()
     is_parallel, progress = simu.var_simu._run_in_processes(
-        [simu, simu.model_copy()],
-        [1],
+        [simu, simu.model_copy(), simu.model_copy()],
+        [1, 2],
         [],
         xoutput=None,
         ref_simu=simu,
         progress=0,
-        nb_simu=2,
+        nb_simu=3,
+        ref_duration=10.0,
     )
     assert not is_parallel and progress == 0
+    assert "MagFEMM has its own workers" in caplog.text
 
 
 @pytest.mark.slow

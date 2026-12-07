@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.cpus import get_nb_cores
 from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.logger_context import get_logger
 from pyleecan.interfaces.femm import FEMM_GROUPS
@@ -78,8 +79,8 @@ class MagFEMM(Magnetics):
         To close femm automatically after the simulation
     is_show_window : bool, default False
         True to start FEMM with its window (to follow the drawing and the solving), else without
-    nb_worker : int, default 1
-        To run FEMM in parallel (the parallelization is on the time loop)
+    nb_worker : int or None, default None
+        Number of FEMM processes solving the time steps (or the slices of a skew) in parallel; None: the logical cores of the computer (FEMM gains from hyper-threading)
     Rag_enforced : float or None, default None
         To enforce a different radius value for air-gap outputs [m]
     is_set_previous : bool, default True
@@ -115,7 +116,7 @@ class MagFEMM(Magnetics):
     import_file: str | None = None
     is_close_femm: bool = True
     is_show_window: bool = False
-    nb_worker: int = 1
+    nb_worker: int | None = None
     Rag_enforced: float | None = None
     is_set_previous: bool = True
     is_fast_draw: bool = True
@@ -571,6 +572,19 @@ class MagFEMM(Magnetics):
         }
         return mesh, groups, {label: columns[label] for label in self.solution_list}
 
+    def get_nb_worker(self) -> int:
+        """Number of FEMM workers: ``nb_worker``, else the logical cores of the computer.
+
+        Returns
+        -------
+        nb_worker : int
+            Number of FEMM processes solving in parallel
+        """
+        if self.nb_worker is None:
+            # The sparse solves and meshing of FEMM gain from the logical cores (hyper-threading)
+            return get_nb_cores(logical=True)
+        return self.nb_worker
+
     def get_path_save(self, output: Output) -> str:
         """Return the path to save the FEMM simulation.
 
@@ -846,8 +860,8 @@ class MagFEMM(Magnetics):
         out_dict_list : list
             out_dict of solve_slice for each slice
         """
-        nb_worker = min(self.nb_worker, len(shifts))
-        if self.nb_worker <= Nt or nb_worker < 2:
+        nb_worker = min(self.get_nb_worker(), len(shifts))
+        if self.get_nb_worker() <= Nt or nb_worker < 2:
             return super().solve_slices(
                 output, axes_dict, Is_val, Ir_val, shifts=shifts, Nt=Nt
             )
@@ -1014,7 +1028,7 @@ class MagFEMM(Magnetics):
             raise FieldMissingError(
                 "OutMag.internal is None: the FEMM handlers are stored in OutMagFEMM"
             )
-        nb_worker = self.nb_worker
+        nb_worker = self.get_nb_worker()
         if nb_worker > cpu_count():
             logger.warning(
                 f"Parallelization is set on {nb_worker} threads while "

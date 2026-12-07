@@ -40,7 +40,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
-- **Multi-simulations in processes** (`VarSimu.nb_worker`, 1 by default: one after the other as in v1): the
+- **Multi-simulations in processes** (`VarSimu.nb_worker`; by default one process per physical core when the
+  simulations would take more than 5 s one after the other, estimated from the reference simulation, else one after
+  the other as in v1; `1`: one after the other): the
   simulations of a `VarLoadCurrent`, `VarLoadVoltage` or `VarParamSweep` run in `nb_worker` processes, sent once to
   each with the look-up table they share written once; each process sends back the values of the DataKeepers (and
   the output with `is_keep_all_output`), the table as a reference to the one of the main process. A script without
@@ -48,7 +50,13 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   in their process. Not with MagFEMM or MagElmer (their own workers, `nb_worker` of the model): one after the
   other, as with objects which can not be sent to a process (logged). In a use case: `UseCase.nb_worker` (the
   processes of its multi-simulation, of the comparison of its variants without one; with FEMM or Elmer the
-  workers of the magnetic model, the former `UseCaseLUTdq.nb_worker`). Benchmark: `tools/benchmark/benchmark_processes.py`. MTPA of the Toyota Prius with all its losses on the table of the
+  workers of the magnetic model, the former `UseCaseLUTdq.nb_worker`). Benchmark: `tools/benchmark/benchmark_processes.py`.
+- **Workers by default from the cores of the computer** (`pyleecan._core.cpus.get_nb_cores`, logical or physical
+  cores, read without dependency on Windows, Linux and macOS): `MagFEMM.nb_worker` None (the default, was 1) solves
+  on one FEMM instance per logical core (`MagFEMM.get_nb_worker`): FEMM gains from hyper-threading (Prius, 96 steps
+  with the mesh, 6 physical and 12 logical cores: 8.5 s with 1 worker, 2.6 s with 6, 2.4 s with 12), while the
+  multi-simulations of pyleecan, numerical work on arrays, stop at the physical cores (6.7 s with 6 processes, 7.4 s
+  with 12). `UseCase.nb_worker` None: the ones of the simulation. Benchmark: `tools/benchmark/benchmark_femm_workers.py`. MTPA of the Toyota Prius with all its losses on the table of the
   tutorial (350 points, 6 physical cores): 15.5 s one after the other, 7.0 s with 4 processes, 6.6 s with 8.
 - **VS Code workspace**: `pyleecan workspace` writes `<folder name>.code-workspace`, the folder (a project or the
   clone) and the folder of the user of pyleecan, whose path depends on the system (VS Code expands no variable

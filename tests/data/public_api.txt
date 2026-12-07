@@ -1287,6 +1287,7 @@ pyleecan.magnetics.MagFEMM.build_meshsolution(self, out_dict, axes_dict, values,
 pyleecan.magnetics.MagFEMM.comp_flux_airgap(self, femm, angle, Rag, save_path, id_worker)
 pyleecan.magnetics.MagFEMM.file_name: str
 pyleecan.magnetics.MagFEMM.get_mesh_results(self, femm, FEMM_dict, save_path, j_t0, id_worker=0, is_get_mesh=False)
+pyleecan.magnetics.MagFEMM.get_nb_worker(self)
 pyleecan.magnetics.MagFEMM.get_path_save(self, output)
 pyleecan.magnetics.MagFEMM.get_path_save_fem(self, output)
 pyleecan.magnetics.MagFEMM.import_file: str | None
@@ -1296,7 +1297,7 @@ pyleecan.magnetics.MagFEMM.is_save_meshsolution_as_file: bool
 pyleecan.magnetics.MagFEMM.is_set_previous: bool
 pyleecan.magnetics.MagFEMM.is_show_window: bool
 pyleecan.magnetics.MagFEMM.is_sliding_band: bool
-pyleecan.magnetics.MagFEMM.nb_worker: int
+pyleecan.magnetics.MagFEMM.nb_worker: int | None
 pyleecan.magnetics.MagFEMM.rotor_dxf: DXFImport | None
 pyleecan.magnetics.MagFEMM.solution_list: list[Literal['B', 'H', '\\mu', 'w_{mag}', 'A_z^{element}', 'A_z']]
 pyleecan.magnetics.MagFEMM.solve_slice(self, output, axes_dict, Is_val=None, Ir_val=None)
@@ -2335,7 +2336,7 @@ pyleecan.simulation.VarSimu.log_datakeeper_step_result(simulation, datakeeper_li
 pyleecan.simulation.VarSimu.log_step_simu(index, nb_simu, paramexplorer_list, logger, layer) [staticmethod]
 pyleecan.simulation.VarSimu.name: str
 pyleecan.simulation.VarSimu.nb_simu: int
-pyleecan.simulation.VarSimu.nb_worker: int
+pyleecan.simulation.VarSimu.nb_worker: int | None
 pyleecan.simulation.VarSimu.post_keeper_postproc_list: list[Post] | None
 pyleecan.simulation.VarSimu.postproc_list: list[Post]
 pyleecan.simulation.VarSimu.pre_keeper_postproc_list: list[Post] | None
@@ -3379,7 +3380,7 @@ pyleecan.use_case.UseCase.is_reuse_output: bool
 pyleecan.use_case.UseCase.machines: list[Machine | str]
 pyleecan.use_case.UseCase.map_variants(self, output, function)
 pyleecan.use_case.UseCase.name: str
-pyleecan.use_case.UseCase.nb_worker: int
+pyleecan.use_case.UseCase.nb_worker: int | None
 pyleecan.use_case.UseCase.references: list[Reference]
 pyleecan.use_case.UseCase.results: dict[str, str]
 pyleecan.use_case.UseCase.run_simu(self)

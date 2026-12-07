@@ -119,7 +119,9 @@ class EEC(PyleecanModel):
         if Nt_tot is not None:
             simu.input.Nt_tot = Nt_tot
         else:
-            simu.input.Nt_tot = int(max(getattr(simu.mag, "nb_worker") * 5, 10) * p)
+            # 5 time steps by worker given (10 at least), by pole pair
+            nb_worker = getattr(simu.mag, "nb_worker", None) or 1
+            simu.input.Nt_tot = int(max(nb_worker * 5, 10) * p)
 
         # Run Simulation
         out = simu.run()

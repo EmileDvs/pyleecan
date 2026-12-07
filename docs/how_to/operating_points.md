@@ -52,3 +52,11 @@ xoutput = simu.run()
 print(xoutput["Tem_av"].result)  # One average torque per operating point [N.m]
 xoutput.plot_multi("Phi0", "Tem_av")
 ```
+
+## In parallel
+
+With FEMM the time steps of each point are solved in parallel (`MagFEMM.nb_worker`, one FEMM instance per logical
+core by default) and the points run one after the other. With the models of pyleecan (a look-up table:
+`MagLUTdq`, `ElecLUTdq`), the points run in processes, `simu.var_simu.nb_worker`: by default one per physical core
+when the points would take more than 5 seconds one after the other (estimated from the reference simulation), `1`
+to run them one after the other. A process does not run the script again, `if __name__ == "__main__":` is not needed.

@@ -3,12 +3,14 @@ from __future__ import annotations
 import pickle
 from copy import deepcopy
 from logging import WARNING, getLogger
+from time import perf_counter
 from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
 from pyleecan._core.config.loggers import CONSOLE_LEVEL, set_console_level
+from pyleecan._core.cpus import get_nb_cores
 from pyleecan._core.equality import differences
 from pyleecan._core.errors import FieldMissingError, VarSimuError
 from pyleecan._core.functions import SourceFunction
@@ -63,8 +65,8 @@ class VarSimu(PyleecanModel):
         List of post-processing to run on output after each simulation (except reference one) after the datakeeper
     is_reuse_LUT : bool, default True
         True to reuse the look up table
-    nb_worker : int, default 1, minimum 1
-        Number of processes running the simulations of the list (1: one after the other); one after the other with a model having its own workers (MagFEMM, MagElmer)
+    nb_worker : int or None, default None, minimum 1
+        Number of processes running the simulations of the list (1: one after the other; None: the physical cores of the computer when the simulations would take more than 5 s one after the other, estimated from the reference simulation); one after the other with a model having its own workers (MagFEMM, MagElmer)
     """
 
     name: str = ""
@@ -79,7 +81,7 @@ class VarSimu(PyleecanModel):
     pre_keeper_postproc_list: list[Post] | None = None
     post_keeper_postproc_list: list[Post] | None = None
     is_reuse_LUT: bool = True
-    nb_worker: int = Field(default=1, ge=1)
+    nb_worker: int | None = Field(default=None, ge=1)
 
     if TYPE_CHECKING:
         # Members of the daughter classes, for the type checkers
@@ -776,7 +778,8 @@ class VarSimu(PyleecanModel):
         progress = 0  # For progress bar
         nb_simu += 1  # Count reference simulation in progress bar
 
-        # Run the simulation & call DataKeeper and post-proc handling errors
+        # Run the simulation & call DataKeeper and post-proc handling errors (timed: nb_worker None)
+        start = perf_counter()
         xoutput_ref = self.run_multisim_step(
             ref_simu,
             datakeeper_list=keeper_list,  # datakeeper.result will be updated (if needed)
@@ -784,6 +787,7 @@ class VarSimu(PyleecanModel):
             post_keeper_postproc_list=self.post_keeper_postproc_list,
             simu_type=self.NAME,
         )
+        ref_duration = perf_counter() - start
         # Save reference xoutput (if requested)
         if self.is_keep_all_output:
             if ref_simu_index is None:
@@ -826,6 +830,7 @@ class VarSimu(PyleecanModel):
             ref_simu=ref_simu,
             progress=progress,
             nb_simu=nb_simu,
+            ref_duration=ref_duration,
         )
         for idx, simu_step in enumerate(simulation_list):
             if is_parallel and idx != ref_simu_index:
@@ -1041,10 +1046,15 @@ class VarSimu(PyleecanModel):
         ref_simu: Simulation,
         progress: int,
         nb_simu: int,
+        ref_duration: float,
     ) -> tuple[bool, int]:
         """Run the simulations of the list in processes (``nb_worker``), their DataKeepers and outputs stored as
         they end; not with one process, in a process of a multi-simulation, with a model having its own workers or
         with objects which can not be sent to a process.
+
+        ``nb_worker`` None: the physical cores of the computer when the simulations would take more than
+        ``AUTO_PROCESS_DURATION`` one after the other, estimated from the duration of the reference simulation
+        (``ref_duration`` [s]).
 
         Returns
         -------
@@ -1058,8 +1068,17 @@ class VarSimu(PyleecanModel):
 
         # Number of processes: one after the other in a process, or with one process
         logger = get_logger(self)
-        nb_worker = min(self.nb_worker, len(indices))
-        if nb_worker < 2 or is_in_worker():
+        if is_in_worker():
+            return False, progress
+        if self.nb_worker is not None:
+            nb_worker = self.nb_worker
+        elif ref_duration * len(indices) > AUTO_PROCESS_DURATION:
+            # Long enough to start processes: one by physical core (the logical ones share its arithmetic units)
+            nb_worker = get_nb_cores(logical=False)
+        else:
+            nb_worker = 1
+        nb_worker = min(nb_worker, len(indices))
+        if nb_worker < 2:
             return False, progress
 
         # Models with their own workers: one after the other
@@ -1102,3 +1121,8 @@ class VarSimu(PyleecanModel):
             progress += 1
             self.print_progress_bar(nb_simu, progress, ref_simu.layer)
         return True, progress
+
+
+AUTO_PROCESS_DURATION = 5.0
+"""Duration of the simulations of a list one after the other above which ``nb_worker`` None runs them in processes
+(each process takes about a second to start) [s]"""
