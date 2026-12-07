@@ -11,7 +11,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.cpus import get_nb_cores
-from pyleecan._core.errors import FieldMissingError
+from pyleecan._core.errors import FieldMissingError, InputError
 from pyleecan._core.logger_context import get_logger
 from pyleecan.interfaces.femm import FEMM_GROUPS
 from pyleecan.machine.dxf_import import DXFImport
@@ -66,7 +66,7 @@ class MagFEMM(Magnetics):
     is_save_meshsolution_as_file : bool, default False
         To save FEA and mesh as h5 files to save memory
     is_sliding_band : bool, default True
-        False to desactivate the sliding band
+        False to mesh the air gap and turn the rotor instead of a sliding band (the whole machine: is_periodicity_a False)
     transform_list : list, default []
         List of dictionary to apply transformation on the machine surfaces. Key: label (to select the surface), type (rotate or translate), value (alpha or delta)
     rotor_dxf : DXFImport or None, default None
@@ -570,6 +570,12 @@ class MagFEMM(Magnetics):
 
         # Set the angular symmetry factor according to the machine and check if it is anti-periodic
         sym, is_antiper_a = Angle.get_periodicity()
+        if not self.is_sliding_band and sym > 1:
+            # The rotor turned in FEMM: its symmetry lines leave the ones of the stator
+            raise InputError(
+                f"{type(self).__name__}: is_sliding_band=False turns the rotor in FEMM, it needs the whole machine:"
+                " set is_periodicity_a=False"
+            )
 
         # Import angular vector from Data object
         angle = Angle.get_values(

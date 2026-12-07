@@ -151,7 +151,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   `tutorials/tuto_efficiency_map.py`, replacing the notebook of v1);
   `UseCaseSimu`: the objects given, for any other study); a use case is an object of it. `UseCase`, the engine shared by all of them: the
   machines (objects or names of library machines), the variants compared (several machines, magnetic models, or
-  `axes` of changes of the simulation: a `VarParamSweep` around the multi-simulation of the study), the changes
+  `axes` of changes of the simulation: a `VarParamSweep` around the multi-simulation of the study, each variant
+  from the values of the use case, not of the variant before), the changes
   of the fidelity "fast" (`fast={"n_Id": 2, "simu_changes": {"mag": {"Kmesh_fineness": 0.5}}}`: keyword arguments
   by field, for the non-regression tests), a use case given in a field run first (a look-up table for a study
   which needs one), the output saved (`save_path`, reused with `is_reuse_output`), the values asked and their
@@ -548,7 +549,9 @@ v2 is faster.
 - **Tests**: about 9000 fast tests (2 min), run on each push with the short FEMM tests (FEMM 5.0 built on
   Linux); coverage measured (80 % of the lines with all the tests but the very long and Elmer ones,
   `docs/v2/coverage.md`). Every class is checked with the same contract (creation, copy, save, load,
-  limits), every converted GUI page too (empty, refused and valid value of each field); layout,
+  limits), every converted GUI page too (empty, refused and valid value of each field); the FEMM interface with
+  FEMM (`tests/src_pyleecan/interfaces/femm`: the topologies drawn on their symmetry and whole, the materials and
+  sources, the mesh and solver settings, as variants of use cases); layout,
   imports, containers, names and content of the wheel are tested. No window, no dependence
   on the files of the user, same random values in every run; the tests write in a temporary folder, so two
   runs at the same time are possible.
@@ -603,6 +606,9 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `MagFEMM` without sliding band (`is_sliding_band=False`) on a symmetry of the machine: the rotor turned in FEMM
+  left the symmetry lines of the stator, a region without material (the solver failed); refused, the whole
+  machine needed (`is_periodicity_a=False`).
 - Efficiency of a generator (negative powers: `OutLoss.comp_power`, `ElecLUTdq.comp_OP` and `comp_dq_values`,
   `UseCaseEfficiencyMap`): the electrical power given over the mechanical power taken
   (`pyleecan.output.utils.efficiency.comp_efficiency`), instead of P_out / P_in, above 1 (`OutLoss`) or 0 (the others).

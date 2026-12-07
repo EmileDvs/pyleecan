@@ -54,3 +54,49 @@ def apply_changes(obj: PyleecanModel, changes: dict[str, Any] | list) -> None:
             )
         else:
             setattr(obj, name, deepcopy(value))
+
+
+def get_initial_values(
+    obj: PyleecanModel, changes_list: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Values of an object before the changes of the variants of a comparison: applied before the changes of each
+    variant, a variant which does not change a field keeps the value of the object, not the one of the variant
+    before it.
+
+    Parameters
+    ----------
+    obj : PyleecanModel
+        Object changed by the variants
+    changes_list : list
+        Changes of each variant
+
+    Returns
+    -------
+    initial : dict
+        Changes setting back the fields changed by some variants (copies); the fields replaced by every variant
+        are left out
+    """
+    fields = type(obj).model_fields
+    initial = {}
+    for name in dict.fromkeys(key for changes in changes_list for key in changes):
+        if name not in fields:
+            continue  # Refused by apply_changes
+        current = getattr(obj, name)
+        is_missing = [name not in changes for changes in changes_list]
+        is_nested = [isinstance(changes.get(name), dict) for changes in changes_list]
+
+        # Fields of an object held changed (by the variants which change it): set back one by one
+        if isinstance(current, PyleecanModel) and all(
+            missing or nested
+            for missing, nested in zip(is_missing, is_nested, strict=True)
+        ):
+            nested = get_initial_values(
+                current, [changes.get(name, {}) for changes in changes_list]
+            )
+            if nested:
+                initial[name] = nested
+
+        # Field replaced by some variants only, or changed differently: its value
+        elif any(is_missing) or (isinstance(current, PyleecanModel) and any(is_nested)):
+            initial[name] = deepcopy(current)
+    return initial

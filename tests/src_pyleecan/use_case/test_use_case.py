@@ -191,19 +191,33 @@ def test_nb_worker(processes):
 
 
 def test_variants_product():
-    """Two axes: every pair, the labels joined."""
+    """Two axes: every pair, the labels joined; a variant changing nothing has the values of the use case, not the
+    ones of the reference variant.
+    """
     case = use_case(
         axes={
-            "d": {"Id0": {"input": {"OP": {"Id_ref": 0}}}, "Id-100": {}},
+            "d": {"Id0": {"input": {"OP": {"Id_ref": 0}}}, "Id-50": {}},
             "q": {"Iq100": {}, "Iq200": {"input": {"OP": {"Iq_ref": 200}}}},
         }
     )
     assert case.get_variants() == [
         "Id0, Iq100",
         "Id0, Iq200",
-        "Id-100, Iq100",
-        "Id-100, Iq200",
+        "Id-50, Iq100",
+        "Id-50, Iq200",
     ]
+    result = case()
+    currents = {
+        label: (op.Id_ref, op.Iq_ref)
+        for label in result.variants
+        for op in [result.get_output(label).simu.input.OP]
+    }
+    assert currents == {
+        "Id0, Iq100": (0, 100),
+        "Id0, Iq200": (0, 200),
+        "Id-50, Iq100": (-50, 100),
+        "Id-50, Iq200": (-50, 200),
+    }
 
 
 def test_machines_axis():

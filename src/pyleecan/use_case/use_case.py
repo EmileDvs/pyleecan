@@ -18,7 +18,7 @@ from pyleecan.simulation.simu1 import Simu1
 from pyleecan.simulation.var_param_sweep import VarParamSweep
 from pyleecan.use_case.reference import Reference
 from pyleecan.use_case.use_case_result import UseCaseResult
-from pyleecan.use_case.utils.changes import SETTER, apply_changes
+from pyleecan.use_case.utils.changes import SETTER, apply_changes, get_initial_values
 from pyleecan.use_case.utils.paths import get_path
 
 
@@ -276,12 +276,20 @@ class UseCase(PyleecanModel):
         if not axes:
             apply_changes(simu, self.simu_changes)
             return self.convert_output(simu.run())
+        # Values of the simulation before the variants: each variant starts from them (not from the first one)
+        initials = [
+            get_initial_values(simu, list(variants.values()))
+            for variants in axes.values()
+        ]
+
         # The reference simulation is the first variant: not run twice
         explorers = []
         for index, (axis, variants) in enumerate(axes.items()):
             is_last = index == len(axes) - 1
             values = [
-                [changes, self.simu_changes] if is_last else [changes]
+                [initials[index], changes, self.simu_changes]
+                if is_last
+                else [initials[index], changes]
                 for changes in variants.values()
             ]
             apply_changes(simu, values[0])
