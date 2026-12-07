@@ -1,141 +1,113 @@
+"""An output power asked to the Toyota Prius (50 kW at 1200 rpm, 800 Vrms, 30 A/mm2), solved in its look-up table
+(FEMM, with the magnetic losses of its simulations): the v1 validation case with UseCaseLUTdq and ElecLUTdq.
+"""
+
+from multiprocessing import cpu_count
 
 import numpy as np
 import pytest
 
 from pyleecan import load_machine
-from pyleecan.electrical.elec_lut_dq import ElecLUTdq
-from pyleecan.loss.loss_fea import LossFEA
-from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
-from pyleecan.magnetics.mag_femm import MagFEMM
-from pyleecan.post.post_lut import PostLUT
-from pyleecan.scidatatool.plot.plot_3d import plot_3D
-from pyleecan.simulation.input_current import InputCurrent
-from pyleecan.simulation.input_voltage import InputVoltage
-from pyleecan.simulation.op_dq import OPdq
-from pyleecan.simulation.simu1 import Simu1
-from pyleecan.simulation.var_load_current import VarLoadCurrent
+from pyleecan.electrical import ElecLUTdq
+from pyleecan.magnetics import MagLUTdq
+from pyleecan.simulation import InputCurrent, OPdq, Simu1
+from pyleecan.use_case import UseCaseLUTdq
+
+MACHINE = load_machine("Toyota_Prius_loss")
+IRMS_MAX = 30e6 * MACHINE.stator.winding.conductor.comp_surface_active() * MACHINE.stator.winding.Npcp
+"""Maximum RMS current of v1: 30 A/mm2 in the conductors (254.8 Arms) [Arms]"""
+N0 = 1200
+"""Speed [rpm]"""
+PEM_AV = 5e4
+"""Output power asked [W]"""
+
+LUT_CASE = UseCaseLUTdq(
+    name="LUT_Prius_loss",
+    machines=["Toyota_Prius_loss"],
+    Id_min=-IRMS_MAX,
+    Id_max=0,
+    n_Id=5,
+    Iq_min=0,
+    Iq_max=IRMS_MAX,
+    n_Iq=5,
+    Nt_tot=64,
+    Na_tot=1600,
+    nb_worker=cpu_count(),
+    is_get_meshsolution=True,
+    is_loss=True,
+)
+"""Look-up table with the mesh solutions and the magnetic losses of its simulations"""
 
 
-@pytest.mark.skip(reason="MTPA: to be handled by its own use case (docs/v2, Step 14)")
-def test_ElecLUTdq_solve_power():
-    """Test to calculate Id/Iq in Toyota_Prius using solve_power
-    to get requested power while minimizing losses.
+@pytest.fixture(scope="module")
+def lut():
+    """Look-up table of LUT_CASE (FEMM)."""
+    return LUT_CASE().output
+
+
+def solve(lut, objective, N0, Pem_av):
+    """Simulation of an output power asked at a speed, solved by the electrical model of the table (objective
+    "torque": the lowest current, "efficiency": the lowest losses), with the magnetic losses on the mesh solutions of
+    the table.
     """
-
-    machine = load_machine("Toyota_Prius_loss")
-
-    # LUT_enforced = load("C:/pyleecan/pyleecan_B/pyleecan/pyleecan/Results/LUT.h5")
-    LUT_enforced = None
-
-    # First simulation creating femm file
-    simu = Simu1(name="test_ElecLUTdq_solve_power", machine=machine)
-
-    # Initialization of the simulation starting point
-    simu.input = InputVoltage(
-        OP=OPdq(N0=1200, Pem_av_ref=5e4),
-        Nt_tot=4 * 8,
-        Na_tot=200 * 8,
+    mag = MagLUTdq(
+        LUT_enforced=lut,
         is_periodicity_a=True,
         is_periodicity_t=True,
+        is_get_meshsolution=True,
     )
-
-    k_hy = 0.011381
-    k_ed = 4.67e-5
-    alpha_f = 1.1499
-    alpha_B = 1.7622
-    Cprox = 1  # Neglecting proximity effect
-
-    loss_model = LossModelSteinmetz(
-        k_hy=k_hy, k_ed=k_ed, alpha_f=alpha_f, alpha_B=alpha_B
-    )
-
+    mag.loss_dict = mag.get_loss_models(machine=MACHINE)
+    simu = Simu1(name="power_" + objective, machine=MACHINE)
+    simu.input = InputCurrent(OP=OPdq(N0=N0, Pem_av_ref=Pem_av), Nt_tot=64, Na_tot=1600)
     simu.elec = ElecLUTdq(
+        LUT_enforced=lut,
         Urms_max=800,
-        Jrms_max=30e6,
-        n_interp=100,
-        n_Id=2,
-        n_Iq=2,
-        Id_max=0,
-        Iq_min=0,
-        LUT_enforced=LUT_enforced,
-        is_grid_dq=True,
-        LUT_simu=Simu1(
-            input=InputCurrent(
-                OP=OPdq(),
-                Nt_tot=4 * 4 * 8,
-                Na_tot=200 * 8,
-                is_periodicity_a=True,
-                is_periodicity_t=True,
-            ),
-            var_simu=VarLoadCurrent(
-                type_OP_matrix=1,
-                postproc_list=[PostLUT(is_save_LUT=True)],
-                is_keep_all_output=True,
-            ),
-            mag=MagFEMM(
-                is_periodicity_a=True,
-                is_periodicity_t=True,
-                nb_worker=4,
-                is_get_meshsolution=True,
-            ),
-            loss=LossFEA(
-                Cp=Cprox,
-                is_get_meshsolution=True,
-                Tsta=100,
-                type_skin_effect=0,
-                model_dict={"stator core": loss_model, "rotor core": loss_model},
-            ),
-        ),
+        Irms_max=IRMS_MAX,
+        objective=objective,
     )
+    simu.mag = mag
+    return simu.run()
 
-    out = simu.run()
 
-    LUT_grid = out.simu.elec.LUT_enforced
+@pytest.mark.slow
+@pytest.mark.femm
+def test_ElecLUTdq_solve_power(lut):
+    """50 kW at 1200 rpm (the v1 case, 398 N.m): reached within the current limit; the torque of the interpolated
+    flux density within 2 %; the magnetic losses on the interpolated mesh solutions.
+    """
+    output = solve(lut, "torque", N0, PEM_AV)
+    omega = 2 * np.pi * N0 / 60  # Mechanical speed [rad/s]
+    assert output.elec.Tem_av * omega == pytest.approx(PEM_AV, rel=1e-3)
+    assert output.mag.Tem_av * omega == pytest.approx(PEM_AV, rel=0.02)
+    currents = output.elec.OP.get_Id_Iq()
+    assert np.hypot(currents["Id"], currents["Iq"]) <= IRMS_MAX * (1 + 1e-6)
+    assert output.loss.loss_dict["stator core"].scalar_value > 0
 
-    # Get Id_min, Id_max, Iq_min, Iq_max from OP_matrix
-    OP_matrix = LUT_grid.get_OP_array("N0", "Id", "Iq")
-    Id_min = OP_matrix[:, 1].min()
-    Id_max = OP_matrix[:, 1].max()
-    Iq_min = OP_matrix[:, 2].min()
-    Iq_max = OP_matrix[:, 2].max()
 
-    nd, nq = 100, 100
-    Id_vect = np.linspace(Id_min, Id_max, nd)
-    Iq_vect = np.linspace(Iq_min, Iq_max, nq)
-    Id, Iq = np.meshgrid(Id_vect, Iq_vect)
-    Id, Iq = Id.ravel(), Iq.ravel()
-
-    # Interpolate Phid/Phiq on the refined mesh
-    Phi_dqh_grid = LUT_grid.interp_Phi_dqh(Id, Iq)
-
-    dict_map = {
-        "Xdata": Id.reshape((nd, nq))[0, :],
-        "Ydata": Iq.reshape((nd, nq))[:, 0],
-        "xlabel": "d-axis current [Arms]",
-        "ylabel": "q-axis current [Arms]",
-        "type_plot": "pcolor",
-        "is_contour": True,
+@pytest.mark.slow
+@pytest.mark.femm
+def test_lowest_losses(lut):
+    """30 kW at 5000 rpm (flux weakening, the core losses larger than the Joule losses): the point of the lowest
+    losses has 3 % less losses than the one of the lowest current (618 W against 638 W), with more field
+    weakening. The torque of the interpolated flux density is 5 % below the one asked (57.3 N.m: the coarse grid at
+    low currents, 64 A steps), the one of the flux linkages exact.
+    """
+    speed, power = 5000, 3e4
+    omega = 2 * np.pi * speed / 60  # Mechanical speed [rad/s]
+    outputs = {
+        objective: solve(lut, objective, speed, power)
+        for objective in ("torque", "efficiency")
     }
 
-    # Plot Phi_d map
-    plot_3D(
-        Zdata=Phi_dqh_grid[0, :].reshape((nd, nq)).T,
-        zlabel=r"$\Phi_d$ [Wb]",
-        title="Flux linkage map in dq plane (d-axis)",
-        **dict_map,
-    )
+    # Power asked, and the losses of each point (Joule and magnetic)
+    losses = {}
+    for objective, output in outputs.items():
+        assert output.elec.Tem_av * omega == pytest.approx(power, rel=1e-3), objective
+        assert output.mag.Tem_av * omega == pytest.approx(power, rel=0.06), objective
+        losses[objective] = (
+            output.elec.Pj_losses + output.loss.loss_dict["overall"].scalar_value
+        )
 
-    # Plot Phi_q map
-    plot_3D(
-        Zdata=Phi_dqh_grid[1, :].reshape((nd, nq)).T,
-        zlabel=r"$\Phi_q$ [Wb]",
-        title="Flux linkage map in dq plane (q-axis)",
-        **dict_map,
-    )
-
-    return out
-
-
-# To run it without pytest
-if __name__ == "__main__":
-    out = test_ElecLUTdq_solve_power()
+    assert losses["efficiency"] < 0.99 * losses["torque"]
+    Id = {objective: output.elec.OP.get_Id_Iq()["Id"] for objective, output in outputs.items()}
+    assert Id["efficiency"] < Id["torque"]

@@ -624,7 +624,7 @@
       "Nlayer": null,
       "Npcp": null,
       "Nslot_shift_wind": 0,
-      "Ntcoil": null,
+      "Ntcoil": 1,
       "__class__": "WindingSC",
       "coil_pitch": null,
       "conductor": {

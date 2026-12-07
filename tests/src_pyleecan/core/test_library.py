@@ -10,7 +10,7 @@ from pyleecan import library_path, load_machine, load_material
 from pyleecan._core.errors import LoadWrongTypeError
 from pyleecan._core.io.load import library_files
 from pyleecan.definitions import DATA_DIR
-from pyleecan.machine import Machine, MachineIPMSM, MachineSCIM
+from pyleecan.machine import Machine, MachineIPMSM, MachineSCIM, WindingSC
 from pyleecan.material import Material
 
 
@@ -58,6 +58,15 @@ def test_machine_folder_of_its_type():
             Path(path).parent.name
             == type(machine).__name__.removeprefix("Machine").lower()
         )
+
+
+def test_squirrel_cages():
+    """A squirrel cage has one bar per slot (Ntcoil 1, used by the skin effect of the Joule losses)."""
+    for name in library_files("machine"):
+        machine = load_machine(name)
+        for lam in machine.get_lam_list():
+            if isinstance(getattr(lam, "winding", None), WindingSC):
+                assert lam.winding.Ntcoil == 1, name
 
 
 def test_library_path():

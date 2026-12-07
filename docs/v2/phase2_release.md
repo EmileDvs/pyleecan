@@ -583,11 +583,23 @@ by the types only.
 - [ ] Loss names aligned (maintainer, 2026-12-02): `LossFEA.run` and `VarSimu.get_loss_datakeeper` use
       `"stator joule"`, `"rotor magnets"`, `"stator proximity"`...; `_interp_losses` of `LUTdq` (its MTPA and power search) uses
       `"joule"`, `"magnets"`, `"proximity"`... (found with the merge of #751).
-- [ ] Tests, skipped today, run again, the LUT first validated against direct
-      calculations (FEMM at the operating points); FEMM and Elmer compared later:
-      `test_elec_lut_dq_solve_mtpa.py`, `test_elec_lut_dq_solve_power.py`,
-      `test_mtpa_stel.py`, `test_mtpa_stel_2v.py`, `test_efficiency_map.py`,
-      `test_femm_loss_scim_lut_univ.py` (2). A LUT small enough for the fast tests, without FEMM.
+- [x] (2026-12-07) Skipped LUT tests run again, the table first validated against FEMM at the operating points.
+      Table without FEMM for the fast tests: the grid of the Toyota Prius (9 x 9, up to 200 Arms, 75 kB) in
+      `tests/data/lut` (`prius_lut()`; `PRIUS_LUT_CASE` computes it, `test_stored_table` checks it is the one FEMM
+      gives today). `use_case/test_use_case_mtpa_prius.py`: the MTPA at 400 Vrms, 200 Arms (395.3 N.m below the
+      base speed, the voltage limit from 4000 rpm), the largest torque on the current circle, a power asked; FEMM at
+      the currents of the MTPA (10 points): the torque and flux linkages of the table within 0.35 % (spline) and
+      2.2 % (linear) of the largest value (5 x 5 grid: 0.65 % and 5 %, phiq, the saturation between the 50 A steps:
+      the spline is the better default on a coarse grid). Validation tests rewritten on `UseCaseLUTdq` and
+      `UseCaseMTPA`: `test_elec_lut_dq_solve_mtpa` (references: 455.2 N.m at full load below the base speed,
+      171.0 N.m at 8000 rpm; v1 gave 342 and 164 N.m (FEMM 4.2), the 342 not reproduced: the table matches FEMM, and
+      395 N.m at 200 Arms), `test_elec_lut_dq_solve_power` (50 kW at 1200 rpm; 30 kW at 5000 rpm: the lowest losses
+      3 % below the ones of the lowest current; there the torque of the interpolated flux density is 5 % under the
+      one asked on a 5 x 5 grid), `test_mtpa_stel` (both machines, `test_mtpa_stel_2v` merged; v2 values for the
+      non-regression, v1 had none), `test_femm_loss_scim_lut_univ::test_FEMM_loss_SCIM` (losses of a v2 run; it needed
+      `Ntcoil` 1 for the squirrel cages of 4 library machines, `null` before: `test_library::test_squirrel_cages`).
+      Left skipped: `test_efficiency_map` (its use case), `test_FEMM_loss_SCIM_with_param` (backlog). FEMM and Elmer
+      compared later.
 - [ ] Tutorials of the LUT and of the efficiency map (with Step 9).
 - [ ] Losses split by the model which computes them (maintainer, 2026-12-02): electrical (Joule, proximity: the
       currents), magnetic (iron, magnets: the fields of `MagFEMM`, the look-up tables), mechanical (windage,
@@ -661,8 +673,8 @@ the same definitions.
         of the largest torque of each speed, solved by `ElecLUTdq` (2026-12-06; `n_interp` 100: 10 misses the limit
         circle) in a `VarLoadCurrent`, with `MagLUTdq` and the magnetic losses (`is_loss`). Shown in the marimo tutorial `tutorials/tuto_mtpa_pmsm.py`
         (Toyota Prius, 400 Vrms, 200 Arms; run by the maintainer first). Tests: `use_case/test_use_case_mtpa` (the
-        three forms of the table on a linear table, no FEMM). To do: the v1 validation `test_elec_lut_dq_solve_mtpa.py` as a use case at
-        "full", marimo notebooks in `tests/tutorials`.
+        three forms of the table on a linear table, no FEMM). The v1 validation `test_elec_lut_dq_solve_mtpa.py` as a use case with its
+        references (2026-12-07). To do: marimo notebooks in `tests/tutorials`.
 - [ ] Each validation case of `tests/validation` becomes a use case (with its reference); its test runs it at
       `full`; the non-regression test of the same feature runs it at `fast` (one definition instead of two copies).
 - [ ] New physical validations: new use cases.

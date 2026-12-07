@@ -515,6 +515,9 @@ Files and configuration:
 
 - The machines and materials saved by the user in the pyleecan folder were deleted by a
   new version.
+- The squirrel cages of `SCIM_5kw_Zaheer`, `SCIM_5kw_Zaheer_no_skew`, `SCIM_L2EP_48s_2p` and `TESLA_S` of the
+  library had no number of turns (`Ntcoil` null, 1 bar per slot in the other machines): the Joule losses of their
+  rotor (skin effect) failed.
 - The configuration file was written at each import: two processes importing pyleecan at the
   same time could read a truncated file.
 - The log file grew without limit (84 MB seen): `pyleecan.log` is limited to 10 MiB, the previous one kept as

@@ -17,14 +17,15 @@ from pyleecan.simulation.input_voltage import InputVoltage
 from pyleecan.simulation.op_slip import OPslip
 from pyleecan.simulation.simu1 import Simu1
 
-is_show_fig = True
+is_show_fig = False
 
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="LUT: to run again with UseCaseLUTdq (docs/v2, Step 13)")
 def test_FEMM_loss_SCIM():
-    """Test to calculate losses in Toyota_Prius using Loss model based on motoranalysis validation."""
+    """Losses of the SCIM_5kw_Zaheer at 50 Hz, slip 0, 6.6 Arms (FEMM): no torque; the losses of a v2 run (FEMM 5.0,
+    2026-12-07) for the non-regression.
+    """
 
     machine = load_machine("SCIM_5kw_Zaheer")
 
@@ -50,9 +51,7 @@ def test_FEMM_loss_SCIM():
         is_get_meshsolution=True,
         Tsta=100,
         model_dict={
-            "stator core Steinmetz": LossModelSteinmetz(
-                group="stator core", is_show_fig=True
-            ),
+            "stator core Steinmetz": LossModelSteinmetz(group="stator core"),
             "rotor core Steinmetz": LossModelSteinmetz(group="rotor core"),
             "joule": LossModelJoule(group="stator winding", type_skin_effect=1),
             "proximity": LossModelProximity(group="stator winding"),
@@ -61,7 +60,19 @@ def test_FEMM_loss_SCIM():
 
     out = simu.run()
 
-    print(out.loss.get_power_dict(output=out))
+    # No torque at the synchronous speed
+    assert out.mag.Tem_av == pytest.approx(0, abs=0.05)
+
+    # Losses [W]: stator core, rotor core (slip 0: the stator frequency only), Joule (6.6 Arms), proximity
+    power = out.loss.get_power_dict(output=out)
+    expected = {
+        "stator core Steinmetz": 190.3,
+        "rotor core Steinmetz": 2.70,
+        "joule": 33.61,
+        "proximity": 0.102,
+    }
+    for name, value in expected.items():
+        assert power[name] == pytest.approx(value, rel=0.02), name
 
     # def calc_loss(coeff, B):
     #     f=80
@@ -136,12 +147,13 @@ def test_FEMM_loss_SCIM():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="LUT: to run again with UseCaseLUTdq (docs/v2, Step 13)")
+@pytest.mark.skip(
+    reason="Slip table given by hand (ElecLUTslip): 142 Arms and 15.6 kW of stator Joule losses at the first point,"
+    " against 9 A and 50 W in its parameters; its equivalent circuit to check (docs/v2/backlog.md)"
+)
 def test_FEMM_loss_SCIM_with_param():
     """Test to calculate losses in Toyota_Prius using Loss model based on motoranalysis validation."""
 

@@ -1,293 +1,80 @@
+"""MTPA of the Toyota Prius from its look-up table (FEMM): the v1 validation case (400 Vrms, 30 A/mm2, 5 x 5 grid,
+50 speeds from 50 to 8000 rpm, 5 load rates) as UseCaseLUTdq and UseCaseMTPA.
+
+v1 gave 342 N.m at full load below the base speed and 164 N.m at 8000 rpm (FEMM 4.2, the torque of FEMM). v2 gives
+455 and 171 N.m (FEMM 5.0): the table is checked against FEMM at the operating points of the MTPA (within 1 %,
+``tests/src_pyleecan/use_case/test_use_case_mtpa_prius.py::test_table_against_femm``), and 455 N.m at 254.8 Arms
+follows the 395 N.m at 200 Arms of FEMM; the v1 value is not reproduced (2026-12-07).
+"""
+
 from multiprocessing import cpu_count
 
 import numpy as np
 import pytest
-from numpy.testing import assert_almost_equal
 
 from pyleecan import load_machine
-from pyleecan.electrical.elec_lut_dq import ElecLUTdq
-from pyleecan.magnetics.mag_femm import MagFEMM
-from pyleecan.post.post_lut import PostLUT
-from pyleecan.scidatatool.plot.plot_2d import plot_2D
-from pyleecan.simulation.input_current import InputCurrent
-from pyleecan.simulation.op_dq import OPdq
-from pyleecan.simulation.simu1 import Simu1
-from pyleecan.simulation.var_load_current import VarLoadCurrent
+from pyleecan.use_case import Reference, UseCaseLUTdq, UseCaseMTPA
 
-is_show_fig = False
+PRIUS = load_machine("Toyota_Prius")
+IRMS_MAX = 30e6 * PRIUS.stator.winding.conductor.comp_surface_active() * PRIUS.stator.winding.Npcp
+"""Maximum RMS current of v1: 30 A/mm2 in the conductors (254.8 Arms) [Arms]"""
+
+LUT_CASE = UseCaseLUTdq(
+    name="LUT_Prius_v1",
+    description="Look-up table of the Toyota Prius of the v1 validation: 5 x 5 grid up to the maximum current",
+    machines=["Toyota_Prius"],
+    Id_min=-IRMS_MAX,
+    Id_max=0,
+    n_Id=5,
+    Iq_min=0,
+    Iq_max=IRMS_MAX,
+    n_Iq=5,
+    Nt_tot=32,
+    Na_tot=1600,
+    nb_worker=cpu_count(),
+)
+"""Look-up table of the v1 validation"""
+
+MTPA_CASE = UseCaseMTPA(
+    name="MTPA_Prius_v1",
+    description="MTPA of the Toyota Prius, 400 Vrms, 30 A/mm2, 50 to 8000 rpm, 5 load rates",
+    lut_case=LUT_CASE,
+    N0=np.linspace(50, 8000, 50),
+    load_rate=np.linspace(0, 1, 5),
+    Urms_max=400,
+    Irms_max=IRMS_MAX,
+    is_loss=False,
+    references=[
+        Reference(
+            name="Tem_av.4.0",
+            value=455.2,
+            rtol=0.01,
+            source="v2, FEMM 5.0 (2026-12-07; v1: 342 N.m, not reproduced)",
+        ),
+        Reference(
+            name="Tem_av.4.49",
+            value=171.0,
+            rtol=0.01,
+            source="v2, FEMM 5.0 (2026-12-07; v1: 164 N.m)",
+        ),
+        Reference(name="Tem_av.0", value=np.zeros(50), atol=1e-6, source="No load"),
+    ],
+)
+"""MTPA of the v1 validation"""
 
 
 @pytest.mark.slow
-@pytest.mark.very_slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="MTPA: to be handled by its own use case (docs/v2, Step 14)")
 def test_ElecLUTdq_solve_MTPA():
-    """Validation of the PMSM Electrical Equivalent Circuit with the Prius machine for MTPA calculation."""
+    """The torque-speed curve at full load and no load; the current and voltage limits."""
+    result = MTPA_CASE()
+    result.check()
+    values = result.values
 
-    Toyota_Prius = load_machine("Toyota_Prius")
-
-    LUT_enforced = None
-
-    # Speed vector
-    Nspeed = 50
-    # Number of loads
-    Nload = 5
-
-    # First simulation creating femm file
-    simu = Simu1(name="test_ElecLUTdq_solve_MTPA", machine=Toyota_Prius)
-
-    # Initialization of the simulation starting point
-    simu.input = InputCurrent(
-        OP=OPdq(),
-        Nt_tot=4 * 8,
-        Na_tot=200 * 8,
-        is_periodicity_a=True,
-        is_periodicity_t=True,
-    )
-
-    OP_matrix = np.zeros((Nspeed, 3))
-    OP_matrix[:, 0] = np.linspace(50, 8000, Nspeed)
-    simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
-    simu.var_simu.set_OP_matrix(
-        OP_matrix, "N0", "Id", "Iq", input_index=0, is_update_input=True
-    )
-
-    simu.elec = ElecLUTdq(
-        Urms_max=400,
-        Jrms_max=30e6,
-        n_interp=100,
-        n_Id=5,
-        n_Iq=5,
-        Id_max=0,
-        Iq_min=0,
-        LUT_enforced=LUT_enforced,
-        is_grid_dq=True,
-        LUT_simu=Simu1(
-            input=InputCurrent(
-                OP=OPdq(),
-                Nt_tot=4 * 8,
-                Na_tot=200 * 8,
-                is_periodicity_a=True,
-                is_periodicity_t=True,
-            ),
-            var_simu=VarLoadCurrent(
-                postproc_list=[PostLUT(is_save_LUT=False)], is_keep_all_output=True
-            ),
-            mag=MagFEMM(
-                is_periodicity_a=True,
-                is_periodicity_t=True,
-                nb_worker=int(0.5 * cpu_count()),
-                is_get_meshsolution=True,
-            ),
-        ),
-    )
-
-    load_vect = np.linspace(0, 1, Nload)
-    OP_matrix_MTPA = np.zeros((Nspeed, Nload, 4))
-    U_MTPA = np.zeros((Nspeed, Nload, 3))
-    I_MTPA = np.zeros((Nspeed, Nload, 3))
-    Phidq_MTPA = np.zeros((Nspeed, Nload, 2))
-    out_load = list()
-    out = None
-    for ii, load_rate in enumerate(load_vect):
-        if ii > 0 and LUT_enforced is None:
-            simu.elec.LUT_enforced = out.output_list[0].simu.elec.LUT_enforced
-
-        simu.elec.load_rate = load_rate
-
-        out = simu.run()
-
-        # Store values in MTPA
-        OP_matrix_MTPA[:, ii, 0] = out["N0"].result
-        OP_matrix_MTPA[:, ii, 1] = out["Id"].result
-        OP_matrix_MTPA[:, ii, 2] = out["Iq"].result
-        OP_matrix_MTPA[:, ii, 3] = [out_ii.elec.Tem_av for out_ii in out.output_list]
-        U_MTPA[:, ii, 0] = [out_ii.elec.OP.Ud_ref for out_ii in out.output_list]
-        U_MTPA[:, ii, 1] = [out_ii.elec.OP.Uq_ref for out_ii in out.output_list]
-        U_MTPA[:, ii, 2] = [
-            out_ii.elec.OP.get_U0_UPhi0()["U0"] for out_ii in out.output_list
-        ]
-        I_MTPA[:, ii, 0] = OP_matrix_MTPA[:, ii, 1]
-        I_MTPA[:, ii, 1] = OP_matrix_MTPA[:, ii, 2]
-        I_MTPA[:, ii, 2] = [
-            out_ii.elec.OP.get_I0_Phi0()["I0"] for out_ii in out.output_list
-        ]
-        Phidq_MTPA[:, ii, 0] = [out_ii.elec.eec.Phid for out_ii in out.output_list]
-        Phidq_MTPA[:, ii, 1] = [out_ii.elec.eec.Phiq for out_ii in out.output_list]
-
-        out_load.append(out)
-
-    # Check torque values
-    assert_almost_equal(OP_matrix_MTPA[:, -1, 3].max(), 342, decimal=0)
-    assert_almost_equal(OP_matrix_MTPA[:, -1, 3].min(), 164, decimal=0)
-    assert_almost_equal(OP_matrix_MTPA[:, 0, 3].max(), 0, decimal=0)
-    assert_almost_equal(OP_matrix_MTPA[:, 0, 3].min(), 0, decimal=0)
-
-    if is_show_fig:
-        # Build legend list for each load level
-        legend_list = list()
-        for i_load in range(Nload):
-            if Nload > 1:
-                legend_list.append(
-                    "Load level = "
-                    + str(int(round(100 * (i_load) / (Nload - 1))))
-                    + " %"
-                )
-            else:
-                legend_list.append("Load level =  100%")
-
-        # Plot torque speed curve for each load level
-        y_list = [OP_matrix_MTPA[:, i_load, 3] for i_load in range(Nload)]
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            y_list,
-            xlabel="Speed [rpm]",
-            ylabel="Average torque [N.m]",
-            legend_list=legend_list,
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Id for each load level
-        y_list = [OP_matrix_MTPA[:, i_load, 1] for i_load in range(Nload)]
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            y_list,
-            xlabel="Speed [rpm]",
-            ylabel="Id Current [Arms]",
-            legend_list=legend_list,
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Iq for each load level
-        y_list = [OP_matrix_MTPA[:, i_load, 2] for i_load in range(Nload)]
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            y_list,
-            xlabel="Speed [rpm]",
-            ylabel="Iq Current [Arms]",
-            legend_list=legend_list,
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Ud for each load level
-        y_list = [U_MTPA[:, i_load, 0] for i_load in range(Nload)]
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            y_list,
-            xlabel="Speed [rpm]",
-            ylabel="Ud Voltage [Vrms]",
-            legend_list=legend_list,
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Uq for each load level
-        y_list = [U_MTPA[:, i_load, 1] for i_load in range(Nload)]
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            y_list,
-            xlabel="Speed [rpm]",
-            ylabel="Uq Voltage [Vrms]",
-            legend_list=legend_list,
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Id/Iq and Imax on a same graph at a specific load level
-        i_load = -1
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            [I_MTPA[:, i_load, 0], I_MTPA[:, i_load, 1], I_MTPA[:, i_load, 2]],
-            xlabel="Speed [rpm]",
-            ylabel="Current [Arms]",
-            legend_list=["Id", "Iq", "Imax"],
-            is_show_fig=is_show_fig,
-        )
-
-        # Plot Ud/Uq and Umax on a same graph at a specific load level
-        plot_2D(
-            [OP_matrix_MTPA[:, i_load, 0]],
-            [U_MTPA[:, i_load, 0], U_MTPA[:, i_load, 1], U_MTPA[:, i_load, 2]],
-            xlabel="Speed [rpm]",
-            ylabel="Voltage [Vrms]",
-            legend_list=["Ud", "Uq", "Umax"],
-            is_show_fig=is_show_fig,
-        )
-
-        # Init plot map
-        dict_map = {
-            "Xdata": I_MTPA[:, :, 0],  # Id
-            "Ydata": I_MTPA[:, :, 1],  # Iq
-            "xlabel": "d-axis current [Arms]",
-            "ylabel": "q-axis current [Arms]",
-            "type_plot": "pcolor",
-            "is_contour": True,
-        }
-
-        # Plot torque maps
-        # plot_3D(
-        #     Zdata=OP_matrix_MTPA[:, :, -1],
-        #     zlabel="Average Torque [N.m]",
-        #     title="Torque map in dq plane",
-        #     **dict_map,
-        # )
-
-        # # Plot Phi_d map
-        # plot_3D(
-        #     Zdata=eec_param["Phid"].reshape((n_Iq, n_Id)).T,
-        #     zlabel="$\Phi_d$ [Wb]",
-        #     title="Flux linkage map in dq plane (d-axis)",
-        #     **dict_map,
-        # )
-
-        # # Plot Phi_q map
-        # plot_3D(
-        #     Zdata=eec_param["Phiq"].reshape((n_Iq, n_Id)).T,
-        #     zlabel="$\Phi_q$ [Wb]",
-        #     title="Flux linkage map in dq plane (q-axis)",
-        #     **dict_map,
-        # )
-
-        # plot_3D(
-        #     Zdata=Id.reshape((n_Iq, n_Id)).T,
-        #     zlabel="Average Torque [N.m]",
-        #     title="Torque map in dq plane",
-        #     # save_path=join(save_path, name + "_torque_map.png"),
-        #     **dict_map,
-        # )
-        # plot_3D(
-        #     Zdata=Iq.reshape((n_Iq, n_Id)).T,
-        #     zlabel="Average Torque [N.m]",
-        #     title="Torque map in dq plane",
-        #     # save_path=join(save_path, name + "_torque_map.png"),
-        #     **dict_map,
-        # )
-        # plt.contour(
-        #     dict_map["Xdata"],
-        #     dict_map["Ydata"],
-        #     U_max_interp.reshape((n_Iq, n_Id)),
-        #     colors="blue",
-        #     linewidths=0.8,
-        # )
-        # plot_3D(
-        #     Zdata=Tem_sync.reshape((n_Iq, n_Id)).T,
-        #     zlabel="Synchrnous Torque [N.m]",
-        #     title="Torque map in dq plane",
-        #     **dict_map,
-        # )
-        # plot_3D(
-        #     Zdata=Tem_rel.reshape((n_Iq, n_Id)).T,
-        #     zlabel="Reluctant Torque [N.m]",
-        #     title="Torque map in dq plane",
-        #     **dict_map,
-        # )
-
-    return out
-
-
-# To run it without pytest
-if __name__ == "__main__":
-    out = test_ElecLUTdq_solve_MTPA()
-
-    # ELUT = test_EEC_ELUT_PMSM_calc(n_Id=3, n_Iq=3)
-    # ELUT.save("ELUT_PMSM.h5")
-    # ELUT = load("ELUT_PMSM.h5")
-    # test_EEC_ELUT_PMSM_MTPA(ELUT)
+    # Full load: the largest torque, at the current limit below the base speed, then at the voltage limit
+    full = {name: values[name][-1] for name in ("Tem_av", "I0", "U0")}
+    assert full["Tem_av"].max() == pytest.approx(full["Tem_av"][0])
+    assert np.all(np.diff(full["Tem_av"]) <= 1e-6)
+    assert np.all(full["I0"] <= IRMS_MAX * (1 + 1e-6))
+    assert np.all(full["U0"] <= 400 * (1 + 1e-4))
+    assert full["U0"][-1] == pytest.approx(400, rel=1e-4)

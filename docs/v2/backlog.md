@@ -94,7 +94,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 
 ## Step 13: look-up tables
 
-The tasks are in [phase2_release.md](phase2_release.md) (MTPA, skipped LUT tests, tutorials, loss
+The tasks are in [phase2_release.md](phase2_release.md) (MTPA, tutorials, loss
 names of `LossFEA` and of the look-up tables, tolerance of `test_LossFEMM_Prius` with FEMM 5.0, losses split
 between the electrical, magnetic and mechanical models).
 
@@ -105,6 +105,12 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   `interp1d` extrapolates linearly between the last sample and the end of the period instead of wrapping it). To
   generalize what `MagLUT` does by hand (`_time_ratio`, `_interp_periodic`: the times of another simulation at the
   same electrical angles, interpolated periodically on one period), then use it in `MagLUT`.
+- **SCIM from a slip table given by hand** (2026-12-07): `test_femm_loss_scim_lut_univ.py::test_FEMM_loss_SCIM_with_param`
+  (skipped) gives 142 Arms and 15.6 kW of stator Joule losses at its first point (202.5 V, 728.7 rpm, slip 0.284),
+  where its parameters say 9 A, 24.6 N.m, 50 W (MotorAnalysis): its equivalent circuit (`R2` 1.4 µOhm, `L2` 44 nH,
+  `Lm_table` times 10) to set from the machine (with the decision on `OutElec` and the `EEC_SCIM` solve), then the
+  parameters as references. v1 printed the losses, asserted nothing.
+- **Efficiency map**: `test_efficiency_map.py` (skipped) waits for its use case on `ElecLUTdq.solve`.
 - **`type_torque="model"` and `solution_list` with Elmer** (2026-12-07): tested with FEMM (Step 13 of
   [phase2_release.md](phase2_release.md)); with `MagElmer` (torque of the rotor group, a label missing from the
   Elmer results) to run where Elmer is installed.
@@ -181,7 +187,7 @@ ty `possibly-unresolved-reference` (Step 17 of the plan): remove the package fro
       same check.
 - [ ] FEMM test `test_lamination_comp_mmf_dir.py::test_mmf_dir[param_dict1]` failing in the CI (job `femm`, FEMM 5.0
       on Linux, already at `575cb9d08`): the angle of the MMF is the opposite of the expected one (-809.4 against
-      811.65): the sign convention of the case, or of FEMM 5.0, to check.
+      811.65): the sign convention of the case, or of FEMM 5.0, to check. Also on Windows with FEMM 5.0 (2026-12-07).
 
 - [ ] `SlotW11.plot_schematics()` fails on the slot of `Toyota_Prius` (`H1 = 0`: arc of null radius,
       `RadiusArc1Error`); other slots with a null dimension to check.
