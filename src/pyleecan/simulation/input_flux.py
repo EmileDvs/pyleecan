@@ -99,6 +99,7 @@ class InputFlux(InputCurrent):
                 raise InputError(
                     "InputFlux.B_dict is not set: give the flux density to import (or B_enforced)"
                 )
+            axes_values = {}  # Axes of the components imported (the last one)
             for key, comp in self.B_dict.items():
                 if isinstance(comp, list):
                     # One import for each slice

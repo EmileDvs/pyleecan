@@ -95,8 +95,7 @@ class VarLoadCurrent(VarLoad):
             if self.OP_matrix is not None and self.OP_matrix.has_Tem():
                 quantity_list.append("Tem_av_ref")
 
-        # Save Id
-        if not is_multi:
+            # Keep the quantities not kept yet
             for key in quantity_list:
                 if key not in symbol_list:
                     dk_list.append(dk_dict[key])

@@ -228,7 +228,6 @@ include = [
     "src/pyleecan/interfaces/**",
     "src/pyleecan/mesh/**",
     "src/pyleecan/scidatatool/**",
-    "src/pyleecan/simulation/**",
     "src/pyleecan/slot/**",
 ]
 

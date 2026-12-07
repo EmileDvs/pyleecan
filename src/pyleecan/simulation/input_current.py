@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from pyleecan._core.errors import InputError
+from pyleecan._core.errors import FieldMissingError, InputError
 from pyleecan._core.logger_context import get_logger
 from pyleecan.import_data.import_data import ImportData
 from pyleecan.import_data.import_matrix import ImportMatrix
@@ -64,9 +64,12 @@ class InputCurrent(InputVoltage):
             qs = 0
             qr = 0
 
-        if outelec.axes_dict is not None and "time" in outelec.axes_dict:
-            # Get time axis
-            Time = outelec.axes_dict["time"]
+        # Get time axis
+        if "time" not in axes_dict:
+            raise FieldMissingError(
+                "OutElec.axes_dict has no time axis: compute the axes first (Input.comp_axes)"
+            )
+        Time = axes_dict["time"]
 
         # Load and check Is
         if qs > 0:

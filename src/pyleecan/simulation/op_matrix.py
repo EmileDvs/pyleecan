@@ -176,8 +176,8 @@ class OPMatrix(PyleecanModel):
         OP_matrix = np.zeros((N_OP, len(arg_list)))
 
         arg_list_lower = [arg.lower() for arg in arg_list]
-        # Convertion I0/Phi0 to Id/Iq will be done later
-        is_convert_I0 = False
+        # Convertion I0/Phi0 to Id/Iq will be done later (their columns)
+        I_columns = None
         if "i0" in arg_list_lower and (
             "phi0" in arg_list_lower or "iphi0" in arg_list_lower
         ):
@@ -186,17 +186,17 @@ class OPMatrix(PyleecanModel):
                 Phi0_index = arg_list_lower.index("phi0")
             else:
                 Phi0_index = arg_list_lower.index("iphi0")
-            is_convert_I0 = True
+            I_columns = (I0_index, Phi0_index)
             arg_list[I0_index] = "Id"
             arg_list[Phi0_index] = "Iq"
-        # Convertion U0/UPhi0 to Ud/Uq
-        is_convert_U0 = False
+        # Convertion U0/UPhi0 to Ud/Uq (their columns)
+        U_columns = None
         if "u0" in arg_list_lower and "uphi0" in arg_list_lower:
             U0_index, UPhi0_index = (
                 arg_list_lower.index("u0"),
                 arg_list_lower.index("uphi0"),
             )
-            is_convert_U0 = True
+            U_columns = (U0_index, UPhi0_index)
             arg_list[U0_index] = "Ud"
             arg_list[UPhi0_index] = "Uq"
 
@@ -218,14 +218,12 @@ class OPMatrix(PyleecanModel):
             OP_matrix[:, ii] = column[:]
 
         # Convertion
-        if is_convert_I0:
-            Z = OP_matrix[:, I0_index] + 1j * OP_matrix[:, Phi0_index]
-            OP_matrix[:, I0_index] = abs(Z)
-            OP_matrix[:, Phi0_index] = np.angle(Z)
-        if is_convert_U0:
-            Z = OP_matrix[:, U0_index] + 1j * OP_matrix[:, UPhi0_index]
-            OP_matrix[:, U0_index] = abs(Z)
-            OP_matrix[:, UPhi0_index] = np.angle(Z)
+        for columns in (I_columns, U_columns):
+            if columns is not None:
+                amplitude, phase = columns
+                Z = OP_matrix[:, amplitude] + 1j * OP_matrix[:, phase]
+                OP_matrix[:, amplitude] = abs(Z)
+                OP_matrix[:, phase] = np.angle(Z)
         return OP_matrix
 
     def get_OP_list(self) -> list[OP]:

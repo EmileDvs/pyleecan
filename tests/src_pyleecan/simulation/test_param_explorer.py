@@ -1,4 +1,3 @@
-
 import pytest
 from numpy import array_equal
 
@@ -91,3 +90,13 @@ class Test_ParamExplorer:
         obj = test_dict["obj"]
         result = obj.get_N()
         assert result == test_dict["N"]
+
+
+def test_interval_random_values():
+    """Random values are not available yet: said (was a NameError); integer values of a linspace."""
+    with pytest.raises(NotImplementedError, match="random values"):
+        ParamExplorerInterval(type_value_gen=1).get_value()
+    values = ParamExplorerInterval(
+        min_value=0, max_value=9, N=4, type_value=1
+    ).get_value()
+    assert values.tolist() == [0, 3, 6, 9]

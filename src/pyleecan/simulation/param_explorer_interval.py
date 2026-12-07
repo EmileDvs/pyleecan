@@ -72,17 +72,15 @@ class ParamExplorerInterval(ParamExplorer):
         """Return parameters values."""
         assert self.min_value < self.max_value
 
-        if self.type_value_gen == 0:  # linspace
-            if self.type_value == 0:
-                dtype = float
-            elif self.type_value == 1:
-                dtype = int
-            value = np.linspace(
-                start=self.min_value,
-                stop=self.max_value,
-                num=self.N,
-                endpoint=True,
-                dtype=dtype,
+        # Generate the values between the limits (random values not available yet)
+        if self.type_value_gen != 0:
+            raise NotImplementedError(
+                f"{type(self).__name__}: type_value_gen 1 (random values) is not available yet, use 0 (linspace)"
             )
-            value.tolist()
-        return value
+        return np.linspace(
+            start=self.min_value,
+            stop=self.max_value,
+            num=self.N,
+            endpoint=True,
+            dtype=float if self.type_value == 0 else int,
+        )

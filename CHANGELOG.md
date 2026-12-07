@@ -609,6 +609,8 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `ParamExplorerInterval` with random values (`type_value_gen=1`, not available yet): a `NotImplementedError` (was
+  a `NameError`).
 - `ImportGenPWM`: a discontinuous PWM with a random switching frequency (`fswimode` 2 or 3) or an unknown speed
   mode (`fmode`) raised a `NameError` (refused with the modes accepted); its plot of a delta coupling too.
 - `ImportMeshUnv` of a file without nodes or elements: named (was a `NameError`).

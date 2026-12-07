@@ -143,7 +143,8 @@ class Input(PyleecanModel):
         # Get machine pole pair number
         p = machine.get_pole_pair_number()
 
-        # Fill periodicity parameters that are None
+        # Fill periodicity parameters that are None (from the ones of the machine, computed when one is missing)
+        per_a_0, is_antiper_a_0, per_t_0, is_antiper_t_0 = None, None, None, None
         if (is_periodicity_a is not False or is_periodicity_t is not False) and (
             per_a is None
             or is_antiper_a is None
