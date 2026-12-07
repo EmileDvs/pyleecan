@@ -768,15 +768,15 @@ class SlotW16(Slot):
         # Z3 on cercle O and radius R2 => (x3t**2+y3t**2) = R2**2
         # Zc on cercle O and radius R3 => (xct**2+yct**2) = R3**2
         # Z3 on cercle Zc => (xct-x3t)**2+(yct-y3t)**2 = R1**2
-        # y4t = y5t = yct - R1
+        # y4t = y5t = yct - R1 (the slot on the side y > 0 of the tooth)
         # x4t = xct
         # O, Z3, Zc align => -y3t*xct+x3t*yct = 0
 
-        y5t = -self.W3 / 2
+        y5t = self.W3 / 2
         y4t = y5t
-        yct = y5t - self.R1
+        yct = y5t + self.R1
 
-        # xct = sqrt(R3**2-yct**2) and yct = y5t + R1
+        # xct = sqrt(R3**2-yct**2)
 
         xct = np.sqrt(R3**2 - yct**2)
         x4t = xct

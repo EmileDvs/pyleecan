@@ -199,8 +199,6 @@ the fields accepting None (2026-12-05) and before.
       (W1), VentilationTrap (W1, W2). For each: refused by `check()` (`gt=0`) or the null line dropped (as
       `SlotW30`); the defaults of some classes (M10, M11, M19, W14, W15, M51, M54) do not fit a lamination of
       Rint 0.02 m and Rext 0.1 m (the probe, not a bug).
-- [ ] `machine.check()` accepts a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on `Toyota_Prius`): the
-      checks of a slot compare its own dimensions only; a check against the lamination to add (all slots).
 - [ ] `tests/validation`: values computed or expected but never compared (21 unused variables, ruff F841 off there,
       2026-12-05): `test_femm_jaguar_i_pace` (`exp_power_dict_t`), `test_force_tensor` (8), `test_femm_loss_spmsm_18s16p`
       (3), `test_femm_loss_pmsm_prius` (2)...: compare them (FEMM, long runs), then remove the exception.

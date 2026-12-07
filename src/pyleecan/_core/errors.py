@@ -181,6 +181,10 @@ class Lam_SlotCheckError(LaminationCheckError):
     """Base of the errors of the check of a lamination with slots."""
 
 
+class LSC_OverlappingSlot(Lam_SlotCheckError):
+    """The slots of a lamination overlap (a slot wider than the slot pitch)."""
+
+
 class LSC_SlotTooLong(Lam_SlotCheckError):
     """The Slot is too long for the lamination (HYoke <0)."""
 

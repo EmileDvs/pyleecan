@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from pydantic import Field
 
-from pyleecan._core.errors import LSC_SlotTooLong
+from pyleecan._core.errors import LSC_OverlappingSlot, LSC_SlotTooLong
 from pyleecan._core.lazy_modules import mpl_patches
 from pyleecan.machine.lamination import Lamination
 from pyleecan.machine.machine import Machine
@@ -54,12 +54,7 @@ class LamSlot(Lamination):
         if self.comp_height_yoke() < 0:
             raise LSC_SlotTooLong("The Slot is too long for the lamination (HYoke <0)")
 
-        """
-        Wt = self.slot.comp_tooth_widths()["WTooth_min"]
-
-        if Wt < 0:
-            raise LSC_OverlappingSlot("The Lamination has overlapping slot")
-        """
+        self._check_slot_pitch()
 
     def comp_angle_d_axis(self, *, machine: Machine) -> float:
         """Compute the angle between the X axis and the first d+ axis
@@ -423,3 +418,22 @@ class LamSlot(Lamination):
         """
 
         self.slot.Zs = 2 * p
+
+    def _check_slot_pitch(self) -> None:
+        """Check that the slots do not overlap: each one within its pitch (centered on the X axis).
+
+        Raises
+        ------
+        LSC_OverlappingSlot
+            A slot is wider than the slot pitch
+        """
+        points = np.concatenate(
+            [line.discretize() for line in self.slot.build_geometry(lam=self)]
+        )
+        half_width = np.max(np.abs(np.angle(points)))
+        # Touching slots accepted (the magnets of a ring)
+        if half_width > np.pi / self.slot.Zs * (1 + 1e-9):
+            raise LSC_OverlappingSlot(
+                f"The slots overlap: a slot spans {np.degrees(2 * half_width):.4g} deg, the slot pitch is "
+                f"{360 / self.slot.Zs:.4g} deg (Zs = {self.slot.Zs})"
+            )

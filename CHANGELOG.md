@@ -708,6 +708,13 @@ Machine, slots and windings:
   ("Stator Phase A +", "Stator Phase A -"), in the color of the phase with the motif of the direction, as the
   coils; it was a color by phase and two white "Phase +", "Phase -" entries (`machine/utils/phase_legend.py`).
 - `Lamination.comp_surfaces`: `Syoke` subtracts the ventilations and notches (it was the whole lamination).
+- `SlotW16`: the corners at the top of the slot (`Z3`, `Z4`) were placed on the far side of the next tooth (the
+  half width of the tooth on the wrong side of its axis): the slot overlapped its neighbours (rotor of `TESLA_S`:
+  7.7 deg for a slot pitch of 4.9 deg) and its surface was too large (a 3.5 mm tooth everywhere now).
+- `machine.check()` accepted a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on the Toyota Prius, a slot of
+  62.8 deg for a pitch of 7.5 deg): the checks of a slot compare its own dimensions only. The lamination now
+  compares the angle of its slots with the slot pitch (`LSC_OverlappingSlot`; touching slots accepted, as the
+  magnets of a ring).
 - `LamSquirrelCageMag.build_geometry`: the surfaces of every set of holes (only the last one was kept), and a
   rotor without hole builds (it was a `NameError`).
 - `HoleMLSRPM`: masses of a machine (`AttributeError`, no `comp_surface_magnet_id`).

@@ -230,8 +230,8 @@ class LamSlotWind(LamSlot):
             The Slot is too long for the lamination (HYoke <0)
         LWC_MismatchPhase
             The Winding and the Converter don't have the same number of phase
-        LWC_OverlappingSlot
-            The Lamination has overlapping slot
+        LSC_OverlappingSlot
+            A slot is wider than the slot pitch
         """
 
         Lamination.check(self)
@@ -244,12 +244,7 @@ class LamSlotWind(LamSlot):
         if self.comp_height_yoke() < 0:
             raise LWC_SlotTooLong("The Slot is too long for the lamination (HYoke <0)")
 
-        """
-        Wt = self.slot.comp_tooth_widths()["WTooth_min"]
-
-        if Wt < 0:
-            raise LWC_OverlappingSlot("The Lamination has overlapping slot")
-        """
+        self._check_slot_pitch()
 
     def comp_angle_d_axis(self, is_plot: bool = False, *, machine: Machine) -> float:
         """Compute the angle between the X axis and the first d+ axis

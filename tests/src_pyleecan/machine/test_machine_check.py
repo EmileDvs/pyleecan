@@ -7,6 +7,7 @@ from pyleecan._core.io.load import library_files, library_path
 from pyleecan.errors import (
     C12_WireDontFit,
     LC_VentYokeOut,
+    LSC_OverlappingSlot,
     M1C_RingTooLarge,
     S28_ZsCheckError,
     SlotCheckError,
@@ -48,6 +49,15 @@ def test_slot_lsrpm():
     with pytest.raises(SLSRPMOutterError, match="inner lamination"):
         lam = LamSlot(is_internal=True, Rint=0.01, Rext=0.05, slot=SlotWLSRPM())
         lam.slot.check(lam=lam)
+
+
+def test_slot_wider_than_pitch():
+    """A slot wider than the slot pitch is refused (touching slots accepted: SPMSM_001)."""
+    # Widen the slot of the stator of the Prius (Zs = 48, pitch 7.5 deg)
+    machine = load_machine("Toyota_Prius")
+    machine.stator.slot.W1 = 0.1
+    with pytest.raises(LSC_OverlappingSlot, match="slot pitch"):
+        machine.check()
 
 
 def test_slot_w28_tolerance():
