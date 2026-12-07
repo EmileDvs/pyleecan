@@ -379,6 +379,12 @@ class Magnetics(PyleecanModel):
         machine: Machine,
         type_loss_model_core: str = "Steinmetz",
         is_stacking_factor: bool = True,
+        k_hy: float | None = None,
+        k_ed: float | None = None,
+        k_ex: float | None = None,
+        alpha_B: float | None = None,
+        alpha_f: float | None = None,
+        k_p: float | None = None,
     ) -> dict[LossName, LossModel]:
         """Loss models of the magnetic losses of a machine, for ``loss_dict``.
 
@@ -395,6 +401,18 @@ class Magnetics(PyleecanModel):
             Loss model of the cores
         is_stacking_factor : bool
             True to account for the stacking factor of the laminations in the core losses
+        k_hy : float or None
+            Hysteresis loss coefficient of the cores (None: fitted on the loss curves of the material) [W/(m3*T2*Hz)]
+        k_ed : float or None
+            Eddy-current loss coefficient of the cores (None: fitted) [W/(m3*T2*Hz2)]
+        k_ex : float or None
+            Excess loss coefficient of the cores, Bertotti (None: fitted) [W/(m3*T2*Hz2)]
+        alpha_B : float or None
+            Exponent of the flux density of the core losses (None: fitted)
+        alpha_f : float or None
+            Exponent of the frequency of the core losses, Steinmetz (None: fitted)
+        k_p : float or None
+            Proximity loss coefficient (None: computed) [W/(m3*T2*Hz2)]
 
         Returns
         -------
@@ -411,6 +429,12 @@ class Magnetics(PyleecanModel):
             groups,
             type_loss_model_core=type_loss_model_core,
             is_stacking_factor=is_stacking_factor,
+            k_hy=k_hy,
+            k_ed=k_ed,
+            k_ex=k_ex,
+            alpha_B=alpha_B,
+            alpha_f=alpha_f,
+            k_p=k_p,
         )
         return models
 

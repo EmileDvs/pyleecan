@@ -1,33 +1,57 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import numpy as np
 from pydantic import Field
 
 from pyleecan._core.lazy_modules import plt
 from pyleecan._core.pyleecan_model import NDArray
+from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.elec_lut_dq import ElecLUTdq
+from pyleecan.output.lut_dq import LUTdq
 from pyleecan.output.xoutput import XOutput
 from pyleecan.scidatatool.plot.figure import show_fig
 from pyleecan.scidatatool.plot.plot_3d import plot_3D
+from pyleecan.simulation.input_current import InputCurrent
+from pyleecan.simulation.op_dq import OPdq
+from pyleecan.simulation.simu1 import Simu1
+from pyleecan.simulation.var_load_current import VarLoadCurrent
+from pyleecan.use_case.use_case import UseCase
+from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
 from pyleecan.use_case.use_case_mtpa import UseCaseMTPA
+from pyleecan.use_case.utils.lut import (
+    get_loss_mag,
+    get_loss_options,
+    get_lut,
+    get_steps,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
     from pyleecan.output.output import Output
+    from pyleecan.simulation.op import OP
 
 
-class UseCaseEfficiencyMap(UseCaseMTPA):
+class UseCaseEfficiencyMap(UseCase):
     """Efficiency and loss maps of a PMSM from its look-up table, in the torque-speed plane and in the dq plane.
 
-    The operating points are the ones of the MTPA (``UseCaseMTPA``: at each speed and load rate, a fraction of the
-    largest torque within the voltage and current limits, solved by ``ElecLUTdq``), with the magnetic losses of
-    each point computed on the mesh solutions of the table interpolated (``is_loss``, ``MagLUTdq``); the Joule
-    losses of the equivalent circuit. Values, by load rate and speed: the values of ``UseCaseMTPA``, the losses by
-    name, the output and input powers and the efficiency (``plot_map``, speed on x, torque on y).
+    The operating points of the map are a grid of loads (rows) and speeds (columns), in one of two forms:
+
+    - the ones of an MTPA (``mtpa_case``, a ``UseCaseMTPA`` run first at the same fidelity): its table, limits and
+      temperature; its outputs are the ones of the map when they have the magnetic losses asked (the MTPA with
+      ``is_loss``, or the map without), else the map simulates its currents again with the magnetic losses;
+    - points of the user on a table (``lut_case``, ``lut_path`` or ``lut_dq``): the speeds ``N0`` and, by load and
+      speed, the torques asked ``Tem_av_ref`` (solved by ``ElecLUTdq`` within the limits, as the MTPA) or the
+      currents ``Id`` and ``Iq``.
+
+    One simulation per point (one ``VarLoadCurrent``), the outputs reshaped by load and speed. With ``is_loss``, the
+    magnetic model of the table (``MagLUTdq``) computes the magnetic losses of each point on the mesh solutions of
+    the table interpolated; the Joule losses are the ones of the equivalent circuit. Values, by load and speed: the
+    currents, voltages, torque, the losses by name, the output and input powers and the efficiency (``plot_map``,
+    speed on x, torque on y).
 
     In the dq plane, at the speeds ``N0_dq``: the quantities of the table on a grid of currents (``n_dq`` x
     ``n_dq``) without search (``ElecLUTdq.comp_dq_values``: the grid of the skewed machine for a rotor skew), the
@@ -36,15 +60,81 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
 
     Attributes
     ----------
-    load_rate : ndarray, default ndarray
-        Torques of the map, as fractions of the maximum torque at each speed
+    mtpa_case : UseCaseMTPA | XOutput or None, default None
+        Use case of the MTPA giving the operating points, run first (replaced by its output while the use case runs); None: the points of the user
+    lut_case : UseCaseLUTdq | LUTdq or None, default None
+        Use case of the look-up table of the points of the user, run first (replaced by its table while the use case runs)
+    lut_path : str, default ""
+        File of the look-up table of the points of the user (JSON of a LUTdq, as saved by UseCaseLUTdq)
+    lut_dq : LUTdq or None, default None
+        Look-up table of the points of the user
+    N0 : ndarray, default array([], dtype=float64)
+        Speeds of the points of the user (columns of the map) [rpm]
+    Tem_av_ref : ndarray or None, default None
+        Torques asked by load and speed (n_load, n_N0), or by load (n_load,) at every speed; None: the currents given [N.m]
+    Id : ndarray or None, default None
+        D-axis RMS currents by load and speed (n_load, n_N0), or by load (n_load,) at every speed; None: the torques given [Arms]
+    Iq : ndarray or None, default None
+        Q-axis RMS currents by load and speed (n_load, n_N0), or by load (n_load,) at every speed [Arms]
+    Urms_max : float or None, default None
+        Maximum RMS phase voltage of the points of the user (None: no limit) [Vrms]
+    Irms_max : float or None, default None
+        Maximum RMS phase current of the points of the user (None: no limit) [Arms]
+    Tsta : float, default 20
+        Average stator temperature of the points of the user, for the resistance of the winding [degC]
+    n_interp : int, default 100, minimum 2
+        Number of points of the search grid of the torques asked (ElecLUTdq.n_interp)
+    interp_method : {'linear', 'spline'}, default "linear"
+        Interpolation on the grid of the table of the points of the user (ElecLUTdq.interp_method)
+    objective : {'torque', 'efficiency'}, default "torque"
+        Currents of a torque asked: the lowest current or the lowest losses (ElecLUTdq.objective)
+    is_loss : bool, default True
+        True to compute the magnetic losses (MagLUTdq): the table needs its mesh solutions (UseCaseLUTdq.is_get_meshsolution); with mtpa_case, the losses of the MTPA when it computed them
+    type_loss_model_core : {'Bertotti', 'Steinmetz'}, default "Steinmetz"
+        Loss model of the cores (Magnetics.get_loss_models)
+    is_stacking_factor : bool, default True
+        True to account for the stacking factor of the laminations in the core losses
+    k_hy : float or None, default None
+        Hysteresis loss coefficient of the cores (None: fitted on the loss curves of the material) [W/(m3*T2*Hz)]
+    k_ed : float or None, default None
+        Eddy-current loss coefficient of the cores (None: fitted) [W/(m3*T2*Hz2)]
+    k_ex : float or None, default None
+        Excess loss coefficient of the cores, Bertotti (None: fitted) [W/(m3*T2*Hz2)]
+    alpha_B : float or None, default None
+        Exponent of the flux density of the core losses (None: fitted)
+    alpha_f : float or None, default None
+        Exponent of the frequency of the core losses, Steinmetz (None: fitted)
+    k_p : float or None, default None
+        Proximity loss coefficient (None: computed) [W/(m3*T2*Hz2)]
     N0_dq : ndarray, default array([], dtype=float64)
         Speeds of the maps in the dq plane (none by default) [rpm]
     n_dq : int, default 50, minimum 2
         Number of currents of each axis of the maps in the dq plane, over the currents of the table
     """
 
-    load_rate: NDArray = Field(default_factory=lambda: np.linspace(0.1, 1, 10))
+    mtpa_case: UseCaseMTPA | XOutput | None = None
+    lut_case: UseCaseLUTdq | LUTdq | None = None
+    lut_path: str = ""
+    lut_dq: LUTdq | None = None
+    N0: NDArray = Field(default_factory=lambda: np.zeros(0))
+    Tem_av_ref: NDArray | None = None
+    Id: NDArray | None = None
+    Iq: NDArray | None = None
+    Urms_max: float | None = Field(default=None, gt=0)
+    Irms_max: float | None = Field(default=None, gt=0)
+    Tsta: float = 20
+    n_interp: int = Field(default=100, ge=2)
+    interp_method: Literal["linear", "spline"] = "linear"
+    objective: Literal["torque", "efficiency"] = "torque"
+    is_loss: bool = True
+    type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
+    is_stacking_factor: bool = True
+    k_hy: float | None = None
+    k_ed: float | None = None
+    k_ex: float | None = None
+    alpha_B: float | None = None
+    alpha_f: float | None = None
+    k_p: float | None = None
     N0_dq: NDArray = Field(default_factory=lambda: np.zeros(0))
     n_dq: int = Field(default=50, ge=2)
 
@@ -78,12 +168,94 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
     }
     """Labels of the maps of the dq plane by name (a magnetic loss by name: "<name> losses [W]")"""
 
+    def get_lut(self) -> LUTdq:
+        """Look-up table of the map: the one of the MTPA, or the one of lut_case, lut_path and lut_dq which is given
+        (the use cases already run by the call of the use case).
+
+        Returns
+        -------
+        lut : LUTdq
+            Look-up table with its grid
+        """
+        mtpa = self._get_mtpa_output()
+        if mtpa is None:
+            # Table of the points of the user
+            return get_lut(
+                self.name,
+                lut_case=self.lut_case,
+                lut_path=self.lut_path,
+                lut_dq=self.lut_dq,
+            )
+
+        # Table of the MTPA (the one of its electrical model)
+        return _get_elec(mtpa, self.name).get_LUT()
+
+    def get_simu(self) -> Simu1:
+        """Simulation of the map: one simulation per operating point, by load then speed (all outputs kept), with
+        the magnetic losses of the table (``is_loss``).
+
+        Returns
+        -------
+        simu : Simu1
+            Simulation of the map
+        """
+        # Table, electrical model, machine and operating points
+        lut = self.get_lut()
+        mtpa = self._get_mtpa_output()
+        if mtpa is None:
+            machine = lut.simu.machine.model_copy(deep=True)
+            elec = ElecLUTdq(
+                eec=EEC_PMSM(Tsta=self.Tsta),
+                LUT_enforced=lut,
+                Tsta=self.Tsta,
+                Urms_max=self.Urms_max,
+                Irms_max=self.Irms_max,
+                n_interp=self.n_interp,
+                interp_method=self.interp_method,
+                objective=self.objective,
+            )
+            points, columns = self._get_user_points()
+        else:
+            # The currents found by the MTPA, with its electrical model (no search: the currents given)
+            assert mtpa.simu is not None  # Checked by _get_elec
+            machine = mtpa.simu.machine.model_copy(deep=True)
+            elec = _get_elec(mtpa, self.name).model_copy(update={"LUT_enforced": lut})
+            points = np.array(
+                [
+                    [op.get_N0(), *op.get_Id_Iq().values()]
+                    for op in _get_ops(mtpa, self.name)
+                ]
+            )
+            columns = ("N0", "Id", "Iq")
+
+        # Magnetic model of the table for the magnetic losses (on its mesh solutions)
+        mag = (
+            get_loss_mag(lut, machine=machine, **get_loss_options(self))
+            if self.is_loss
+            else None
+        )
+
+        # Simulation of the operating points
+        simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
+        n_time, n_angle = get_steps(lut, is_loss=self.is_loss)
+        simu.input = InputCurrent(
+            OP=OPdq(N0=float(points[0, 0])), Nt_tot=n_time, Na_tot=n_angle
+        )
+
+        # One simulation per operating point, all outputs kept
+        simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
+        simu.var_simu.set_OP_array(
+            points, *columns, is_update_input=True, input_index=0, simu=simu
+        )
+        return simu
+
     def get_values(self, *, output: Output) -> dict[str, Any]:
-        """Values of the map by load rate and speed (n_load_rate, n_N0): the ones of ``UseCaseMTPA``, "losses"
-        (by name: "stator joule" and the magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss" (Joule and
-        magnetic), "P_out" (torque times speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in, 0
-        without input power); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane
-        (``ElecLUTdq.comp_dq_values``, with "N0").
+        """Values of the map by load and speed (n_load, n_N0): "N0", "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "I0", "U0"
+        (RMS magnitudes), "Tem_av" [N.m], "Pem_av", "Pj_losses" [W], "losses" (by name: "stator joule" and the
+        magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss" (Joule and magnetic), "P_out" (torque times
+        speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in, 0 without input power); "dq_maps": by
+        speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``, with "N0", "Urms_max" and
+        "Irms_max"); and the values asked (``results``).
 
         Parameters
         ----------
@@ -99,25 +271,56 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
             raise TypeError(
                 f"The output of a UseCaseEfficiencyMap is an XOutput, not {type(output).__name__}"
             )
-        values = super().get_values(output=output)
-        shape = values["Tem_av"].shape
 
-        # Magnetic losses of each operating point by name (MagLUTdq)
+        # Values of each operating point, in the order of the simulations
+        columns: dict[str, list[float]] = {
+            name: []
+            for name in ("N0", "Id", "Iq", "Ud", "Uq", "Tem_av", "Pem_av", "Pj_losses")
+        }
         magnetic: dict[str, list[float]] = {}
         for index in range(len(output)):
-            loss_dict = output.get_output(index).loss.loss_dict
-            for name, loss in loss_dict.items():
-                value = loss.scalar_value
-                if value is None:
+            out = output.get_output(index)
+            elec = out.elec
+            op, tem_av, pem_av, pj_losses = (
+                elec.OP,
+                elec.Tem_av,
+                elec.Pem_av,
+                elec.Pj_losses,
+            )
+            if op is None or tem_av is None or pem_av is None or pj_losses is None:
+                raise ValueError(
+                    f"{self.name}: the operating point {index} has no electrical output"
+                )
+            columns["N0"].append(op.get_N0())
+            for name, value in (op.get_Id_Iq() | op.get_Ud_Uq()).items():
+                columns[name].append(value)
+            columns["Tem_av"].append(tem_av)
+            columns["Pem_av"].append(pem_av)
+            columns["Pj_losses"].append(pj_losses)
+
+            # Magnetic losses by name (MagLUTdq)
+            for name, loss in out.loss.loss_dict.items():
+                if loss.scalar_value is None:
                     raise ValueError(
                         f"{self.name}: the {name} losses of the operating point {index} are not computed"
                     )
-                magnetic.setdefault(name, []).append(value)
+                magnetic.setdefault(name, []).append(loss.scalar_value)
+
+        # Reshape by load (rows) and speed (columns)
+        shape = self._get_shape(np.array(columns["N0"]))
+        values: dict[str, Any] = {
+            name: np.array(column, dtype=float).reshape(shape)
+            for name, column in columns.items()
+        }
         losses = {"stator joule": values["Pj_losses"]} | {
             name: np.array(column, dtype=float).reshape(shape)
             for name, column in magnetic.items()
         }
         values["losses"] = losses
+
+        # RMS current and voltage
+        values["I0"] = np.hypot(values["Id"], values["Iq"])
+        values["U0"] = np.hypot(values["Ud"], values["Uq"])
 
         # Magnetic losses, total losses
         values["Pmag_losses"] = sum(
@@ -141,7 +344,7 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
             self._comp_dq_map(float(speed), output=output)
             for speed in np.atleast_1d(self.N0_dq)
         ]
-        return values
+        return values | super().get_values(output=output)
 
     def plot_dq_map(
         self,
@@ -223,7 +426,9 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
         )
 
         # Draw the voltage and current limits (dashed)
-        for quantity, limit in (("U", self.Urms_max), ("I", self.Irms_max)):
+        for quantity, limit in (("U", dq_map["Urms_max"]), ("I", dq_map["Irms_max"])):
+            if limit is None:
+                continue
             ax.contour(
                 dq_map["Id"],
                 dq_map["Iq"],
@@ -298,6 +503,23 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
             **kwargs,
         )
 
+    def run_simu(self) -> Output:
+        """Run the simulation of the map; with ``mtpa_case``, its output when it has the magnetic losses asked.
+
+        Returns
+        -------
+        output : Output
+            Output of the map (XOutput, one output by operating point)
+        """
+        mtpa = self._get_mtpa_output()
+        if mtpa is not None and not self.get_axes():
+            # The outputs of the MTPA when they have the magnetic losses asked
+            assert mtpa.simu is not None  # Run by the MTPA
+            mag = mtpa.simu.mag
+            if not self.is_loss or (mag is not None and mag.loss_dict):
+                return mtpa
+        return super().run_simu()
+
     def _comp_dq_map(self, speed: float, *, output: XOutput) -> dict[str, Any]:
         """Quantities of the table on the grid of currents of the dq maps at a speed (``ElecLUTdq.comp_dq_values``,
         the magnetic losses of the magnetic model of the simulation).
@@ -323,7 +545,99 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
             i_d, i_q, N0=speed, machine=simu.machine, mag=simu.mag
         )
         dq_map["N0"] = speed
+        dq_map["Urms_max"] = simu.elec.Urms_max
+        dq_map["Irms_max"] = simu.elec.Irms_max
         return dq_map
+
+    def _get_mtpa_output(self) -> XOutput | None:
+        """Output of the MTPA (``mtpa_case`` already run by the call of the use case), None for the points of the
+        user; the points given in a single form.
+        """
+        if self.mtpa_case is None:
+            return None
+
+        # Fields of the points of the user given too
+        user_fields = [
+            name
+            for name, is_given in (
+                ("N0", np.atleast_1d(self.N0).size > 0),
+                ("lut_case", self.lut_case is not None),
+                ("lut_path", bool(self.lut_path)),
+                ("lut_dq", self.lut_dq is not None),
+                ("Tem_av_ref", self.Tem_av_ref is not None),
+                ("Id", self.Id is not None),
+                ("Iq", self.Iq is not None),
+            )
+            if is_given
+        ]
+
+        # The MTPA only, already run
+        if user_fields:
+            raise ValueError(
+                f"{self.name}: the operating points are the ones of mtpa_case, or the ones of the user (N0, the"
+                f" torques or currents and the table): not both ({', '.join(user_fields)} given)"
+            )
+        if not isinstance(self.mtpa_case, XOutput):
+            raise TypeError(
+                f"{self.name}: the operating points of mtpa_case are computed by calling the use case (use_case() or"
+                f' use_case(fidelity="fast")), not by get_simu'
+            )
+        return self.mtpa_case
+
+    def _get_shape(self, speeds: np.ndarray) -> tuple[int, int]:
+        """Shape of the map (n_load, n_N0) from the speeds of the operating points, by load then speed."""
+        # Number of speeds: the ones of the user, or the different speeds of the MTPA
+        n_speed = (
+            np.unique(speeds).size
+            if self.mtpa_case is not None
+            else np.atleast_1d(self.N0).size
+        )
+
+        # Check that the points are the same speeds at each load
+        n_load = speeds.size // n_speed
+        if n_load * n_speed != speeds.size or not np.allclose(
+            speeds, np.tile(speeds[:n_speed], n_load)
+        ):
+            raise ValueError(
+                f"{self.name}: the operating points are not a grid of loads and speeds (the same speeds at each load)"
+            )
+        return n_load, n_speed
+
+    def _get_user_points(self) -> tuple[np.ndarray, tuple[str, ...]]:
+        """Operating points of the user by load then speed: (N0, Tem_av_ref) or (N0, Id, Iq), and the names of the
+        columns.
+        """
+        # Speeds of the map
+        speeds = np.atleast_1d(np.asarray(self.N0, dtype=float))
+        if speeds.size == 0:
+            raise ValueError(
+                f"{self.name}: give the operating points: mtpa_case, or the speeds N0 with the torques Tem_av_ref or"
+                " the currents Id and Iq"
+            )
+
+        # Torques asked, or currents
+        if self.Tem_av_ref is not None and self.Id is None and self.Iq is None:
+            columns, names = [self.Tem_av_ref], ("N0", "Tem_av_ref")
+        elif self.Tem_av_ref is None and self.Id is not None and self.Iq is not None:
+            columns, names = [self.Id, self.Iq], ("N0", "Id", "Iq")
+        else:
+            raise ValueError(
+                f"{self.name}: give the operating points by their torques Tem_av_ref, or by their currents Id and Iq"
+            )
+
+        # Values by load and speed (n_load, n_N0)
+        grids = [
+            _get_load_speed_grid(column, speeds.size, self.name) for column in columns
+        ]
+        if any(grid.shape != grids[0].shape for grid in grids):
+            raise ValueError(
+                f"{self.name}: Id and Iq have different shapes ({grids[0].shape}, {grids[1].shape})"
+            )
+        shape = grids[0].shape
+        points = np.column_stack(
+            [np.broadcast_to(speeds, shape).ravel(), *(grid.ravel() for grid in grids)]
+        )
+        return points, names
 
     def _plot(
         self,
@@ -367,3 +681,39 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
         if is_show_fig if is_show_fig is not None else is_new:
             show_fig(fig)
         return fig, ax
+
+
+def _get_elec(output: XOutput, name: str) -> ElecLUTdq:
+    """Electrical model of the simulation of an output of the MTPA."""
+    simu = output.simu
+    if simu is None or not isinstance(simu.elec, ElecLUTdq):
+        raise ValueError(
+            f"{name}: the output of mtpa_case has no simulation with ElecLUTdq"
+        )
+    return simu.elec
+
+
+def _get_load_speed_grid(values: np.ndarray, n_speed: int, name: str) -> np.ndarray:
+    """Values by load and speed (n_load, n_speed): given so, or by load (n_load,) at every speed."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim == 1:
+        return np.broadcast_to(values[:, None], (values.size, n_speed))
+    if values.ndim == 2 and values.shape[1] == n_speed:
+        return values
+    raise ValueError(
+        f"{name}: the torques or currents are given by load and speed (n_load, {n_speed}), or by load (n_load,);"
+        f" not with the shape {values.shape}"
+    )
+
+
+def _get_ops(output: XOutput, name: str) -> list[OP]:
+    """Operating points of the outputs of the MTPA, in the order of the simulations."""
+    ops = []
+    for index in range(len(output)):
+        op = output.get_output(index).elec.OP
+        if op is None:
+            raise ValueError(
+                f"{name}: the operating point {index} of mtpa_case has no electrical output"
+            )
+        ops.append(op)
+    return ops

@@ -7,7 +7,8 @@ from multiprocessing import cpu_count
 import numpy as np
 import pytest
 
-from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq
+from pyleecan.loss import LossModelBertotti
+from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq, UseCaseMTPA
 from tests.data.lut import prius_lut
 
 N0 = np.array([500.0, 2000, 4000, 6000])
@@ -16,13 +17,11 @@ LOAD_RATE = np.array([0.25, 0.5, 1.0])
 """Load rates of the map"""
 
 
-def map_case(**kwargs):
-    """Map of the Toyota Prius on the stored table at 4 speeds and 3 load rates, a map of the dq plane at 1000 and
-    6000 rpm.
-    """
-    return UseCaseEfficiencyMap(
+def mtpa_case(**kwargs):
+    """MTPA of the Toyota Prius on the stored table at 4 speeds and 3 load rates."""
+    return UseCaseMTPA(
         **{
-            "name": "Map_Prius",
+            "name": "MTPA_Prius",
             "lut_dq": prius_lut(),
             "N0": N0,
             "load_rate": LOAD_RATE,
@@ -30,6 +29,18 @@ def map_case(**kwargs):
             "Irms_max": 200,
             "interp_method": "spline",
             "is_loss": False,  # The stored table has no mesh solutions
+        }
+        | kwargs
+    )
+
+
+def map_case(**kwargs):
+    """Map of the Toyota Prius on the points of its MTPA, a map of the dq plane at 1000 and 6000 rpm."""
+    return UseCaseEfficiencyMap(
+        **{
+            "name": "Map_Prius",
+            "mtpa_case": mtpa_case(),
+            "is_loss": False,
             "N0_dq": np.array([1000.0, 6000.0]),
             "n_dq": 41,
         }
@@ -104,6 +115,77 @@ def test_plots(case_values):
         case.plot_dq_map({"dq_maps": []}, is_show_fig=False)
 
 
+def test_user_points(case_values):
+    """The points of the user on the table: the torques of the MTPA asked give its currents; these currents give its
+    values; the same torques at every speed (by load).
+    """
+    _, values = case_values
+    common = {"name": "Map_user", "lut_dq": prius_lut(), "N0": N0, "is_loss": False}
+    common |= {"Urms_max": 400, "Irms_max": 200, "interp_method": "spline"}
+
+    # Torques asked by load and speed: the currents of the MTPA
+    by_torque = UseCaseEfficiencyMap(**common, Tem_av_ref=values["Tem_av"])().values
+    np.testing.assert_allclose(by_torque["Tem_av"], values["Tem_av"], rtol=1e-3)
+    np.testing.assert_allclose(by_torque["I0"], values["I0"], rtol=2e-3, atol=0.5)
+
+    # Currents by load and speed: the values of the MTPA
+    by_current = UseCaseEfficiencyMap(
+        **common, Id=values["Id"], Iq=values["Iq"]
+    )().values
+    for name in ("Tem_av", "efficiency", "P_loss"):
+        np.testing.assert_allclose(
+            by_current[name], values[name], rtol=1e-6, err_msg=name
+        )
+
+    # Torques by load, the same at every speed
+    by_load = UseCaseEfficiencyMap(**common, Tem_av_ref=np.array([50.0, 100]))().values
+    assert by_load["Tem_av"].shape == (2, N0.size)
+    np.testing.assert_allclose(by_load["Tem_av"][:, 0], [50, 100], rtol=1e-3)
+    np.testing.assert_allclose(by_load["N0"][1], N0)
+
+
+def test_loss_options():
+    """The options of the loss models of the MTPA and of the map given to their magnetic model."""
+    options = {
+        "type_loss_model_core": "Bertotti",
+        "is_stacking_factor": False,
+        "k_hy": 100.0,
+    }
+    simu = mtpa_case(is_loss=True, **options).get_simu()
+    core = simu.mag.loss_dict["stator core"]
+    assert isinstance(core, LossModelBertotti) and core.k_hy == 100
+    assert not core.is_stacking_factor
+    case = UseCaseEfficiencyMap(
+        name="Map", lut_dq=prius_lut(), N0=N0, Tem_av_ref=np.array([50.0])
+    )
+    core = case.model_copy(update=options).get_simu().mag.loss_dict["rotor core"]
+    assert isinstance(core, LossModelBertotti) and core.k_hy == 100
+
+
+def test_points_errors():
+    """The points given in one form: an MTPA not run, both forms, neither, a shape not of the speeds."""
+    with pytest.raises(TypeError, match="computed by calling the use case"):
+        map_case().get_simu()
+    with pytest.raises(ValueError, match=r"not both \(N0, lut_dq given\)"):
+        map_case(
+            mtpa_case=mtpa_case()(fidelity="fast").output, N0=N0, lut_dq=prius_lut()
+        ).get_simu()
+    with pytest.raises(
+        ValueError, match="give the operating points: mtpa_case, or the speeds"
+    ):
+        UseCaseEfficiencyMap(name="Map", lut_dq=prius_lut()).get_simu()
+    with pytest.raises(
+        ValueError, match="by their torques Tem_av_ref, or by their currents"
+    ):
+        UseCaseEfficiencyMap(
+            name="Map", lut_dq=prius_lut(), N0=N0, Id=np.zeros(2)
+        ).get_simu()
+    with pytest.raises(ValueError, match=r"not with the shape \(2, 3\)"):
+        UseCaseEfficiencyMap(
+            name="Map", lut_dq=prius_lut(), N0=N0, Tem_av_ref=np.ones((2, 3))
+        ).get_simu()
+
+
 @pytest.mark.femm
 @pytest.mark.slow
 def test_magnetic_losses():
@@ -126,11 +208,14 @@ def test_magnetic_losses():
         is_get_meshsolution=True,
         is_loss=True,
     )
+    # MTPA without the losses: the map simulates its currents again with the magnetic losses
     case = map_case(
-        lut_dq=None,
-        lut_case=lut_case,
-        N0=np.array([1000.0, 5000.0]),
-        load_rate=np.array([0.5, 1.0]),
+        mtpa_case=mtpa_case(
+            lut_dq=None,
+            lut_case=lut_case,
+            N0=np.array([1000.0, 5000.0]),
+            load_rate=np.array([0.5, 1.0]),
+        ),
         is_loss=True,
         N0_dq=np.array([5000.0]),
         n_dq=11,

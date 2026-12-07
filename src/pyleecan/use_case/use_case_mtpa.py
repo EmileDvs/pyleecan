@@ -5,11 +5,9 @@ from typing import Any, Literal
 import numpy as np
 from pydantic import Field
 
-from pyleecan._core.io.load import load
 from pyleecan._core.pyleecan_model import NDArray
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.elec_lut_dq import ElecLUTdq
-from pyleecan.magnetics.mag_lut_dq import MagLUTdq
 from pyleecan.output.lut_dq import LUTdq
 from pyleecan.output.output import Output
 from pyleecan.output.xoutput import XOutput
@@ -19,6 +17,12 @@ from pyleecan.simulation.simu1 import Simu1
 from pyleecan.simulation.var_load_current import VarLoadCurrent
 from pyleecan.use_case.use_case import UseCase
 from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
+from pyleecan.use_case.utils.lut import (
+    get_loss_mag,
+    get_loss_options,
+    get_lut,
+    get_steps,
+)
 
 
 class UseCaseMTPA(UseCase):
@@ -61,6 +65,22 @@ class UseCaseMTPA(UseCase):
         Interpolation on the grid of the table (ElecLUTdq.interp_method)
     objective : {'torque', 'efficiency'}, default "torque"
         Point below full load: the lowest current (MTPA) or the lowest losses (ElecLUTdq.objective)
+    type_loss_model_core : {'Bertotti', 'Steinmetz'}, default "Steinmetz"
+        Loss model of the cores (Magnetics.get_loss_models)
+    is_stacking_factor : bool, default True
+        True to account for the stacking factor of the laminations in the core losses
+    k_hy : float or None, default None
+        Hysteresis loss coefficient of the cores (None: fitted on the loss curves of the material) [W/(m3*T2*Hz)]
+    k_ed : float or None, default None
+        Eddy-current loss coefficient of the cores (None: fitted) [W/(m3*T2*Hz2)]
+    k_ex : float or None, default None
+        Excess loss coefficient of the cores, Bertotti (None: fitted) [W/(m3*T2*Hz2)]
+    alpha_B : float or None, default None
+        Exponent of the flux density of the core losses (None: fitted)
+    alpha_f : float or None, default None
+        Exponent of the frequency of the core losses, Steinmetz (None: fitted)
+    k_p : float or None, default None
+        Proximity loss coefficient (None: computed) [W/(m3*T2*Hz2)]
     """
 
     lut_case: UseCaseLUTdq | LUTdq | None = None
@@ -75,6 +95,14 @@ class UseCaseMTPA(UseCase):
     is_loss: bool = True
     interp_method: Literal["linear", "spline"] = "linear"
     objective: Literal["torque", "efficiency"] = "torque"
+    type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
+    is_stacking_factor: bool = True
+    k_hy: float | None = None
+    k_ed: float | None = None
+    k_ex: float | None = None
+    alpha_B: float | None = None
+    alpha_f: float | None = None
+    k_p: float | None = None
 
     def get_lut(self) -> LUTdq:
         """Look-up table of the study, from the one of lut_case, lut_path and lut_dq which is given (lut_case
@@ -85,43 +113,12 @@ class UseCaseMTPA(UseCase):
         lut : LUTdq
             Look-up table with its grid
         """
-        # Forms of the table given: exactly one
-        given = [
-            name
-            for name, is_given in (
-                ("lut_case", self.lut_case is not None),
-                ("lut_path", bool(self.lut_path)),
-                ("lut_dq", self.lut_dq is not None),
-            )
-            if is_given
-        ]
-        if len(given) != 1:
-            raise ValueError(
-                f"{self.name}: give the look-up table by one of lut_case, lut_path and lut_dq"
-                f" ({', '.join(given) if given else 'none'} given)"
-            )
-
-        if self.lut_case is not None:
-            # Use case of the table, replaced by its table when the use case is called
-            if not isinstance(self.lut_case, LUTdq):
-                raise TypeError(
-                    f"{self.name}: the table of lut_case is computed by calling the use case (use_case() or"
-                    f' use_case(fidelity="fast")), not by get_lut'
-                )
-            lut = self.lut_case
-        elif self.lut_path:
-            # File of the table
-            lut = load(self.lut_path, LUTdq)
-        else:
-            # Table given
-            assert self.lut_dq is not None  # The one given (checked above)
-            lut = self.lut_dq
-
-        # Compute the grid of the table if needed
-        if lut.Id is None or lut.Iq is None:
-            lut.comp_grid()
-
-        return lut
+        return get_lut(
+            self.name,
+            lut_case=self.lut_case,
+            lut_path=self.lut_path,
+            lut_dq=self.lut_dq,
+        )
 
     def get_simu(self) -> Simu1:
         """Simulation of the MTPA: operating points without currents, by load rate then speed, solved by the
@@ -149,18 +146,11 @@ class UseCaseMTPA(UseCase):
         )
 
         # Magnetic model of the table for the magnetic losses (on its mesh solutions)
-        mag = None
-        if self.is_loss:
-            # The periodicities of the simulations of the table (their mesh solutions)
-            mag_table = lut.simu.mag
-            mag = MagLUTdq(
-                LUT_enforced=lut,
-                is_get_meshsolution=True,
-                type_loss_interp="mesh",
-                is_periodicity_a=getattr(mag_table, "is_periodicity_a", True),
-                is_periodicity_t=getattr(mag_table, "is_periodicity_t", True),
-            )
-            mag.loss_dict = mag.get_loss_models(machine=machine)
+        mag = (
+            get_loss_mag(lut, machine=machine, **get_loss_options(self))
+            if self.is_loss
+            else None
+        )
 
         # Largest torque at each speed within the limits
         largest = [
@@ -177,13 +167,7 @@ class UseCaseMTPA(UseCase):
 
         # Simulation of the operating points without currents (solved by ElecLUTdq)
         simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
-        # Time and angle steps: the ones of the table for the magnetic losses (its mesh solutions interpolated at
-        # the same steps), a few without (the electrical model only)
-        input_table = lut.simu.input
-        if self.is_loss and input_table is not None:
-            n_time, n_angle = input_table.Nt_tot, input_table.Na_tot
-        else:
-            n_time, n_angle = 8, 64
+        n_time, n_angle = get_steps(lut, is_loss=self.is_loss)
         simu.input = InputCurrent(
             OP=OPdq(N0=float(points[0][0])), Nt_tot=n_time, Na_tot=n_angle
         )

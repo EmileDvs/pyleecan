@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from pyleecan import load, load_machine
+from pyleecan.loss import LossModelBertotti, LossModelProximity, LossModelSteinmetz
 from pyleecan.machine import Skew
 from pyleecan.magnetics import MagElmer, MagFEMM
 from pyleecan.output import LUTdq
@@ -84,6 +85,19 @@ def test_get_simu():
         "rotor magnets",
     ]
     assert simu.loss is None and simu.elec is None
+    # The options of the loss models given to them (default: Steinmetz, coefficients fitted, stacking factor)
+    core = simu.mag.loss_dict["stator core"]
+    assert isinstance(core, LossModelSteinmetz) and core.k_hy is None
+    assert core.is_stacking_factor
+    options = {"type_loss_model_core": "Bertotti", "is_stacking_factor": False}
+    options |= {"k_hy": 100.0, "k_ed": 0.5, "k_ex": 0.0, "alpha_B": 2.0, "k_p": 1.0}
+    use_case = USE_CASE.model_copy(update={"is_loss": True} | options)
+    loss_dict = use_case.get_simu().mag.loss_dict
+    core = loss_dict["rotor core"]
+    assert isinstance(core, LossModelBertotti) and not core.is_stacking_factor
+    assert (core.k_hy, core.k_ed, core.k_ex, core.alpha_B) == (100, 0.5, 0, 2)
+    proximity = loss_dict["stator proximity"]
+    assert isinstance(proximity, LossModelProximity) and proximity.k_p == 1
     assert isinstance(simu.var_simu, VarLoadCurrent)
     assert simu.var_simu.is_keep_all_output
     points = simu.var_simu.get_OP_array("N0", "Id", "Iq")

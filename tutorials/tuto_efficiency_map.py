@@ -20,10 +20,13 @@ def _(mo):
 
     1. **`UseCaseLUTdq`**: the look-up table of the machine, one magnetic simulation (FEMM) per (Id, Iq) of a grid
        of currents, with its mesh solutions and magnetic losses (`is_get_meshsolution`, `is_loss`).
-    2. **`UseCaseEfficiencyMap`**: the MTPA at each speed and load rate (`UseCaseMTPA`, the operating points of the
-       map), then at each point the Joule losses and the magnetic losses by name (`MagLUTdq`, the losses of the
-       mesh solutions of the table at the currents and speed of the point), the input power and the efficiency. At
-       some speeds (`N0_dq`) the same quantities on a fine grid of the dq plane, without any simulation.
+    2. **`UseCaseMTPA`**: the operating points of the map, the MTPA at each speed and load rate, with at each point
+       the Joule losses and the magnetic losses by name (`MagLUTdq`, the losses of the mesh solutions of the table
+       at the currents and speed of the point).
+    3. **`UseCaseEfficiencyMap`**: the input power and the efficiency of the points of the MTPA, by load rate and
+       speed; at some speeds (`N0_dq`) the same quantities on a fine grid of the dq plane, without any simulation.
+       The map also takes points of your own on the table instead of an MTPA: the speeds `N0` and, by load and
+       speed, the torques `Tem_av_ref` or the currents `Id` and `Iq`.
 
     A use case is called at a fidelity: `"full"` (the settings of the study, a few minutes with FEMM) or `"fast"` (a
     coarse grid, fewer time steps and speeds, to check the workflow). Run it from the terminal with
@@ -40,13 +43,14 @@ def _():
 
     from pyleecan import USER_DIR, load_machine
     from pyleecan.machine import MachineIPMSM
-    from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq
+    from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq, UseCaseMTPA
 
     return (
         MachineIPMSM,
         USER_DIR,
         UseCaseEfficiencyMap,
         UseCaseLUTdq,
+        UseCaseMTPA,
         cpu_count,
         load_machine,
         np,
@@ -128,10 +132,10 @@ def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count):
 
 
 @app.cell
-def _(Irms_max, Urms_max, UseCaseEfficiencyMap, lut_case, np):
-    map_case = UseCaseEfficiencyMap(
-        name="Efficiency_map_Prius",
-        description="Efficiency map of the Toyota Prius from 500 to 6000 rpm, at 7 load rates",
+def _(Irms_max, Urms_max, UseCaseMTPA, lut_case, np):
+    mtpa_case = UseCaseMTPA(
+        name="MTPA_Prius",
+        description="MTPA of the Toyota Prius from 500 to 6000 rpm, at 7 load rates, with its losses",
         # Look-up table of the machine (computed first, or loaded)
         lut_case=lut_case,
         # Speeds [rpm] and load rates (fractions of the largest torque at each speed)
@@ -142,11 +146,24 @@ def _(Irms_max, Urms_max, UseCaseEfficiencyMap, lut_case, np):
         Irms_max=Irms_max,
         # Stator winding temperature [degC]
         Tsta=120,
+        # Magnetic losses of each point, on the mesh solutions of the table
+        is_loss=True,
+        # Fewer speeds and load rates at the fidelity "fast"
+        fast={"N0": np.linspace(500, 6000, 12), "load_rate": np.linspace(0.25, 1, 4)},
+    )
+    return (mtpa_case,)
+
+
+@app.cell
+def _(UseCaseEfficiencyMap, mtpa_case, np):
+    map_case = UseCaseEfficiencyMap(
+        name="Efficiency_map_Prius",
+        description="Efficiency map of the Toyota Prius on the points of its MTPA",
+        # Operating points of the map: the ones of the MTPA (run first, the table before it)
+        mtpa_case=mtpa_case,
         # Speeds of the maps of the dq plane [rpm], on 50 x 50 currents
         N0_dq=np.array([1200.0, 5000.0]),
         n_dq=50,
-        # Fewer speeds and load rates at the fidelity "fast"
-        fast={"N0": np.linspace(500, 6000, 12), "load_rate": np.linspace(0.25, 1, 4)},
     )
     return (map_case,)
 
@@ -171,7 +188,7 @@ def _(fidelity, map_case, mo, run_button):
         ),
     )
 
-    # Run the map (the table first)
+    # Run the map (the table, then the MTPA, first)
     result = map_case(fidelity=fidelity.value)
 
     # Values by load rate (rows) and speed (columns)

@@ -17,6 +17,7 @@ from pyleecan.simulation.op_dq import OPdq
 from pyleecan.simulation.simu1 import Simu1
 from pyleecan.simulation.var_load_current import VarLoadCurrent
 from pyleecan.use_case.use_case import UseCase
+from pyleecan.use_case.utils.lut import get_loss_options
 
 if TYPE_CHECKING:
     from pyleecan.machine.machine import Machine
@@ -78,6 +79,22 @@ class UseCaseLUTdq(UseCase):
         True to keep the magnetic fields on the mesh of each simulation (needed by the loss models on the mesh)
     is_loss : bool, default False
         True to compute the magnetic losses of each simulation (Magnetics.get_loss_models of the first machine), for the search of the operating points with the objective "efficiency" (ElecLUTdq)
+    type_loss_model_core : {'Bertotti', 'Steinmetz'}, default "Steinmetz"
+        Loss model of the cores (Magnetics.get_loss_models)
+    is_stacking_factor : bool, default True
+        True to account for the stacking factor of the laminations in the core losses
+    k_hy : float or None, default None
+        Hysteresis loss coefficient of the cores (None: fitted on the loss curves of the material) [W/(m3*T2*Hz)]
+    k_ed : float or None, default None
+        Eddy-current loss coefficient of the cores (None: fitted) [W/(m3*T2*Hz2)]
+    k_ex : float or None, default None
+        Excess loss coefficient of the cores, Bertotti (None: fitted) [W/(m3*T2*Hz2)]
+    alpha_B : float or None, default None
+        Exponent of the flux density of the core losses (None: fitted)
+    alpha_f : float or None, default None
+        Exponent of the frequency of the core losses, Steinmetz (None: fitted)
+    k_p : float or None, default None
+        Proximity loss coefficient (None: computed) [W/(m3*T2*Hz2)]
     angle_skew_max : float or None, default None, minimum 0
         Largest rotor shift relative to the stator that the table covers (its grid widened for it, the table computed without skew); None: the largest one of the rotor skews of the machines (0 without skew) [rad]
     """
@@ -100,6 +117,14 @@ class UseCaseLUTdq(UseCase):
     nb_worker: int = Field(default=1, ge=1)
     is_get_meshsolution: bool = False
     is_loss: bool = False
+    type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
+    is_stacking_factor: bool = True
+    k_hy: float | None = None
+    k_ed: float | None = None
+    k_ex: float | None = None
+    alpha_B: float | None = None
+    alpha_f: float | None = None
+    k_p: float | None = None
     angle_skew_max: float | None = Field(default=None, ge=0)
 
     def convert_output(self, output: Output) -> LUTdq:
@@ -231,7 +256,9 @@ class UseCaseLUTdq(UseCase):
         # Loss models of the magnetic losses of the first machine
         if self.is_loss:
             machine = next(iter(self.get_machines().values()))
-            mag.loss_dict = mag.get_loss_models(machine=machine)
+            mag.loss_dict = mag.get_loss_models(
+                machine=machine, **get_loss_options(self)
+            )
 
         return mag
 

@@ -1334,7 +1334,7 @@ pyleecan.magnetics.Magnetics.angle_stator_shift: float
 pyleecan.magnetics.Magnetics.comp_I_mag(self, output, Time)
 pyleecan.magnetics.Magnetics.comp_axes(self, output)
 pyleecan.magnetics.Magnetics.comp_losses(self, *, output)
-pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine, type_loss_model_core='Steinmetz', is_stacking_factor=True)
+pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine, type_loss_model_core='Steinmetz', is_stacking_factor=True, k_hy=None, k_ed=None, k_ex=None, alpha_B=None, alpha_f=None, k_p=None)
 pyleecan.magnetics.Magnetics.get_slice_model(self, *, machine)
 pyleecan.magnetics.Magnetics.is_current_harm: bool
 pyleecan.magnetics.Magnetics.is_get_meshsolution: bool
@@ -3382,13 +3382,38 @@ pyleecan.use_case.UseCase.results: dict[str, str]
 pyleecan.use_case.UseCase.run_simu(self)
 pyleecan.use_case.UseCase.save_path: str
 pyleecan.use_case.UseCase.simu_changes: dict[str, Any]
-pyleecan.use_case.UseCaseEfficiencyMap(UseCaseMTPA)
+pyleecan.use_case.UseCaseEfficiencyMap(UseCase)
+pyleecan.use_case.UseCaseEfficiencyMap.Id: ndarray | None
+pyleecan.use_case.UseCaseEfficiencyMap.Iq: ndarray | None
+pyleecan.use_case.UseCaseEfficiencyMap.Irms_max: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.N0: ndarray
 pyleecan.use_case.UseCaseEfficiencyMap.N0_dq: ndarray
+pyleecan.use_case.UseCaseEfficiencyMap.Tem_av_ref: ndarray | None
+pyleecan.use_case.UseCaseEfficiencyMap.Tsta: float
+pyleecan.use_case.UseCaseEfficiencyMap.Urms_max: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.alpha_B: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.alpha_f: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.get_lut(self)
+pyleecan.use_case.UseCaseEfficiencyMap.get_simu(self)
 pyleecan.use_case.UseCaseEfficiencyMap.get_values(self, *, output)
-pyleecan.use_case.UseCaseEfficiencyMap.load_rate: ndarray
+pyleecan.use_case.UseCaseEfficiencyMap.interp_method: Literal['linear', 'spline']
+pyleecan.use_case.UseCaseEfficiencyMap.is_loss: bool
+pyleecan.use_case.UseCaseEfficiencyMap.is_stacking_factor: bool
+pyleecan.use_case.UseCaseEfficiencyMap.k_ed: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.k_ex: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.k_hy: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.k_p: float | None
+pyleecan.use_case.UseCaseEfficiencyMap.lut_case: UseCaseLUTdq | LUTdq | None
+pyleecan.use_case.UseCaseEfficiencyMap.lut_dq: LUTdq | None
+pyleecan.use_case.UseCaseEfficiencyMap.lut_path: str
+pyleecan.use_case.UseCaseEfficiencyMap.mtpa_case: UseCaseMTPA | XOutput | None
 pyleecan.use_case.UseCaseEfficiencyMap.n_dq: int
+pyleecan.use_case.UseCaseEfficiencyMap.n_interp: int
+pyleecan.use_case.UseCaseEfficiencyMap.objective: Literal['torque', 'efficiency']
 pyleecan.use_case.UseCaseEfficiencyMap.plot_dq_map(self, values, name='efficiency', *, index=0, is_feasible_only=True, fig=None, ax=None, is_show_fig=None, **kwargs)
 pyleecan.use_case.UseCaseEfficiencyMap.plot_map(self, values, name='efficiency', *, fig=None, ax=None, is_show_fig=None, **kwargs)
+pyleecan.use_case.UseCaseEfficiencyMap.run_simu(self)
+pyleecan.use_case.UseCaseEfficiencyMap.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseLUTdq(UseCase)
 pyleecan.use_case.UseCaseLUTdq.Id: ndarray | None
 pyleecan.use_case.UseCaseLUTdq.Id_max: float | None
@@ -3400,6 +3425,8 @@ pyleecan.use_case.UseCaseLUTdq.Kmesh_fineness: float
 pyleecan.use_case.UseCaseLUTdq.N0: float
 pyleecan.use_case.UseCaseLUTdq.Na_tot: int
 pyleecan.use_case.UseCaseLUTdq.Nt_tot: int
+pyleecan.use_case.UseCaseLUTdq.alpha_B: float | None
+pyleecan.use_case.UseCaseLUTdq.alpha_f: float | None
 pyleecan.use_case.UseCaseLUTdq.angle_skew_max: float | None
 pyleecan.use_case.UseCaseLUTdq.convert_output(self, output)
 pyleecan.use_case.UseCaseLUTdq.get_axes(self)
@@ -3412,26 +3439,40 @@ pyleecan.use_case.UseCaseLUTdq.is_get_meshsolution: bool
 pyleecan.use_case.UseCaseLUTdq.is_loss: bool
 pyleecan.use_case.UseCaseLUTdq.is_periodicity_a: bool
 pyleecan.use_case.UseCaseLUTdq.is_periodicity_t: bool
+pyleecan.use_case.UseCaseLUTdq.is_stacking_factor: bool
+pyleecan.use_case.UseCaseLUTdq.k_ed: float | None
+pyleecan.use_case.UseCaseLUTdq.k_ex: float | None
+pyleecan.use_case.UseCaseLUTdq.k_hy: float | None
+pyleecan.use_case.UseCaseLUTdq.k_p: float | None
 pyleecan.use_case.UseCaseLUTdq.magnetic_models: list[Literal['MagFEMM', 'MagElmer']]
 pyleecan.use_case.UseCaseLUTdq.n_Id: int | None
 pyleecan.use_case.UseCaseLUTdq.n_Iq: int | None
 pyleecan.use_case.UseCaseLUTdq.nb_worker: int
+pyleecan.use_case.UseCaseLUTdq.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseMTPA(UseCase)
 pyleecan.use_case.UseCaseMTPA.Irms_max: float
 pyleecan.use_case.UseCaseMTPA.N0: ndarray
 pyleecan.use_case.UseCaseMTPA.Tsta: float
 pyleecan.use_case.UseCaseMTPA.Urms_max: float
+pyleecan.use_case.UseCaseMTPA.alpha_B: float | None
+pyleecan.use_case.UseCaseMTPA.alpha_f: float | None
 pyleecan.use_case.UseCaseMTPA.get_lut(self)
 pyleecan.use_case.UseCaseMTPA.get_simu(self)
 pyleecan.use_case.UseCaseMTPA.get_values(self, *, output)
 pyleecan.use_case.UseCaseMTPA.interp_method: Literal['linear', 'spline']
 pyleecan.use_case.UseCaseMTPA.is_loss: bool
+pyleecan.use_case.UseCaseMTPA.is_stacking_factor: bool
+pyleecan.use_case.UseCaseMTPA.k_ed: float | None
+pyleecan.use_case.UseCaseMTPA.k_ex: float | None
+pyleecan.use_case.UseCaseMTPA.k_hy: float | None
+pyleecan.use_case.UseCaseMTPA.k_p: float | None
 pyleecan.use_case.UseCaseMTPA.load_rate: ndarray
 pyleecan.use_case.UseCaseMTPA.lut_case: UseCaseLUTdq | LUTdq | None
 pyleecan.use_case.UseCaseMTPA.lut_dq: LUTdq | None
 pyleecan.use_case.UseCaseMTPA.lut_path: str
 pyleecan.use_case.UseCaseMTPA.n_interp: int
 pyleecan.use_case.UseCaseMTPA.objective: Literal['torque', 'efficiency']
+pyleecan.use_case.UseCaseMTPA.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseResult(PyleecanModel)
 pyleecan.use_case.UseCaseResult.check(self)
 pyleecan.use_case.UseCaseResult.compare(self, other=None)

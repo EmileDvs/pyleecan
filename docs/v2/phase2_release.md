@@ -574,9 +574,15 @@ by the types only.
       and 2 workers, the ForceTensor message; `test_mag_lut.py`: the table keeps the six solutions, `MagLUT` gives
       them all back at a point of the table, same values. The plot tests ask for the solutions they plot (`\mu`, H;
       `A_z` of the nodes for the field lines of `plot_B_mesh`, also asked by the simulation of the GUI).
-- [ ] MTPA and power: the efficiency maps (a use case on `ElecLUTdq.solve`, by speed and torque); done: the MTPA use
-      case, the settings (`Irms_max`, no `Jrms_max`), the losses of the table (`UseCaseLUTdq.is_loss`, the names of
-      `Magnetics.loss_dict`).
+- [x] (2026-12-07) MTPA and power: the efficiency maps (a use case on `ElecLUTdq.solve`, by speed and torque); the
+      MTPA use case, the settings (`Irms_max`, no `Jrms_max`), the losses of the table (`UseCaseLUTdq.is_loss`, the
+      names of `Magnetics.loss_dict`). `UseCaseEfficiencyMap` (maintainer: an MTPA as input, not a child of it, and
+      points of the user possible): `mtpa_case` (its outputs reused when they have the losses asked, else its
+      currents simulated again with `MagLUTdq`) or the speeds `N0` with the torques `Tem_av_ref` or the currents `Id`,
+      `Iq` by load and speed on a table; one flat `VarLoadCurrent` reshaped by load and speed (nested ones considered:
+      a flat run spreads all the points over the workers). The options of the loss models (`type_loss_model_core`,
+      `is_stacking_factor`, the coefficients) are fields of the use cases computing losses (maintainer), the defaults
+      of `Magnetics.get_loss_models`. Helpers shared by the MTPA and the map: `use_case/utils/lut.py`.
 - [ ] Tolerance of `test_LossFEMM_Prius` with FEMM 5.0 (maintainer, 2026-12-02): it fails with the values of
       FEMM 4.2 and a tolerance of 1 % (other meshes; 2.7 % apart with the default mesh, 0.5 % with
       `Kmesh_fineness=4`); proposed: 1 % with FEMM 4.2, 4 % with 5.0.

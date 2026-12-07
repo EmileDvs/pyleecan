@@ -112,9 +112,14 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   of a table, or `lut_dq`: the table), by load rate and speed within `Urms_max` and `Irms_max`, solved by the
   electrical model of the table (`ElecLUTdq.solve`), and its magnetic model with the magnetic losses (`is_loss`, the table computed
   with its mesh solutions, at the time and angle steps of the table); `UseCaseEfficiencyMap`: the efficiency map
-  of a PMSM on the operating points of its MTPA, the losses by name (Joule, and the magnetic ones of the mesh
-  solutions of the table), output and input powers, efficiency, and at the speeds `N0_dq` the same quantities on a
-  fine grid of dq currents (`ElecLUTdq.comp_dq_values`, no simulation); `plot_map` (speed and torque) and
+  of a PMSM on a grid of loads and speeds, the points of its MTPA (`mtpa_case`, a `UseCaseMTPA` run first: its
+  outputs reused when they have the losses asked) or points of the user on a table (the speeds `N0` and, by load
+  and speed, the torques `Tem_av_ref` or the currents `Id` and `Iq`), one `VarLoadCurrent` reshaped; the losses by
+  name (Joule, and the magnetic ones of the mesh solutions of the table), output and input powers, efficiency, and
+  at the speeds `N0_dq` the same quantities on a fine grid of dq currents (`ElecLUTdq.comp_dq_values`, no
+  simulation); the loss models of `UseCaseLUTdq`, `UseCaseMTPA` and `UseCaseEfficiencyMap` chosen by their fields
+  (`type_loss_model_core`, `is_stacking_factor`, the coefficients `k_hy`, `k_ed`, `k_ex`, `alpha_B`, `alpha_f`, `k_p`:
+  `Magnetics.get_loss_models`, which takes them too); `plot_map` (speed and torque) and
   `plot_dq_map` (the feasible currents, the voltage and current limits) with SciDataTool (marimo tutorial
   `tutorials/tuto_efficiency_map.py`, replacing the notebook of v1);
   `UseCaseSimu`: the objects given, for any other study); a use case is an object of it. `UseCase`, the engine shared by all of them: the

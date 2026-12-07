@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from pyleecan import load_machine
-from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq
+from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq, UseCaseMTPA
 
 
 @pytest.mark.femm
@@ -39,15 +39,21 @@ def test_efficiency_map(tmp_path):
         save_path=str(tmp_path / "LUT_eff_Toyota_Prius.json"),
     )
 
-    # Map in the torque-speed plane, the stator winding at 120 degC
-    case = UseCaseEfficiencyMap(
-        name="Efficiency_map_Toyota_Prius",
+    # MTPA with its magnetic losses, the stator winding at 120 degC
+    mtpa_case = UseCaseMTPA(
+        name="MTPA_eff_Toyota_Prius",
         lut_case=lut_case,
         N0=np.linspace(500, 6000, 50),
         load_rate=np.linspace(1 / 7, 1, 7),
         Urms_max=153,
         Irms_max=i_max,
         Tsta=120,
+    )
+
+    # Map in the torque-speed plane on the points of the MTPA
+    case = UseCaseEfficiencyMap(
+        name="Efficiency_map_Toyota_Prius",
+        mtpa_case=mtpa_case,
         N0_dq=np.array([1200.0]),
     )
     values = case().values
