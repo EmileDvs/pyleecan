@@ -156,7 +156,10 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   by field, for the non-regression tests), a use case given in a field run first (a look-up table for a study
   which needs one), the output saved (`save_path`, reused with `is_reuse_output`), the values asked and their
   expected values (`Reference`: tolerance, source). The `UseCaseResult` gives the output, the variants, the
-  values, `check()` against the references and `compare(other)` with another result.
+  values, `check()` against the references and `compare(other)` with another result; the variants compared with a
+  reference variant (`compare_variants(paths)`, `check_variants({path: rtol})`: numbers, and fields on the whole axes
+  of the reference, their periodicities rebuilt, the time and angle of the variant interpolated at the values of the
+  reference), plotted (`plot_variants`: fields overlaid, numbers in a bar chart), `get_output(variant)`.
 - `load_machine("Toyota_Prius")`, `load_material("Copper1")`: library of pyleecan, without its path.
   The library is sorted in subfolders: machines by type (`machine/ipmsm`, `machine/scim`...), materials
   by kind (`material/lamination`, `material/magnet`...); `library_path("machine", "Toyota_Prius")` gives

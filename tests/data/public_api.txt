@@ -3486,10 +3486,14 @@ pyleecan.use_case.UseCaseMTPA.type_loss: Literal['joule', 'joule+stator core', '
 pyleecan.use_case.UseCaseMTPA.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseResult(PyleecanModel)
 pyleecan.use_case.UseCaseResult.check(self)
+pyleecan.use_case.UseCaseResult.check_variants(self, tolerances, *, reference=None)
 pyleecan.use_case.UseCaseResult.compare(self, other=None)
+pyleecan.use_case.UseCaseResult.compare_variants(self, paths, *, reference=None)
 pyleecan.use_case.UseCaseResult.fidelity: Literal['full', 'fast']
+pyleecan.use_case.UseCaseResult.get_output(self, variant=None)
 pyleecan.use_case.UseCaseResult.name: str
 pyleecan.use_case.UseCaseResult.output: Output | None
+pyleecan.use_case.UseCaseResult.plot_variants(self, path, *arg_list, reference=None, save_path=None, is_show_fig=None, **kwargs)
 pyleecan.use_case.UseCaseResult.references: list[Reference]
 pyleecan.use_case.UseCaseResult.values: dict[str, Any]
 pyleecan.use_case.UseCaseResult.variants: list[str]
