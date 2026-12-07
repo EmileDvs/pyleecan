@@ -115,3 +115,5 @@ e119e183de562d810ed9ef3dfbc95671c3f4ccfb
 ca39115523942b4fb1354578c063dc6ddd46f333
 # pyupgrade (ruff UP) for Python 3.11
 ff06d4dd90577a5bd781eaddb932c2af2e11261d
+# ruff format of tests, tools and docs
+01bbe862dab091c933069fcc37bc2b4faa155304

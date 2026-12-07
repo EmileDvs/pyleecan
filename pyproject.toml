@@ -226,7 +226,7 @@ exclude = ["*.ipynb"]
 
 [tool.ruff.format]
 # Not formatted: the GUI (modules compiled from the .ui files, hand-written ones close to them) and the vendored code
-exclude = ["src/pyleecan/gui/**", "src/pyleecan/_vendor/**"]
+exclude = ["src/pyleecan/gui/**", "src/pyleecan/_vendor/**", "docs/v2/**"]  # docs/v2: the plan, archives frozen
 
 [tool.ruff.lint]
 select = [

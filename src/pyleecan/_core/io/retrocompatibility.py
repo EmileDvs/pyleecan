@@ -820,14 +820,22 @@ def convert_loss_fea(obj_dict):
             groups.append("rotor magnets")
 
     # Joule losses in the electrical model (at the temperatures of the LossFEA if the simulation had none)
-    elec_models = get_loss_models_elec(groups, type_skin_effect=loss_fea["type_skin_effect"])
+    elec_models = get_loss_models_elec(
+        groups, type_skin_effect=loss_fea["type_skin_effect"]
+    )
     if obj_dict.get("elec") is None and elec_models:
-        obj_dict["elec"] = {"__class__": "Electrical", "Tsta": loss_fea["Tsta"], "Trot": loss_fea["Trot"]}
+        obj_dict["elec"] = {
+            "__class__": "Electrical",
+            "Tsta": loss_fea["Tsta"],
+            "Trot": loss_fea["Trot"],
+        }
     _add_loss_models(obj_dict.get("elec"), elec_models)
 
     # Losses of the magnetic fields in the magnetic model
     coefficients = {
-        name: loss_fea[field] for field, name in LOSS_FEA_COEFFS.items() if loss_fea.get(field) is not None
+        name: loss_fea[field]
+        for field, name in LOSS_FEA_COEFFS.items()
+        if loss_fea.get(field) is not None
     }
     mag_models = get_loss_models_mag(
         groups,
@@ -846,7 +854,9 @@ def convert_loss_fea(obj_dict):
 
 def _add_loss_models(model_dict, loss_models):
     """Add loss models to the loss_dict of a physical model (data of a file); the ones it has are kept."""
-    if not isinstance(model_dict, dict):  # No model of this physics: losses not computed (as LossFEA)
+    if not isinstance(
+        model_dict, dict
+    ):  # No model of this physics: losses not computed (as LossFEA)
         return
     loss_dict = {name: object_data(model) for name, model in loss_models.items()}
     model_dict["loss_dict"] = loss_dict | (model_dict.get("loss_dict") or {})

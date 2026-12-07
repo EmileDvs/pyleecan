@@ -226,8 +226,8 @@ Suggested on 2026-12-05 after the review of the conventions (lint rules widened,
 
 Second review (2026-12-05), counts without `_vendor` and the `ui_*` modules:
 
-- [ ] `ruff format` of `tests`, `tools`, `tutorials`, `docs` (198 of 474 test files not formatted; the CI checks
-      `src/pyleecan` only): one commit in `.git-blame-ignore-revs`, then checked by the CI.
+- [ ] `ruff format` of `tutorials` (done 2026-12-08 for `tests`, `tools`, `docs` but `docs/v2`: one commit in
+      `.git-blame-ignore-revs`, checked by the CI and pre-commit).
 - [ ] CI: `permissions: contents: read` in `tests.yml` (default token rights today), actions pinned by SHA (updated by
       Dependabot), `zizmor` (workflow audit) in the lint job.
 - [ ] Sphinx: `intersphinx` (numpy, scipy, pydantic, matplotlib), `nitpicky` (cross-references not found are silent
