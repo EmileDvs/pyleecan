@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import numpy as np
+from pydantic import Field
 
 from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.logger_context import get_logger
@@ -10,18 +11,18 @@ from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.electrical.eec import EEC
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.eec_scim import EEC_SCIM
-from pyleecan.loss.utils.models import get_loss_models_elec
+from pyleecan.loss.loss_model import LossModel
+from pyleecan.loss.utils.models import comp_out_losses, get_loss_models_elec
 from pyleecan.machine.machine_ipmsm import MachineIPMSM
 from pyleecan.machine.machine_scim import MachineSCIM
 from pyleecan.machine.machine_sipmsm import MachineSIPMSM
+from pyleecan.output.out_loss import LossName
 from pyleecan.scidatatool.data_1d import Data1D
 from pyleecan.scidatatool.data_freq import DataFreq
 from pyleecan.scidatatool.data_time import DataTime
 
 if TYPE_CHECKING:
-    from pyleecan.loss.loss_model import LossModel
     from pyleecan.machine.machine import Machine
-    from pyleecan.output.out_loss import LossName
     from pyleecan.output.output import Output
 
 
@@ -34,7 +35,7 @@ class Electrical(PyleecanModel):
     Attributes
     ----------
     eec : EEC or None, default None
-        Electrical Equivalent Circuit
+        Electrical Equivalent Circuit (None: the default one of the machine for the models of a look-up table, else no circuit solved: currents imposed, voltages not computed)
     logger_name : str, default "Pyleecan.Electrical"
         Name of the logger to use
     freq_max : float, default 40000
@@ -47,6 +48,8 @@ class Electrical(PyleecanModel):
         Skin effect for resistance and inductance
     is_skin_effect_inductance : bool, default True
         True to include skin effect on inductance if type_skin_effect != False
+    loss_dict : {LossModel}, default {}
+        Loss models of the losses computed from the currents ("stator joule") by name, computed after the models of the simulation (``comp_losses``, in ``OutLoss.loss_dict``) on the mesh solution of the magnetic model
     """
 
     eec: EEC | None = None
@@ -56,9 +59,36 @@ class Electrical(PyleecanModel):
     Trot: float = 20
     type_skin_effect: int = 1
     is_skin_effect_inductance: bool = True
+    loss_dict: dict[LossName, LossModel] = Field(default_factory=dict)
 
     SOLVES_OP: ClassVar[bool] = False
     """True if the model solves an operating point without currents (``ElecLUTdq.solve``)"""
+
+    HAS_EEC_PARAMETERS: ClassVar[bool] = False
+    """True if the model gives the parameters of its default equivalent circuit (a look-up table): solved without
+    ``eec``; else only an equivalent circuit given is solved (its parameters computed by simulations, as asked)"""
+
+    def comp_losses(self, *, output: Output) -> None:
+        """Compute the losses of ``loss_dict`` on the magnetic mesh solution (``LossModel.comp_out_loss``), stored in
+        ``output.loss.loss_dict``; run by the simulation after its models, at the temperatures of the model.
+
+        Parameters
+        ----------
+        output : Output
+            Output of the simulation
+        """
+        # No loss model
+        if not self.loss_dict:
+            return
+
+        # Calculate the losses at the temperatures of the stator and rotor windings
+        comp_out_losses(
+            self.loss_dict,
+            Tsta=self.Tsta,
+            Trot=self.Trot,
+            output=output,
+            logger=get_logger(self),
+        )
 
     def comp_power(self, out_dict: dict, machine):
         """Compute the electrical average power.
@@ -231,8 +261,8 @@ class Electrical(PyleecanModel):
     ) -> dict[LossName, LossModel]:
         """Loss models of the losses of the electrical model: the Joule losses of the stator winding, if any.
 
-        As the ones of ``LossFEA`` (``pyleecan.loss.utils.models.get_loss_models_elec``); the magnetic losses are
-        the ones of the magnetic model (``Magnetics.get_loss_models``).
+        For ``loss_dict`` (``pyleecan.loss.utils.models.get_loss_models_elec``); the magnetic losses are the ones of
+        the magnetic model (``Magnetics.get_loss_models``).
 
         Parameters
         ----------
@@ -252,7 +282,7 @@ class Electrical(PyleecanModel):
             else []
         )
         models = get_loss_models_elec(groups, type_skin_effect=type_skin_effect)
-        return cast("dict[LossName, LossModel]", models)
+        return models
 
     def run(self, *, output: Output) -> None:
         """Run the Electrical module.
@@ -273,8 +303,22 @@ class Electrical(PyleecanModel):
         machine = output.simu.machine
 
         eec = self.eec
+        if eec is None and not self.HAS_EEC_PARAMETERS:
+            # No equivalent circuit given: the parameters would need simulations not asked
+            if output.elec.PWM is not None:
+                raise ValueError(
+                    "The PWM voltage needs the equivalent circuit of the machine: give it (Electrical.eec, EEC_PMSM"
+                    " or EEC_SCIM with its parameters or the model computing them), or use the model of a look-up"
+                    " table (ElecLUTdq, ElecLUTslip)"
+                )
+            get_logger(self).info(
+                "No equivalent circuit (Electrical.eec): the voltages, the torque and the Joule losses of the"
+                " circuit are not computed; give it (EEC_PMSM or EEC_SCIM) or use the model of a look-up table"
+                " (ElecLUTdq, ElecLUTslip)"
+            )
+            return
         if eec is None:
-            # Default EEC of the type of machine
+            # Default EEC of the type of machine, its parameters given by the model (look-up table)
             if isinstance(machine, MachineSCIM):
                 eec = EEC_SCIM()
             elif isinstance(machine, (MachineSIPMSM, MachineIPMSM)):

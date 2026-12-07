@@ -9,12 +9,12 @@ from PySide6.QtWidgets import QMessageBox, QWidget
 from pyleecan._core.config.config import save_config_dict
 from pyleecan._core.logger_context import get_logger
 from pyleecan.definitions import config_dict
+from pyleecan.electrical.electrical import Electrical
 from pyleecan.gui.dialog.d_machine_setup.s_simu.ui_s_simu import Ui_SSimu
 from pyleecan.gui.utils.draft import DirectDraft, missing_message
 from pyleecan.gui.utils.float_field import FloatField
 from pyleecan.gui.utils.log_error import log_error
 from pyleecan.gui.utils.spin_info import set_help, set_spin_info
-from pyleecan.loss.loss_fea import LossFEA
 from pyleecan.machine.machine_ipmsm import MachineIPMSM
 from pyleecan.machine.machine_sipmsm import MachineSIPMSM
 from pyleecan.machine.machine_wrsm import MachineWRSM
@@ -211,7 +211,7 @@ class SSimu(Ui_SSimu, QWidget):
         """Message of what is wrong in the simulation (None if it is valid)."""
         self.read_fields()
         drafts = [field.draft for field in self.float_fields.values()]
-        if self.simu.loss is None:  # Fields of the losses, not used
+        if not self.simu.mag.loss_dict:  # Fields of the losses, not used
             losses = [self.float_fields.get(name) for name in ("Tsta", "Trot")]
             unused = [field.draft for field in losses if field is not None]
             drafts = [draft for draft in drafts if draft not in unused]
@@ -462,7 +462,7 @@ class SSimu(Ui_SSimu, QWidget):
                 )
 
         # Losses
-        if self.simu.loss is not None:
+        if out.loss.loss_dict:
             try:
                 out.loss.plot_losses(
                     is_show_fig=False,
@@ -481,7 +481,7 @@ class SSimu(Ui_SSimu, QWidget):
 
             # Overall on stator
             try:
-                out.loss["overall"].plot_mesh(
+                out.loss.overall.plot_mesh(
                     group_names=["stator core", "stator winding"],
                     out_loss=out.loss,
                     output=out,
@@ -504,7 +504,7 @@ class SSimu(Ui_SSimu, QWidget):
 
             # rotor core with magnets
             try:
-                out.loss["overall"].plot_mesh(
+                out.loss.overall.plot_mesh(
                     group_names=["rotor core", "rotor magnets"],
                     out_loss=out.loss,
                     output=out,
@@ -541,10 +541,17 @@ class SSimu(Ui_SSimu, QWidget):
     def set_g_losses_model(self):
         """Update g_losses_model according to the widget."""
         if self.g_losses_model.isChecked():
-            self.simu.loss = LossFEA()
-            self.simu.loss.is_get_meshsolution = True
-            for name in ("Tsta", "Trot"):
-                self.add_field(self.simu.loss, name, name)
+            # Joule losses in the electrical model (its equivalent circuit), the other ones in the magnetic model
+            elec = Electrical()
+            elec.loss_dict = elec.get_loss_models(machine=self.machine)
+            self.simu.elec = elec
+            self.simu.mag.loss_dict = self.simu.mag.get_loss_models(
+                machine=self.machine
+            )
+
+            # Temperatures of the stator windings and of the magnets
+            self.add_field(self.simu.elec, "Tsta", "Tsta")
+            self.add_field(self.simu.mag, "T_mag", "Trot")
             self.simu.mag.is_get_meshsolution = True
             self.simu.mag.is_save_meshsolution_as_file = True
 
@@ -552,7 +559,8 @@ class SSimu(Ui_SSimu, QWidget):
             self.is_mesh_sol.setDisabled(True)
 
         else:
-            self.simu.loss = None
+            self.simu.elec = None
+            self.simu.mag.loss_dict = {}
             self.is_mesh_sol.setDisabled(False)
 
     def set_I3(self):

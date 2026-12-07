@@ -123,15 +123,15 @@ def test_FEMM_Loss_Jaguar():
         model_dict={
             "stator core": LossModelSteinmetz(group="stator core"),
             "rotor core": LossModelSteinmetz(group="rotor core"),
-            "joule": LossModelJoule(group="stator winding"),
-            "proximity": LossModelProximity(group="stator winding"),
-            "magnets": LossModelMagnet(group="rotor magnets"),
+            "stator joule": LossModelJoule(group="stator winding"),
+            "stator proximity": LossModelProximity(group="stator winding"),
+            "rotor magnets": LossModelMagnet(group="rotor magnets"),
         },
     )
 
     out = simu.run()
 
-    out.loss.loss_dict["overall"] = sum(out.loss.loss_dict.values())
+    out.loss.overall = sum(out.loss.loss_dict.values())
 
     print(out.loss.get_power_dict(output=out))
 
@@ -229,15 +229,15 @@ def test_FEMM_Loss_Jaguar_no_skew():
         model_dict={
             "stator core": LossModelSteinmetz(group="stator core"),
             "rotor core": LossModelSteinmetz(group="rotor core"),
-            "joule": LossModelJoule(group="stator winding"),
-            "proximity": LossModelProximity(group="stator winding"),
-            "magnets": LossModelMagnet(group="rotor magnets"),
+            "stator joule": LossModelJoule(group="stator winding"),
+            "stator proximity": LossModelProximity(group="stator winding"),
+            "rotor magnets": LossModelMagnet(group="rotor magnets"),
         },
     )
 
     out = simu.run()
 
-    out.loss.loss_dict["overall"] = sum(out.loss.loss_dict.values())
+    out.loss.overall = sum(out.loss.loss_dict.values())
 
     print(out.loss.get_power_dict(output=out))
 

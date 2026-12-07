@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from pyleecan._core.errors import FieldMissingError
 from pyleecan.electrical.eec_scim import EEC_SCIM
@@ -26,6 +26,9 @@ class ElecLUTslip(Electrical):
     """
 
     LUT_enforced: LUTslip | None = None
+
+    HAS_EEC_PARAMETERS: ClassVar[bool] = True
+    """The parameters of the equivalent circuit are taken from the table"""
 
     def set_eec_parameters(self, eec: EEC, *, machine: Machine) -> None:
         """Set the parameters of the equivalent circuit at its operating point from the look-up table.

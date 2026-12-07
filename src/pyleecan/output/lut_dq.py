@@ -12,6 +12,7 @@ from pyleecan._core.pyleecan_model import NDArray
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.electrical import Electrical
 from pyleecan.output.lut import LUT
+from pyleecan.output.out_loss import LossName
 from pyleecan.scidatatool.data_nd import DataND
 from pyleecan.scidatatool.data_time import DataTime
 
@@ -275,7 +276,7 @@ class LUTdq(LUT):
         return _interpolant(Id_grid, Iq_grid, values, method)
 
     def get_loss_interpolant(
-        self, names: Sequence[str], *, N0: float
+        self, names: Sequence[LossName], *, N0: float
     ) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
         """Interpolant of the losses of the simulations of the table at a speed: a function of (Id, Iq) giving them,
         linear on the grid (NaN out of it).
@@ -325,7 +326,7 @@ class LUTdq(LUT):
         )
         return lambda Id, Iq: np.atleast_2d(interpolant(Id, Iq))
 
-    def get_loss_names(self) -> list[str]:
+    def get_loss_names(self) -> list[LossName]:
         """Names of the losses computed by every simulation of the table (``OutLoss.loss_dict``).
 
         Returns

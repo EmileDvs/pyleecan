@@ -106,6 +106,7 @@ pyleecan.electrical.ElecLUTslip.set_eec_parameters(self, eec, *, machine)
 pyleecan.electrical.Electrical(PyleecanModel)
 pyleecan.electrical.Electrical.Trot: float
 pyleecan.electrical.Electrical.Tsta: float
+pyleecan.electrical.Electrical.comp_losses(self, *, output)
 pyleecan.electrical.Electrical.comp_power(self, out_dict, machine)
 pyleecan.electrical.Electrical.comp_torque(self, out_dict, N0)
 pyleecan.electrical.Electrical.eec: EEC | None
@@ -114,6 +115,7 @@ pyleecan.electrical.Electrical.gen_drive(self, output)
 pyleecan.electrical.Electrical.get_loss_models(self, *, machine, type_skin_effect=1)
 pyleecan.electrical.Electrical.is_skin_effect_inductance: bool
 pyleecan.electrical.Electrical.logger_name: str
+pyleecan.electrical.Electrical.loss_dict: dict[Literal['stator joule', 'rotor joule', 'stator proximity', 'stator core', 'rotor core', 'rotor magnets', 'windage', 'bearings'], LossModel]
 pyleecan.electrical.Electrical.run(self, *, output)
 pyleecan.electrical.Electrical.set_eec_parameters(self, eec, *, machine)
 pyleecan.electrical.Electrical.type_skin_effect: int
@@ -663,27 +665,10 @@ pyleecan.loss
 pyleecan.loss.Loss(PyleecanModel)
 pyleecan.loss.Loss.Trot: float
 pyleecan.loss.Loss.Tsta: float
-pyleecan.loss.Loss.comp_all_losses(self, axes_dict=None, meshsol=None, *, output)
-pyleecan.loss.Loss.comp_axes(self, output, meshsol=None)
-pyleecan.loss.Loss.is_clean_magmesh: bool
-pyleecan.loss.Loss.is_get_meshsolution: bool
+pyleecan.loss.Loss.comp_all_losses(self, *, output)
 pyleecan.loss.Loss.logger_name: str
-pyleecan.loss.Loss.model_dict: dict[str, LossModel]
+pyleecan.loss.Loss.model_dict: dict[Literal['stator joule', 'rotor joule', 'stator proximity', 'stator core', 'rotor core', 'rotor magnets', 'windage', 'bearings'], LossModel]
 pyleecan.loss.Loss.run(self, *, output)
-pyleecan.loss.LossFEA(Loss)
-pyleecan.loss.LossFEA.alpha_B_enforced: float | None
-pyleecan.loss.LossFEA.alpha_f_enforced: float | None
-pyleecan.loss.LossFEA.comp_axes(self, output)
-pyleecan.loss.LossFEA.is_calc_windage_loss: bool
-pyleecan.loss.LossFEA.is_dynamic: bool
-pyleecan.loss.LossFEA.is_stacking_factor: bool
-pyleecan.loss.LossFEA.k_ed_enforced: float | None
-pyleecan.loss.LossFEA.k_ex_enforced: float | None
-pyleecan.loss.LossFEA.k_hy_enforced: float | None
-pyleecan.loss.LossFEA.k_p_enforced: float | None
-pyleecan.loss.LossFEA.run(self, *, output)
-pyleecan.loss.LossFEA.type_loss_model_core: str
-pyleecan.loss.LossFEA.type_skin_effect: int
 pyleecan.loss.LossModel(PyleecanModel)
 pyleecan.loss.LossModel.coeff_dict: dict[str, Any]
 pyleecan.loss.LossModel.comp_out_loss(self, name, *, Tsta, Trot, output)
@@ -692,8 +677,7 @@ pyleecan.loss.LossModel.name: str
 pyleecan.loss.LossModelBertotti(LossModel)
 pyleecan.loss.LossModelBertotti.alpha_B: float | None
 pyleecan.loss.LossModelBertotti.comp_coeff(self, material)
-pyleecan.loss.LossModelBertotti.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelBertotti.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelBertotti.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelBertotti.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelBertotti.comp_loss_val(xdata, k_hy, k_ed, k_ex, alpha_B) [staticmethod]
 pyleecan.loss.LossModelBertotti.is_stacking_factor: bool
@@ -703,27 +687,23 @@ pyleecan.loss.LossModelBertotti.k_hy: float | None
 pyleecan.loss.LossModelBertotti.plot_fitting(self, material, is_show_fig=True)
 pyleecan.loss.LossModelJoule(LossModel)
 pyleecan.loss.LossModelJoule.comp_coeff(self, T_op=20, T_ref=20, *, output)
-pyleecan.loss.LossModelJoule.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelJoule.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelJoule.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelJoule.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelJoule.type_skin_effect: int
 pyleecan.loss.LossModelMagnet(LossModel)
 pyleecan.loss.LossModelMagnet.comp_kseg(self, machine)
-pyleecan.loss.LossModelMagnet.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelMagnet.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelMagnet.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelMagnet.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelProximity(LossModel)
 pyleecan.loss.LossModelProximity.comp_coeff(self, *, Tsta, simu)
-pyleecan.loss.LossModelProximity.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelProximity.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelProximity.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelProximity.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelProximity.k_p: float | None
 pyleecan.loss.LossModelSteinmetz(LossModel)
 pyleecan.loss.LossModelSteinmetz.alpha_B: float | None
 pyleecan.loss.LossModelSteinmetz.alpha_f: float | None
 pyleecan.loss.LossModelSteinmetz.comp_coeff(self, material)
-pyleecan.loss.LossModelSteinmetz.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelSteinmetz.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelSteinmetz.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelSteinmetz.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelSteinmetz.comp_loss_val(xdata, k_hy, k_ed, alpha_f, alpha_B) [staticmethod]
 pyleecan.loss.LossModelSteinmetz.is_stacking_factor: bool
@@ -731,13 +711,12 @@ pyleecan.loss.LossModelSteinmetz.k_ed: float | None
 pyleecan.loss.LossModelSteinmetz.k_hy: float | None
 pyleecan.loss.LossModelSteinmetz.plot_fitting(self, material, is_show_fig=True)
 pyleecan.loss.LossModelWindagePyrhonen(LossModel)
-pyleecan.loss.LossModelWindagePyrhonen.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
-pyleecan.loss.LossModelWindagePyrhonen.comp_loss_freq(self, *, Tsta, Trot, output)
+pyleecan.loss.LossModelWindagePyrhonen.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output)
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss_value(self, *, output)
 pyleecan.loss.LossModelWinding(LossModel)
 pyleecan.loss.LossModelWinding.comp_coeff(self, T_op=20, T_ref=20, *, simu)
-pyleecan.loss.LossModelWinding.comp_loss(self, meshsol=None, *, Tsta, Trot, output)
+pyleecan.loss.LossModelWinding.comp_loss(self, *, Tsta, Trot, output)
 pyleecan.loss.LossModelWinding.type_skin_effect: int
 pyleecan.machine
 pyleecan.machine.Bore(PyleecanModel)
@@ -1456,8 +1435,10 @@ pyleecan.material.ModelBH_linear_sat.param1: float
 pyleecan.material.ModelBH_linear_sat.param2: float
 pyleecan.mechanics
 pyleecan.mechanics.Mechanics(PyleecanModel)
+pyleecan.mechanics.Mechanics.comp_losses(self, *, output)
 pyleecan.mechanics.Mechanics.get_loss_models(self)
 pyleecan.mechanics.Mechanics.logger_name: str
+pyleecan.mechanics.Mechanics.loss_dict: dict[Literal['stator joule', 'rotor joule', 'stator proximity', 'stator core', 'rotor core', 'rotor magnets', 'windage', 'bearings'], LossModel]
 pyleecan.mechanics.Mechanics.run(self, *, output)
 pyleecan.mechanics.Mechanics.stress: Stress | None
 pyleecan.mechanics.Mode(SolutionMat)
@@ -1854,8 +1835,9 @@ pyleecan.output.OutLoss.get_loss_overall(self)
 pyleecan.output.OutLoss.get_meshsolution(self, output=None)
 pyleecan.output.OutLoss.get_power_dict(self, *, output)
 pyleecan.output.OutLoss.logger_name: str
-pyleecan.output.OutLoss.loss_dict: dict[str, OutLossModel]
+pyleecan.output.OutLoss.loss_dict: dict[Literal['stator joule', 'rotor joule', 'stator proximity', 'stator core', 'rotor core', 'rotor magnets', 'windage', 'bearings'], OutLossModel]
 pyleecan.output.OutLoss.meshsolution: MeshSolution | None
+pyleecan.output.OutLoss.overall: OutLossModel | None
 pyleecan.output.OutLoss.plot_losses(self, N0_array=None, save_path=None, is_show_fig=True, *, output)
 pyleecan.output.OutLossModel(PyleecanModel)
 pyleecan.output.OutLossModel.coeff_dict: dict[str, Any]

@@ -102,18 +102,17 @@ class UseCaseEfficiencyMap(UseCaseMTPA):
         values = super().get_values(output=output)
         shape = values["Tem_av"].shape
 
-        # Magnetic losses of each operating point by name (MagLUTdq, without the total "overall")
+        # Magnetic losses of each operating point by name (MagLUTdq)
         magnetic: dict[str, list[float]] = {}
         for index in range(len(output)):
             loss_dict = output.get_output(index).loss.loss_dict
             for name, loss in loss_dict.items():
-                if name != "overall":
-                    value = loss.scalar_value
-                    if value is None:
-                        raise ValueError(
-                            f"{self.name}: the {name} losses of the operating point {index} are not computed"
-                        )
-                    magnetic.setdefault(name, []).append(value)
+                value = loss.scalar_value
+                if value is None:
+                    raise ValueError(
+                        f"{self.name}: the {name} losses of the operating point {index} are not computed"
+                    )
+                magnetic.setdefault(name, []).append(value)
         losses = {"stator joule": values["Pj_losses"]} | {
             name: np.array(column, dtype=float).reshape(shape)
             for name, column in magnetic.items()

@@ -39,16 +39,20 @@ class LossModel(PyleecanModel):
         # Members of the daughter classes, for the type checkers
         # (not defined at runtime: no field, no method)
 
-        def comp_loss(self, *args: Any, **kwargs: Any) -> Any: ...
+        def comp_loss(
+            self, *, Tsta: float, Trot: float, output: Output
+        ) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
+            """Loss density summed over the frequencies (1, elements of the group) [W/m3], losses by contribution
+            and frequency ("<group> losses" the total) [W], frequencies [Hz]; ``coeff_dict`` set.
+            """
+            ...
 
         def comp_loss_time(self, *args: Any, **kwargs: Any) -> Any: ...
-
-        def comp_loss_freq(self, *args: Any, **kwargs: Any) -> Any: ...
 
     def comp_out_loss(
         self, name: str, *, Tsta: float, Trot: float, output: Output
     ) -> OutLossModel:
-        """Losses of the model in the frequency domain (``comp_loss_freq``), stored as in ``LossFEA``.
+        """Losses of the model in the frequency domain (``comp_loss``), as stored in ``OutLoss.loss_dict``.
 
         Parameters
         ----------
@@ -67,7 +71,7 @@ class LossModel(PyleecanModel):
             Losses: density on the elements of the group, contributions by frequency (``loss_data``), total
             (``scalar_value``), coefficients of the polynomial in the electrical frequency (``coeff_dict``)
         """
-        loss_density, loss_val_dict, freqs = self.comp_loss_freq(
+        loss_density, loss_val_dict, freqs = self.comp_loss(
             Tsta=Tsta, Trot=Trot, output=output
         )
         if not self.coeff_dict:

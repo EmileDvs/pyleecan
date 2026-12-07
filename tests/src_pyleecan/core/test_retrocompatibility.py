@@ -1,12 +1,12 @@
-
-
+import json
 from os.path import join
 
 import pytest
 from numpy import array_equal
 
-from pyleecan import library_path
+from pyleecan import library_path, load_machine
 from pyleecan._core.equality import differences
+from pyleecan._core.errors import CheckTypeError
 from pyleecan._core.io.load import load
 from pyleecan._core.io.retrocompatibility import (
     convert_init_dict,
@@ -14,6 +14,8 @@ from pyleecan._core.io.retrocompatibility import (
     is_before_version,
     is_Wmag_Hmag,
 )
+from pyleecan.loss import Loss, LossModelBertotti, LossModelJoule
+from pyleecan.output.out_loss import OutLoss
 from tests.data import TEST_DATA_DIR
 
 
@@ -25,6 +27,7 @@ def test_legacy_loading_keeps_normalization_class_names():
     }
     convert_init_dict(data)
     assert data["normalizations"]["axis"]["__class__"] == "Norm_vector"
+
 
 # 4: OP_matrix convertion (ndarray to object)
 OPM_list = list()
@@ -328,8 +331,15 @@ def test_struct_to_mech():
     data = {
         "__class__": "Simu1",
         "__version__": "pyleecan_1.5.2",
-        "struct": {"__class__": "StructElmer", "logger_name": "Pyleecan.Structural", "Kmesh_fineness": 2},
-        "machine": {"__class__": "Material", "struct": {"__class__": "MatStructural", "rho": 7650}},
+        "struct": {
+            "__class__": "StructElmer",
+            "logger_name": "Pyleecan.Structural",
+            "Kmesh_fineness": 2,
+        },
+        "machine": {
+            "__class__": "Material",
+            "struct": {"__class__": "MatStructural", "rho": 7650},
+        },
     }
     convert_init_dict(data)
     assert "struct" not in data
@@ -354,9 +364,134 @@ def test_struct_to_mech():
 
 def test_load_struct_to_mech():
     """A simulation file of v1 with struct loaded: mech."""
-    simu = load(join(TEST_DATA_DIR, "retrocompatibility", "op_matrix", "old", "test_varload.json"))
+    simu = load(
+        join(
+            TEST_DATA_DIR, "retrocompatibility", "op_matrix", "old", "test_varload.json"
+        )
+    )
     assert simu.mech is None
     assert simu.machine.stator.mat_type.struct.rho is not None
+
+
+def test_loss_names():
+    """Losses of the old files: their names of today (the name of an OutLossModel too), the overall losses of an
+    OutLoss moved to its field overall; the names of today unchanged.
+    """
+    out_loss = {
+        "__class__": "OutLoss",
+        "loss_dict": {
+            "joule": {"__class__": "OutLossModel", "name": "joule"},
+            "stator core": {"__class__": "OutLossModel", "name": "stator core"},
+            "airgap windage": {"__class__": "OutLossModel", "name": "airgap windage"},
+            "overall": {"__class__": "OutLossModel", "name": "stator core + joule"},
+        },
+    }
+    convert_init_dict(out_loss)
+    assert list(out_loss["loss_dict"]) == ["stator joule", "stator core", "windage"]
+    assert out_loss["loss_dict"]["stator joule"]["name"] == "stator joule"
+    assert out_loss["overall"]["name"] == "stator core + joule"
+
+    loss = {
+        "__class__": "Loss",
+        "is_clean_magmesh": False,
+        "model_dict": {"magnets": {"__class__": "LossModelMagnet"}, "proximity": None},
+    }
+    convert_init_dict(loss)
+    assert list(loss["model_dict"]) == ["rotor magnets", "stator proximity"]
+    assert "is_clean_magmesh" not in loss  # Field removed
+
+    # A file of this version: unchanged
+    today = {
+        "__class__": "OutLoss",
+        "loss_dict": {"rotor magnets": None},
+        "overall": None,
+    }
+    convert_init_dict(today)
+    assert today == {
+        "__class__": "OutLoss",
+        "loss_dict": {"rotor magnets": None},
+        "overall": None,
+    }
+
+
+def test_load_loss_names():
+    """An OutLoss and a Loss of an old file loaded: the names of today; a name unknown refused."""
+    out_loss = load(
+        {
+            "__class__": "OutLoss",
+            "__version__": "pyleecan_1.5.2",
+            "loss_dict": {
+                "magnets": {
+                    "__class__": "OutLossModel",
+                    "name": "magnets",
+                    "coeff_dict": {"2": 1.0},
+                },
+                "overall": {
+                    "__class__": "OutLossModel",
+                    "name": "magnets",
+                    "coeff_dict": {"2": 1.0},
+                },
+            },
+        }
+    )
+    assert isinstance(out_loss, OutLoss)
+    assert list(out_loss.loss_dict) == ["rotor magnets"]
+    assert out_loss.overall is not None and out_loss.overall.coeff_dict == {"2": 1.0}
+
+    loss = load(
+        {
+            "__class__": "Loss",
+            "__version__": "pyleecan_1.5.2",
+            "model_dict": {"joule": {"__class__": "LossModelJoule"}},
+        }
+    )
+    assert isinstance(loss, Loss) and list(loss.model_dict) == ["stator joule"]
+
+    with pytest.raises(CheckTypeError, match="stator joule"):
+        Loss(model_dict={"iron": LossModelJoule()})
+
+
+def test_loss_fea(tmp_path):
+    """A simulation of an old file with a LossFEA (removed): its loss models in the physical models (the Joule
+    losses in an electrical model at the temperatures of the LossFEA, the magnetic ones with its coefficients, the
+    windage in a mechanical model); the loss models of the file kept.
+    """
+    load_machine("Toyota_Prius").save(tmp_path / "machine.json")
+    machine = json.loads((tmp_path / "machine.json").read_text(encoding="utf-8"))
+    machine.pop("__version__", None)
+    data = {
+        "__class__": "Simu1",
+        "__version__": "pyleecan_1.5.2",
+        "name": "losses",
+        "machine": machine,
+        "mag": {
+            "__class__": "MagFEMM",
+            "loss_dict": {
+                "rotor magnets": {"__class__": "LossModelMagnet", "name": "mine"}
+            },
+        },
+        "loss": {
+            "__class__": "LossFEA",
+            "Tsta": 100,
+            "type_loss_model_core": "Bertotti",
+            "k_hy_enforced": 0.01,
+            "is_calc_windage_loss": True,
+            "is_dynamic": True,
+        },
+    }
+    simu = load(data)
+    assert simu.loss is None
+    assert list(simu.elec.loss_dict) == ["stator joule"] and simu.elec.Tsta == 100
+    assert list(simu.mag.loss_dict) == [
+        "stator core",
+        "stator proximity",
+        "rotor core",
+        "rotor magnets",
+    ]
+    assert isinstance(simu.mag.loss_dict["stator core"], LossModelBertotti)
+    assert simu.mag.loss_dict["stator core"].k_hy == 0.01
+    assert simu.mag.loss_dict["rotor magnets"].name == "mine"  # The model of the file
+    assert list(simu.mech.loss_dict) == ["windage"]
 
 
 def test_before_version():
@@ -381,7 +516,9 @@ def test_load_file_of_this_version(tmp_path):
     from pyleecan import __version__, load
     from pyleecan.slot.slot_w11 import SlotW11
 
-    slot = SlotW11(Zs=12, W0=0.01, W1=0.02, W2=0.02, H0=0.001, H1=0.001, H2=0.02, R1=0.001)
+    slot = SlotW11(
+        Zs=12, W0=0.01, W1=0.02, W2=0.02, H0=0.001, H1=0.001, H2=0.02, R1=0.001
+    )
     slot.save(tmp_path / "slot.json")
     assert __version__ in (tmp_path / "slot.json").read_text()
     assert load(tmp_path / "slot.json") == slot

@@ -17,7 +17,13 @@ Converted:
 - folders of the library: ``join(DATA_DIR, "Machine", ...)``; a file of the library:
   ``library_path("machine", "X.json")`` (subfolders by type in v2);
 - ``needed`` of the drafts of v2 (removed: the fields are typed after the complete object):
-  ``needed(lam.slot, "slot")`` -> ``lam.slot``, ``lam.needed_slot()`` -> ``lam.slot``.
+  ``needed(lam.slot, "slot")`` -> ``lam.slot``, ``lam.needed_slot()`` -> ``lam.slot``;
+- names of the losses (``loss_names`` of the map) in the keys of a dict of loss models
+  (``{"joule": LossModelJoule(...)}``) and of ``loss_dict``, ``model_dict`` or ``loss``
+  (``out.loss.loss_dict["magnets"]``); the overall losses out of ``loss_dict``:
+  ``out.loss.loss_dict["overall"]`` -> ``out.loss.overall``;
+- methods renamed (``renamed_methods`` of the map): ``model.comp_loss_freq(...)`` ->
+  ``model.comp_loss(...)``.
 """
 
 import ast
@@ -117,6 +123,8 @@ class MigrationMap:
         self.modules = data["modules"]
         self.classes = data["classes"]
         self.methods = data["methods"]
+        self.loss_names = data.get("loss_names", {})
+        self.renamed_methods = data.get("renamed_methods", {})
         self.paths = paths or {}
         self.mothers = {
             spec["class"]: spec["mothers"] for spec in data["classes"].values()
@@ -638,6 +646,11 @@ class _Converter:
         if method in ("copy", "compare"):
             self.convert_copy(node)
             return
+        if method in self.map.renamed_methods and self.uses_pyleecan:
+            # Method renamed in v2 (a name of pyleecan only)
+            method = self.map.renamed_methods[method]
+            end = self.end(node.func)
+            self.edit(end - len(node.func.attr), end, method)
         if method == "as_dict" and self.uses_pyleecan and node not in self.converted:
             self.todo(
                 node,
@@ -808,6 +821,50 @@ class _Converter:
         if value in text and new != value:
             self.edit(self.start(node), self.end(node), text.replace(value, new))
 
+    LOSS_FIELDS: ClassVar[tuple[str, ...]] = ("loss_dict", "model_dict", "loss")
+    """Fields indexed by the names of the losses (``out.loss["magnets"]``: ``OutLoss.__getitem__``)"""
+
+    def convert_loss_subscript(self, node):
+        """Loss renamed in ``x.loss_dict["joule"]``; ``x.loss_dict["overall"]`` -> ``x.overall``."""
+        owner, key = node.value, node.slice
+        if not (
+            isinstance(owner, ast.Attribute)
+            and owner.attr in self.LOSS_FIELDS
+            and isinstance(key, ast.Constant)
+            and isinstance(key.value, str)
+        ):
+            return
+        if key.value == "overall":
+            # The overall losses: a field of OutLoss
+            if owner.attr == "loss":
+                self.edit(self.end(owner), self.end(node), ".overall")
+            elif owner.attr == "loss_dict":
+                end = self.end(owner)
+                self.edit(end - len(owner.attr), self.end(node), "overall")
+        else:
+            self.rename_loss(key)
+
+    def convert_loss_keys(self, node):
+        """Losses renamed in the keys of a dict of loss models (``{"joule": LossModelJoule(...)}``)."""
+        is_models = any(
+            isinstance(value, ast.Call)
+            and (
+                getattr(value.func, "id", None) or getattr(value.func, "attr", "")
+            ).startswith("LossModel")
+            for value in node.values
+        )
+        if is_models:
+            for key in node.keys:
+                if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                    self.rename_loss(key)
+
+    def rename_loss(self, key):
+        """Name of a loss of v1 in a string: its name in v2."""
+        new = self.map.loss_names.get(key.value)
+        if new is not None:
+            text = self.text(key)
+            self.edit(self.start(key), self.end(key), text.replace(key.value, new, 1))
+
     def string_target(self, value):
         """v2 name of a module, or of a name of a module, written in a string."""
         parts = value.split(".")
@@ -851,6 +908,10 @@ class _Converter:
                 self.convert_attribute(node)
             elif isinstance(node, ast.Constant):
                 self.convert_constant(node)
+            elif isinstance(node, ast.Subscript):
+                self.convert_loss_subscript(node)
+            elif isinstance(node, ast.Dict):
+                self.convert_loss_keys(node)
         self.add_imports()
         return self.apply(), self.report
 

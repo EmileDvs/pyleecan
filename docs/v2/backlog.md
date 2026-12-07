@@ -94,9 +94,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 
 ## Step 13: look-up tables
 
-The tasks are in [phase2_release.md](phase2_release.md) (MTPA, tutorials, loss
-names of `LossFEA` and of the look-up tables, tolerance of `test_LossFEMM_Prius` with FEMM 5.0, losses split
-between the electrical, magnetic and mechanical models).
+The tasks are in [phase2_release.md](phase2_release.md) (MTPA, tutorials, tolerance of `test_LossFEMM_Prius`
+with FEMM 5.0, `OutElec.Pj_losses` after the losses split between the electrical, magnetic and mechanical models).
 
 Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 
@@ -203,7 +202,6 @@ ty `possibly-unresolved-reference` (Step 17 of the plan): remove the package fro
       (3), `test_femm_loss_pmsm_prius` (2)...: compare them (FEMM, long runs), then remove the exception.
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
-- [ ] `test_LossFEA_SPMSM` (`very_slow`, FEMM) fails, before the rework of `MagFEMM` too: cause to find.
 - [ ] Bayesian optimization tests (`test_binh_and_korn_bayes`, `test_zdt3_bayes`): option `random_state` not declared
       (vendored smoot and installed smt).
 - [ ] `Machine.check` refuses 14 of the 37 machines of the library (never ran in v1 for most of them): machine or check

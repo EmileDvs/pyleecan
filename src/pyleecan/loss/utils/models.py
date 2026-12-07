@@ -1,9 +1,14 @@
-"""Loss models by physical model: electrical, magnetic and mechanical (``get_loss_models`` of each, ``LossFEA``)."""
+"""Loss models by physical model: electrical, magnetic and mechanical (``get_loss_models`` of each), and the
+computation of the losses of a model (``comp_losses`` of each, run by the simulation after its models).
+"""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
+from logging import Logger
+from typing import TYPE_CHECKING
 
+from pyleecan._core.errors import FieldMissingError
 from pyleecan.loss.loss_model import LossModel
 from pyleecan.loss.loss_model_bertotti import LossModelBertotti
 from pyleecan.loss.loss_model_joule import LossModelJoule
@@ -11,11 +16,16 @@ from pyleecan.loss.loss_model_magnet import LossModelMagnet
 from pyleecan.loss.loss_model_proximity import LossModelProximity
 from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
 from pyleecan.loss.loss_model_windage_pyrhonen import LossModelWindagePyrhonen
+from pyleecan.loss.utils.axes import comp_loss_axes
+from pyleecan.output.out_loss import LossName
+
+if TYPE_CHECKING:
+    from pyleecan.output.output import Output
 
 
 def get_loss_models_elec(
     groups: Iterable[str], *, type_skin_effect: int = 1
-) -> dict[str, LossModel]:
+) -> dict[LossName, LossModel]:
     """Loss models of the electrical model: the Joule losses of the stator winding ("stator joule"), if any.
 
     Parameters
@@ -50,7 +60,7 @@ def get_loss_models_mag(
     alpha_B: float | None = None,
     alpha_f: float | None = None,
     k_p: float | None = None,
-) -> dict[str, LossModel]:
+) -> dict[LossName, LossModel]:
     """Loss models of the magnetic model, computed from the magnetic fields, for the groups present.
 
     The cores ("stator core", "rotor core": Bertotti or Steinmetz), the proximity losses of the stator winding
@@ -108,7 +118,7 @@ def get_loss_models_mag(
             is_stacking_factor=is_stacking_factor,
         )
 
-    models: dict[str, LossModel] = {}
+    models: dict[LossName, LossModel] = {}
     if "stator core" in groups:
         models["stator core"] = core("stator core")
     if "stator winding" in groups:
@@ -120,7 +130,7 @@ def get_loss_models_mag(
     return models
 
 
-def get_loss_models_mech(groups: Iterable[str]) -> dict[str, LossModel]:
+def get_loss_models_mech(groups: Iterable[str]) -> dict[LossName, LossModel]:
     """Loss models of the mechanical model: the windage losses of the air gap ("windage"), if any.
 
     Parameters
@@ -136,3 +146,55 @@ def get_loss_models_mech(groups: Iterable[str]) -> dict[str, LossModel]:
     if "airgap" not in groups:
         return {}
     return {"windage": LossModelWindagePyrhonen(group="airgap")}
+
+
+def comp_out_losses(
+    loss_dict: dict[LossName, LossModel],
+    *,
+    Tsta: float,
+    Trot: float,
+    output: Output,
+    logger: Logger,
+) -> None:
+    """Compute the losses of loss models on the magnetic mesh solution, stored by name in ``output.loss.loss_dict``
+    with their axes (``OutLoss.axes_dict``, for ``OutLoss.get_meshsolution``).
+
+    Parameters
+    ----------
+    loss_dict : dict
+        Loss models by name of the losses
+    Tsta : float
+        Temperature of the stator [deg Celsius]
+    Trot : float
+        Temperature of the rotor [deg Celsius]
+    output : Output
+        Output of the simulation (its magnetic mesh solution)
+    logger : Logger
+        Logger of the model computing the losses
+    """
+    # Check the mesh solution of the magnetic model
+    if output.mag.meshsolution is None:
+        raise FieldMissingError(
+            "OutMag.meshsolution is None: the losses need the mesh solution of the magnetic model (run a magnetic"
+            " model computing it, MagFEMM...)"
+        )
+
+    # Compute the losses of each model
+    for name, model in loss_dict.items():
+        logger.info(f"Computing the {name} losses")
+        output.loss.loss_dict[name] = model.comp_out_loss(
+            name, Tsta=Tsta, Trot=Trot, output=output
+        )
+
+    # Store the axes of the losses: the ones of the magnetic model (Magnetics.comp_axes)
+    axes_mag = output.mag.axes_dict
+    if axes_mag is not None:
+        if "time_loss" in axes_mag and "freqs_loss" in axes_mag:
+            loss_axes = {"time": axes_mag["time_loss"], "freqs": axes_mag["freqs_loss"]}
+        else:  # Magnetic axes computed by another model (input flux...)
+            loss_axes, _ = comp_loss_axes(axes_mag)
+        if "indice_element" in axes_mag:
+            loss_axes["indice_element"] = axes_mag["indice_element"]
+        output.loss.axes_dict = {
+            key: axis.model_copy(deep=True) for key, axis in loss_axes.items()
+        }

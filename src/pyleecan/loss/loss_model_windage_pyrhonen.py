@@ -8,7 +8,6 @@ from pyleecan._core.errors import FieldMissingError
 from pyleecan.loss.loss_model import LossModel
 
 if TYPE_CHECKING:
-    from pyleecan.mesh.mesh_solution import MeshSolution
     from pyleecan.output.output import Output
     from pyleecan.scidatatool.data import Data
 
@@ -17,83 +16,6 @@ class LossModelWindagePyrhonen(LossModel):
     """Windage loss model."""
 
     def comp_loss(
-        self,
-        meshsol: MeshSolution | None = None,
-        *,
-        Tsta: float,
-        Trot: float,
-        output: Output,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Calculate Windage losses
-        Equation from "Design of Rotating Electrical Machines", Second Edition, Pyrhönen, Jokinen, Hrabovcovà p528.
-
-        Parameters
-        ----------
-        meshsol : MeshSolution
-            magnetic meshsolution (default: OutMag.meshsolution, only mesh and groups are used)
-        Tsta : float
-            Temperature of the stator [deg Celsius]
-        Trot : float
-            Temperature of the rotor [deg Celsius]
-        output : Output
-            Output of the simulation
-
-        Returns
-        -------
-        Pjoule_density : ndarray
-            loss density function of frequency and elements [W/m3]
-        freqs: ndarray
-            frequency vector [Hz]
-        """
-
-        OP = output.elec.OP
-        if OP is None:
-            raise FieldMissingError(
-                "OutElec.OP is not set: generate the input first (gen_input)"
-            )
-        if output.elec is None:
-            raise ValueError("Cannot calculate losses if OutElec is None")
-
-        machine = output.simu.machine
-        L = machine.rotor.L1
-        felec = OP.get_felec()
-
-        Ploss = self.comp_loss_value(output=output)
-
-        power = 3
-
-        coeff = Ploss / felec**power
-
-        per_a = output.geo.per_a
-        if per_a is None:
-            raise FieldMissingError(
-                "OutGeo.per_a is not computed: compute the geometry output first"
-            )
-        if output.geo.is_antiper_a:
-            per_a *= 2
-
-        # Get surface elements for windings
-        ms = meshsol if meshsol is not None else output.mag.meshsolution
-        if ms is None:
-            raise FieldMissingError(
-                "OutMag.meshsolution is None: the magnetic model stored no mesh solution"
-            )
-        if not ms.group:
-            raise FieldMissingError(
-                "The mesh solution has no element groups (MeshSolution.group)"
-            )
-        Se = ms.mesh.get_element_area()[ms.group["rotor core"]]
-
-        # Constant component and twice the electrical frequency have same joule density values
-        freqs = np.array([felec])
-        P_density = np.zeros((freqs.size, Se.size))
-        P_density[0, :] = Ploss / (per_a * L * np.sum(Se))
-
-        self.coeff_dict = {str(power): coeff}
-
-        return P_density, freqs
-
-    def comp_loss_freq(
         self, *, Tsta: float, Trot: float, output: Output
     ) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
         """Calculate Windage losses

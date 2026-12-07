@@ -580,9 +580,11 @@ by the types only.
 - [ ] Tolerance of `test_LossFEMM_Prius` with FEMM 5.0 (maintainer, 2026-12-02): it fails with the values of
       FEMM 4.2 and a tolerance of 1 % (other meshes; 2.7 % apart with the default mesh, 0.5 % with
       `Kmesh_fineness=4`); proposed: 1 % with FEMM 4.2, 4 % with 5.0.
-- [ ] Loss names aligned (maintainer, 2026-12-02): `LossFEA.run` and `VarSimu.get_loss_datakeeper` use
-      `"stator joule"`, `"rotor magnets"`, `"stator proximity"`...; `_interp_losses` of `LUTdq` (its MTPA and power search) uses
-      `"joule"`, `"magnets"`, `"proximity"`... (found with the merge of #751).
+- [x] (2026-12-07) Loss names aligned (maintainer, 2026-12-02): `LossName` ("stator joule", "rotor joule", "stator
+      proximity", "stator core", "rotor core", "rotor magnets", "windage", "bearings") types the keys of every loss
+      dict (`Loss.model_dict`, `OutLoss.loss_dict`, the `loss_dict` of the physical models); the overall losses in
+      `OutLoss.overall`. Old names converted in the files (retrocompatibility, version 2.0.0) and in the code
+      (`pyleecan-migrate`: keys of a dict of loss models, `x.loss_dict["..."]`).
 - [x] (2026-12-07) Skipped LUT tests run again, the table first validated against FEMM at the operating points.
       Table without FEMM for the fast tests: the grid of the Toyota Prius (9 x 9, up to 200 Arms, 75 kB) in
       `tests/data/lut` (`prius_lut()`; `PRIUS_LUT_CASE` computes it, `test_stored_table` checks it is the one FEMM
@@ -615,6 +617,18 @@ by the types only.
       `Mechanics` (`pyleecan.loss.utils.models`: `get_loss_models_elec`, `_mag`, `_mech`, used by `LossFEA`), the
       loss axes in `Magnetics.comp_axes` (`time_loss`, `freqs_loss`, as `LossFEA.comp_axes`), `UseCaseMTPA.is_loss`
       (`MagLUTdq` with the magnetic losses).
+      Electrical and mechanical parts done (2026-12-07): `Electrical.loss_dict` and `Mechanics.loss_dict` with their
+      `comp_losses`, all run by `Simu1` after the models (then the models of `simu.loss`, then `OutLoss.comp_power`;
+      the magnetic mesh solution computed when a loss model needs it, removed unless `Magnetics.is_get_meshsolution`).
+      `LossFEA` removed: a file holding one gets its loss models in the physical models (the legacy `Loss` stays,
+      for the models of the user). `comp_loss_freq` merged into `comp_loss` (same totals and coefficients, checked
+      before the merge; its improvements kept: `alpha_B` of Bertotti, the windage density on its group, the
+      stacking factor only when asked). `Electrical` without `eec` and without a table solves no circuit (it
+      launched the magnetic simulations of the default EEC: SPMSM validation 11 s -> 512 s; maintainer: the data
+      is computed only when its model is asked). Left: `OutElec.Pj_losses`, `P_in`, `P_out` (the Joule losses of
+      `Electrical.loss_dict`; with `Tem_av` from dq, backlog). `test_losses_SPMSM` (was `test_LossFEA_SPMSM`, on
+      the loss models of the physical models) passes: only its rotor core losses differed, the reference of FEMM 4.2
+      (0.0441 W) replaced by the one of FEMM 5.0 (0.0426 W).
 
 ### Step 14: use cases
 

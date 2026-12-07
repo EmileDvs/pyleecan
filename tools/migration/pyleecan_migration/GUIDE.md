@@ -72,7 +72,7 @@ surface = machine.stator.slot.comp_surface(lam=machine.stator)
 | equivalent circuit | `machine` | the machine of the simulation |
 | input (`gen_input`) | `simu`, `output` | the simulation, its output |
 | `OutElec`, `OutMag`, `OutLoss` | `output` | the `Output` |
-| loss model | `loss`, `output` | the loss model container, the output |
+| loss model | `Tsta`, `Trot`, `output` | the temperatures of the stator and rotor, the output |
 
 `simu.run()` needs nothing. Without `machine`, a lamination label has no index
 (`Stator`, not `Stator-0`).
@@ -129,6 +129,20 @@ slot.
   `femm.handler.mi_...`. The gmsh and PyVista functions are static methods of
   `gmsh_pyleecan` and `pv_plotter_pyleecan`.
 - **SciDataTool** is `pyleecan.scidatatool`; `Norm_ref` is `NormRef`.
+- **Names of the losses**: `"stator joule"`, `"rotor joule"`, `"stator proximity"`, `"stator core"`,
+  `"rotor core"`, `"rotor magnets"`, `"windage"`, `"bearings"` (`pyleecan.output.out_loss.LossName`), the only
+  keys of `Loss.model_dict` and `OutLoss.loss_dict` (`"joule"` is `"stator joule"`, `"magnets"` is
+  `"rotor magnets"`, `"proximity"` is `"stator proximity"`); the overall losses are `out.loss.overall`, not
+  `out.loss.loss_dict["overall"]`. The tool renames them in the keys of a dict of loss models and in
+  `x.loss_dict["..."]`; a name elsewhere (`"joule" in loss.name`) is yours to change. Old files are converted.
+- **Loss models**: `LossFEA` is removed, the loss models are in the physical models: `simu.elec.loss_dict`
+  (`"stator joule"`), `simu.mag.loss_dict` (cores, proximity, magnets), `simu.mech.loss_dict` (`"windage"`);
+  `get_loss_models` of each gives the models of `LossFEA` (`simu.mag.loss_dict = simu.mag.get_loss_models(machine=machine)`).
+  The temperatures are `Electrical.Tsta` and `Magnetics.T_mag`. A `LossFEA` of a file is converted. `Loss` stays for
+  your own loss models. `model.comp_loss(Tsta=..., Trot=..., output=...)` returns the density on the elements, the
+  coefficients and the frequencies (the `comp_loss_freq` of v1, renamed by the tool).
+- **Electrical without equivalent circuit**: `Electrical()` with `eec=None` solves no circuit (no voltages, torque or
+  Joule losses of the circuit); give an `EEC_PMSM` or `EEC_SCIM`, or use `ElecLUTdq` with a table.
 - **GUI.** The pages take their container (`PHoleM51(..., lam=lam, machine=machine)`);
   the signatures of the widgets are not in the migration map.
 - **Functions stored in files** (`ParamExplorer`, `DataKeeper`, `PostFunction`: lambda

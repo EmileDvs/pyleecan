@@ -51,10 +51,10 @@ def test_FEMM_loss_SCIM():
         is_get_meshsolution=True,
         Tsta=100,
         model_dict={
-            "stator core Steinmetz": LossModelSteinmetz(group="stator core"),
-            "rotor core Steinmetz": LossModelSteinmetz(group="rotor core"),
-            "joule": LossModelJoule(group="stator winding", type_skin_effect=1),
-            "proximity": LossModelProximity(group="stator winding"),
+            "stator core": LossModelSteinmetz(group="stator core"),
+            "rotor core": LossModelSteinmetz(group="rotor core"),
+            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1),
+            "stator proximity": LossModelProximity(group="stator winding"),
         },
     )
 
@@ -66,10 +66,10 @@ def test_FEMM_loss_SCIM():
     # Losses [W]: stator core, rotor core (slip 0: the stator frequency only), Joule (6.6 Arms), proximity
     power = out.loss.get_power_dict(output=out)
     expected = {
-        "stator core Steinmetz": 190.3,
-        "rotor core Steinmetz": 2.70,
-        "joule": 33.61,
-        "proximity": 0.102,
+        "stator core": 190.3,
+        "rotor core": 2.70,
+        "stator joule": 33.61,
+        "stator proximity": 0.102,
     }
     for name, value in expected.items():
         assert power[name] == pytest.approx(value, rel=0.02), name
@@ -82,7 +82,7 @@ def test_FEMM_loss_SCIM():
     #         return coeff[0]*80*B**coeff[1]+coeff[2]*(80*B)**coeff[3]+coeff[4]*(80*B)**coeff[5]
 
     # B_list=np.linspace(0,3.5,100)
-    # loss=simu.loss.model_dict["stator core Steinmetz"]
+    # loss=simu.loss.model_dict["stator core"]
     # coeffs = loss.k_hy, loss.k_ed, loss.alpha_f, loss.alpha_B
     # plot_loss_S=np.array([calc_loss(coeffs, B) for B in B_list])
     # loss=simu.loss.model_dict["stator core Bertotti"]
@@ -290,11 +290,11 @@ def test_FEMM_loss_SCIM_with_param():
         is_get_meshsolution=True,
         Tsta=100,
         model_dict={
-            "stator core Steinmetz": LossModelSteinmetz(group="stator core"),
-            "rotor core Steinmetz": LossModelSteinmetz(group="rotor core"),
-            "joule stator": LossModelJoule(group="stator winding", type_skin_effect=1),
-            "joule rotor": LossModelJoule(group="rotor winding", type_skin_effect=1),
-            "proximity": LossModelProximity(group="stator winding"),
+            "stator core": LossModelSteinmetz(group="stator core"),
+            "rotor core": LossModelSteinmetz(group="rotor core"),
+            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1),
+            "rotor joule": LossModelJoule(group="rotor winding", type_skin_effect=1),
+            "stator proximity": LossModelProximity(group="stator winding"),
         },
     )
 
@@ -310,7 +310,7 @@ def test_FEMM_loss_SCIM_with_param():
     #         return coeff[0]*80*B**coeff[1]+coeff[2]*(80*B)**coeff[3]+coeff[4]*(80*B)**coeff[5]
 
     # B_list=np.linspace(0,3.5,100)
-    # loss=simu.loss.model_dict["stator core Steinmetz"]
+    # loss=simu.loss.model_dict["stator core"]
     # coeffs = loss.k_hy, loss.k_ed, loss.alpha_f, loss.alpha_B
     # plot_loss_S=np.array([calc_loss(coeffs, B) for B in B_list])
     # loss=simu.loss.model_dict["stator core Bertotti"]

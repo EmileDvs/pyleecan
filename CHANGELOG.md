@@ -49,25 +49,32 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   the changelog; the code of the pages is run by the tests; built at each push, published on GitHub Pages at each
   release.
 - **Loss models** (#751): frequency-domain models (Bertotti, Steinmetz, Joule, proximity,
-  magnets, windage), fitted or given coefficients, fitting plots, `LossFEA`, losses of
-  multi-simulations, input and output power, efficiency and torque in `OutLoss`.
-- **Losses of the magnetic model**: `Magnetics.loss_dict`, the loss models of the losses computed from the
-  magnetic fields by name (`LossName` of `pyleecan.output.out_loss`: "stator core", "rotor core", "rotor magnets",
-  "stator proximity"), run after the models of the simulation (`Magnetics.comp_losses`, in `OutLoss.loss_dict`;
-  the mesh solution computed for them, kept with `is_get_meshsolution`); without loss model (`simu.loss`), the
-  overall losses and the power balance (`OutLoss.comp_power`: input and output power, efficiency, mechanical
-  torque). `MagLUT` and `MagLUTdq`: `type_loss_interp`, "mesh" the loss models on the interpolated mesh solution
-  of the table (default), "coeff" the coefficients of the losses of the table interpolated.
-  `get_loss_models` of each physical model, the loss models of the losses it computes, as the ones of `LossFEA`:
-  `Magnetics.get_loss_models(machine=machine)` (cores, proximity, magnets; `type_loss_model_core`,
-  `is_stacking_factor`), for `loss_dict`; `Electrical.get_loss_models(machine=machine)` (Joule losses of the stator)
-  and `Mechanics.get_loss_models()` (windage), for their `loss_dict` to come; the functions
-  `get_loss_models_elec`, `_mag` and `_mech` of `pyleecan.loss.utils.models`, also used by `LossFEA`. The axes of the losses in the
+  magnets, windage), fitted or given coefficients, fitting plots, losses of multi-simulations, input and output
+  power, efficiency and torque in `OutLoss`. `comp_loss` of a loss model takes the temperatures (`Tsta=`, `Trot=`)
+  in place of the `Loss` object and returns the loss density of the elements summed over the frequencies, the
+  coefficients of the losses (W at the electrical frequency to the power of each key) and the frequencies:
+  `density, coeff_dict, freqs = model.comp_loss(Tsta=20, Trot=20, output=output)` (`comp_loss_freq` of late v1 is
+  this method: renamed by `pyleecan-migrate`). Bertotti: the hysteresis losses in B to the power `alpha_B` (was
+  B²); windage: its density on the elements of its group (was "rotor core"); the stacking factor only with
+  `is_stacking_factor`.
+- **Losses of the physical models**: `Electrical.loss_dict` (Joule losses), `Magnetics.loss_dict` (cores, proximity,
+  magnets) and `Mechanics.loss_dict` (windage), the loss models of the losses each physical model computes, by name
+  (`LossName` of `pyleecan.output.out_loss`: "stator joule", "rotor joule", "stator proximity", "stator core",
+  "rotor core", "rotor magnets", "windage", "bearings", the type of the keys of every loss dict). `Simu1` computes
+  them once every model ran (`comp_losses` of the electrical, magnetic and mechanical models, in
+  `OutLoss.loss_dict`), then the loss models of `simu.loss` (`Loss`, models given by the user), then the overall
+  losses (`OutLoss.overall`, with their density on the mesh when it is kept) and the power balance
+  (`OutLoss.comp_power`: input and output power, efficiency, mechanical torque). The magnetic mesh solution is
+  computed when a loss model needs it and removed at the end unless `Magnetics.is_get_meshsolution`.
+  `get_loss_models` of each physical model gives the loss models of the losses it computes (those of `LossFEA` of
+  v1): `Electrical.get_loss_models(machine=machine)` (Joule losses of the stator), `Magnetics.get_loss_models(machine=machine)`
+  (cores, proximity, magnets; `type_loss_model_core`, `is_stacking_factor`), `Mechanics.get_loss_models()`
+  (windage); the functions `get_loss_models_elec`, `_mag` and `_mech` of `pyleecan.loss.utils.models`.
+  `MagLUT` and `MagLUTdq`: `type_loss_interp`, "mesh" the loss models on the interpolated mesh solution of the table
+  (default), "coeff" the coefficients of the losses of the table interpolated. The axes of the losses in the
   magnetic axes (`Magnetics.comp_axes`: "time_loss", the longer period of the stator and rotor frames without
-  anti-periodicity, "freqs_loss", the mean values), the same as `LossFEA` (`pyleecan.loss.utils.axes`), stored in
-  `OutLoss.axes_dict` with the losses (`OutLoss.get_meshsolution`).
-  The loss models take the temperatures (`Tsta=`, `Trot=`) in place of the `Loss` object
-  (`model.comp_loss_freq(Tsta=20, Trot=20, output=output)`).
+  anti-periodicity, "freqs_loss", the mean values; `pyleecan.loss.utils.axes`), stored in `OutLoss.axes_dict` with
+  the losses (`OutLoss.get_meshsolution`).
 - **GUI pages with errors per field**: a page edits a draft, given to the machine when it is valid.
   The message of the class is shown on the field and above the outputs, the missing fields
   after a first Next; an unfinished machine can be saved. Simulation and materials: a refused
@@ -285,6 +292,12 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - Version 2.0.0a1 (pre-release). The version of a file is compared as in PEP 440 (`packaging`, a new dependency):
   a file saved by a pre-release (`pyleecan_2.0.0a1`) loads; the comparison of v1 failed on it.
   `pyleecan.__version__` is read from the installed package: the version is only written in `pyproject.toml`.
+- **Names of the losses**: "joule" is "stator joule", "magnets" "rotor magnets", "proximity" "stator proximity",
+  "airgap windage" "windage"; the overall losses are `OutLoss.overall`, not `loss_dict["overall"]`. Files are
+  converted; `pyleecan-migrate` renames them in the keys of a dict of loss models and in `x.loss_dict["..."]`.
+- `Electrical` without equivalent circuit (`eec` None) and without a table (`ElecLUTdq`, `ElecLUTslip`) solves no
+  circuit: no voltages, torque or Joule losses of the circuit (a message says so; a PWM voltage is an error). The
+  circuit of the machine is computed when asked only (it needs magnetic simulations).
 - The `comp_*` methods of the equivalent circuits return what they set: `EEC.comp_R1`, `EEC_PMSM.comp_Ld`,
   `comp_Lq` (None without current on the axis), `comp_Phidq` (`(Phid, Phiq)`), `comp_Phidq_mag`
   (`(Phid_mag, Phiq_mag)`), `EEC_SCIM.comp_K21` (`(K21Z, K21I)`), `comp_R2`, `comp_L1`, `comp_L2`.
@@ -299,6 +312,11 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   (`tools/femm/build_femm5_linux.sh`). FEMM 4.2 stays on Windows (COM).
 - A file path given for an object (`LamSlotWind(slot="slot.json")`): `load(path)`; a method
   replaced on an object.
+- `LossFEA`: the loss models are in the physical models (`Electrical.loss_dict`, `Magnetics.loss_dict`,
+  `Mechanics.loss_dict`; `get_loss_models` of each gives the ones of `LossFEA`). A `LossFEA` of a file becomes the
+  loss models of the electrical, magnetic and mechanical models (created when missing) with its coefficients; its
+  `is_dynamic` and its temperatures are not kept. `Loss.is_get_meshsolution` and `is_clean_magmesh` (the mesh solution
+  is kept with `Magnetics.is_get_meshsolution`), `Loss.comp_axes`, `comp_loss_freq` of the loss models (`comp_loss`).
 - Unused code: `comp_MTPA` (it did not run), `comp_loss_joule`, `create_surface`,
   `comp_FEMM_Jcus`, `create_FEMM_bar`, `get_arrows_plt`, `plot_2D_Data`, `plot_3D_Data`,
   `getattr_recursive`, `short_filepath`, widgets `WImport`, `WImportLinspace` and

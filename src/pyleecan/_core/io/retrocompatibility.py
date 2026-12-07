@@ -110,6 +110,11 @@ def _search_and_update(obj_dict, parent, parent_index, update_dict):
         if is_struct_dict(obj_dict):
             convert_struct(obj_dict)
         convert_mechanics_class(obj_dict)
+    if update_dict["LossNames"]:
+        if is_loss_names_dict(obj_dict):
+            convert_loss_names(obj_dict)
+        if is_loss_fea_simu(obj_dict):
+            convert_loss_fea(obj_dict)
     if update_dict["HoleUD"] and is_HoleUD_dict(obj_dict):
         _converted = convert_HoleUD(obj_dict)
         if not isinstance(_converted, dict):
@@ -695,6 +700,169 @@ def convert_mechanics_class(obj_dict):
         obj_dict["__class__"] = MECHANICS_CLASS_NAMES[class_name]
 
 
+############################################
+# v2: names of the losses aligned, overall losses apart, LossFEA removed
+############################################
+LossNames_VERSION = "2.0.0"
+"""Version of pyleecan which aligned the names of the losses (``LossName``), moved the overall losses out of
+``OutLoss.loss_dict`` and removed LossFEA (its loss models in the physical models): older files are converted"""
+
+LOSS_NAMES = {
+    "joule": "stator joule",
+    "joule stator": "stator joule",
+    "joule rotor": "rotor joule",
+    "proximity": "stator proximity",
+    "magnets": "rotor magnets",
+    "airgap windage": "windage",
+    "mechanical": "windage",
+}
+"""{name of a loss in the old files: its name today}"""
+
+LOSS_DICT_CLASSES = {
+    "OutLoss": "loss_dict",
+    "Loss": "model_dict",
+    "Magnetics": "loss_dict",
+    "MagFEMM": "loss_dict",
+    "MagElmer": "loss_dict",
+    "MagLUT": "loss_dict",
+    "MagLUTdq": "loss_dict",
+}
+"""{class holding losses by name: its field}"""
+
+
+def is_loss_names_dict(obj_dict):
+    """Check if the object holds losses by name (``LOSS_DICT_CLASSES``)."""
+    field = LOSS_DICT_CLASSES.get(obj_dict.get("__class__"))
+    return field is not None and isinstance(obj_dict.get(field), dict)
+
+
+def convert_loss_names(obj_dict):
+    """Rename the losses in place (``LOSS_NAMES``, the name of an OutLossModel too); the "overall" losses of an
+    OutLoss moved to its field ``overall``; the fields of the mesh solutions of a Loss removed.
+    """
+    field = LOSS_DICT_CLASSES[obj_dict["__class__"]]
+    losses = obj_dict[field]
+
+    # Fields of the loss model removed (the mesh solutions: kept by the magnetic model, the losses one built on demand)
+    if obj_dict["__class__"] == "Loss":
+        obj_dict.pop("is_get_meshsolution", None)
+        obj_dict.pop("is_clean_magmesh", None)
+
+    # Move the overall losses out of the losses by name
+    if obj_dict["__class__"] == "OutLoss" and "overall" in losses:
+        obj_dict["overall"] = losses.pop("overall")
+
+    # Rename the losses, and the name of their outputs
+    renamed = {}
+    for name, value in losses.items():
+        new = LOSS_NAMES.get(name, name)
+        if isinstance(value, dict) and value.get("name") == name:
+            value["name"] = new
+        renamed[new] = value
+    obj_dict[field] = renamed
+
+
+LOSS_FEA_DEFAULTS = {
+    "Tsta": 20,
+    "Trot": 20,
+    "type_skin_effect": 1,
+    "type_loss_model_core": "Steinmetz",
+    "is_stacking_factor": True,
+    "is_calc_windage_loss": False,
+}
+"""Default values of the fields of LossFEA (removed) used by the conversion"""
+
+LOSS_FEA_COEFFS = {
+    "k_hy_enforced": "k_hy",
+    "k_ed_enforced": "k_ed",
+    "k_ex_enforced": "k_ex",
+    "alpha_B_enforced": "alpha_B",
+    "alpha_f_enforced": "alpha_f",
+    "k_p_enforced": "k_p",
+}
+"""{field of LossFEA: argument of get_loss_models_mag}"""
+
+
+def is_loss_fea_simu(obj_dict):
+    """Check if the object is a simulation whose loss model is a LossFEA (removed)."""
+    loss = obj_dict.get("loss")
+    return isinstance(loss, dict) and loss.get("__class__") == "LossFEA"
+
+
+def convert_loss_fea(obj_dict):
+    """LossFEA of a simulation (removed) in place: its loss models in the physical models, "stator joule" in the
+    electrical model (one at the temperatures of the LossFEA if none), the magnetic losses in the magnetic model,
+    the windage losses in the mechanical model (one if none); the loss model of the simulation removed.
+
+    The losses are the ones of LossFEA (``get_loss_models_*`` of ``pyleecan.loss.utils.models``) on the groups of
+    the machine: the stator winding, the magnets of the rotor if any. The temperatures are the ones of the models
+    (``Electrical.Tsta``, ``Magnetics.T_mag``); the time domain losses (``is_dynamic``, not validated) are not
+    kept.
+    """
+    # Imported here: the loss models import the classes, not loaded with this module
+    from pyleecan.loss.utils.models import (
+        get_loss_models_elec,
+        get_loss_models_mag,
+        get_loss_models_mech,
+    )
+
+    loss_fea = LOSS_FEA_DEFAULTS | obj_dict.pop("loss")
+    obj_dict["loss"] = None
+
+    # Groups of the machine: the cores, the stator winding, the magnets of the rotor
+    machine = obj_dict.get("machine")
+    groups = ["stator core", "rotor core", "airgap"]
+    if isinstance(machine, dict):
+        stator, rotor = machine.get("stator"), machine.get("rotor")
+        if isinstance(stator, dict) and stator.get("winding") is not None:
+            groups.append("stator winding")
+        if _has_magnet(rotor):
+            groups.append("rotor magnets")
+
+    # Joule losses in the electrical model (at the temperatures of the LossFEA if the simulation had none)
+    elec_models = get_loss_models_elec(groups, type_skin_effect=loss_fea["type_skin_effect"])
+    if obj_dict.get("elec") is None and elec_models:
+        obj_dict["elec"] = {"__class__": "Electrical", "Tsta": loss_fea["Tsta"], "Trot": loss_fea["Trot"]}
+    _add_loss_models(obj_dict.get("elec"), elec_models)
+
+    # Losses of the magnetic fields in the magnetic model
+    coefficients = {
+        name: loss_fea[field] for field, name in LOSS_FEA_COEFFS.items() if loss_fea.get(field) is not None
+    }
+    mag_models = get_loss_models_mag(
+        groups,
+        type_loss_model_core=loss_fea["type_loss_model_core"],
+        is_stacking_factor=loss_fea["is_stacking_factor"],
+        **coefficients,
+    )
+    _add_loss_models(obj_dict.get("mag"), mag_models)
+
+    # Windage losses in the mechanical model
+    if loss_fea["is_calc_windage_loss"]:
+        if obj_dict.get("mech") is None:
+            obj_dict["mech"] = {"__class__": "Mechanics"}
+        _add_loss_models(obj_dict["mech"], get_loss_models_mech(groups))
+
+
+def _add_loss_models(model_dict, loss_models):
+    """Add loss models to the loss_dict of a physical model (data of a file); the ones it has are kept."""
+    if not isinstance(model_dict, dict):  # No model of this physics: losses not computed (as LossFEA)
+        return
+    loss_dict = {name: object_data(model) for name, model in loss_models.items()}
+    model_dict["loss_dict"] = loss_dict | (model_dict.get("loss_dict") or {})
+
+
+def _has_magnet(value):
+    """True if the data of a part of the machine holds a magnet (an object of a Magnet class)."""
+    if isinstance(value, dict):
+        if str(value.get("__class__", "")).startswith("Magnet"):
+            return True
+        return any(_has_magnet(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_magnet(item) for item in value)
+    return False
+
+
 def is_before_version(ref_version: str, check_version: str) -> bool:
     """Check if a version str is before another version str.
 
@@ -727,6 +895,7 @@ OBJECT_VERSION_DICT = {
     "MeshSolution": MeshSolution_VERSION,
     "Normalization": Normalization_VERSION,
     "Mechanics": Mechanics_VERSION,
+    "LossNames": LossNames_VERSION,
 }
 """{object to convert: version of pyleecan of its last change}"""
 

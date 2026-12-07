@@ -159,6 +159,26 @@ def convert(source):
             "from pyleecan.simulation import Simu1\n"
             "simu = Simu1(name='a', mech=None)\nsimu.mech = None\n",
         ),
+        # Names of the losses: the keys of the loss models, the losses of an output, the overall losses
+        (
+            "from pyleecan.Classes.LossModelJoule import LossModelJoule\n"
+            "models = {'joule': LossModelJoule(), \"stator core\": core, 'magnets': m}\n",
+            "from pyleecan.loss import LossModelJoule\n"
+            "models = {'stator joule': LossModelJoule(), \"stator core\": core, 'rotor magnets': m}\n",
+        ),
+        (
+            "import pyleecan\nx = out.loss.loss_dict['magnets'].scalar_value\n"
+            "y = out.loss.loss_dict[\"overall\"].scalar_value\nz = out.loss['overall']\n"
+            "other = {'joule': 1}\n",
+            "import pyleecan\nx = out.loss.loss_dict['rotor magnets'].scalar_value\n"
+            "y = out.loss.overall.scalar_value\nz = out.loss.overall\n"
+            "other = {'joule': 1}\n",
+        ),
+        # Method renamed: comp_loss_freq is comp_loss
+        (
+            "import pyleecan\nP, coeff, f = model.comp_loss_freq(Tsta=20, Trot=20, output=out)\n",
+            "import pyleecan\nP, coeff, f = model.comp_loss(Tsta=20, Trot=20, output=out)\n",
+        ),
         # Nothing to do
         (
             "import numpy as np\nx = np.array([1])\n",

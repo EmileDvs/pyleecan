@@ -2,178 +2,68 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-import numpy as np
 from pydantic import Field
 
-from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.logger_context import get_logger
 from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.loss.loss_model import LossModel
-from pyleecan.output.out_loss_model import OutLossModel
-from pyleecan.scidatatool.data_1d import Data1D
+from pyleecan.loss.utils.models import comp_out_losses
+from pyleecan.output.out_loss import LossName
 
 if TYPE_CHECKING:
-    from pyleecan.mesh.mesh_solution import MeshSolution
     from pyleecan.output.output import Output
-    from pyleecan.scidatatool.data import Data
 
 
 class Loss(PyleecanModel):
-    """Loss module object that contain the loss models.
+    """Loss model of a simulation: loss models given by the user, computed after the ones of the physical models.
+
+    The physical models compute their losses (``loss_dict`` of ``Electrical``, ``Magnetics``, ``Mechanics``); this
+    model adds others, at its temperatures.
 
     Attributes
     ----------
     logger_name : str, default "Pyleecan.Loss"
         Name of the logger to use
     model_dict : {LossModel}, default {}
-        Dict of loss model whose key is a lamination and value is the associated loss model (alternative to model_index/model_list)
+        Loss models by the name of their losses ("stator core", "stator joule"...: ``LossName``)
     Tsta : float, default 20
         Average stator temperature for Loss calculation [deg Celsius]
     Trot : float, default 20
         Average rotor temperature for Loss calculation [deg Celsius]
-    is_get_meshsolution : bool, default False
-        True to save loss density map as meshsolution
-    is_clean_magmesh : bool, default False
-        True to clean meshsolution from OutMag after loss calculation
     """
 
     logger_name: str = "Pyleecan.Loss"
-    model_dict: dict[str, LossModel] = Field(default_factory=dict)
+    model_dict: dict[LossName, LossModel] = Field(default_factory=dict)
     Tsta: float = 20
     Trot: float = 20
-    is_get_meshsolution: bool = False
-    is_clean_magmesh: bool = False
 
     _none_is_default: ClassVar[tuple[str, ...]] = ("model_dict",)
     """Fields whose None (files of v1) is their default"""
 
-    def comp_all_losses(
-        self,
-        axes_dict: dict | None = None,
-        meshsol: MeshSolution | None = None,
-        *,
-        output: Output,
-    ) -> None:
-        """Compute all the losses models set in model_dict.
+    def comp_all_losses(self, *, output: Output) -> None:
+        """Compute the losses of the models of ``model_dict`` on the magnetic mesh solution, stored by name in
+        ``output.loss.loss_dict`` (``LossModel.comp_out_loss``, as the losses of the physical models).
 
         Parameters
         ----------
-        axes_dict : dict
-            Dict containing axes for loss calculation
-        meshsol : MeshSolution
-            magnetic meshsolution with stator and rotor solutions merged (default: OutMag.get_meshsolution())
         output : Output
             Output of the simulation
         """
-
-        out_loss = output.loss
-        # Store dict of axes
-        if axes_dict is not None:
-            out_loss.axes_dict = axes_dict
-        else:  # The axes stored before (Loss.run)
-            axes_dict = out_loss.axes_dict
-            if axes_dict is None:
-                raise FieldMissingError(
-                    "OutLoss.axes_dict is None: the loss axes are not computed"
-                )
-
-        if meshsol is None:
-            meshsol = output.mag.get_meshsolution()
-        group = meshsol.group
-        if not group:
-            raise FieldMissingError(
-                "The mesh solution has no element groups (MeshSolution.group)"
-            )
-        freqs = axes_dict["freqs"].get_values()
-        Nelem = meshsol.mesh.element_dict["triangle"].nb_element
-
-        out_loss.loss_dict = {}
-        for key, model in self.model_dict.items():
-            # Compute losses for each model
-            P_density, f_array = model.comp_loss(
-                meshsol=meshsol, Tsta=self.Tsta, Trot=self.Trot, output=output
-            )
-            if self.is_get_meshsolution:
-                loss_density = np.zeros((freqs.size, Nelem))
-                If = np.argmin(np.abs(freqs[:, None] - f_array[None, :]), axis=0)[
-                    :, None
-                ]
-                Ie = np.array(group[model.group])[None, :]
-                loss_density[If, Ie] += P_density
-            else:
-                loss_density = None
-            # Store results of each model in a different object
-            out_loss_model = OutLossModel(
-                name=key,
-                loss_density=loss_density,
-                scalar_value=None,
-                coeff_dict=model.coeff_dict,
-                group=model.group,
-                loss_model=type(model).__name__,
-            )
-            out_loss.loss_dict[key] = out_loss_model
-
-    def comp_axes(
-        self, output: Output, meshsol: MeshSolution | None = None
-    ) -> dict[str, Data]:
-        """Compute the axes required in Loss module.
-
-        Parameters
-        ----------
-        output : Output
-            an Output object (to update)
-        meshsol : MeshSolution
-            magnetic meshsolution with stator and rotor solutions merged (default: OutMag.get_meshsolution())
-
-        Returns
-        -------
-        axes_dict: {Data}
-            Dict containing Time and Angle axes including (anti-)periodicties used in any Force module
-        """
-
-        if meshsol is None:
-            meshsol = output.mag.get_meshsolution()
-
-        axes_list = meshsol.get_solution().field.get_axes()
-        Time = axes_list[0]
-
-        freqs = Time.get_values(is_oneperiod=True, operation="time_to_freqs")
-
-        if "antiperiod" in Time.symmetries:
-            Time_per = Time.model_copy(deep=True)
-            Time_per.symmetries = {"period": Time.symmetries["antiperiod"]}
-            freqs_per = Time_per.get_values(
-                is_oneperiod=True, operation="time_to_freqs"
-            )
-            freqs = np.unique(np.concatenate((freqs, freqs_per)))
-
-        Freqs = Data1D(
-            name="freqs",
-            unit="Hz",
-            values=freqs,
-            normalizations=Time.normalizations.copy(),
+        comp_out_losses(
+            self.model_dict,
+            Tsta=self.Tsta,
+            Trot=self.Trot,
+            output=output,
+            logger=get_logger(self),
         )
 
-        axes_dict = {"freqs": Freqs, "indice": axes_list[1]}
-
-        return axes_dict
-
     def run(self, *, output: Output) -> None:
-        """Run the Loss module.
+        """Run the Loss module: the losses of its models, after the ones of the physical models.
 
         Parameters
         ----------
         output : Output
             Output of the simulation
         """
-
         get_logger(self).info("Running Loss module")
-
-        # get output
-
-        # Merge stator and rotor frame magnetic solutions once for all loss models
-        meshsol = output.mag.get_meshsolution()
-
-        axes_dict = self.comp_axes(output, meshsol=meshsol)
-        # Comp and store in output
-        self.comp_all_losses(axes_dict, output=output, meshsol=meshsol)
+        self.comp_all_losses(output=output)

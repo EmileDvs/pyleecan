@@ -105,7 +105,7 @@ def test_lowest_losses(lut):
         assert output.elec.Tem_av * omega == pytest.approx(power, rel=1e-3), objective
         assert output.mag.Tem_av * omega == pytest.approx(power, rel=0.06), objective
         losses[objective] = (
-            output.elec.Pj_losses + output.loss.loss_dict["overall"].scalar_value
+            output.elec.Pj_losses + output.loss.overall.scalar_value
         )
 
     assert losses["efficiency"] < 0.99 * losses["torque"]

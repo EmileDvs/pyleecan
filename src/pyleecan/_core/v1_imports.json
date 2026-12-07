@@ -330,7 +330,7 @@
 "Loss": "from pyleecan.loss import Loss"
 },
 "pyleecan.Classes.LossFEA": {
-"LossFEA": "from pyleecan.loss import LossFEA"
+"LossFEA": "removed, the loss models are in the physical models (Electrical.loss_dict: \"stator joule\"; Magnetics.loss_dict: cores, proximity, magnets; Mechanics.loss_dict: windage), get_loss_models of each gives the ones of LossFEA; a LossFEA of a file is converted"
 },
 "pyleecan.Classes.LossModel": {
 "LossModel": "from pyleecan.loss import LossModel"

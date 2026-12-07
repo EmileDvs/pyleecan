@@ -4,9 +4,14 @@ import numpy as np
 import pytest
 
 from pyleecan import load_machine
-from pyleecan.loss.loss_fea import LossFEA
+from pyleecan.electrical import Electrical
+from pyleecan.loss import (
+    LossModelJoule,
+    LossModelMagnet,
+    LossModelProximity,
+    LossModelSteinmetz,
+)
 from pyleecan.magnetics.mag_femm import MagFEMM
-from pyleecan.output.out_loss import OutLoss
 from pyleecan.simulation.input_current import InputCurrent
 from pyleecan.simulation.op_dq import OPdq
 from pyleecan.simulation.simu1 import Simu1
@@ -17,8 +22,8 @@ is_show_fig = False
 @pytest.mark.femm
 @pytest.mark.slow
 @pytest.mark.very_slow
-def test_LossFEA_SPMSM():
-    """Test to calculate losses in SPMSM using LossFEA model from https://www.femm.info/wiki/SPMLoss."""
+def test_losses_SPMSM():
+    """Losses of an SPMSM computed by the electrical and magnetic models, after https://www.femm.info/wiki/SPMLoss."""
 
     machine = load_machine("SPMSM_18s16p_loss")
 
@@ -50,18 +55,27 @@ def test_LossFEA_SPMSM():
         },
     )
 
-    simu.loss = LossFEA(
-        k_hy_enforced=Ch,
-        k_ed_enforced=Ce,
-        k_p_enforced=Cprox,
-        is_get_meshsolution=True,
+    # Joule losses in the electrical model, the other ones in the magnetic model (at the stator temperature)
+    simu.elec = Electrical(
         Tsta=120,
         type_skin_effect=0,
-        type_loss_model_core="Steinmetz",
-        alpha_f_enforced=1,
-        alpha_B_enforced=2,
-        is_stacking_factor=True,
+        loss_dict={
+            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=0)
+        },
     )
+    core = {
+        "k_hy": Ch,
+        "k_ed": Ce,
+        "alpha_f": 1,
+        "alpha_B": 2,
+        "is_stacking_factor": True,
+    }
+    simu.mag.loss_dict = {
+        "stator core": LossModelSteinmetz(group="stator core", **core),
+        "stator proximity": LossModelProximity(group="stator winding", k_p=Cprox),
+        "rotor core": LossModelSteinmetz(group="rotor core", **core),
+        "rotor magnets": LossModelMagnet(group="rotor magnets"),
+    }
 
     out = simu.run()
 
@@ -74,9 +88,9 @@ def test_LossFEA_SPMSM():
         "stator core": np.float64(3.3278595306143064),
         "stator joule": np.float64(4.385847766901312),
         "stator proximity": np.float64(0.05525019341272971),
-        "rotor core": np.float64(0.04407322797220236),
+        "rotor core": np.float64(0.04261303524174484),  # FEMM 5.0 (0.04407 with FEMM 4.2)
         "rotor magnets": np.float64(1.2951002420384434),
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets": np.float64(
+        "stator joule + stator core + stator proximity + rotor core + rotor magnets": np.float64(
             9.108130960938993
         ),
         "total_power": np.float64(61.900931327124255),
@@ -84,24 +98,6 @@ def test_LossFEA_SPMSM():
     assert len(power_dict.keys()) == len(exp_power_dict.keys())
     for key in power_dict:
         assert power_dict[key] == pytest.approx(exp_power_dict[key], rel=1e-2)
-
-    # Same with temporal approach
-    out_time = out.model_copy(deep=True)
-    out_time.simu.loss = LossFEA(
-        is_get_meshsolution=True,
-        Tsta=100,
-        type_skin_effect=1,
-        type_loss_model_core="Steinmetz",
-        is_stacking_factor=True,
-        is_calc_windage_loss=True,
-        is_dynamic=True,
-    )
-
-    out_time.loss = OutLoss()
-    out_time.simu.loss.run(output=out_time)
-
-    # Check Power Dict
-    power_dict_t = out_time.loss.get_power_dict(output=out_time)
 
     power_dict_ref = {
         "mechanical power": 62.30,
@@ -155,4 +151,4 @@ def test_LossFEA_SPMSM():
 # To run it without pytest
 if __name__ == "__main__":
     # test_FEMM_Loss_SPMSM()
-    test_LossFEA_SPMSM()
+    test_losses_SPMSM()

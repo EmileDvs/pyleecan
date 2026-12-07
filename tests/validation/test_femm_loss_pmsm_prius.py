@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from pyleecan import load_machine
+from pyleecan.electrical import Electrical
 from pyleecan.loss.loss import Loss
-from pyleecan.loss.loss_fea import LossFEA
 from pyleecan.loss.loss_model_bertotti import LossModelBertotti
 from pyleecan.loss.loss_model_joule import LossModelJoule
 from pyleecan.loss.loss_model_magnet import LossModelMagnet
@@ -14,6 +14,7 @@ from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
 from pyleecan.loss.loss_model_windage_pyrhonen import LossModelWindagePyrhonen
 from pyleecan.machine.skew import Skew
 from pyleecan.magnetics.mag_femm import MagFEMM
+from pyleecan.mechanics import Mechanics
 from pyleecan.output.out_loss import OutLoss
 from pyleecan.simulation.input_current import InputCurrent
 from pyleecan.simulation.op_dq import OPdq
@@ -21,10 +22,42 @@ from pyleecan.simulation.simu1 import Simu1
 
 is_show_fig = False
 
+OVERALL = "stator joule + stator core + stator proximity + rotor core + rotor magnets + windage"
+"""Name of the overall losses: the losses of the electrical, magnetic and mechanical models"""
+
+
+def elec_losses():
+    """Loss models of the electrical model: the Joule losses of the stator winding."""
+    return {"stator joule": LossModelJoule(group="stator winding", type_skin_effect=1)}
+
+
+def mag_losses(type_core):
+    """Loss models of the magnetic model: the cores (Steinmetz or Bertotti), proximity and magnets."""
+    core = LossModelBertotti if type_core == "Bertotti" else LossModelSteinmetz
+    return {
+        "stator core": core(group="stator core", is_stacking_factor=True),
+        "stator proximity": LossModelProximity(group="stator winding"),
+        "rotor core": core(group="rotor core", is_stacking_factor=True),
+        "rotor magnets": LossModelMagnet(group="rotor magnets"),
+    }
+
+
+def comp_losses_again(out, type_core):
+    """The losses of an output computed again with other core loss models (its mesh solution kept)."""
+    out_new = out.model_copy(deep=True)
+    out_new.simu.mag.loss_dict = mag_losses(type_core)
+    out_new.loss = OutLoss()
+    for model in (out_new.simu.elec, out_new.simu.mag, out_new.simu.mech):
+        model.comp_losses(output=out_new)
+    out_new.loss.comp_power(output=out_new)
+    return out_new
+
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)")
+@pytest.mark.skip(
+    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
+)
 def test_FEMM_Loss_Prius():
     """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
 
@@ -49,7 +82,11 @@ def test_FEMM_Loss_Prius():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
-        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
+        solution_list=[
+            "B",
+            "A_z^{element}",
+            "A_z",
+        ],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -59,16 +96,16 @@ def test_FEMM_Loss_Prius():
         model_dict={
             "stator core": LossModelSteinmetz(group="stator core"),
             "rotor core": LossModelSteinmetz(group="rotor core"),
-            "joule": LossModelJoule(group="stator winding"),
-            "proximity": LossModelProximity(group="stator winding"),
-            "magnets": LossModelMagnet(group="rotor magnets"),
-            "mechanical": LossModelWindagePyrhonen(group="rotor core"),
+            "stator joule": LossModelJoule(group="stator winding"),
+            "stator proximity": LossModelProximity(group="stator winding"),
+            "rotor magnets": LossModelMagnet(group="rotor magnets"),
+            "windage": LossModelWindagePyrhonen(group="rotor core"),
         },
     )
 
     out = simu.run()
 
-    out.loss.loss_dict["overall"] = sum(out.loss.loss_dict.values())
+    out.loss.overall = sum(out.loss.loss_dict.values())
 
     print(out.loss.get_power_dict(output=out))
 
@@ -130,7 +167,9 @@ def test_FEMM_Loss_Prius():
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)")
+@pytest.mark.skip(
+    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
+)
 def test_FEMM_Loss_diff():
     """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
 
@@ -155,7 +194,11 @@ def test_FEMM_Loss_diff():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
-        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
+        solution_list=[
+            "B",
+            "A_z^{element}",
+            "A_z",
+        ],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -218,7 +261,7 @@ def test_FEMM_Loss_diff():
 @pytest.mark.slow
 @pytest.mark.very_slow
 def test_LossFEMM_Prius():
-    """Test to calculate losses in Toyota_Prius using LossFEA model."""
+    """Losses of the Toyota Prius computed by the electrical, magnetic and mechanical models."""
 
     machine = load_machine("Toyota_Prius")
 
@@ -253,13 +296,11 @@ def test_LossFEMM_Prius():
         solution_list=["B", "H", "\\mu", "A_z^{element}", "A_z"],
     )
 
-    simu.loss = LossFEA(
-        is_get_meshsolution=True,
-        Tsta=100,
-        type_skin_effect=1,
-        type_loss_model_core="Steinmetz",
-        is_stacking_factor=True,
-        is_calc_windage_loss=True,
+    # Joule losses in the electrical model, the magnetic ones in the magnetic model, windage in the mechanical one
+    simu.elec = Electrical(Tsta=100, type_skin_effect=1, loss_dict=elec_losses())
+    simu.mag.loss_dict = mag_losses("Steinmetz")
+    simu.mech = Mechanics(
+        loss_dict={"windage": LossModelWindagePyrhonen(group="airgap")}
     )
 
     out = simu.run()
@@ -272,10 +313,8 @@ def test_LossFEMM_Prius():
         "stator proximity": np.float64(16.826278591731466),
         "rotor core": np.float64(14.808168474489523),
         "rotor magnets": np.float64(12.178779821075157),
-        "airgap windage": 0.1650942739887786,
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets + airgap windage": np.float64(
-            7915.651965572084
-        ),
+        "windage": 0.1650942739887786,
+        OVERALL: np.float64(7915.651965572084),
         "total_power": np.float64(54596.16438835998),
     }
 
@@ -283,54 +322,8 @@ def test_LossFEMM_Prius():
     for key in power_dict:
         assert power_dict[key] == pytest.approx(exp_power_dict[key], rel=1e-2)
 
-    # Same with temporal approach
-    out_time = out.model_copy(deep=True)
-    out_time.simu.loss = LossFEA(
-        is_get_meshsolution=True,
-        Tsta=100,
-        type_skin_effect=1,
-        type_loss_model_core="Steinmetz",
-        is_stacking_factor=True,
-        is_calc_windage_loss=True,
-        is_dynamic=True,
-    )
-
-    out_time.loss = OutLoss()
-    out_time.simu.loss.run(output=out_time)
-
-    # Check Power Dict
-    power_dict_t = out_time.loss.get_power_dict(output=out_time)
-    exp_power_dict_t = {
-        "stator core": np.float64(2140.899349547698),
-        "stator joule": np.float64(7579.031160511535),
-        "stator proximity": np.float64(16.826278591731466),
-        "rotor core": np.float64(21.211897758961086),
-        "rotor magnets": np.float64(12.178779821075157),
-        "airgap windage": 0.1650942739887786,
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets + airgap windage": np.float64(
-            9770.31256050499
-        ),
-        "total_power": np.float64(54596.16438835998),
-    }
-
-    # XXX time model not working yet
-    # assert len(power_dict_t.keys()) == len(exp_power_dict_t.keys())
-    # for key in power_dict_t:
-    #     assert power_dict_t[key] == pytest.approx(exp_power_dict_t[key], rel=1e-2)
-
-    # Same with Bertotti skew
-    out1 = out.model_copy(deep=True)
-    out1.simu.loss = LossFEA(
-        is_get_meshsolution=True,
-        Tsta=100,
-        type_skin_effect=1,
-        type_loss_model_core="Bertotti",
-        is_stacking_factor=True,
-        is_calc_windage_loss=True,
-    )
-
-    out1.loss = OutLoss()
-    out1.simu.loss.run(output=out1)
+    # Same with Bertotti
+    out1 = comp_losses_again(out, "Bertotti")
 
     # Check Power Dict
     power_dict1 = out1.loss.get_power_dict(output=out1)
@@ -340,10 +333,8 @@ def test_LossFEMM_Prius():
         "stator proximity": np.float64(16.826278591731466),
         "rotor core": np.float64(21.211897758961086),
         "rotor magnets": np.float64(12.178779821075157),
-        "airgap windage": 0.1650942739887786,
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets + airgap windage": np.float64(
-            9770.31256050499
-        ),
+        "windage": 0.1650942739887786,
+        OVERALL: np.float64(9770.31256050499),
         "total_power": np.float64(54596.16438835998),
     }
 
@@ -368,10 +359,8 @@ def test_LossFEMM_Prius():
         "stator proximity": np.float64(10.177251957104662),
         "rotor core": np.float64(2.0164223726197745),
         "rotor magnets": np.float64(6.810951828576413),
-        "airgap windage": 0.1650942739887786,
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets + airgap windage": np.float64(
-            7860.343860206803
-        ),
+        "windage": 0.1650942739887786,
+        OVERALL: np.float64(7860.343860206803),
         "total_power": np.float64(51908.33966357775),
     }
     assert len(power_dict_skew.keys()) == len(exp_power_dict_skew.keys())
@@ -379,18 +368,7 @@ def test_LossFEMM_Prius():
         assert power_dict_skew[key] == pytest.approx(exp_power_dict_skew[key], rel=1e-2)
 
     # Same with Bertotti skew
-    out_skew1 = out_skew.model_copy(deep=True)
-    out_skew1.simu.loss = LossFEA(
-        is_get_meshsolution=True,
-        Tsta=100,
-        type_skin_effect=1,
-        type_loss_model_core="Bertotti",
-        is_stacking_factor=True,
-        is_calc_windage_loss=True,
-    )
-
-    out_skew1.loss = OutLoss()
-    out_skew1.simu.loss.run(output=out_skew1)
+    out_skew1 = comp_losses_again(out_skew, "Bertotti")
     # Check Power Dict
     power_dict_skew1 = out_skew1.loss.get_power_dict(output=out_skew1)
     exp_power_dict_skew1 = {
@@ -399,10 +377,8 @@ def test_LossFEMM_Prius():
         "stator proximity": np.float64(10.177251957104662),
         "rotor core": np.float64(3.876323021249712),
         "rotor magnets": np.float64(6.810951828576413),
-        "airgap windage": 0.1650942739887786,
-        "stator core + stator joule + stator proximity + rotor core + rotor magnets + airgap windage": np.float64(
-            9531.880453987304
-        ),
+        "windage": 0.1650942739887786,
+        OVERALL: np.float64(9531.880453987304),
         "total_power": np.float64(51908.33966357775),
     }
     assert len(power_dict_skew1.keys()) == len(exp_power_dict_skew1.keys())
@@ -432,7 +408,9 @@ def test_LossFEMM_Prius():
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)")
+@pytest.mark.skip(
+    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
+)
 def test_FEMM_Id_Iq():
     """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
 
@@ -456,7 +434,11 @@ def test_FEMM_Id_Iq():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
-        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
+        solution_list=[
+            "B",
+            "A_z^{element}",
+            "A_z",
+        ],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -466,16 +448,16 @@ def test_FEMM_Id_Iq():
         model_dict={
             "stator core": LossModelSteinmetz(group="stator core"),
             "rotor core": LossModelSteinmetz(group="rotor core"),
-            "joule": LossModelJoule(group="stator winding"),
-            "proximity": LossModelProximity(group="stator winding"),
-            "magnets": LossModelMagnet(group="rotor magnets"),
-            "mechanical": LossModelWindagePyrhonen(group="rotor core"),
+            "stator joule": LossModelJoule(group="stator winding"),
+            "stator proximity": LossModelProximity(group="stator winding"),
+            "rotor magnets": LossModelMagnet(group="rotor magnets"),
+            "windage": LossModelWindagePyrhonen(group="rotor core"),
         },
     )
 
     out = simu.run()
 
-    out.loss.loss_dict["overall"] = sum(out.loss.loss_dict.values())
+    out.loss.overall = sum(out.loss.loss_dict.values())
 
     print(out.loss.get_power_dict(output=out))
     # def calc_loss(coeff, B):

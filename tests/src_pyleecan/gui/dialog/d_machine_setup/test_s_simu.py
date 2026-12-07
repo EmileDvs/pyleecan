@@ -12,7 +12,6 @@ from PySide6.QtTest import QTest
 
 from pyleecan import load_machine
 from pyleecan.gui.dialog.d_machine_setup.s_simu.s_simu import SSimu
-from pyleecan.loss.loss_fea import LossFEA
 
 
 class TestSSimu:
@@ -140,17 +139,18 @@ class TestSSimu:
 
     def test_set_Tsta(self):
         """Check that the Widget allow to update lf_Tsta."""
-        assert self.widget.simu.loss is None
+        assert self.widget.simu.elec is None and not self.widget.simu.mag.loss_dict
 
         self.widget.g_losses_model.setChecked(True)
         assert self.widget.g_losses_model.isChecked()
         assert self.widget.is_mesh_sol.isChecked()
-        assert isinstance(self.widget.simu.loss, LossFEA)
+        assert list(self.widget.simu.elec.loss_dict) == ["stator joule"]
+        assert "stator core" in self.widget.simu.mag.loss_dict
         assert self.widget.simu.mag.is_get_meshsolution
 
         self.widget.g_losses_model.setChecked(False)
         assert not self.widget.g_losses_model.isChecked()
-        assert self.widget.simu.loss is None
+        assert self.widget.simu.elec is None and not self.widget.simu.mag.loss_dict
 
         self.widget.g_losses_model.setChecked(True)
 
@@ -159,20 +159,20 @@ class TestSSimu:
         self.widget.lf_Tsta.editingFinished.emit()  # To trigger the slot
 
         assert self.widget.lf_Tsta.value() == 130
-        assert self.widget.simu.loss.Tsta == 130
+        assert self.widget.simu.elec.Tsta == 130  # Temperature of the stator windings
 
     def test_set_Trot(self):
         """Check that the Widget allow to update lf_Trot."""
-        assert self.widget.simu.loss is None
+        assert self.widget.simu.elec is None and not self.widget.simu.mag.loss_dict
         self.widget.g_losses_model.setChecked(True)
         assert self.widget.g_losses_model.isChecked()
         assert self.widget.is_mesh_sol.isChecked()
-        assert isinstance(self.widget.simu.loss, LossFEA)
+        assert list(self.widget.simu.elec.loss_dict) == ["stator joule"]
         assert self.widget.simu.mag.is_get_meshsolution
 
         self.widget.g_losses_model.setChecked(False)
         assert not self.widget.g_losses_model.isChecked()
-        assert self.widget.simu.loss is None
+        assert self.widget.simu.elec is None and not self.widget.simu.mag.loss_dict
 
         self.widget.g_losses_model.setChecked(True)
 
@@ -181,7 +181,7 @@ class TestSSimu:
         self.widget.lf_Trot.editingFinished.emit()  # To trigger the slot
 
         assert self.widget.lf_Trot.value() == 130
-        assert self.widget.simu.loss.Trot == 130
+        assert self.widget.simu.mag.T_mag == 130  # Temperature of the magnets
 
     def test_set_save_mesh_solution(self):
         """Check that the Widget allow to update mesh solution."""

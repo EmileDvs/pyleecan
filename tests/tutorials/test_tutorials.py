@@ -34,8 +34,11 @@ def code_cells(path):
 TO_UPDATE = {
     "webinar/webinar_pyleecan_basics.ipynb",
     "webinar/webinar_pyleecan_advanced_3_mesh_solution.ipynb",
+    "07_tuto_loss.ipynb",
+    "femm_loss_validation_case.ipynb",
 }
-"""Use classes removed in v1 already (_FEMMHandler, WindingCW2LT...)"""
+"""Use classes removed in v1 already (_FEMMHandler, WindingCW2LT...), or LossFEA removed in v2 (the loss models
+in the physical models: the notebooks become marimo tutorials)"""
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=name)

@@ -27,7 +27,7 @@ class UseCaseSimu(UseCase):
     mech : Mechanics or None, default None
         Mechanical model
     loss : Loss or None, default None
-        Loss model (LossFEA...)
+        Loss model of loss models given by the user (the physical models compute theirs: their loss_dict)
     var_simu : VarSimu or None, default None
         Multi-simulation of the study (VarLoadCurrent...)
     """

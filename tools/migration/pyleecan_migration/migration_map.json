@@ -1011,7 +1011,7 @@
   },
   "pyleecan.Classes.LossFEA": {
    "LossFEA": {
-    "to": "pyleecan.loss:LossFEA"
+    "removed": "the loss models are in the physical models (Electrical.loss_dict: \"stator joule\"; Magnetics.loss_dict: cores, proximity, magnets; Mechanics.loss_dict: windage), get_loss_models of each gives the ones of LossFEA; a LossFEA of a file is converted"
    }
   },
   "pyleecan.Classes.LossModel": {
@@ -9546,35 +9546,6 @@
    "renamed": {},
    "removed": []
   },
-  "LossFEA": {
-   "class": "LossFEA",
-   "module": "pyleecan.loss.loss_fea",
-   "package": "pyleecan.loss",
-   "mothers": [
-    "Loss"
-   ],
-   "parameters": [
-    "k_ed_enforced",
-    "k_hy_enforced",
-    "k_p_enforced",
-    "type_skin_effect",
-    "type_loss_model_core",
-    "is_stacking_factor",
-    "k_ex_enforced",
-    "alpha_B_enforced",
-    "is_calc_windage_loss",
-    "alpha_f_enforced",
-    "is_dynamic",
-    "logger_name",
-    "model_dict",
-    "Tsta",
-    "Trot",
-    "is_get_meshsolution",
-    "is_clean_magmesh"
-   ],
-   "renamed": {},
-   "removed": []
-  },
   "LossModel": {
    "class": "LossModel",
    "module": "pyleecan.loss.loss_model",
@@ -14209,22 +14180,8 @@
     ]
    }
   },
-  "LossFEA": {
-   "run": {
-    "added": [
-     "output"
-    ]
-   }
-  },
   "LossModelBertotti": {
    "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
-   "comp_loss_freq": {
     "added": [
      "Tsta",
      "Trot",
@@ -14252,13 +14209,6 @@
      "output"
     ]
    },
-   "comp_loss_freq": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
    "comp_loss_time": {
     "added": [
      "Tsta",
@@ -14269,13 +14219,6 @@
   },
   "LossModelMagnet": {
    "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
-   "comp_loss_freq": {
     "added": [
      "Tsta",
      "Trot",
@@ -14304,13 +14247,6 @@
      "output"
     ]
    },
-   "comp_loss_freq": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
    "comp_loss_time": {
     "added": [
      "Tsta",
@@ -14327,13 +14263,6 @@
      "output"
     ]
    },
-   "comp_loss_freq": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
    "comp_loss_time": {
     "added": [
      "Tsta",
@@ -14344,13 +14273,6 @@
   },
   "LossModelWindagePyrhonen": {
    "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
-   "comp_loss_freq": {
     "added": [
      "Tsta",
      "Trot",
@@ -17613,5 +17535,17 @@
   "ElecLUTdq computes no look-up table (comp_LUTdq, LUT_simu, is_grid_dq, n_Id, n_Iq, Id_min, Id_max, Iq_min and Iq_max removed): compute it with UseCaseLUTdq (pyleecan.use_case) and give it in LUT_enforced. ElecLUTdq solves the equivalent circuit at the operating point of the input, its parameters interpolated in the table; an operating point without currents (Id_ref, Iq_ref None) is solved first, the MTPA and the power search of v1 (solve_MTPA, solve_power -> ElecLUTdq.solve, called by run; ElecLUTdq.comp_OP without simulation): the largest torque within Urms_max and Irms_max, or the torque (OP.Tem_av_ref) or power (OP.Pem_av_ref, OP.Pem_av_in) asked; load_rate removed (the torque asked: UseCaseMTPA.load_rate), Jrms_max removed (give Irms_max). Electrical takes no table (LUT_enforced removed): ElecLUTdq for a LUTdq, ElecLUTslip for a LUTslip.",
   "MagFEMM.is_calc_torque_energy is replaced by Magnetics.type_torque (every magnetic model): is_calc_torque_energy=True -> type_torque=\"model\" (the torque of the solver: FEMM weighted stress tensor on the rotor), False -> type_torque=\"MST\" (Maxwell stress tensor in the air gap, from the air gap flux density). The default is now \"MST\" (it was the FEMM torque): give type_torque=\"model\" to keep the torques of v1. Files of v1 load without the flag (the default applies).",
   "The structural model is the mechanical model (package pyleecan.mechanics): simu.struct -> simu.mech, a Mechanics holding the stress model (StructElmer -> Mechanics(stress=StressElmer(...)), Structural -> Stress), output.struct -> output.mech (OutStruct -> OutMech); the struct of a material (MatStructural) is unchanged."
- ]
+ ],
+ "loss_names": {
+  "joule": "stator joule",
+  "joule stator": "stator joule",
+  "joule rotor": "rotor joule",
+  "proximity": "stator proximity",
+  "magnets": "rotor magnets",
+  "airgap windage": "windage",
+  "mechanical": "windage"
+ },
+ "renamed_methods": {
+  "comp_loss_freq": "comp_loss"
+ }
 }

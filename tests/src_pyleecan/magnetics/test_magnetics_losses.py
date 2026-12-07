@@ -7,17 +7,18 @@ from pyleecan import load, load_machine
 from pyleecan.electrical import Electrical
 from pyleecan.errors import FieldMissingError
 from pyleecan.loss import (
-    LossFEA,
     LossModel,
     LossModelBertotti,
+    LossModelJoule,
     LossModelMagnet,
-    LossModelProximity,
     LossModelSteinmetz,
+    LossModelWindagePyrhonen,
 )
 from pyleecan.loss.utils.axes import comp_loss_axes
 from pyleecan.magnetics import MagFEMM
+from pyleecan.mechanics import Mechanics
 from pyleecan.mesh import MeshSolution
-from pyleecan.output import OutLoss, Output
+from pyleecan.output import Output
 from pyleecan.scidatatool import Data1D, DataLinspace
 from pyleecan.simulation import InputCurrent, OPdq, Simu1
 
@@ -31,7 +32,7 @@ class LossModelFixed(LossModel):
     temperatures: tuple[float, float] | None = None
     """Temperatures of the last computation (Tsta, Trot)"""
 
-    def comp_loss_freq(self, *, Tsta, Trot, output):
+    def comp_loss(self, *, Tsta, Trot, output):
         self.temperatures = (Tsta, Trot)
         self.coeff_dict = {"1": 0.3, "2": 0.001}  # 30 + 10 W at 100 Hz
         values = np.array([30.0, 10.0])
@@ -53,7 +54,9 @@ def output(loss_dict, **kwargs):
 
 
 def test_comp_losses():
-    """Losses by name in OutLoss, temperatures of the windings and magnets, mesh solution removed unless asked."""
+    """Losses by name in OutLoss, temperatures of the windings and magnets; the mesh solution kept (removed by the
+    simulation after the losses of every model, unless asked).
+    """
     out = output({"stator core": LossModelFixed(group="stator core")})
     out.simu.mag.comp_losses(output=out)
     loss = out.loss.loss_dict["stator core"]
@@ -61,9 +64,6 @@ def test_comp_losses():
     assert loss.get_loss_scalar(FELEC) == pytest.approx(40)
     assert loss.loss_model == "LossModelFixed"
     assert out.simu.mag.loss_dict["stator core"].temperatures == (80, 60)
-    assert out.mag.meshsolution is None
-    out = output({"stator core": LossModelFixed()}, is_get_meshsolution=True)
-    out.simu.mag.comp_losses(output=out)
     assert out.mag.meshsolution is not None
 
 
@@ -91,14 +91,19 @@ def test_comp_power():
     )
     out.simu.mag.comp_losses(output=out)
     out.loss.comp_power(output=out)
-    overall = out.loss.loss_dict["overall"]
+    overall = out.loss.overall
+    assert list(out.loss.loss_dict) == [
+        "stator core",
+        "rotor magnets",
+    ]  # Apart from the losses by name
+    assert overall is not None
     assert overall.name == "stator core + rotor magnets"
     assert overall.coeff_dict == {"1": 0.6, "2": 0.002}
     assert out.loss.P_in == 1000
     assert out.loss.P_out == pytest.approx(920)
     assert out.loss.efficiency == pytest.approx(0.92)
     assert out.loss.Tmech_av == pytest.approx(920 / (2 * np.pi * 1500 / 60))
-    out.loss.comp_power(output=out)  # Again: "overall" not counted
+    out.loss.comp_power(output=out)  # Again: the overall losses replaced
     assert out.loss.P_out == pytest.approx(920)
 
 
@@ -140,7 +145,6 @@ def test_loss_axes():
     assert set(out.loss.axes_dict) == {"time", "freqs", "indice_element"}
     np.testing.assert_array_equal(out.loss.axes_dict["freqs"].get_values(), [0.0])
     out.loss.axes_dict = None
-    out.mag.meshsolution = MeshSolution()  # Removed by the first call
     out.mag.axes_dict = {"time": time, "indice_element": indices}  # Another model
     out.simu.mag.comp_losses(output=out)
     assert set(out.loss.axes_dict) == {"time", "freqs", "indice_element"}
@@ -154,37 +158,54 @@ def test_save_load(tmp_path):
 
 
 @pytest.mark.femm
-def test_femm_same_as_loss_fea():
-    """Losses of MagFEMM: the same as LossFEA on the same mesh solution."""
+def test_femm_losses_of_models():
+    """Losses of the electrical, magnetic and mechanical models after a FEMM simulation: the mesh solution computed
+    for them and removed after, the Joule losses in the input power; the same losses with the mesh solution kept.
+    """
     simu = Simu1(name="losses", machine=load_machine("Toyota_Prius"))
     simu.input = InputCurrent(
         OP=OPdq(N0=1200, Id_ref=-100, Iq_ref=150), Nt_tot=16, Na_tot=1024
+    )
+    simu.elec = Electrical(
+        Tsta=100,
+        loss_dict={"stator joule": LossModelJoule(group="stator winding")},
     )
     simu.mag = MagFEMM(
         is_periodicity_a=True,
         is_periodicity_t=True,
         Kmesh_fineness=0.5,
-        is_get_meshsolution=True,
         loss_dict={
-            "stator core": LossModelSteinmetz(
-                group="stator core", is_stacking_factor=True
-            ),
-            "rotor core": LossModelSteinmetz(
-                group="rotor core", is_stacking_factor=True
-            ),
+            "stator core": LossModelSteinmetz(group="stator core"),
             "rotor magnets": LossModelMagnet(group="rotor magnets"),
-            "stator proximity": LossModelProximity(group="stator winding"),
         },
     )
-    out = simu.run()
-    assert out.loss.P_in == out.mag.Pem_av  # No Joule losses
-    assert out.loss.P_out == pytest.approx(
-        out.mag.Pem_av - out.loss.loss_dict["overall"].get_loss_scalar(output=out)
+    simu.mech = Mechanics(
+        loss_dict={"windage": LossModelWindagePyrhonen(group="airgap")}
     )
-    ref = out.model_copy(deep=True)
-    ref.loss = OutLoss()
-    LossFEA(type_loss_model_core="Steinmetz").run(output=ref)
-    for name in simu.mag.loss_dict:
-        assert out.loss.loss_dict[name].scalar_value == pytest.approx(
-            ref.loss.loss_dict[name].scalar_value, rel=1e-9
+    out = simu.run()
+
+    # Losses of each model, the mesh solution removed (not asked)
+    assert list(out.loss.loss_dict) == [
+        "stator joule",
+        "stator core",
+        "rotor magnets",
+        "windage",
+    ]
+    assert out.mag.meshsolution is None
+    assert out.elec.eec is None  # No equivalent circuit given: not solved
+    joule = out.loss.loss_dict["stator joule"].scalar_value
+    assert out.loss.P_in == pytest.approx(out.mag.Pem_av + joule)
+    assert out.loss.overall is not None
+    assert out.loss.P_out == pytest.approx(
+        out.loss.P_in - out.loss.overall.get_loss_scalar(output=out)
+    )
+
+    # Same losses with the mesh solution kept, the overall loss density on it
+    simu.mag.is_get_meshsolution = True
+    out_mesh = simu.run()
+    assert out_mesh.mag.meshsolution is not None
+    for name, loss in out.loss.loss_dict.items():
+        assert out_mesh.loss.loss_dict[name].scalar_value == pytest.approx(
+            loss.scalar_value, rel=1e-9
         ), name
+    assert out_mesh.loss.overall.loss_density is not None

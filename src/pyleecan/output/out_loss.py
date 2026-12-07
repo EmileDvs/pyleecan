@@ -17,6 +17,20 @@ if TYPE_CHECKING:
     from pyleecan.output.output import Output
 
 
+LossName = Literal[
+    "stator joule",
+    "rotor joule",
+    "stator proximity",
+    "stator core",
+    "rotor core",
+    "rotor magnets",
+    "windage",
+    "bearings",
+]
+"""Names of the losses computed by the models of the simulation (``loss_dict`` of the electrical, magnetic and
+mechanical models), the keys of ``OutLoss.loss_dict``"""
+
+
 class OutLoss(PyleecanModel):
     """Gather the loss module outputs.
 
@@ -25,7 +39,9 @@ class OutLoss(PyleecanModel):
     axes_dict : {Data} or None, default None
         Dict containing axes data used for Magnetics
     loss_dict : {OutLossModel}, default {}
-        Dict containing OutLossModel objects for each type of loss
+        Losses by name ("stator joule", "stator core"...: ``LossName``)
+    overall : OutLossModel or None, default None
+        Overall losses: the sum of the losses of ``loss_dict`` (their coefficients and loss densities; None: not computed)
     logger_name : str, default "Pyleecan.Loss"
         Name of the logger to use
     meshsolution : MeshSolution or None, default None
@@ -41,7 +57,8 @@ class OutLoss(PyleecanModel):
     """
 
     axes_dict: dict[str, Data] | None = None
-    loss_dict: dict[str, OutLossModel] = Field(default_factory=dict)
+    loss_dict: dict[LossName, OutLossModel] = Field(default_factory=dict)
+    overall: OutLossModel | None = None
     logger_name: str = "Pyleecan.Loss"
     meshsolution: MeshSolution | None = None
     P_in: float | None = None
@@ -58,7 +75,7 @@ class OutLoss(PyleecanModel):
         return len(self.loss_dict)
 
     def comp_power(self, *, output: Output) -> None:
-        """Overall losses ("overall": the sum of the coefficients of the losses) and power balance: input power
+        """Overall losses (``overall``: the sum of the coefficients of the losses) and power balance: input power
         (electromagnetic power and Joule losses), output power, efficiency, mechanical torque; done by the
         simulation when its models computed losses (their ``loss_dict``) without loss model (``simu.loss``).
 
@@ -78,9 +95,9 @@ class OutLoss(PyleecanModel):
                 "The power balance needs the electromagnetic power (OutMag.Pem_av): run a magnetic model"
             )
         felec = OP.get_felec()
-        losses = {
-            name: loss for name, loss in self.loss_dict.items() if name != "overall"
-        }
+
+        # Sum the coefficients of the losses
+        losses = self.loss_dict
         coeff_dict: dict[str, float] = {}
         for name, loss in losses.items():
             if not loss.coeff_dict:
@@ -94,7 +111,22 @@ class OutLoss(PyleecanModel):
             coeff_dict=coeff_dict,
             group=" + ".join(loss.group for loss in losses.values()),
         )
-        self.loss_dict["overall"] = overall
+        self.overall = overall
+
+        # Sum the loss densities on the mesh, when the mesh solution of the magnetic model is kept
+        mag = output.simu.mag
+        if (
+            mag is not None
+            and mag.is_get_meshsolution
+            and output.mag.meshsolution is not None
+            and self.axes_dict is not None
+            and all(loss.loss_density is not None for loss in losses.values())
+        ):
+            self.meshsolution = None  # Built again with these losses
+            overall.loss_density = self.get_meshsolution(output=output)["L"].field.values
+            self.meshsolution = None
+
+        # Calculate the power balance: the input power is the electromagnetic power plus the Joule losses
         P_joule = 0.0
         for name in JOULE_LOSSES:
             if name in losses:
@@ -228,7 +260,7 @@ class OutLoss(PyleecanModel):
         return self.meshsolution
 
     def get_power_dict(self, *, output: Output) -> dict[str, float | None]:
-        """Return a dictionnary with all the scalar losses.
+        """Return a dictionnary with all the scalar losses, and the overall losses (``overall``) when computed.
 
         Parameters
         ----------
@@ -245,12 +277,11 @@ class OutLoss(PyleecanModel):
         if out.elec is None or out.elec.OP is None:
             raise FieldMissingError("Error: OP is not set")
 
-        power_dict = dict(
-            [
-                (o.name, o.get_loss_scalar(out.elec.OP.felec))
-                for o in self.loss_dict.values()
-            ]
-        )
+        # Scalar losses by the name of their models, then the overall losses
+        losses = list(self.loss_dict.values())
+        if self.overall is not None:
+            losses.append(self.overall)
+        power_dict = {o.name: o.get_loss_scalar(out.elec.OP.felec) for o in losses}
 
         if out.mag is not None and out.mag.Pem_av is not None:
             power_dict["total_power"] = out.mag.Pem_av
@@ -265,7 +296,7 @@ class OutLoss(PyleecanModel):
         *,
         output: Output,
     ) -> None:
-        """Plot the losses as a fct of speed.
+        """Plot the losses as a fct of speed, and the overall losses (``overall``) when computed.
 
         Parameters
         ----------
@@ -284,6 +315,10 @@ class OutLoss(PyleecanModel):
 
         p = output.simu.machine.get_pole_pair_number()
 
+        # Losses by name, then the overall losses
+        losses = list(self.loss_dict.values())
+        if self.overall is not None:
+            losses.append(self.overall)
         array_list = [
             np.array(
                 [
@@ -291,7 +326,7 @@ class OutLoss(PyleecanModel):
                     for speed in N0_array
                 ]
             )
-            for out_loss in self.loss_dict.values()
+            for out_loss in losses
         ]
 
         plot_2D(
@@ -299,24 +334,11 @@ class OutLoss(PyleecanModel):
             array_list,
             xlabel="Speed [rpm]",
             ylabel="Losses [W]",
-            legend_list=[out_loss.name for out_loss in self.loss_dict.values()],
+            legend_list=[out_loss.name for out_loss in losses],
             is_show_fig=is_show_fig,
             save_path=save_path,
         )
 
-
-LossName = Literal[
-    "stator joule",
-    "rotor joule",
-    "stator proximity",
-    "stator core",
-    "rotor core",
-    "rotor magnets",
-    "windage",
-    "bearings",
-]
-"""Names of the losses computed by the models of the simulation (``loss_dict`` of the electrical, magnetic and
-mechanical models), the keys of ``OutLoss.loss_dict``"""
 
 JOULE_LOSSES: tuple[LossName, ...] = ("stator joule", "rotor joule")
 """Losses in the windings, from the currents: the input power is the electromagnetic power plus them"""

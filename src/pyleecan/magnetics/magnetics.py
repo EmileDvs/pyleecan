@@ -10,7 +10,7 @@ from pyleecan._core.logger_context import get_logger
 from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.loss.loss_model import LossModel
 from pyleecan.loss.utils.axes import comp_loss_axes
-from pyleecan.loss.utils.models import get_loss_models_mag
+from pyleecan.loss.utils.models import comp_out_losses, get_loss_models_mag
 from pyleecan.mesh.mesh_solution import MeshSolution
 from pyleecan.output.out_loss import LossName
 from pyleecan.simulation.slice_model import SliceModel
@@ -70,7 +70,7 @@ class Magnetics(PyleecanModel):
     type_torque : {'MST', 'model'}, default "MST"
         Torque: "MST" the Maxwell stress tensor in the air gap, from the air gap flux density (``OutMag.comp_torque_MT``, every model), "model" the one of the solver (FEMM: weighted stress tensor on the rotor; Elmer: torque of the rotor group)
     loss_dict : {LossModel}, default {}
-        Loss models of the losses computed from the magnetic fields ("stator core", "rotor core", "rotor magnets", "stator proximity") by name, after the models of the simulation (``comp_losses``, in ``OutLoss.loss_dict``); they need the mesh solution: computed, kept with ``is_get_meshsolution``
+        Loss models of the losses computed from the magnetic fields ("stator core", "rotor core", "rotor magnets", "stator proximity") by name, computed after the models of the simulation (``comp_losses``, in ``OutLoss.loss_dict``); they need the mesh solution: computed, kept with ``is_get_meshsolution``
     """
 
     is_remove_slotS: bool = False
@@ -347,7 +347,8 @@ class Magnetics(PyleecanModel):
 
     def comp_losses(self, *, output: Output) -> None:
         """Compute the losses of ``loss_dict`` on the magnetic mesh solution (``LossModel.comp_out_loss``), stored in
-        ``output.loss.loss_dict``; the mesh solution removed then unless asked (``is_get_meshsolution``).
+        ``output.loss.loss_dict``; run by the simulation after its models (the mesh solution removed then unless
+        asked, ``is_get_meshsolution``).
 
         The temperatures: of the magnets (``T_mag``) for the rotor, of the windings of the electrical model for the
         stator (20 degrees Celsius without electrical model).
@@ -357,36 +358,20 @@ class Magnetics(PyleecanModel):
         output : Output
             Output of the simulation
         """
+        # No loss model
         if not self.loss_dict:
             return
-        if output.mag.meshsolution is None:
-            raise FieldMissingError(
-                "OutMag.meshsolution is None: the magnetic losses need the mesh solution (run the magnetic model)"
-            )
+
+        # Calculate the losses at the temperatures of the stator windings and of the magnets
         elec = output.simu.elec
         Tsta = elec.Tsta if elec is not None else 20
-        for name, model in self.loss_dict.items():
-            get_logger(self).info(f"Computing the {name} losses")
-            output.loss.loss_dict[name] = model.comp_out_loss(
-                name, Tsta=Tsta, Trot=self.T_mag, output=output
-            )
-        axes_mag = output.mag.axes_dict
-        if axes_mag is not None:
-            # Axes of the losses (OutLoss.get_meshsolution), as LossFEA.comp_axes
-            if "time_loss" in axes_mag and "freqs_loss" in axes_mag:
-                loss_axes = {
-                    "time": axes_mag["time_loss"],
-                    "freqs": axes_mag["freqs_loss"],
-                }
-            else:  # Magnetic axes computed by another model (input flux...)
-                loss_axes, _ = comp_loss_axes(axes_mag)
-            if "indice_element" in axes_mag:
-                loss_axes["indice_element"] = axes_mag["indice_element"]
-            output.loss.axes_dict = {
-                key: axis.model_copy(deep=True) for key, axis in loss_axes.items()
-            }
-        if not self.is_get_meshsolution:
-            output.mag.meshsolution = None
+        comp_out_losses(
+            self.loss_dict,
+            Tsta=Tsta,
+            Trot=self.T_mag,
+            output=output,
+            logger=get_logger(self),
+        )
 
     def get_loss_models(
         self,
@@ -395,7 +380,7 @@ class Magnetics(PyleecanModel):
         type_loss_model_core: str = "Steinmetz",
         is_stacking_factor: bool = True,
     ) -> dict[LossName, LossModel]:
-        """Loss models of the magnetic losses of a machine, as the ones of ``LossFEA``, for ``loss_dict``.
+        """Loss models of the magnetic losses of a machine, for ``loss_dict``.
 
         The cores of the stator and rotor, the proximity losses of the stator winding (if any) and the magnets of the
         rotor (if any), with the coefficients fitted on the loss curves of their materials
@@ -427,7 +412,7 @@ class Magnetics(PyleecanModel):
             type_loss_model_core=type_loss_model_core,
             is_stacking_factor=is_stacking_factor,
         )
-        return cast("dict[LossName, LossModel]", models)
+        return models
 
     def get_slice_model(self, *, machine: Machine) -> SliceModel:
         """Compute the slice axis required in any Magnetics module.
@@ -668,10 +653,6 @@ class Magnetics(PyleecanModel):
         # Store magnetic quantities contained in out_dict in OutMag, as Data object if necessary
         output.mag.store(out_dict, axes_dict, output=output)
         output.mag.comp_power(output=output)
-
-        # Calculate magnetic losses
-        if self.loss_dict is not None:
-            self.comp_losses(output=output)
 
     def solve_slices(
         self,

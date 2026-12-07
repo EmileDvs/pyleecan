@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
     from pyleecan.electrical.eec import EEC
     from pyleecan.machine.machine import Machine
+    from pyleecan.output.out_loss import LossName
     from pyleecan.output.output import Output
     from pyleecan.simulation.op import OP
 
@@ -66,6 +67,9 @@ class ElecLUTdq(Electrical):
 
     SOLVES_OP: ClassVar[bool] = True
     """An operating point without currents is solved (``solve``)"""
+
+    HAS_EEC_PARAMETERS: ClassVar[bool] = True
+    """The parameters of the equivalent circuit are interpolated in the table"""
 
     def comp_dq_values(
         self,
@@ -708,7 +712,7 @@ _CHECK_TOLERANCE = 1e-3
 """Relative change of the currents ending the checks of the losses of the search"""
 
 
-def _get_loss_names(LUT: LUTdq, mag: Magnetics | None, logger: Logger) -> list[str]:
+def _get_loss_names(LUT: LUTdq, mag: Magnetics | None, logger: Logger) -> list[LossName]:
     """Magnetic losses of the search: the ones of the magnetic model which the table has (a warning for the
     others).
     """
@@ -870,7 +874,7 @@ class _DQModel(NamedTuple):
 
     values: Callable[..., dict[str, np.ndarray]]
     """Quantities at the currents (Id, Iq, is_strict=True): arrays ("Pmag_dict": the magnetic losses, a column by name)"""
-    names: list[str]
+    names: list[LossName]
     """Names of the magnetic losses (columns of "Pmag_dict")"""
     Omega: float
     """Mechanical speed [rad/s]"""

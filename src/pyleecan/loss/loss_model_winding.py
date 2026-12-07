@@ -8,7 +8,6 @@ from pyleecan._core.errors import FieldMissingError
 from pyleecan.loss.loss_model import LossModel
 
 if TYPE_CHECKING:
-    from pyleecan.mesh.mesh_solution import MeshSolution
     from pyleecan.output.output import Output
     from pyleecan.simulation.simulation import Simulation
 
@@ -101,19 +100,12 @@ class LossModelWinding(LossModel):
         return k
 
     def comp_loss(
-        self,
-        meshsol: MeshSolution | None = None,
-        *,
-        Tsta: float,
-        Trot: float,
-        output: Output,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Calculate joule losses in stator windings.
+        self, *, Tsta: float, Trot: float, output: Output
+    ) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
+        """Calculate joule losses in stator windings (fundamental current).
 
         Parameters
         ----------
-        meshsol : MeshSolution
-            magnetic meshsolution (default: OutMag.meshsolution, only mesh and groups are used)
         Tsta : float
             Temperature of the stator [deg Celsius]
         Trot : float
@@ -124,7 +116,9 @@ class LossModelWinding(LossModel):
         Returns
         -------
         Pjoule_density : ndarray
-            Joule loss density function of frequency and elements [W/m3]
+            Joule loss density summed over the frequencies, on the elements of the group [W/m3]
+        Pjoule_dict: dict
+            Losses by contribution at the electrical frequency [W]
         freqs: ndarray
             frequency vector [Hz]
         """
@@ -161,35 +155,24 @@ class LossModelWinding(LossModel):
         coeff = qs * Rs * (Id_Iq["Id"] ** 2 + Id_Iq["Iq"] ** 2)
         Pjoule = coeff * (1 + k * felec**2)
 
-        per_a = output.geo.per_a
-        if per_a is None:
-            raise FieldMissingError(
-                "OutGeo.per_a is not computed: compute the geometry output first"
-            )
-        if output.geo.is_antiper_a:
-            per_a *= 2
-
+        # Get magnetic meshsolution and the mesh spatial symmetries (including (anti)-periodicities)
+        meshsol, _ = output.get_frame_meshsolution(self.group, "Joule losses")
+        per_a = meshsol.mesh.sym
         Lst = lam.L1
 
-        # Get surface elements for windings
-        ms = meshsol if meshsol is not None else output.mag.meshsolution
-        if ms is None:
-            raise FieldMissingError(
-                "OutMag.meshsolution is None: the magnetic model stored no mesh solution"
-            )
-        if not ms.group:
-            raise FieldMissingError(
-                "The mesh solution has no element groups (MeshSolution.group)"
-            )
-        Se = ms.mesh.get_element_area()[ms.group[self.group]]
+        # Get element surface associated to group
+        Se = meshsol.mesh.get_element_area()[meshsol.group[self.group]]
 
-        # Constant component and twice the electrical frequency have same joule density values
+        # Calculate uniform element density (constant component and twice the electrical frequency)
         freqs = np.array([felec])
-        Pjoule_density = np.zeros((freqs.size, Se.size))
+        Pjoule_density = np.zeros((1, Se.size))
         Pjoule_density[0, :] = Pjoule / (per_a * Lst * np.sum(Se))
+
+        # Store losses contribution in dict
+        Pjoule_dict = {self.group + " losses": np.array([Pjoule])}
 
         A = coeff * k
         B = coeff
         self.coeff_dict = {"2": A, "0": B}
 
-        return Pjoule_density, freqs
+        return Pjoule_density, Pjoule_dict, freqs

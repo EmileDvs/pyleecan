@@ -324,8 +324,8 @@ class VarSimu(PyleecanModel):
             list of DataKeeper
         """
 
+        # Losses by symbol: the overall losses, then the losses by name (OutLoss.loss_dict)
         dict_loss = {
-            "L_{tot}": "overall",
             "L_{sta}": "stator core",
             "L_{joule}": "stator joule",
             "L_{prox}": "stator proximity",
@@ -357,6 +357,17 @@ class VarSimu(PyleecanModel):
             ),
         ]
 
+        dk_list.append(
+            DataKeeper(
+                name="overall losses",
+                unit="W",
+                symbol="L_{tot}",
+                keeper=SourceFunction(
+                    "lambda output: output.loss.overall.get_loss_scalar(output.elec.OP.felec)"
+                ),
+                error_keeper=SourceFunction("lambda simu: np.nan"),
+            )
+        )
         dk_list.extend(
             [
                 DataKeeper(

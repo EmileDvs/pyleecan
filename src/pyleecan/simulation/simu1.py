@@ -57,7 +57,11 @@ class Simu1(Simulation):
         if self.elec is not None:
             self.elec.run(output=output)
         if self.mag is not None:
-            self.mag.run(output=output)
+            # The mesh solution of the magnetic model, also when the losses of the other models need it
+            mag = self.mag
+            if self._is_mesh_needed_by_losses() and not mag.is_get_meshsolution:
+                mag = mag.model_copy(update={"is_get_meshsolution": True})
+            mag.run(output=output)
 
         if self.force is not None:
             self.force.run(output=output)
@@ -65,12 +69,22 @@ class Simu1(Simulation):
             self.mech.run(output=output)
         # if self.ac is not None:
         #     self.ac.run()
+
+        # Calculate the losses of each model, on the mesh solution of the magnetic model
+        for model in (self.elec, self.mag, self.mech):
+            if model is not None:
+                model.comp_losses(output=output)
+
         if self.loss is not None:
-            # Run the overall loss model and the power balance
+            # Calculate the losses of the loss model (models given by the user)
             self.loss.run(output=output)
-        elif output.loss.loss_dict:
-            # Calculate the power balance from the loss calculated within each models
+        if output.loss.loss_dict:
+            # Calculate the power balance from the losses of the models
             output.loss.comp_power(output=output)
+
+        # Remove the mesh solution of the magnetic model unless asked
+        if self.mag is not None and not self.mag.is_get_meshsolution:
+            output.mag.meshsolution = None
         # if self.HT is not None:
         #     self.HT.run()
 
@@ -79,3 +93,10 @@ class Simu1(Simulation):
             logger.info("Running simulation postprocessings...")
             for postproc in self.postproc_list:
                 postproc.run(output)
+
+    def _is_mesh_needed_by_losses(self) -> bool:
+        """True if the losses of the electrical or mechanical model need the mesh solution of the magnetic model."""
+        return any(
+            model is not None and bool(model.loss_dict)
+            for model in (self.elec, self.mech)
+        )
