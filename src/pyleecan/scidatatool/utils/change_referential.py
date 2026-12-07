@@ -90,10 +90,11 @@ def change_referential_spectrum(
     # Number of frequencies in new referential
     Nf_new = freqs_new.size
 
+    # Components which have f=0, r!=0
+    jf0 = np.abs(freqs) < 1e-4
+    jr = wavenumbers_circ != 0
     if is_double_f0:
-        # Multiply by two spectrum components which have f=0, r!=0
-        jf0 = np.abs(freqs) < 1e-4
-        jr = wavenumbers_circ != 0
+        # Multiply them by two
         if any(jf0) and any(jr):
             spectrum[jf0, jr, :] = 2 * spectrum[jf0, jr, :]
 

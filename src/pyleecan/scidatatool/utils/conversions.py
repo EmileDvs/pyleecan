@@ -94,7 +94,7 @@ def get_dim_prefix(unit_str):
             else:
                 raise UnitError("Prefix " + prefix_str + " unknown")
             break
-    if not dim:
+    else:
         raise UnitError("Unit " + unit_str + " unknown")
     return (dim, prefix)
 
@@ -510,15 +510,15 @@ def rphiz_to_xyz(values: np.ndarray):
 
     r = values[:, 0]
     phi = values[:, 1]
-    if len(values.shape) > 2:
-        z = values[:, 2]
 
+    # Calculate the cartesian coordinates in the plane
     affixe = r * np.exp(1j * phi)
     x = np.real(affixe)
     y = np.imag(affixe)
 
-    if len(values.shape) > 2:
-        return np.column_stack((x, y, z))
+    # Keep the axial coordinate, if any
+    if values.shape[1] > 2:
+        return np.column_stack((x, y, values[:, 2]))
     else:
         return np.column_stack((x, y))
 

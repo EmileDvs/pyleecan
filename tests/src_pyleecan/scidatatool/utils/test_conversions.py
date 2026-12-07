@@ -15,6 +15,7 @@ from pyleecan.scidatatool.norm_func import NormFunc as Norm_func
 from pyleecan.scidatatool.norm_indices import NormIndices as Norm_indices
 from pyleecan.scidatatool.norm_ref import NormRef as Norm_ref
 from pyleecan.scidatatool.norm_vector import NormVector as Norm_vector
+from pyleecan.scidatatool.utils.conversions import rphiz_to_xyz
 from tests.data import TEST_DATA_DIR
 
 
@@ -374,3 +375,14 @@ if __name__ == "__main__":
     test_db_sum()
     # test_norm()
     print("Done")
+
+
+def test_rphiz_to_xyz():
+    """Cylindrical to cartesian coordinates, the axial one kept (it was dropped)."""
+    values = np.array([[2, np.pi / 2, 3], [1, 0, -1]])
+    np.testing.assert_allclose(
+        rphiz_to_xyz(values), [[0, 2, 3], [1, 0, -1]], atol=1e-12
+    )
+    np.testing.assert_allclose(
+        rphiz_to_xyz(values[:, :2]), [[0, 2], [1, 0]], atol=1e-12
+    )

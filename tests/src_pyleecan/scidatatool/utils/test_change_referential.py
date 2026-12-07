@@ -1,6 +1,7 @@
 import numpy as np
 from numpy.testing import assert_almost_equal
 
+from pyleecan.scidatatool.data_1d import Data1D
 from pyleecan.scidatatool.data_linspace import DataLinspace
 from pyleecan.scidatatool.data_pattern import DataPattern
 from pyleecan.scidatatool.data_time import DataTime
@@ -304,3 +305,36 @@ if __name__ == "__main__":
     test_change_referential_vf_waveform_per()
     test_change_referential_vf_waveform_aper()
     test_change_referential_vf_spectrum()
+
+
+def test_change_referential_time_values():
+    """Time axis of values (Data1D) back to its antiperiod: the time of the antiperiod (was the whole period)."""
+    time = np.linspace(0, 1, 40, endpoint=False)
+    Time = Data1D(name="time", unit="s", values=time[:20], symmetries={"antiperiod": 2})
+    Angle = DataLinspace(
+        name="angle",
+        unit="rad",
+        initial=0,
+        final=np.pi,
+        number=20,
+        include_endpoint=False,
+        symmetries={"antiperiod": 2},
+    )
+    xangle, xtime = np.meshgrid(Angle.get_values(is_smallestperiod=True), time[:20])
+    field = np.cos(2 * np.pi * xtime + xangle)
+    Field = DataTime(
+        name="field", symbol="X", unit="T", axes=[Time, Angle], values=field
+    )
+
+    # Rotating referential, then back
+    Field_R = Field.change_referential(-60, is_waveform=True, sym_t_new={"period": 1})[
+        0
+    ]
+    Field_RR = Field_R.change_referential(
+        60, is_waveform=True, sym_t_new={"antiperiod": 2}
+    )[0]
+    np.testing.assert_allclose(
+        Field_RR.axes[0].get_values(is_smallestperiod=True), time[:20]
+    )
+    result = Field_RR.get_along("time[smallestperiod]", "angle[smallestperiod]")
+    np.testing.assert_allclose(result["X"], field, atol=0.05)

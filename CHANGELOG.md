@@ -624,6 +624,12 @@ Simulations:
 - `Arc.split_line` created its error of an unexpected intersection without raising it.
 - GUI: the lines selected in a DXF file as two closed contours gave a surface with a line of the other contour
   (now named, slot and surface); the plot of the loss table after an error raised a `NameError`.
+- SciDataTool: `unique_tol` with the counts and without the inverse index raised an `IndexError`, its stable order
+  gave the inverse index of the sorted values; `rphiz_to_xyz` dropped the axial coordinate; `change_referential` of
+  a time or angle axis of values (`Data1D`) failed (it set a number of points) and kept the whole period of time
+  after an antiperiod; `plot_3D_Data` of components without the annotation delimiter in an FFT, flat shading asked
+  and an axis to animate which the data does not have raised `NameError`s; contributions without the overall axes
+  are named; the A-weighted dB without frequency axis was computed twice.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).

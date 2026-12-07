@@ -261,6 +261,12 @@ class DataND(Data):
                 ta_in,
                 ta_out,
             )
+
+            # Values and symmetries of the new axes
+            new_values = {"time": time_new, "angle": angle_new}
+            sym_a_new = (
+                {"antiperiod": int(2 * per_a)} if is_aper_a else {"period": per_a}
+            )
         else:
             freqs = result["freqs"]
             wavenumber = result["wavenumber"]
@@ -297,37 +303,38 @@ class DataND(Data):
             else:
                 freqs_store = freqs_new
 
+            # Values of the new axes
+            new_values = {"freqs": freqs_store, "wavenumber": wavenumber}
+            sym_a_new = {}
+
         if len(axes_list_change) == 0:
             axes_list_change = []
             for axis in axes_list:
                 if axis.name == "time" and is_waveform:
                     axis_new = axis.model_copy(deep=True)
                     axis_new.symmetries = sym_t_new
-                    axis_new.number = time_new.size
                     if isinstance(axis_new, DataLinspace):
-                        axis_new.final = time_new[-1]
+                        axis_new.number = new_values["time"].size
+                        axis_new.final = new_values["time"][-1]
                         axis_new.include_endpoint = True
                     else:
-                        axis_new.values = time0
+                        axis_new.values = new_values["time"]
 
                 elif axis.name == "angle" and is_waveform:
                     axis_new = axis.model_copy(deep=True)
-                    if is_aper_a:
-                        axis_new.symmetries = {"antiperiod": int(2 * per_a)}
-                    else:
-                        axis_new.symmetries = {"period": per_a}
-                    axis_new.number = angle_new.size
+                    axis_new.symmetries = sym_a_new
                     if isinstance(axis_new, DataLinspace):
-                        axis_new.final = angle_new[-1]
+                        axis_new.number = new_values["angle"].size
+                        axis_new.final = new_values["angle"][-1]
                         axis_new.include_endpoint = True
                     else:
-                        axis_new.values = angle_new
+                        axis_new.values = new_values["angle"]
 
                 elif axis.name == "freqs" or (axis.name == "time" and not is_waveform):
                     axis_new = Data1D(
                         name="freqs",
                         unit="Hz",
-                        values=freqs_store,
+                        values=new_values["freqs"],
                         normalizations=axis.normalizations.copy(),
                         symmetries={},  # Don't keep time symmetries, FFT inverse requests axis_data
                     )
@@ -338,7 +345,7 @@ class DataND(Data):
                     axis_new = Data1D(
                         name="wavenumber",
                         unit="dimless",
-                        values=wavenumber,
+                        values=new_values["wavenumber"],
                         normalizations=axis.normalizations.copy(),
                         symmetries=axis.symmetries.copy(),
                     )
@@ -672,6 +679,36 @@ class DataND(Data):
                 slices = title.split("for ")[1]
             else:
                 slices = ""
+
+            def table(i: int, nfiles: int) -> tuple[list, list]:
+                """Header and rows of a file: the curves in columns."""
+                # Second line: axes + second axis values
+                if len(Ydatas) > 1:
+                    A2_cell = xlabel + "/" + legends[-1].split("=")[0]
+                    second_line = self.format_matrix(
+                        np.insert(
+                            np.array(legends).astype("<U64"),
+                            0,
+                            A2_cell,
+                        ),
+                        CHAR_LIST,
+                    )
+                else:
+                    A2_cell = xlabel
+                    second_line = [A2_cell]
+
+                # Rest of file: first axis + matrix
+                if len(Ydatas) == 1:
+                    field = np.array(Ydatas[0])
+                else:
+                    field = np.array(Ydatas)
+                if field.shape[0] != len(Xdata[0]):
+                    field = field.T
+                matrix = self.format_matrix(
+                    np.column_stack((np.array(Xdata[0]).T, field)).astype("str"),
+                    CHAR_LIST,
+                )
+                return second_line, matrix
         else:
             if "is_norm" in plot_options:
                 is_norm = plot_options["is_norm"]
@@ -713,6 +750,50 @@ class DataND(Data):
                 slices += axis + "=" + str(results["axes_dict_other"][axis][0])
             if slices != "":
                 slices = "sliced at " + slices
+
+            def table(i: int, nfiles: int) -> tuple[list, list]:
+                """Header and rows of the file i: the first axis in column, the second in row."""
+                # Second line: axes + second axis values
+                if len(axes_list_new) == 1:
+                    A2_cell = axes_list_new[0].name + "[" + axes_list_new[0].unit + "]"
+                    second_line = [A2_cell]
+                else:
+                    A2_cell = (
+                        axes_list_new[0].name
+                        + "["
+                        + axes_list_new[0].unit
+                        + "]"
+                        + "/"
+                        + axes_list_new[1].name
+                        + "["
+                        + axes_list_new[1].unit
+                        + "]"
+                    )
+                    second_line = self.format_matrix(
+                        np.insert(
+                            results[axes_list_new[1].name].astype("<U64"),
+                            0,
+                            A2_cell,
+                        ),
+                        CHAR_LIST,
+                    )
+
+                # Rest of file: first axis + matrix
+                if len(results[self.symbol].shape) == 1:
+                    # Transpose if 1D array
+                    field = results[self.symbol].T
+                elif nfiles > 1:
+                    # Slice third axis
+                    field = np.take(results[self.symbol], i, axis=2)
+                else:
+                    field = results[self.symbol]
+                matrix = self.format_matrix(
+                    np.column_stack((results[axes_list_new[0].name].T, field)).astype(
+                        "str"
+                    ),
+                    CHAR_LIST,
+                )
+                return second_line, matrix
 
         # Default file_name
         if file_name is None:
@@ -772,86 +853,10 @@ class DataND(Data):
                     meta_data = [self.symbol, self.name, "[" + unit + "]", slices_i]
                     csvWriter.writerow(meta_data)
 
-                    if is_2D:
-                        # Second line: axes + second axis values
-                        if len(Ydatas) > 1:
-                            A2_cell = xlabel + "/" + legends[-1].split("=")[0]
-                            second_line = self.format_matrix(
-                                np.insert(
-                                    np.array(legends).astype("<U64"),
-                                    0,
-                                    A2_cell,
-                                ),
-                                CHAR_LIST,
-                            )
-                        else:
-                            A2_cell = xlabel
-                            second_line = [A2_cell]
-                        csvWriter.writerow(second_line)
-
-                        # Rest of file: first axis + matrix
-                        if len(Ydatas) == 1:
-                            field = np.array(Ydatas[0])
-                        else:
-                            field = np.array(Ydatas)
-                        if field.shape[0] != len(Xdata[0]):
-                            field = field.T
-                        matrix = self.format_matrix(
-                            np.column_stack((np.array(Xdata[0]).T, field)).astype(
-                                "str"
-                            ),
-                            CHAR_LIST,
-                        )
-                        csvWriter.writerows(matrix)
-
-                    else:
-                        # Second line: axes + second axis values
-                        if len(axes_list_new) == 1:
-                            A2_cell = (
-                                axes_list_new[0].name
-                                + "["
-                                + axes_list_new[0].unit
-                                + "]"
-                            )
-                            second_line = [A2_cell]
-                        else:
-                            A2_cell = (
-                                axes_list_new[0].name
-                                + "["
-                                + axes_list_new[0].unit
-                                + "]"
-                                + "/"
-                                + axes_list_new[1].name
-                                + "["
-                                + axes_list_new[1].unit
-                                + "]"
-                            )
-                            second_line = self.format_matrix(
-                                np.insert(
-                                    results[axes_list_new[1].name].astype("<U64"),
-                                    0,
-                                    A2_cell,
-                                ),
-                                CHAR_LIST,
-                            )
-                        csvWriter.writerow(second_line)
-
-                        # Rest of file: first axis + matrix
-                        if len(results[self.symbol].shape) == 1:
-                            # Transpose if 1D array
-                            field = results[self.symbol].T
-                        elif nfiles > 1:
-                            # Slice third axis
-                            field = np.take(results[self.symbol], i, axis=2)
-                        else:
-                            field = results[self.symbol]
-                        matrix = self.format_matrix(
-                            np.column_stack(
-                                (results[axes_list_new[0].name].T, field)
-                            ).astype("str"),
-                            CHAR_LIST,
-                        )
-                        csvWriter.writerows(matrix)
+                    # Second line (axes + second axis values), then the first axis and the matrix
+                    second_line, matrix = table(i, nfiles)
+                    csvWriter.writerow(second_line)
+                    csvWriter.writerows(matrix)
 
         else:
             raise ValueError("export format not supported")
@@ -906,10 +911,10 @@ class DataND(Data):
             arg_list = []
         if axes_list_filt is None:
             axes_list_filt = []
+        axes_list = self.get_axes()
         if len(axes_list_filt) == 0 or len(arg_list) == 0:
             # Get fft along frequency axis (keep other axes)
             arg_list = []  # Reinstantiate a different list
-            axes_list = self.get_axes()
             for axis in axes_list:
                 if axis.name == "time":
                     arg_list.append("freqs")
@@ -1257,27 +1262,26 @@ class DataND(Data):
 
         for axis_name in axes_name_new:
             if not isinstance(results[axis_name], str):
+                # Find the axis of the data (itself or transformed): index, name and unit
+                match = None
                 for i, axis in enumerate(self.axes):
                     if axis.name == axis_name:
-                        index = i
-                        name = axis.name
-                        is_components = axis.is_components
-                        axis_values = results[axis_name]
-                        ax_unit = axis.unit
+                        match = (i, axis.name, axis.unit)
                     elif axis_name in axes_dict_transformation:
                         if axes_dict_transformation[axis_name][0] == axis.name:
-                            index = i
-                            name = axis_name
-                            is_components = axis.is_components
-                            axis_values = results[axis_name]
-                            ax_unit = axes_dict_transformation[axis_name][2]
+                            match = (
+                                i,
+                                axis_name,
+                                axes_dict_transformation[axis_name][2],
+                            )
                     elif axis_name in rev_axes_dict:
                         if rev_axes_dict[axis_name][0] == axis.name:
-                            index = i
-                            name = axis_name
-                            is_components = axis.is_components
-                            axis_values = results[axis_name]
-                            ax_unit = rev_axes_dict[axis_name][2]
+                            match = (i, axis_name, rev_axes_dict[axis_name][2])
+                if match is None:
+                    raise ValueError(f"{self.name} has no axis giving {axis_name}")
+                index, name, ax_unit = match
+                is_components = self.axes[index].is_components
+                axis_values = results[axis_name]
                 # Update symmetries
                 if (
                     "smallestperiod" in args[index]
@@ -1488,6 +1492,9 @@ class DataND(Data):
                     )  # Then sum on freqs axis
             else:  # Try speed/order
                 is_match = 0
+                arg_speed = (
+                    "speed"  # The speed axis, or the normalization of another one
+                )
                 for axis in self.axes:  # Find frequency axis
                     if axis.name == "speed":
                         is_match += 1
@@ -1514,7 +1521,7 @@ class DataND(Data):
                                 new_args[i] = arg_speed
                                 index_speed = i
                 elif unit == "dB" or "A-weight" in self.normalizations:
-                    self.get_magnitude_along(
+                    return self.get_magnitude_along(
                         *args,
                         axis_data=axis_data,
                         unit=unit,
@@ -1542,7 +1549,7 @@ class DataND(Data):
                         *new_args, axis_data=axis_data, unit=unit
                     )  # Extract first along order axis
                     return data.get_magnitude_along(
-                        *[arg_speed, args[index_order]] + args[2:],
+                        *[arg_speed, args[index_order], *args[2:]],
                         axis_data=axis_data,
                         unit=unit,
                         is_squeeze=is_squeeze,
@@ -1639,41 +1646,23 @@ class DataND(Data):
                     )
                     values = np.apply_along_axis(np.add, 0, values, A_weight)
                     values = values.reshape(shape)
-                elif "freqs" in return_dict.keys():
-                    for axis in return_dict["axes_list"]:
-                        if axis.name == "freqs" or axis.corr_name == "freqs":
-                            index = axis.index
-                    if return_dict["axes_list"][
-                        index
-                    ].corr_values is not None and return_dict["axes_list"][
-                        index
-                    ].unit not in [
+                elif "freqs" in return_dict or "frequency" in return_dict:
+                    # Frequencies of the frequency axis (in its unit if converted)
+                    freq_name = "freqs" if "freqs" in return_dict else "frequency"
+                    freq_axis = [
+                        axis
+                        for axis in return_dict["axes_list"]
+                        if freq_name in (axis.name, axis.corr_name)
+                    ][-1]
+                    if freq_axis.corr_values is not None and freq_axis.unit not in [
                         "SI",
-                        return_dict["axes_list"][index].corr_unit,
+                        freq_axis.corr_unit,
                     ]:
-                        freqs = return_dict["axes_list"][index].corr_values
+                        freqs = freq_axis.corr_values
                     else:
-                        freqs = return_dict["freqs"]
+                        freqs = return_dict[freq_name]
                     values = np.apply_along_axis(
-                        to_dBA, index, values, freqs, self.unit, ref_value
-                    )
-                elif "frequency" in return_dict.keys():
-                    for axis in return_dict["axes_list"]:
-                        if axis.name == "frequency" or axis.corr_name == "frequency":
-                            index = axis.index
-                    if return_dict["axes_list"][
-                        index
-                    ].corr_values is not None and return_dict["axes_list"][
-                        index
-                    ].unit not in [
-                        "SI",
-                        return_dict["axes_list"][index].corr_unit,
-                    ]:
-                        freqs = return_dict["axes_list"][index].corr_values
-                    else:
-                        freqs = return_dict["frequency"]
-                    values = np.apply_along_axis(
-                        to_dBA, index, values, freqs, self.unit, ref_value
+                        to_dBA, freq_axis.index, values, freqs, self.unit, ref_value
                     )
                 elif "order" in return_dict:
                     freqs = self._get_freqs()
@@ -1800,9 +1789,8 @@ class DataND(Data):
         assert "time" in axes_name, "There is no time axe"
         axes_name.remove("time")
 
-        # Extract the axes
-        if nombre_axes == 2:
-            [Angle] = self.get_axes(axes_name[0])
+        # Extract the axes (the other one, if any, kept)
+        other_axes = [axis for name in axes_name for axis in self.get_axes(name)]
         [Time_undersampled] = self.get_axes("time")
 
         M = comp_undersampled_axe(Time, Time_undersampled)
@@ -1818,26 +1806,14 @@ class DataND(Data):
         )
 
         # Build the DataND object
-        if nombre_axes == 1:
-            recovered_dataND = type(self)(
-                name=self.name,
-                symbol=self.symbol,
-                unit=self.unit,
-                values=Y_full,
-                axes=[Time],
-                is_real=self.is_real,
-            )
-        if nombre_axes == 2:
-            recovered_dataND = type(self)(
-                name=self.name,
-                symbol=self.symbol,
-                unit=self.unit,
-                axes=[Time, Angle],
-                values=Y_full,
-                is_real=self.is_real,
-            )
-
-        return recovered_dataND
+        return type(self)(
+            name=self.name,
+            symbol=self.symbol,
+            unit=self.unit,
+            axes=[Time, *other_axes],
+            values=Y_full,
+            is_real=self.is_real,
+        )
 
     def plot_2D_Data(
         self,
@@ -2070,23 +2046,23 @@ class DataND(Data):
         Xdatas = []
         Ydatas = []
         data_list2 = [self] + data_list
-        for i, d in enumerate(data_list2):
+
+        def extract(d):
+            """Field and axes of a data, its magnitude for a spectrum or in dB."""
             if is_fft or "dB" in unit:
-                result = d.get_magnitude_along(
+                return d.get_magnitude_along(
                     *arg_list_along, axis_data=axis_data, unit=unit, is_norm=is_norm
                 )
-                if i == 0:
-                    axes_list = result.pop("axes_list")
-                    axes_dict_other = result.pop("axes_dict_other")
-                    result_0 = result
-            else:
-                result = d.get_along(
-                    *arg_list_along, axis_data=axis_data, unit=unit, is_norm=is_norm
-                )
-                if i == 0:
-                    axes_list = result.pop("axes_list")
-                    axes_dict_other = result.pop("axes_dict_other")
-                    result_0 = result
+            return d.get_along(
+                *arg_list_along, axis_data=axis_data, unit=unit, is_norm=is_norm
+            )
+
+        # The axes are the ones of the first data
+        result = result_0 = extract(self)
+        axes_list = result_0.pop("axes_list")
+        axes_dict_other = result_0.pop("axes_dict_other")
+        for i, d in enumerate(data_list2):
+            result = result_0 if i == 0 else extract(d)
             Ydatas.append(result.pop(d.symbol))
             # in string case not overlay, Xdatas is a linspace
             if (
@@ -2262,11 +2238,17 @@ class DataND(Data):
         legends = []
         # Prepare colors
         linestyle_list = linestyles
+        # Overlaid curves: an axis given as a list of values
+        overlay_axes = [
+            axis
+            for axis in axes_list
+            if axis.extension == "list" and len(axis.values) > 1
+        ]
+        is_overlay = len(overlay_axes) > 0
+        n_curves = len(overlay_axes[-1].values) if is_overlay else 1
         for i, d in enumerate(data_list2):
-            is_overlay = False
             for axis in axes_list:
                 if axis.extension == "list" and len(axis.values) > 1:
-                    is_overlay = True
                     if linestyles is None:
                         linestyles = ["dashed"]
                     n_curves = len(axis.values)
@@ -2364,6 +2346,7 @@ class DataND(Data):
         ylabel = ylabel.replace("SI", "").replace(" []", "")  # Remove dimless units
 
         # Overall computation
+        Y_overall = None
         if overall_axes != []:
             if self.unit == "W":
                 op = "=sum"
@@ -2412,6 +2395,10 @@ class DataND(Data):
             contribution_name = contribution_axis.split("[")[0]
             selection = contribution_axis.split("[")[1].rstrip("]").split(",")
             contrib_axis = self.get_axes(contribution_name)[0]
+            if Y_overall is None:
+                raise ValueError(
+                    "The contributions are the ones to the overall: give its axes (overall_axes)"
+                )
             type_plot = "stack"
             OVL = Y_overall
             if True in ["sum" in arg for arg in arg_list_along]:
@@ -2424,6 +2411,7 @@ class DataND(Data):
                     contribution_name
                 )
             contrib_array = np.zeros((contrib_axis.get_length(), len(Y_overall)))
+            symbol, name = self.symbol, self.name  # Of the sound levels in dB
             for i in range(contrib_axis.get_length()):
                 if unit == "dBA":
                     arg_list_new = [
@@ -2782,6 +2770,10 @@ class DataND(Data):
             ):
                 animated_axis_obj = ax_obj
                 break
+        else:
+            raise ValueError(
+                f"{self.name} has no axis {animated_axis.split('[')[0]} to animate"
+            )
 
         if isinstance(animated_axis_obj, DataPattern):
             # Removing "[one_period]" as it is not available with a DataPattern
@@ -3088,13 +3080,13 @@ class DataND(Data):
             Zdata = Zdata[None, ...]
         if Ydata.size == 1:
             Zdata = Zdata[..., None]
+        Y_map, X_map = np.meshgrid(Ydata, Xdata)
         if is_fft and not is_2D_view:
             X_flat = Xdata
             Y_flat = Ydata
             Z_flat = Zdata
 
         else:
-            Y_map, X_map = np.meshgrid(Ydata, Xdata)
             X_flat = X_map.flatten()
             Y_flat = Y_map.flatten()
             Z_flat = Zdata.flatten()
@@ -3156,6 +3148,8 @@ class DataND(Data):
                 xticklabels = np.array(
                     [label.split(annotation_delim)[0] for label in xticklabels]
                 )
+            else:
+                annotations_x = np.zeros_like(Xdata)
         else:
             xticklabels = None
             annotations_x = np.zeros_like(Xdata)
@@ -3207,9 +3201,9 @@ class DataND(Data):
             annotations = None
 
         # Detect discontinuous axis (Norm_indices) to use flat shading
+        flat_indices = []
         if is_shading_flat is None:
             is_shading_flat = False
-            flat_indices = []
             for axis in axes_list:
                 if axis.unit in self.axes[axis.index].normalizations:
                     if isinstance(
@@ -3664,6 +3658,10 @@ class DataND(Data):
                 if ax_obj.name == animated_axis.split("[")[0]:
                     animated_axis_obj = ax_obj
                     break
+        else:
+            raise ValueError(
+                f"{self.name} has no axis {animated_axis.split('[')[0]} to animate"
+            )
 
         if isinstance(animated_axis_obj, DataPattern):
             # Removing one_period as it is not available with a DataPattern
@@ -4130,6 +4128,7 @@ class DataND(Data):
         operation = None
         index_speed = None
         index_order = None
+        is_norm = False  # Speed given by the normalization of another axis
 
         if "freqs" in axis_names:
             index = axis_names.index("freqs")
@@ -4141,7 +4140,6 @@ class DataND(Data):
         elif "speed" in axis_names and "order" in axis_names:
             index_speed = axis_names.index("speed")
             index_order = axis_names.index("order")
-            is_norm = False
         else:
             for i, norm in enumerate(axis_norm):
                 if "speed" in norm:

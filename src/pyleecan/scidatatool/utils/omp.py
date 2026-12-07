@@ -188,14 +188,9 @@ def omp(
             precompute=precompute,
             return_path=return_path,
         )
+        return dictionary_synth @ sparse_decomposition, n_iters
     else:
         sparse_decomposition = linear_model.orthogonal_mp(
             X=dictionary_decomp, y=Y, n_nonzero_coefs=n_coefs, precompute=precompute
         )
-
-    Y_full = dictionary_synth @ sparse_decomposition
-
-    if return_path:
-        return Y_full, n_iters
-    else:
-        return Y_full
+        return dictionary_synth @ sparse_decomposition

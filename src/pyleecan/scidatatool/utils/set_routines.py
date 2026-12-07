@@ -106,43 +106,33 @@ def unique_tol(
     if not is_abs_tol:
         tol = get_relative_tolerance(a, tol)
 
+    # Find the unique values (sorted), their first index, the inverse index and the counts
     res_tuple: Any = np.unique(
         np.round(a / tol),
         return_index=True,
-        return_inverse=return_inverse,
-        return_counts=return_counts,
+        return_inverse=True,
+        return_counts=True,
         axis=axis,
     )
+    Ia, Ib, count0 = res_tuple[1], res_tuple[2].ravel(), res_tuple[3]
 
+    # Order the unique values by their first occurrence
     if is_stable:
-        Ia = np.sort(res_tuple[1])
-    else:
-        Ia = res_tuple[1]
+        order = np.argsort(Ia)
+        Ia, count0 = Ia[order], count0[order]
+        Ib = np.argsort(order)[Ib]
 
     b = a[Ia]
 
+    # Return the arrays asked, in this order
+    outputs = [b]
+    if return_index:
+        outputs.append(Ia)
     if return_inverse:
-        Ib = res_tuple[2]
-
+        outputs.append(Ib)
     if return_counts:
-        count0 = res_tuple[3]
-
-    if return_index and return_inverse and return_counts:
-        return b, Ia, Ib, count0
-    elif return_index and return_inverse:
-        return b, Ia, Ib
-    elif return_index and return_counts:
-        return b, Ia, count0
-    elif return_inverse and return_counts:
-        return b, Ib, count0
-    elif return_index:
-        return b, Ia
-    elif return_inverse:
-        return b, Ib
-    elif return_counts:
-        return b, count0
-    else:
-        return b
+        outputs.append(count0)
+    return tuple(outputs) if len(outputs) > 1 else b
 
 
 def intersect1d_tol(
@@ -214,9 +204,7 @@ def get_relative_tolerance(a: np.ndarray, atol: float) -> float:
         relative tolerance
     """
 
-    a_max = np.max(np.abs(a))
-    if a_max >= 0:
-        rtol = atol * np.max(np.abs(a))
+    rtol = atol * np.max(np.abs(a))
 
     if rtol > 1 or rtol == 0:
         # threshold tol to 1

@@ -230,7 +230,7 @@ def plot_2D(
                     [str(i + 1) for i in range(len(xticklabels))], rotation=0
                 )
                 ax.annotate(
-                    xticklabels, (Xdatas[i_Xdatas[i]], Ydatas[i]), visible=False
+                    xticklabels, (Xdatas[i_Xdatas[-1]], Ydatas[-1]), visible=False
                 )
             else:
                 ax.set_xticklabels(xticklabels, rotation=90)
@@ -238,7 +238,7 @@ def plot_2D(
             for txt in annotations:
                 ax.annotate(
                     txt,
-                    (Xdatas[i_Xdatas[i]][0], Ydatas[i][0]),
+                    (Xdatas[i_Xdatas[-1]][0], Ydatas[-1][0]),
                     rotation=45,
                     family=font_name,
                     visible=False,
@@ -297,8 +297,8 @@ def plot_2D(
                     picker=True,
                 )
         plt.xticks(
-            range(len(Xdatas[i_Xdatas[i]])),
-            [f"{f:.2f}" for f in Xdatas[i_Xdatas[i]]],
+            range(len(Xdatas[i_Xdatas[-1]])),
+            [f"{f:.2f}" for f in Xdatas[i_Xdatas[-1]]],
             rotation=90,
         )
     elif type_plot == "octave":
@@ -316,12 +316,12 @@ def plot_2D(
                 picker=True,
             )
         plt.xticks(
-            range(len(Xdatas[i_Xdatas[i]])),
-            [f"{f:g}" for f in Xdatas[i_Xdatas[i]]],
+            range(len(Xdatas[i_Xdatas[-1]])),
+            [f"{f:g}" for f in Xdatas[i_Xdatas[-1]]],
             rotation=90,
         )
         x_min = -1
-        x_max = len(x_axis)
+        x_max = len(Xdatas[-1])  # Bars of the last curve
         is_logscale_x = False
 
     elif type_plot == "quiver":
@@ -374,7 +374,7 @@ def plot_2D(
                     [str(i + 1) for i in range(len(xticklabels))], rotation=0
                 )
                 ax.annotate(
-                    xticklabels, (Xdatas[i_Xdatas[i]], Ydatas[i]), visible=False
+                    xticklabels, (Xdatas[i_Xdatas[-1]], Ydatas[-1]), visible=False
                 )
             else:
                 ax.set_xticklabels(xticklabels, rotation=90)
@@ -400,8 +400,8 @@ def plot_2D(
                 ax.set_xticklabels(
                     [str(i + 1) for i in range(len(xticklabels))], rotation=0
                 )
-                for j, xdata in enumerate(Xdatas[i_Xdatas[i]]):
-                    ax.annotate(xticklabels[j], (xdata, Ydatas[i][j]), visible=False)
+                for j, xdata in enumerate(Xdatas[i_Xdatas[-1]]):
+                    ax.annotate(xticklabels[j], (xdata, Ydatas[-1][j]), visible=False)
             else:
                 ax.set_xticklabels(xticklabels, rotation=90)
     elif type_plot == "barStackResultant":
@@ -493,7 +493,7 @@ def plot_2D(
                     [str(i + 1) for i in range(len(xticklabels))], rotation=0
                 )
                 ax.annotate(
-                    xticklabels, (Xdatas[i_Xdatas[i]], Ydatas[i]), visible=False
+                    xticklabels, (Xdatas[i_Xdatas[-1]], Ydatas[-1]), visible=False
                 )
             else:
                 ax.set_xticklabels(xticklabels, rotation=90)
@@ -501,7 +501,7 @@ def plot_2D(
             for txt in annotations:
                 ax.annotate(
                     txt,
-                    (Xdatas[i_Xdatas[i]][0], Ydatas[i][0]),
+                    (Xdatas[i_Xdatas[-1]][0], Ydatas[-1][0]),
                     rotation=45,
                     family=font_name,
                     visible=False,

@@ -170,13 +170,8 @@ class VectorField(PyleecanModel):
 
         # Replicate values by the number of repetitions
         for comp, data in self.components.items():
-            # Duplicate values
-            if Nrep_t > 1 and Nrep_a > 1:
-                val_new = np.tile(result[comp], (Nrep_t, Nrep_a, 1))
-            elif Nrep_t > 1:
-                val_new = np.tile(result[comp], (Nrep_t, 1, 1))
-            elif Nrep_a > 1:
-                val_new = np.tile(result[comp], (1, Nrep_a, 1))
+            # Duplicate values over the periods of time and angle (once when not periodic)
+            val_new = np.tile(result[comp], (Nrep_t, Nrep_a, 1))
 
             # Create new data object with updated periodicities
             data_new = type(data)(

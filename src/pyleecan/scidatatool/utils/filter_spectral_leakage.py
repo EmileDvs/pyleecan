@@ -113,15 +113,11 @@ def filter_spectral_leakage(
         Wmatf = my_doorwin(xfreqs1 - xfreqs2, Nt, dt, tol0=1e-4)
 
     # Check that spectrum is either 1D or 3D
-    if spectrum.ndim > 2:
+    is_3D = spectrum.ndim > 2
+    Nangle, Nslice = spectrum.shape[1:3] if is_3D else (1, 1)
+    if is_3D:
         # Reshape into 2D matrix
-        Nangle = spectrum.shape[1]
-        Nslice = spectrum.shape[2]
         spectrum = np.reshape(spectrum, (spectrum.shape[0], Nangle * Nslice))
-        is_3D = True
-    else:
-        # Add 3rd dimension and squeeze after filtering
-        is_3D = False
 
     # Filter spectrum
     spectrum_filt = np.linalg.solve(Wmatf, spectrum[If, ...])

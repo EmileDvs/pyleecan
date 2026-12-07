@@ -42,5 +42,18 @@ def test_set_routines():
     assert z4.size == 0
 
 
-if __name__ == "__main__":
-    test_set_routines()
+def test_unique_tol_outputs():
+    """The counts without the inverse index (was an IndexError); the stable order with its inverse index and counts
+    (the inverse index was the one of the sorted values).
+    """
+    a = np.array([3.0, 1.0, 3.0 + 1e-9, 2.0, 1.0])
+    b, count = unique_tol(a, return_counts=True)
+    np.testing.assert_array_equal(b, [1, 2, 3])
+    np.testing.assert_array_equal(count, [2, 1, 2])
+    b, Ia, Ib, count = unique_tol(
+        a, is_stable=True, return_index=True, return_inverse=True, return_counts=True
+    )
+    np.testing.assert_array_equal(b, [3, 1, 2])
+    np.testing.assert_array_equal(Ia, [0, 1, 3])
+    np.testing.assert_allclose(b[Ib], a)
+    np.testing.assert_array_equal(count, [2, 2, 1])
