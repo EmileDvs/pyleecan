@@ -482,6 +482,11 @@ v2 is faster.
 - **No parent link**: an object copied or shared keeps its meaning; a method does not depend on
   where its object was put before.
 - **Files**: every value is written and read exactly (NaN, infinity, complex, arrays, tuples...).
+  The arrays of more than 1000 values are written as their bytes, each one once in a table at the end of the file
+  (`"__arrays__"`, compressed with zlib; format 3), a reference in its places: the same mesh in every simulation
+  of a look-up table is written once (the 5 x 5 table of the Toyota Prius with its mesh solutions: 45 MB -> 22 MB,
+  saved in 0.8 s). The files holding outputs (`Output`, `XOutput`, the look-up tables) are written without
+  indentation; the others stay indented, readable. Files of the format 2 load.
   The library is read only, the files of the user are never replaced nor deleted. A string of a field
   accepting strings (a library machine of `UseCase.machines`, a label of `solution_list`) is kept, not read
   as the name of a file.

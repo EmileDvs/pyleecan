@@ -11,7 +11,7 @@ import orjson
 from pyleecan import __version__
 from pyleecan._core.base import PyleecanBase
 from pyleecan._core.errors import FormatError
-from pyleecan._core.io.encoding import FORMAT, encode
+from pyleecan._core.io.encoding import FORMAT, encode, pack_arrays
 from pyleecan._core.logger_context import get_logger
 from pyleecan.definitions import PACKAGE_NAME
 
@@ -68,8 +68,12 @@ class Saver:
             f"folder '{folder}' ({len(contents)} files)" if is_folder else f"'{path}'"
         )
         self.logger.info("Saving %s to %s.", kind, where)
+        # Write each file: its arrays in its table, without indentation when it holds outputs
+        output_classes = _output_classes()
         for file_name, content in contents.items():
-            _write(os.path.join(folder, file_name), content)
+            packed = pack_arrays(content) if isinstance(content, dict) else content
+            is_compact = _has_class(packed, output_classes)
+            _write(os.path.join(folder, file_name), packed, is_compact=is_compact)
 
     def _clean(self, folder, type_handle_old):
         """Delete or move the old files of a folder."""
@@ -144,6 +148,29 @@ class Saver:
         }
 
 
+def _has_class(data, classes):
+    """True when the data holds an object of one of the classes."""
+    if isinstance(data, list):
+        return any(_has_class(item, classes) for item in data)
+    if not isinstance(data, dict):
+        return False
+    if data.get("__class__") in classes:
+        return True
+    return any(
+        _has_class(value, classes)
+        for key, value in data.items()
+        if isinstance(value, (dict, list)) and key != "__arrays__"
+    )
+
+
+def _output_classes():
+    """Output and its daughter classes (their files written without indentation: large)."""
+    # Imported when saving only: it imports every class
+    from pyleecan._core.class_info import ClassInfo
+
+    return {"Output", *ClassInfo().get_dict()["Output"]["daughters"]}
+
+
 def _split_classes():
     from pyleecan._core.class_info import ClassInfo
 
@@ -154,9 +181,9 @@ def _split_classes():
     return names
 
 
-def _write(path, data):
-    """Write a file (an interrupted save keeps the previous one)."""
-    content = orjson.dumps(data, option=orjson.OPT_INDENT_2)
+def _write(path, data, *, is_compact=False):
+    """Write a file (an interrupted save keeps the previous one), indented unless compact."""
+    content = orjson.dumps(data, option=0 if is_compact else orjson.OPT_INDENT_2)
     descriptor, temporary = mkstemp(suffix=".tmp", dir=os.path.dirname(path) or ".")
     try:
         with os.fdopen(descriptor, "wb") as file:

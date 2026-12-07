@@ -11,11 +11,17 @@ What JSON does not have is written with a marker:
   are not all texts,
 - ``{"__function__": "lambda ..."}``: function given by its source.
 
+In a file (``pack_arrays``, format 3), the base64 arrays are stored once each in the table ``"__arrays__"`` at the
+end of the file, compressed with zlib: ``{"__array__": "<f8", "shape": [2, 1000], "ref": 0}`` reads the block 0
+(the same mesh in every simulation of a look-up table is written once).
+
 An object is ``{"__class__": "SlotW10", "W0": ..., ...}``. Other values (functions without
 source, VTK meshes...) can't be saved: None, with a warning.
 """
 
+import hashlib
 import math
+import zlib
 from base64 import b64decode, b64encode
 from logging import getLogger
 
@@ -27,8 +33,11 @@ from pyleecan._core.functions import SourceFunction
 MAX_LIST = 1000
 """Number of values above which an array is written in base64"""
 
-FORMAT = 2
-"""Version of the format ("__format__" of the files)"""
+FORMAT = 3
+"""Version of the format ("__format__" of the files): 3 with the table of the arrays (``pack_arrays``)"""
+
+ARRAYS = "__arrays__"
+"""Key of the table of the arrays of a file: the zlib-compressed bytes of each array, in base64"""
 
 _INT64 = (-(2**63), 2**64 - 1)
 """Smallest and largest integers of the numpy arrays read from a file (int64, uint64)"""
@@ -82,6 +91,49 @@ def encode(value):
     return None
 
 
+def pack_arrays(data):
+    """Data of a file with its base64 arrays in a table (``ARRAYS``): each array stored once, compressed with zlib,
+    a reference in its places.
+
+    Parameters
+    ----------
+    data : dict
+        Data of the file (``encode``, with its header)
+
+    Returns
+    -------
+    data : dict
+        Data with the references and the table at the end (unchanged without base64 array)
+    """
+    blocks = []
+    index_of = {}  # Digest of the bytes of an array -> its index in the table
+
+    def pack(value):
+        """Value with its base64 arrays replaced by references."""
+        if isinstance(value, list):
+            return [pack(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if "__array__" in value and isinstance(value.get("data"), str):
+            # Store the bytes of the array once, a reference in its place
+            raw = b64decode(value["data"])
+            digest = hashlib.blake2b(raw, digest_size=16).digest()
+            if digest not in index_of:
+                index_of[digest] = len(blocks)
+                blocks.append(b64encode(zlib.compress(raw)).decode("ascii"))
+            return {
+                "__array__": value["__array__"],
+                "shape": value["shape"],
+                "ref": index_of[digest],
+            }
+        return {key: pack(item) for key, item in value.items()}
+
+    packed = pack(data)
+    if blocks:
+        packed[ARRAYS] = blocks
+    return packed
+
+
 def _encode_array(array):
     data = {"__array__": array.dtype.str, "shape": list(array.shape)}
     if array.dtype.hasobject or array.dtype.names is not None:
@@ -106,6 +158,9 @@ def _encode_array(array):
 
 def _decode_array(data):
     dtype, shape, values = np.dtype(data["__array__"]), data["shape"], data["data"]
+    if isinstance(values, bytes):
+        # Block of the table of the arrays (copied: each array its own)
+        return np.frombuffer(values, dtype=dtype).reshape(shape).copy()
     if isinstance(values, str):
         return np.frombuffer(b64decode(values), dtype=dtype).reshape(shape).copy()
     if dtype.hasobject:
@@ -140,6 +195,9 @@ def decode(value):
             decode(item) if isinstance(item, (dict, list)) else item for item in value
         ]
     if isinstance(value, dict):
+        if ARRAYS in value:
+            # Arrays of the file read from its table
+            value = _unpack_arrays(value)
         if not _DECODERS.keys().isdisjoint(value):
             for marker, decoder in _DECODERS.items():
                 if marker in value:
@@ -149,3 +207,29 @@ def decode(value):
             for key, item in value.items()
         }
     return value
+
+
+def _unpack_arrays(data):
+    """Data of a file with the references to its table of arrays replaced by the bytes of the arrays."""
+    data = dict(data)
+    blocks = data.pop(ARRAYS)
+    raw = [None] * len(blocks)  # Decompressed once, on first use
+
+    def unpack(value):
+        """Value with the references replaced by the bytes of their block."""
+        if isinstance(value, list):
+            return [unpack(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if "__array__" in value and "ref" in value:
+            index = value["ref"]
+            if raw[index] is None:
+                raw[index] = zlib.decompress(b64decode(blocks[index]))
+            return {
+                "__array__": value["__array__"],
+                "shape": value["shape"],
+                "data": raw[index],
+            }
+        return {key: unpack(item) for key, item in value.items()}
+
+    return unpack(data)

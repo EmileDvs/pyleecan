@@ -200,6 +200,10 @@ no coverage measure, no parallel run, no CI. `tox.toml` listed Python 3.9 to
       more than 1000 values in base64; `Loader` and `Saver` in `_core/io`; folder mode kept;
       v1 `.json` and `.json.gz` files load; `.h5` converted by `pyleecan-migrate files`,
       `.pkl` dropped (`h5py` and `cloudpickle` are no dependencies any more).
+      Format 3 (2026-12-07, maintainer): the large arrays of a file stored once each in its table `"__arrays__"`,
+      zlib-compressed, referenced in their places (`pack_arrays`; the meshes of the simulations of a table written
+      once: 45 MB -> 22 MB on the 5 x 5 Prius table); files holding outputs written without indentation. A sidecar
+      binary file (`.npz`) was not kept: it only saves the base64 overhead (33 %) and makes a result two files.
 - [x] Packaging (2026-11-30, backlog): content of the wheel set in `pyproject.toml` and tested
       (44 -> 10 MB), dependencies and extras (`gmsh`, `optimization`, `omp`, `all`), installed
       in a clean environment; default results in the folder of the user.

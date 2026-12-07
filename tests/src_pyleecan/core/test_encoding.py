@@ -17,6 +17,8 @@ from pyleecan._core.io.load import library_path, load, load_dict, load_list
 from pyleecan._core.io.saver import save
 from pyleecan.import_data import ImportMatrixVal
 from pyleecan.machine import LamSlotWind
+from pyleecan.material import Material, MatMagnetics
+from pyleecan.output import XOutput
 from pyleecan.post import PostFunction
 from pyleecan.scidatatool import Data1D, DataTime
 from pyleecan.simulation import DataKeeper
@@ -131,7 +133,9 @@ OBJECTS = [
     LamSlotWind(slot=SlotW10(W0=1 / 3), L1=math.inf),
     PostFunction(run="lambda x: x + 2"),
     DataKeeper(result=[1, 2.5, None, (1, 2), np.array([1.0]), SlotW10(), "a", 1j]),
-    DataTime(axes=[Data1D(name="time", values=np.linspace(0, 1, 5))], values=np.ones(5)),
+    DataTime(
+        axes=[Data1D(name="time", values=np.linspace(0, 1, 5))], values=np.ones(5)
+    ),
 ]
 
 
@@ -158,8 +162,69 @@ def test_header(tmp_path):
     path = tmp_path / "slot.json"
     SlotW10().save(path.as_posix())
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data["__class__"] == "SlotW10" and data["__format__"] == 2
+    assert data["__class__"] == "SlotW10" and data["__format__"] == 3
     assert data["__version__"].startswith("pyleecan_") and data["__save_date__"]
+
+
+def test_arrays_table(tmp_path):
+    """The base64 arrays of a file in its table: each stored once, compressed, a reference in its places; loaded
+    as arrays of their own; the file indented (no output).
+    """
+    big = np.zeros(10 * MAX_LIST)
+    other = np.arange(MAX_LIST + 1, dtype=np.int64)
+    keeper = DataKeeper(result=[big, big.copy(), other, np.ones(3)])
+    path = tmp_path / "keeper.json"
+    keeper.save(path.as_posix())
+
+    # Two blocks for three large arrays, compressed (zeros), the small array as a list
+    text = path.read_text(encoding="utf-8")
+    data = json.loads(text)
+    assert len(data["__arrays__"]) == 2 and list(data)[-1] == "__arrays__"
+    refs = [item.get("ref") for item in data["result"]]
+    assert refs == [0, 0, 1, None] and data["result"][3]["data"] == [1.0, 1.0, 1.0]
+    assert len(data["__arrays__"][0]) < big.nbytes / 100
+    assert "\n  " in text  # Indented
+
+    # Loaded equal, each array its own
+    loaded = load(path.as_posix())
+    assert loaded == keeper
+    loaded.result[0][0] = 1
+    assert loaded.result[1][0] == 0 and loaded.result[0].flags.writeable
+
+
+def test_arrays_table_folder(tmp_path):
+    """In folder mode, each file has the table of its arrays."""
+    curve = np.random.default_rng(1).random((MAX_LIST, 2))
+    material = Material(
+        name="M1", mag=MatMagnetics(BH_curve=ImportMatrixVal(value=curve))
+    )
+    lam = LamSlotWind(mat_type=material, slot=SlotW10())
+    folder = tmp_path / "lam"
+    lam.save(folder.as_posix(), is_folder=True)
+    material_data = json.loads((folder / "M1.json").read_text(encoding="utf-8"))
+    assert len(material_data["__arrays__"]) == 1
+    assert "__arrays__" not in json.loads(
+        (folder / "lam.json").read_text(encoding="utf-8")
+    )
+    assert load(folder.as_posix()) == lam
+
+
+def test_output_compact(tmp_path):
+    """The files holding an output (or its daughters) are written without indentation."""
+    path = tmp_path / "out.json"
+    XOutput().save(path.as_posix())
+    assert "\n" not in path.read_text(encoding="utf-8")
+    assert load(path.as_posix()) == XOutput()
+
+
+def test_format_2(tmp_path):
+    """A file of the format 2 (the base64 arrays in their places) loads."""
+    keeper = DataKeeper(result=[np.linspace(0, 1, 2 * MAX_LIST)])
+    data = {"__class__": "DataKeeper", "__format__": 2, **encode(keeper)}
+    path = tmp_path / "keeper.json"
+    path.write_bytes(orjson.dumps(data))
+    assert isinstance(data["result"][0]["data"], str)
+    assert load(path.as_posix()) == keeper
 
 
 def test_interrupted_save_keeps_the_file(tmp_path, monkeypatch):
@@ -175,7 +240,12 @@ def test_interrupted_save_keeps_the_file(tmp_path, monkeypatch):
 
 def test_collections(tmp_path):
     path = (tmp_path / "objects.json").as_posix()
-    objects = [SlotW10(W0=1e-3), [incomplete_object(SlotW11), None], {"a": LamSlotWind()}, (1, 2)]
+    objects = [
+        SlotW10(W0=1e-3),
+        [incomplete_object(SlotW11), None],
+        {"a": LamSlotWind()},
+        (1, 2),
+    ]
     save(objects, path)
     assert load_list(path) == objects
     save({"a": objects[0], "b": [objects[2]]}, path)
