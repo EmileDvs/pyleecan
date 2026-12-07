@@ -147,6 +147,12 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   - (`UseCase.nb_worker`, and the defaults from the cores of the computer done 2026-12-07: `MagFEMM` the logical
     ones, `VarSimu` the physical ones above 5 s of simulations, `_core/cpus.py`.) `MagElmer.nb_worker` (MPI
     processes of ElmerSolver) kept at 1: its default to measure where Elmer is installed (physical cores expected).
+- **File holding a `LossFEA`** (2026-12-07): its conversion to the loss models of the physical models keeps the models
+  and their groups, not `LossFEA.is_dynamic` nor its own temperatures (`Tsta`, `Trot`; the models take the ones of
+  the simulation): to convert too, or to say in the message of the conversion.
+- **`comp_loss_time`** of the core loss models (Steinmetz, Bertotti: the losses over time from dB/dt and H, Lin et al.
+  2004): never called since `LossFEA.is_dynamic` left; to call from `Magnetics.comp_losses` (an option of the
+  magnetic model), or to delete.
 - **Temperatures of the magnetic losses** (2026-12-04, to confirm with the maintainer): `Magnetics.comp_losses`
   gives the loss models the temperature of the magnets (`T_mag`) for the rotor, and the one of the windings of the
   electrical model (`simu.elec.Tsta`, 20 degrees Celsius without it) for the stator (proximity losses). The loss
@@ -205,9 +211,6 @@ ty `possibly-unresolved-reference` (Step 17 of the plan): remove the package fro
 - [ ] Summaries of functions and methods over several lines (456, mostly of v1; PEP 257: one line, the details in a
       paragraph after it): the classes are checked (`test_docstrings.py`), the functions to rewrite by hand, then the
       same check.
-- [ ] FEMM test `test_lamination_comp_mmf_dir.py::test_mmf_dir[param_dict1]` failing in the CI (job `femm`, FEMM 5.0
-      on Linux, already at `575cb9d08`): the angle of the MMF is the opposite of the expected one (-809.4 against
-      811.65): the sign convention of the case, or of FEMM 5.0, to check. Also on Windows with FEMM 5.0 (2026-12-07).
 
 - [ ] `SlotW11.plot_schematics()` fails on the slot of `Toyota_Prius` (`H1 = 0`: arc of null radius,
       `RadiusArc1Error`); other slots with a null dimension to check.
