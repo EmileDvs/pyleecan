@@ -188,8 +188,17 @@ the fields accepting None (2026-12-05) and before.
       paragraph after it): the classes are checked (`test_docstrings.py`), the functions to rewrite by hand, then the
       same check.
 
-- [ ] `SlotW11.plot_schematics()` fails on the slot of `Toyota_Prius` (`H1 = 0`: arc of null radius,
-      `RadiusArc1Error`); other slots with a null dimension to check.
+- [ ] Slots and holes with a null dimension accepted by `check()` but not drawn (2026-12-08; the quotes of the
+      schematics are fixed: a line of null size is not plotted). Each dimension of `ge=0` set to 0 on a lamination
+      (internal and external), `check()` passed, then `plot_schematics()`: the geometry fails (degenerate lines,
+      intersections not found) for HoleM51, HoleM54 (Alpha0, H0, H1, W0), HoleM57 (H2, W0, W4), HoleMLSRPM (R1, W0),
+      SlotCirc (W0), SlotM10/M11 (H0, H1, W0, W1), SlotM12 (H1, W1), SlotM13/M15 (W1), SlotM14 (H1, Rtopm, W1),
+      SlotM16 (W0), SlotM18 (H0), SlotM19 (H0, W0, W1), SlotW10 (H2, W0), SlotW12 (H0), SlotW13 (H2, W2, W3),
+      SlotW14 (H0, H1, H3, W0), SlotW15 (H0, H1, H2, R1, R2, W0), SlotW16 (H0, H2, R1, W0), SlotW21 (H0, W2),
+      SlotW22/W24 (H2), SlotW26 (W0), SlotW28 (H3, R1, W0), SlotW61 (W2), SlotWLSRPM (H2, R1), VentilationPolar
+      (W1), VentilationTrap (W1, W2). For each: refused by `check()` (`gt=0`) or the null line dropped (as
+      `SlotW30`); the defaults of some classes (M10, M11, M19, W14, W15, M51, M54) do not fit a lamination of
+      Rint 0.02 m and Rext 0.1 m (the probe, not a bug).
 - [ ] `machine.check()` accepts a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on `Toyota_Prius`): the
       checks of a slot compare its own dimensions only; a check against the lamination to add (all slots).
 - [ ] `tests/validation`: values computed or expected but never compared (21 unused variables, ruff F841 off there,

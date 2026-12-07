@@ -624,6 +624,9 @@ Simulations:
   message, as the rectangular ducts); a value of a `.mot` file before its first section is named; the rules of the
   ducts and holes created their error on an index which is not an int without raising it.
 - `Arc.split_line` created its error of an unexpected intersection without raising it.
+- The schematics of a slot with a null dimension (`SlotW11.plot_schematics` on the slot of the Toyota Prius,
+  `H1 = 0`) failed on the quote of that dimension: a line of null size is not plotted. The error of an `Arc2` on its
+  center had lost its message.
 - GUI: the lines selected in a DXF file as two closed contours gave a surface with a line of the other contour
   (now named, slot and surface); the plot of the loss table after an error raised a `NameError`.
 - SciDataTool: `unique_tol` with the counts and without the inverse index raised an `IndexError`, its stable order

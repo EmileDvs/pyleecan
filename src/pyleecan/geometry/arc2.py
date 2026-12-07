@@ -50,8 +50,9 @@ class Arc2(Arc):
         if self.begin == self.center or (
             abs(self.begin) == 0 and abs(self.center) == 0
         ):
-            raise PointArc2Error
-            ("The beginning point and the center of an Arc2 can't be the same")
+            raise PointArc2Error(
+                "The beginning point and the center of an Arc2 can't be the same"
+            )
         if self.angle == 0:
             raise AngleArc2Error("An arc can't have a null opening angle")
         if self.angle == 2 * np.pi:

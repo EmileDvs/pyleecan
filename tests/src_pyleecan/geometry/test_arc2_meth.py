@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import pytest
 from numpy import angle, array, exp, pi, sqrt
 
@@ -8,7 +9,9 @@ from pyleecan._core.errors import (
     PointArc2Error,
     PointTranslateArc2Error,
 )
+from pyleecan.geometry.arc1 import Arc1
 from pyleecan.geometry.arc2 import Arc2
+from pyleecan.geometry.segment import Segment
 
 # For AlmostEqual
 DELTA = 1e-6
@@ -558,3 +561,14 @@ class Test_Arc2_meth:
         )
         with pytest.raises(PointTranslateArc2Error):
             arc.translate("error")
+
+
+def test_null_lines_not_drawn():
+    """Lines of null size (the quote of a null dimension) are not drawn; the message of an Arc2 on its center."""
+    fig, ax = Arc1(begin=1, end=1j, radius=0).plot()
+    fig, ax = Segment(begin=1, end=1).plot(fig=fig, ax=ax, is_arrow=True)
+    Arc2(begin=1, center=0, angle=0).plot(fig=fig, ax=ax)
+    assert len(ax.lines) == 0 and len(ax.texts) == 0
+    with pytest.raises(PointArc2Error, match="center of an Arc2"):
+        Arc2(begin=1, center=1).check()
+    plt.close("all")

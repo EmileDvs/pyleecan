@@ -679,37 +679,43 @@ class SlotW11(Slot):
                     is_arrow=True,
                     fontsize=SC_FONT_SIZE,
                 )
-                # H1 [m]
-                line = Segment(begin=point_dict["Z2"].real, end=point_dict["Z3"].real)
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    label="H1 [m]",
-                    color=ARROW_COLOR,
-                    linewidth=ARROW_WIDTH,
-                    offset_label=1j * self.W0 * 0.15 - self.get_H1(lam=lam) / 2,
-                    is_arrow=True,
-                    fontsize=SC_FONT_SIZE,
-                )
-                # H1 [rad]
-                line = Arc1(
-                    begin=(point_dict["Z2"] + point_dict["Z3"]) / 2
-                    - self.get_H1(lam=lam) / 2
-                    - 0.007j,
-                    end=(((point_dict["Z2"] + point_dict["Z3"]) / 2) + point_dict["Z3"])
-                    / 2,
-                    radius=(self.get_H1(lam=lam) / 2),
-                    is_trigo_direction=True,
-                )
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=ARROW_COLOR,
-                    linewidth=ARROW_WIDTH,
-                    label="H1 [rad]",
-                    offset_label=-1j * sign * self.get_H1(lam=lam) * 0.5,
-                    fontsize=SC_FONT_SIZE,
-                )
+                # H1 [m] and [rad] (none when H1 is null)
+                if self.get_H1(lam=lam) > 0:
+                    line = Segment(
+                        begin=point_dict["Z2"].real, end=point_dict["Z3"].real
+                    )
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        label="H1 [m]",
+                        color=ARROW_COLOR,
+                        linewidth=ARROW_WIDTH,
+                        offset_label=1j * self.W0 * 0.15 - self.get_H1(lam=lam) / 2,
+                        is_arrow=True,
+                        fontsize=SC_FONT_SIZE,
+                    )
+                    # H1 [rad]
+                    line = Arc1(
+                        begin=(point_dict["Z2"] + point_dict["Z3"]) / 2
+                        - self.get_H1(lam=lam) / 2
+                        - 0.007j,
+                        end=(
+                            ((point_dict["Z2"] + point_dict["Z3"]) / 2)
+                            + point_dict["Z3"]
+                        )
+                        / 2,
+                        radius=(self.get_H1(lam=lam) / 2),
+                        is_trigo_direction=True,
+                    )
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=ARROW_COLOR,
+                        linewidth=ARROW_WIDTH,
+                        label="H1 [rad]",
+                        offset_label=-1j * sign * self.get_H1(lam=lam) * 0.5,
+                        fontsize=SC_FONT_SIZE,
+                    )
                 # H2
                 line = Segment(begin=point_dict["Z3"].real, end=point_dict["Z5"].real)
                 line.plot(

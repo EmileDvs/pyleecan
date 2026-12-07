@@ -1,6 +1,8 @@
+import matplotlib.pyplot as plt
 import pytest
 from numpy import arcsin, exp, pi
 
+from pyleecan import load_machine
 from pyleecan._core.errors import S11_H1rCheckError, S11_R1CheckError
 from pyleecan.machine.lam_slot import LamSlot
 from pyleecan.slot.slot import Slot
@@ -468,3 +470,14 @@ class Test_SlotW11_meth:
         b = 0.004
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
+
+
+def test_schematics_null_H1():
+    """Schematics of the slot of the Toyota Prius (H1 = 0): the quotes of H1 not drawn (a null arc raised)."""
+    machine = load_machine("Toyota_Prius")
+    assert machine.stator.slot.H1 == 0
+    _fig, ax = machine.stator.slot.plot_schematics(
+        lam=machine.stator, is_show_fig=False
+    )
+    assert "H1 [m]" not in [text.get_text() for text in ax.texts]
+    plt.close("all")

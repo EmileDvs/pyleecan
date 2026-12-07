@@ -4,6 +4,13 @@ from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import numpy as np
 
+from pyleecan._core.errors import (
+    AngleArc2Error,
+    PointArc1Error,
+    PointArc2Error,
+    PointArc3Error,
+    RadiusArc1Error,
+)
 from pyleecan.geometry.line import Line
 from pyleecan.geometry.segment import Segment
 from pyleecan.geometry.utils.plane_geometry import (
@@ -410,6 +417,18 @@ class Arc(Line):
 
         # Init fig
         (fig, ax, _patch_leg, _label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
+
+        # Draw nothing for an arc of null size (the quote of a null dimension in a schematics)
+        try:
+            self.check()
+        except (
+            PointArc1Error,
+            RadiusArc1Error,
+            PointArc2Error,
+            AngleArc2Error,
+            PointArc3Error,
+        ):
+            return fig, ax
 
         # Plot the line
         points = self.discretize(nb_point=10000)

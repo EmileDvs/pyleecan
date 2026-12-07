@@ -439,6 +439,10 @@ class Segment(Line):
         # Init fig
         (fig, ax, _patch_leg, _label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
 
+        # Draw nothing for a segment of null length (the quote of a null dimension in a schematics)
+        if begin == end:
+            return fig, ax
+
         if is_arrow:  # Plot as double headed arrow
             ax.annotate(
                 text="",
