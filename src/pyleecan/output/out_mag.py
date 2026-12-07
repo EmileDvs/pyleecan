@@ -193,7 +193,7 @@ class OutMag(PyleecanModel):
             self.Pem_av = None
 
     def comp_torque_MT(self, *, output: Output) -> np.ndarray | None:
-        """Compute the rotor electromagnetic torque from Maxwell Stress Tensor.
+        """Compute the rotor electromagnetic torque from Maxwell Stress Tensor (inner or outer rotor).
 
         Parameters
         ----------
@@ -253,6 +253,11 @@ class OutMag(PyleecanModel):
 
             if Tem_slice.ndim == 1:
                 Tem_slice = Tem_slice[:, None]
+
+            # Torque of the rotor: the tensor gives the torque on the part inside the air gap (the stator for an
+            # outer rotor, its torque opposite to the one of the rotor)
+            if not machine.rotor.is_internal:
+                Tem_slice = -Tem_slice
 
         return Tem_slice
 

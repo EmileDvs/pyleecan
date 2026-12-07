@@ -573,6 +573,10 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- Torque of the Maxwell stress tensor in the air gap (`OutMag.comp_torque_MT`, `type_torque="MST"`, the default of
+  v2) of an outer rotor: the torque on the part inside the air gap, the stator, was given as the one of the rotor
+  (opposite sign; Protean in-wheel motor: -809 N.m by the tensor, +809 N.m by FEMM). v1 had the same formula, hidden
+  by the torque of FEMM used by default.
 - `model_copy(deep=True)` copied an object held twice in an object as two objects (the look-up table of
   `mag.LUT_enforced` and `elec.LUT_enforced`, copied twice for each simulation of a multi-simulation): one copy,
   shared, as `copy.deepcopy`.
