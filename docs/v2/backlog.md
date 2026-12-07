@@ -105,7 +105,7 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   `Lm_table` times 10) to set from the machine (with the decision on `OutElec` and the `EEC_SCIM` solve), then the
   parameters as references. v1 printed the losses, asserted nothing.
 - **Validation case: losses between the points of a coarse table** (2026-12-07; postponed by the maintainer: a
-  validation case in `tests/validation/`, not a fix). `MagLUTdq` gives the losses of FEMM at the points of the
+  validation case in `tests/validation/`, not a fix; part of the study of the interpolation, after the release). `MagLUTdq` gives the losses of FEMM at the points of the
   table; between them, on the 5 x 5 table of `tests/validation/test_efficiency_map.py` (Prius, 229 Arms; at -117.7,
   18.9 Arms and 6000 rpm, 40 time steps), the stator core losses of FEMM are 1287 W, 883 W from the interpolated mesh
   solution ("mesh", -31 %), 1504 W from the interpolated loss coefficients ("coeff", +17 %). The case: the methods
@@ -120,7 +120,7 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   fraction of it: 2 searches a point, milliseconds); a generator (a negative torque or power; done 2026-12-07:
   tested on a table with negative Iq, an error without, its efficiency; `Input.is_generator` not read by
   `ElecLUTdq`); the torque ripple is not an objective or a limit of the search (the
-  magnetic model gives it after); the check simulations copy the input (PWM included: slow with PWM).
+  magnetic model gives it after; after the release, see the last section); the check simulations copy the input (PWM included: slow with PWM).
 - **Skewed machine with `MagLUTdq` and `ElecLUTdq`** (done 2026-12-06: slice by slice from a table without skew, currents turned by p delta, times shifted by delta / rotor speed, Fourier interpolation in time; `ElecLUTdq` on the grid of the skewed machine, `MagLUTdq.get_skew_grid`; `LUTdq.angle_skew_max` and the grid of `UseCaseLUTdq` widened for it, the table computed without skew; 2026-12-07: the mesh solution of each slice, the losses the mean of the losses of the slices, `loss/utils/slices.py`). Left: the mesh solution of a slice is on the mesh of the table, its rotor not turned by the shift of the slice (the values of the elements are right, the plots of the rotor of a slice show it at the position of the table); `UseCaseLUTdq` widens the grid for the skew: the outer points of the grid of the skewed machine (`get_skew_grid`) are extrapolated, out of the currents asked; the search of `ElecLUTdq` spans the widened grid (limited by `Irms_max`); `ElecLUTdq` interpolates the grid of the skewed machine (the table resampled at its dq currents), `MagLUTdq` the table at the currents of each slice: 3 % apart between the points of the 3 x 3 Prius table, equal at them; `ElecLUTdq` takes the slices of `Magnetics` by default (not `Nslices_enforced` of the magnetic model of the simulation); the accuracy is the one of the grid in Id, Iq (Prius 3 x 3 table at 50/100 A steps: 3.5 % on the torque); the `comp_loss_time` of the loss models (never called) still average the fields along z.
 - **Multi-simulations in processes** (done 2026-12-07: `VarSimu.nb_worker`, `simulation/utils/parallel.py`; spawn
   processes, the simulations sent once to each with the table written once, the `__main__` of the user not
@@ -300,3 +300,21 @@ Second review (2026-12-05), counts without `_vendor` and the `ui_*` modules:
       `SlotW11.model_fields["W0"].description`.
 - [ ] CI on macOS never run: the weekly run only happens on the default branch of the repository; run it once by hand
       (`workflow_dispatch`, or `[macos]` in a commit message).
+
+## After the release
+
+Asked by the maintainer (2026-12-07), after 2.0:
+
+- [ ] **Study of the interpolation of magnetic quantities** (a side project in itself): marimo notebooks on the models
+      and the interpolation techniques of quantities with a non-linear behaviour. A linear interpolation is best done
+      on the fields (flux density, flux linkage), the quadratic quantities (torque, its ripple, losses) computed
+      after (`MagLUTdq`), rather than on the quadratic quantities themselves (the interpolants of `ElecLUTdq`): the
+      gap between the two, by the coarseness of the dq grid and the time steps of the table, the spline
+      interpolation, the skew. Includes the validation case of the losses between the points of a coarse table
+      (Step 13).
+- [ ] **Torque ripple as a limit of the search of `ElecLUTdq`** (a `Tem_rip_max`): the interpolant of the peak-to-peak
+      ripple of the points of the table (in the `LUTdq` without skew; with a skew, computed again from the torques
+      of the slices summed in time), built once at the start of the MTPA as the one of the average torque (the
+      interpolants of the losses rebuilt at each speed, their dependency on the speed analytical). Its accuracy
+      against `MagLUTdq` is part of the study above.
+- [ ] Other models: to develop or to validate (validation cases in `tests/validation/`).
