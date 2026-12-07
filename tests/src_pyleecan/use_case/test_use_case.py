@@ -10,7 +10,8 @@ from pyleecan.electrical import ElecLUTdq
 from pyleecan.machine import MachineIPMSM
 from pyleecan.output import LUTdq, Output
 from pyleecan.output.xoutput import XOutput
-from pyleecan.simulation import InputCurrent, OPdq, VarParamSweep
+from pyleecan.simulation import InputCurrent, OPdq, VarLoadCurrent, VarParamSweep
+from pyleecan.simulation.var_simu import VarSimu
 from pyleecan.use_case import Reference, UseCase, UseCaseSimu
 
 LD, PHIM = 1e-3, 0.1
@@ -145,6 +146,48 @@ def test_variants():
     }
     nt_tot = case.map_variants(result.output, lambda out: out.simu.input.Nt_tot)
     assert set(nt_tot.values()) == {16}
+
+
+@pytest.fixture
+def processes(monkeypatch):
+    """Number of processes asked to each multi-simulation (by its class), the simulations run one after the other."""
+    asked = {}
+
+    def record(self, simulation_list, indices, *args, progress, **kwargs):
+        asked[type(self).__name__] = self.nb_worker
+        return False, progress
+
+    monkeypatch.setattr(VarSimu, "_run_in_processes", record)
+    return asked
+
+
+def test_nb_worker(processes):
+    """The processes of the use case: its multi-simulation; the variants without one; the simulation unchanged at 1."""
+    points = np.array([[1000, -50, 100], [1000, 0, 100], [1000, -100, 100]])
+
+    def var_load(nb_worker=1):
+        """Multi-simulation of three operating points."""
+        var_simu = VarLoadCurrent(nb_worker=nb_worker)
+        simu = use_case().get_simu()
+        var_simu.set_OP_array(points, "N0", "Id", "Iq", simu=simu)
+        return var_simu
+
+    # The multi-simulation of the study, in the variants
+    axes = {
+        "current": {"Iq = 100 A": {}, "Iq = 50 A": {"input": {"OP": {"Iq_ref": 50}}}}
+    }
+    use_case(var_simu=var_load(), axes=axes, nb_worker=3)()
+    assert processes == {"VarLoadCurrent": 3, "VarParamSweep": 1}
+
+    # Without multi-simulation: the variants
+    processes.clear()
+    use_case(axes=axes, nb_worker=3)()
+    assert processes == {"VarParamSweep": 3}
+
+    # The number of the simulation kept by default
+    processes.clear()
+    use_case(var_simu=var_load(nb_worker=2))()
+    assert processes == {"VarLoadCurrent": 2}
 
 
 def test_variants_product():

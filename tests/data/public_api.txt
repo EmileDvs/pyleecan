@@ -3379,6 +3379,7 @@ pyleecan.use_case.UseCase.is_reuse_output: bool
 pyleecan.use_case.UseCase.machines: list[Machine | str]
 pyleecan.use_case.UseCase.map_variants(self, output, function)
 pyleecan.use_case.UseCase.name: str
+pyleecan.use_case.UseCase.nb_worker: int
 pyleecan.use_case.UseCase.references: list[Reference]
 pyleecan.use_case.UseCase.results: dict[str, str]
 pyleecan.use_case.UseCase.run_simu(self)
@@ -3449,7 +3450,6 @@ pyleecan.use_case.UseCaseLUTdq.k_p: float | None
 pyleecan.use_case.UseCaseLUTdq.magnetic_models: list[Literal['MagFEMM', 'MagElmer']]
 pyleecan.use_case.UseCaseLUTdq.n_Id: int | None
 pyleecan.use_case.UseCaseLUTdq.n_Iq: int | None
-pyleecan.use_case.UseCaseLUTdq.nb_worker: int
 pyleecan.use_case.UseCaseLUTdq.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseMTPA(UseCase)
 pyleecan.use_case.UseCaseMTPA.Irms_max: float

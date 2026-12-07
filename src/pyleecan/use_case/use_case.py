@@ -59,6 +59,8 @@ class UseCase(PyleecanModel):
         File of the output (JSON); at the fidelity "fast", with "_fast" before the extension; "": not saved
     is_reuse_output : bool, default False
         True to load the output of save_path when the file exists instead of running the simulation
+    nb_worker : int, default 1, minimum 1
+        Number of processes of the multi-simulation of the study (VarSimu.nb_worker; without one, of the comparison of the variants; 1: the one of the simulation, one simulation after the other by default), or of the workers of its magnetic model when it has its own (MagFEMM, MagElmer)
     """
 
     name: str = ""
@@ -71,6 +73,7 @@ class UseCase(PyleecanModel):
     references: list[Reference] = Field(default_factory=list)
     save_path: str = ""
     is_reuse_output: bool = False
+    nb_worker: int = Field(default=1, ge=1)
 
     def __call__(self, fidelity: Literal["full", "fast"] = "full") -> UseCaseResult:
         """Run the use case: a copy at the fidelity, its dependencies, its simulation, its values.
@@ -264,7 +267,11 @@ class UseCase(PyleecanModel):
             Output of the study (``convert_output``); several variants: an XOutput, the output of each variant in
             output_list
         """
+        # Simulation of the study, its multi-simulation in processes (changed by simu_changes)
         simu = self.get_simu()
+        if simu.var_simu is not None and self.nb_worker > 1:
+            simu.var_simu.nb_worker = self.nb_worker
+
         axes = self.get_axes()
         if not axes:
             apply_changes(simu, self.simu_changes)
@@ -289,6 +296,8 @@ class UseCase(PyleecanModel):
             is_reuse_femm_file=False,
             is_reuse_LUT=False,
             var_simu=simu.var_simu,
+            # The variants in processes when the study has no multi-simulation (else: its own)
+            nb_worker=self.nb_worker if simu.var_simu is None else 1,
         )
         output = simu.run()
         assert isinstance(output, XOutput)  # A multi-simulation

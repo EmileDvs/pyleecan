@@ -144,8 +144,7 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
     user's (`eval_func`, functions of `__main__`), sent by reference to their module: with processes, the
     script needs `if __name__ == "__main__":` (its module imported by the processes) or the functions given by their
     source (`SourceFunction`). To decide with the maintainer (2.1).
-  - `nb_worker` as a field of the use cases (today `simu_changes={"var_simu": {"nb_worker": 6}}`), and a default
-    from the number of cores (`config_dict`)?
+  - A default of `nb_worker` from the number of cores (`config_dict`)? (`UseCase.nb_worker` done 2026-12-07.)
 - **Temperatures of the magnetic losses** (2026-12-04, to confirm with the maintainer): `Magnetics.comp_losses`
   gives the loss models the temperature of the magnets (`T_mag`) for the rotor, and the one of the windings of the
   electrical model (`simu.elec.Tsta`, 20 degrees Celsius without it) for the stator (proximity losses). The loss

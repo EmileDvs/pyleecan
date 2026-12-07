@@ -46,8 +46,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   the output with `is_keep_all_output`), the table as a reference to the one of the main process. A script without
   `if __name__ == "__main__":` is not run again by the processes; nested multi-simulations run one after the other
   in their process. Not with MagFEMM or MagElmer (their own workers, `nb_worker` of the model): one after the
-  other, as with objects which can not be sent to a process (logged). In a use case:
-  `simu_changes={"var_simu": {"nb_worker": 6}}`. MTPA of the Toyota Prius with all its losses on the table of the
+  other, as with objects which can not be sent to a process (logged). In a use case: `UseCase.nb_worker` (the
+  processes of its multi-simulation, of the comparison of its variants without one; with FEMM or Elmer the
+  workers of the magnetic model, the former `UseCaseLUTdq.nb_worker`). Benchmark: `tools/benchmark/benchmark_processes.py`. MTPA of the Toyota Prius with all its losses on the table of the
   tutorial (350 points, 6 physical cores): 15.5 s one after the other, 7.0 s with 4 processes, 6.6 s with 8.
 - **VS Code workspace**: `pyleecan workspace` writes `<folder name>.code-workspace`, the folder (a project or the
   clone) and the folder of the user of pyleecan, whose path depends on the system (VS Code expands no variable

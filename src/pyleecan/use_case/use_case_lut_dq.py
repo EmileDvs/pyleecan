@@ -73,8 +73,6 @@ class UseCaseLUTdq(UseCase):
         Magnetic models ("MagFEMM", "MagElmer"); several: a table for each, compared
     Kmesh_fineness : float, default 1
         Fineness of the mesh of the magnetic models (1: default mesh)
-    nb_worker : int, default 1, minimum 1
-        Number of processes of the magnetic models
     is_get_meshsolution : bool, default False
         True to keep the magnetic fields on the mesh of each simulation (needed by the loss models on the mesh)
     is_loss : bool, default False
@@ -114,7 +112,6 @@ class UseCaseLUTdq(UseCase):
     is_periodicity_a: bool = True
     magnetic_models: list[MagneticModel] = Field(default=["MagFEMM"], min_length=1)
     Kmesh_fineness: float = 1
-    nb_worker: int = Field(default=1, ge=1)
     is_get_meshsolution: bool = False
     is_loss: bool = False
     type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
