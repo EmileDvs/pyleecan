@@ -224,7 +224,6 @@ possibly-unresolved-reference = "error"
 [[tool.ty.overrides]]
 # Packages not cleaned yet (Step 17 of docs/v2/phase2_release.md): each one leaves the list when it is clean
 include = [
-    "src/pyleecan/gui/**",
     "src/pyleecan/scidatatool/**",
     "src/pyleecan/slot/**",
 ]

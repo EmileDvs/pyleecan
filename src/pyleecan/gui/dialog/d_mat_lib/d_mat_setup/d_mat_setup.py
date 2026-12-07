@@ -204,6 +204,7 @@ class DMatSetup(Ui_DMatSetup, QDialog):
                 is_popup=True,
                 is_warning=False,
             )
+            return
 
         if len(data.shape) == 2 and data.shape[1] == 3:
             # Data in column

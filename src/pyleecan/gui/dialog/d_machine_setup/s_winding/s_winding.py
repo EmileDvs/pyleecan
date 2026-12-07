@@ -118,21 +118,18 @@ class SWinding(Ui_SWinding, QWidget):
             if self.obj.winding.Nlayer == 1:
                 self.c_layer_def.setCurrentIndex(IDX_SINGLE_LAYER)
             else:
-                err_msg = None
                 try:
                     # To recover Nrad and Ntan we have to compute the connection matrix. If Star of slot method is unable to do so,
                     # Setting the number of layer to 1
                     Nrad, Ntan = self.obj.winding.get_dim_wind(lam=self.obj)
-                except Exception as e:
-                    err_msg = str(e)
-                if err_msg is None:
+                except Exception:  # Any error of the star of slot: a single layer
+                    self.obj.winding.Nlayer = 1
+                    self.c_layer_def.setCurrentIndex(IDX_SINGLE_LAYER)
+                else:
                     if Nrad < Ntan:
                         self.c_layer_def.setCurrentIndex(IDX_DOUBLE_LAYER_TAN)
                     else:
                         self.c_layer_def.setCurrentIndex(IDX_DOUBLE_LAYER_RAD)
-                else:
-                    self.obj.winding.Nlayer = 1
-                    self.c_layer_def.setCurrentIndex(IDX_SINGLE_LAYER)
 
             # Coil_pitch
             self.show_layer_widget()

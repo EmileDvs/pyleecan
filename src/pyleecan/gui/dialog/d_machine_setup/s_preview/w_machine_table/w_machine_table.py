@@ -71,9 +71,9 @@ class WMachineTable(Ui_WMachineTable, QWidget):
         if save_file_path in [None, ""]:
             return
 
+        # Interface to FEMM (the handler is not connected to FEMM yet)
+        femm = femm_pyleecan()
         try:
-            femm = femm_pyleecan()
-
             # Periodicity
             sym, is_antiper = self.machine.comp_periodicity_spatial()
             if is_antiper:

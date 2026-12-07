@@ -46,6 +46,7 @@ class WBarOut(QGroupBox):
 
         # Update Bar surface if possible
         txt_Sbar = self.tr("Sbar: ")
+        Sbar = Sslot = None  # Surfaces, formatted, when they can be computed
         try:
             Sbar = format(self.u.get_m2(obj.comp_surface_active()), ".4g")
             self.out_Sbar.setText(txt_Sbar + Sbar + " [" + self.u.get_m2_name() + "]")
@@ -64,8 +65,8 @@ class WBarOut(QGroupBox):
             self.out_Sslot.setText(txt_Sslot + " ?")
         # Update ratio if possible
         txt_ratio = self.tr("Sbar / Sslot: ")
-        try:
+        if Sbar is not None and Sslot is not None and float(Sslot) != 0:
             ratio = "%.4g" % (float(Sbar) / float(Sslot) * 100)
             self.out_ratio.setText(txt_ratio + ratio + " [%]")
-        except Exception:
+        else:
             self.out_ratio.setText(txt_ratio + "?")

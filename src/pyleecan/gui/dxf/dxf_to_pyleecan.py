@@ -77,9 +77,9 @@ def convert_dxf_with_FEMM(self, file_path, tol):
     from pyleecan.interfaces.femm.femm_pyleecan import femm_pyleecan
 
     conv_path = file_path[:-4] + "_converted.dxf"
-    # Read/convert DXF file
+    # Read/convert DXF file (the handler is not connected to FEMM yet)
+    femm = femm_pyleecan()
     try:
-        femm = femm_pyleecan()
         femm.handler.openfemm(1)
         femm.handler.newdocument(0)
         femm.handler.mi_readdxf2(file_path, tol)

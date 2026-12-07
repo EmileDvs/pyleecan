@@ -9,6 +9,7 @@ import pytest
 from PySide6 import QtWidgets
 
 from pyleecan import load
+from pyleecan.geometry.segment import Segment
 from pyleecan.gui.dxf.dxf_hole import TYPE_COL, DXF_Hole
 from pyleecan.gui.dxf.dxf_slot import DXF_Slot
 from pyleecan.gui.dxf.dxf_surf import DXF_Surf
@@ -84,3 +85,18 @@ def test_figure_name_and_zoom(cls):
 def test_no_file(cls):
     """Nothing to open (was an error)."""
     cls().open_document()
+
+
+def test_surface_of_two_contours():
+    """Lines of two closed contours: named (a line of the other contour was taken silently)."""
+    widget = open_dxf(DXF_Surf)
+    triangle = [0, 1, 1j]
+    widget.line_list = [
+        Segment(begin=offset + triangle[ii], end=offset + triangle[ii - 1])
+        for offset in (0, 10)
+        for ii in range(3)
+    ]
+    widget.selected_list = [True] * 6
+    assert widget.check_selection()
+    with pytest.raises(ValueError, match="not a closed contour"):
+        widget.get_surface()

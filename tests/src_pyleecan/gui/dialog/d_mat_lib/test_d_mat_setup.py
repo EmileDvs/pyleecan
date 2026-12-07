@@ -674,6 +674,14 @@ class TestDMatSetup:
         setup.tab_values_losses.saveNeeded.emit()
         assert (setup.mat.mag.LossData.value == value).all()
 
+    def test_plot_losses_without_data(self):
+        """The error of a table without data is shown, nothing plotted (was a NameError after it)."""
+        setup = self.widget.w_setup
+        del setup.tab_values_losses.data
+        with mock.patch("pyleecan.gui.utils.log_error.QMessageBox"):
+            setup.s_plot_losses()
+        assert setup.test_err_msg.startswith("Error while plotting losses")
+
     def test_losse_curve(self, tmp_path):
         """Check that the losse curve behave have expected."""
         mat = self.widget.w_setup.tab_values_losses

@@ -237,6 +237,11 @@ class DXF_Slot(Ui_DXF_Slot, QDialog):
                 if abs(line_list[ii].get_end() - end) < Z_TOL:
                     line_list[ii].reverse()
                     break
+            else:
+                # No line starts where the last one ends: the contour is open
+                raise ValueError(
+                    f"The lines selected are not a closed contour (no line at {end:.6g})"
+                )
             curve_list.append(line_list.pop(ii))
 
         # Translate

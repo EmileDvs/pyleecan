@@ -187,12 +187,11 @@ the fields accepting None (2026-12-05) and before.
 
 ty `possibly-unresolved-reference` (Step 17 of the plan): remove the package from `[[tool.ty.overrides]]` of
 `pyproject.toml` once clean; a test for each bug found. Cases on 2026-12-07 (672; clean: `_core`, `geometry`,
-`mechanics`, `post`, `use_case`, `electrical`, `force`, `magnetics`, `material`, `optimization`, `loss`, `output`, `machine`, `import_data`, `simulation`, `mesh`, `interfaces`; to count them:
+`mechanics`, `post`, `use_case`, `electrical`, `force`, `magnetics`, `material`, `optimization`, `loss`, `output`, `machine`, `import_data`, `simulation`, `mesh`, `interfaces`, `gui`; to count them:
 a `ty.toml` with the `[tool.ty]` settings of `pyproject.toml` without the overrides, `ty check --config-file`):
 
 - [ ] `slot` (314, mostly `if` / `elif` chains of the geometry: `hole_m61.py`, `slot_w30.py`)
 - [ ] `scidatatool` (154)
-- [ ] `gui` (24)
 
 ## Bugs and small fixes
 

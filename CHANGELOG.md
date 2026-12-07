@@ -622,6 +622,8 @@ Simulations:
   message, as the rectangular ducts); a value of a `.mot` file before its first section is named; the rules of the
   ducts and holes created their error on an index which is not an int without raising it.
 - `Arc.split_line` created its error of an unexpected intersection without raising it.
+- GUI: the lines selected in a DXF file as two closed contours gave a surface with a line of the other contour
+  (now named, slot and surface); the plot of the loss table after an error raised a `NameError`.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).
