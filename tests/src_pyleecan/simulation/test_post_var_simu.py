@@ -30,7 +30,6 @@ class ExamplePostMethod(PostMethod):
         return copy(self)
 
 
-
 def test_post_var_simu():
     """Test the simulation.var_simu.post_list."""
 

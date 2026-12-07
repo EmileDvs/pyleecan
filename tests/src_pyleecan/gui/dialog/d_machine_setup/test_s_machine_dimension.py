@@ -1,4 +1,3 @@
-
 import sys
 from random import uniform
 
@@ -165,7 +164,9 @@ class TestSMachineDimension:
 def machine():
     machine = MachineSCIM()
     machine.stator = LamSlotWind(is_stator=True, is_internal=False, Rint=0.21, Rext=0.3)
-    machine.rotor = LamSquirrelCage(is_stator=False, is_internal=True, Rint=0.1, Rext=0.2)
+    machine.rotor = LamSquirrelCage(
+        is_stator=False, is_internal=True, Rint=0.1, Rext=0.2
+    )
     machine.frame = Frame(Rint=0.3, Rext=0.32, Lfra=0.25)
     machine.shaft = Shaft(Lshaft=0.333, Drsh=0.2)
     return machine

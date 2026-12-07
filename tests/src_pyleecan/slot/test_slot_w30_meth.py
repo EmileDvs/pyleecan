@@ -138,9 +138,9 @@ class Test_SlotW30_meth:
             b = exp(1j * sp) * point_dict["Z5"]
             assert abs(a - b) == pytest.approx(test_obj.slot.W3)
 
-            assert abs(
-                point_dict["Z7"].real - point_dict["Z11"].real
-            ) == pytest.approx(test_obj.slot.H1)
+            assert abs(point_dict["Z7"].real - point_dict["Z11"].real) == pytest.approx(
+                test_obj.slot.H1
+            )
 
         else:
             a = point_dict["Z80"]

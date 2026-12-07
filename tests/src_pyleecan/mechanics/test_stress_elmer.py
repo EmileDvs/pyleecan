@@ -37,11 +37,15 @@ mesh_dict_1 = {
     "ROTOR_BORE_CURVE": 100,
     "Lamination_Rotor_Bore_Radius_Ext": 100,
 }
+
+
 @pytest.mark.elmer
 class Test_StressElmer:
     """Test some basic workflow of StressElmer simulations."""
 
-    @pytest.mark.skip(reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)")
+    @pytest.mark.skip(
+        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+    )
     def test_StressElmer_HoleM50(self, tmp_path):
         """Test StressElmer simulation with 2 magnets on HoleM50 rotor."""
 
@@ -66,7 +70,9 @@ class Test_StressElmer:
 
         return output
 
-    @pytest.mark.skip(reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)")
+    @pytest.mark.skip(
+        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+    )
     def test_StressElmer_HoleM50_no_magnets(self, tmp_path):
         """Test StressElmer simulation without magnets on HoleM50 rotor."""
 
@@ -94,7 +100,9 @@ class Test_StressElmer:
 
         return output
 
-    @pytest.mark.skip(reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)")
+    @pytest.mark.skip(
+        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+    )
     def test_StressElmer_disk(self, tmp_path):
         """Test StressElmer simulation with disc geometry (i.e. slotless rotor)."""
         # TODO compare to analytical values

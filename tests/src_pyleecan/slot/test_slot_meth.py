@@ -1,5 +1,3 @@
-
-
 import pytest
 
 from pyleecan.machine.lam_slot_wind import LamSlotWind

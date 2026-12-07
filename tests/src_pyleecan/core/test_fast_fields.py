@@ -205,7 +205,9 @@ def test_user_class():
     assert fast_fields(WithValidator, PyleecanModel) is NOTHING
     assert WithValidator(size=2.0).size == 4.0
     assert fast_fields(WithConfig, PyleecanModel) is NOTHING
-    with pytest.raises(AttributeError, match=r"WithConfig.size can't be changed \(frozen\)"):
+    with pytest.raises(
+        AttributeError, match=r"WithConfig.size can't be changed \(frozen\)"
+    ):
         WithConfig().size = 2.0
     assert WithInit().size == 3.0
     assert WithInit(size=1.0).size == 1.0

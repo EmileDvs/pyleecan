@@ -217,8 +217,8 @@ class TestSWindCond:
         rotor = LamSlotWind(is_stator=False)
         rotor.slot = SlotW22(H0=0.001, H2=0.01, W0=0.1, W2=0.2)
         rotor.winding = incomplete(Winding, Npcp=20, Ntcoil=None)
-        rotor.winding.conductor = incomplete(CondType12,
-            Nwppc=4, Wwire=None, Wins_wire=21e-3, Wins_cond=31e-3
+        rotor.winding.conductor = incomplete(
+            CondType12, Nwppc=4, Wwire=None, Wins_wire=21e-3, Wins_cond=31e-3
         )
 
         assert self.widget2.check(rotor) == "You must set Strand diameter !"

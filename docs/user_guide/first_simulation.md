@@ -42,7 +42,9 @@ flux linkage `Phi_wind_stator`...), `output.elec` for the electrical one. They a
 themselves along any of their axes:
 
 ```python
-output.mag.B.plot_2D_Data("angle{°}", "time[0]")  # Air gap flux density at the first time step
+output.mag.B.plot_2D_Data(
+    "angle{°}", "time[0]"
+)  # Air gap flux density at the first time step
 output.mag.Tem.plot_2D_Data("time")  # Torque over time
 ```
 

@@ -4,7 +4,6 @@ HoleMLSRPM.comp_surface_magnet_id: the HoleMag magnet totals called it, the
 legacy class did not define it (AttributeError in comp_masses of LSRPM_001).
 """
 
-
 import pytest
 
 from pyleecan import load_machine

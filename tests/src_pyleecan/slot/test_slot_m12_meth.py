@@ -1,4 +1,3 @@
-
 import pytest
 
 from pyleecan.machine.lam_slot_mag import LamSlotMag

@@ -90,10 +90,14 @@ def test_multi_multi(tmp_path):
     """Run a multi-simulation of multi-simulation."""
 
     # Main loop parameters
-    Nt_tot = 96  # Number of time step for each FEMM simulation (order 12 of the AGSF kept)
+    Nt_tot = (
+        96  # Number of time step for each FEMM simulation (order 12 of the AGSF kept)
+    )
     nb_worker = 3  # To parallelize FEMM
 
-    Nspeed = 2  # Number of speed for the Variable speed linspace (the nesting is tested)
+    Nspeed = (
+        2  # Number of speed for the Variable speed linspace (the nesting is tested)
+    )
 
     N1 = 2  # Number of parameters for first sensitivity parameter
     # N2 = 2  # Number of parameters for second sensitivity parameter
@@ -245,6 +249,12 @@ def test_multi_multi(tmp_path):
     assert len(simu.var_simu.datakeeper_list) == 5
     assert len(simu.var_simu.var_simu.datakeeper_list) == 9
     # Each value of W0 with the results of its speeds
-    assert len(results.paramexplorer_list[0].value) == len(results["Max_Tem_av"].result) == N1
-    assert all(len(out.xoutput_dict["Tem_av"].result) == Nspeed for out in results.output_list)
+    assert (
+        len(results.paramexplorer_list[0].value)
+        == len(results["Max_Tem_av"].result)
+        == N1
+    )
+    assert all(
+        len(out.xoutput_dict["Tem_av"].result) == Nspeed for out in results.output_list
+    )
     assert all(value > 0 for value in results["Max_Tem_av"].result)

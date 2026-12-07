@@ -1,4 +1,3 @@
-
 import sys
 
 from PySide6 import QtWidgets
@@ -211,7 +210,9 @@ class TestPHoleM53:
             )
         )
 
-        self.widget = PHoleM53(self.test_obj.hole[1], self.material_dict, lam=self.test_obj)
+        self.widget = PHoleM53(
+            self.test_obj.hole[1], self.material_dict, lam=self.test_obj
+        )
 
         assert self.widget.w_mat_1.isHidden()
         assert self.widget.w_mat_2.isHidden()

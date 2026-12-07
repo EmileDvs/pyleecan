@@ -1,4 +1,3 @@
-
 import pytest
 from numpy import angle, array, exp, pi, sqrt
 
@@ -362,7 +361,11 @@ class Test_Arc2_meth:
     @pytest.mark.parametrize("test_dict", discretize_test)
     def test_dicretize(self, test_dict):
         """Check that you can discretize an arc2."""
-        arc = Arc2(begin=test_dict["begin"], center=test_dict["center"], angle=test_dict["angle"])
+        arc = Arc2(
+            begin=test_dict["begin"],
+            center=test_dict["center"],
+            angle=test_dict["angle"],
+        )
 
         result = arc.discretize(test_dict["nb_point"])
 
@@ -399,7 +402,11 @@ class Test_Arc2_meth:
     @pytest.mark.parametrize("test_dict", comp_length_test)
     def test_comp_length(self, test_dict):
         """Check that you the length return by comp_length is correct."""
-        arc = Arc2(begin=test_dict["begin"], center=test_dict["center"], angle=test_dict["angle"])
+        arc = Arc2(
+            begin=test_dict["begin"],
+            center=test_dict["center"],
+            angle=test_dict["angle"],
+        )
 
         a = float(arc.comp_length())
         b = float(test_dict["length"])

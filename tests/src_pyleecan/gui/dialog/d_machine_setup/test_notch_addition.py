@@ -66,6 +66,7 @@ class TestNotcheAddition:
     def teardown_class(cls):
         """Exit the app after the test."""
         cls.app.quit()
+
     def test_notch_addition(self, tmp_path):
         """Checking that the UI allow the definition and the addition to a machine."""
 

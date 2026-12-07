@@ -1,4 +1,3 @@
-
 import sys
 
 from numpy import pi
@@ -223,21 +222,49 @@ class TestPWSlot23:
     def test_check(self):
         """Check that the check function is correctly returning error messages."""
         self.test_obj = LamSlotWind(Rint=0.7, Rext=0.5)
-        self.test_obj.slot = incomplete(SlotW23,
-            H0=0.10, H1=0.11, H2=0.12, W0=None, W1=0.14, W2=0.15, H1_is_rad=False
+        self.test_obj.slot = incomplete(
+            SlotW23,
+            H0=0.10,
+            H1=0.11,
+            H2=0.12,
+            W0=None,
+            W1=0.14,
+            W2=0.15,
+            H1_is_rad=False,
         )
         self.widget = PWSlot23(self.test_obj)
         assert self.widget.check(self.test_obj) == "You must set W0 !"
-        self.test_obj.slot = incomplete(SlotW23,
-            H0=None, H1=0.11, H2=0.12, W0=0.13, W1=0.14, W2=0.15, H1_is_rad=False
+        self.test_obj.slot = incomplete(
+            SlotW23,
+            H0=None,
+            H1=0.11,
+            H2=0.12,
+            W0=0.13,
+            W1=0.14,
+            W2=0.15,
+            H1_is_rad=False,
         )
         assert self.widget.check(self.test_obj) == "You must set H0 !"
-        self.test_obj.slot = incomplete(SlotW23,
-            H0=0.10, H1=None, H2=0.12, W0=0.13, W1=0.14, W2=0.15, H1_is_rad=False
+        self.test_obj.slot = incomplete(
+            SlotW23,
+            H0=0.10,
+            H1=None,
+            H2=0.12,
+            W0=0.13,
+            W1=0.14,
+            W2=0.15,
+            H1_is_rad=False,
         )
         assert self.widget.check(self.test_obj) == "You must set H1 !"
-        self.test_obj.slot = incomplete(SlotW23,
-            H0=0.10, H1=0.11, H2=None, W0=0.13, W1=0.14, W2=0.15, H1_is_rad=False
+        self.test_obj.slot = incomplete(
+            SlotW23,
+            H0=0.10,
+            H1=0.11,
+            H2=None,
+            W0=0.13,
+            W1=0.14,
+            W2=0.15,
+            H1_is_rad=False,
         )
         assert self.widget.check(self.test_obj) == "You must set H2 !"
         self.test_obj.slot = SlotW23(

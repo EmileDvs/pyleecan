@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 
@@ -16,7 +15,9 @@ is_show_fig = False
 
 @pytest.mark.slow
 @pytest.mark.femm
-@pytest.mark.skip(reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)")
+@pytest.mark.skip(
+    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
+)
 def test_FEMM_Loss_Prius():
     """Test to calculate losses in Toyota_Prius for different values of input current."""
 
@@ -54,7 +55,11 @@ def test_FEMM_Loss_Prius():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
-        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
+        solution_list=[
+            "B",
+            "A_z^{element}",
+            "A_z",
+        ],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -103,7 +108,9 @@ def test_FEMM_Loss_Prius():
     for i, out in enumerate(out_list):
         out.loss.loss_list.append(out.loss.loss_list[0] + out.loss.loss_list[1])
         out.loss.loss_list[2].name = f"(Id={OP_MATRIX[i, 1]}, Iq={OP_MATRIX[i, 2]})"
-        out.loss.loss_list[2].get_mesh_solution(out_loss=out.loss, output=out).get_group(group_names).plot_contour(
+        out.loss.loss_list[2].get_mesh_solution(
+            out_loss=out.loss, output=out
+        ).get_group(group_names).plot_contour(
             "freqs=sum",
             label=f"{out.loss.loss_list[2].name}",
             colormap=colormap,
@@ -115,9 +122,9 @@ def test_FEMM_Loss_Prius():
             out.loss.loss_list[
                 -1
             ].name = f"(Id={OP_MATRIX[i, 1]}, Iq={OP_MATRIX[i, 2]}) - (Id={OP_MATRIX[j, 1]}, Iq={OP_MATRIX[j, 2]})"
-            out.loss.loss_list[-1].get_mesh_solution(out_loss=out.loss, output=out).get_group(
-                group_names
-            ).plot_contour(
+            out.loss.loss_list[-1].get_mesh_solution(
+                out_loss=out.loss, output=out
+            ).get_group(group_names).plot_contour(
                 "freqs=sum",
                 label=f"{out.loss.loss_list[-1].name}",
                 colormap=colormap,

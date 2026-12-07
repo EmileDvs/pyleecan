@@ -1,4 +1,3 @@
-
 import sys
 
 import pytest
@@ -175,22 +174,30 @@ class TestDAVDuctTrap:
         VentilationTrap(Zh=4, H0=24e-3, D0=34e-3, W1=44e-3, W2=54e-3, Alpha0=0)
 
         lam = Lamination(Rint=0.1, Rext=1, is_stator=True, is_internal=True)
-        vent = incomplete(VentilationTrap,
-            Zh=4, H0=24e-3, D0=34e-3, W1=44e-3, W2=54e-3, Alpha0=None
+        vent = incomplete(
+            VentilationTrap, Zh=4, H0=24e-3, D0=34e-3, W1=44e-3, W2=54e-3, Alpha0=None
         )
         assert PVentTrap(vent=vent, lam=lam).check() is None
         assert vent.Alpha0 == 0  # check set default value to 0
 
-        vent = incomplete(VentilationTrap, Zh=4, H0=24e-3, D0=34e-3, W1=44e-3, W2=None, Alpha0=0)
+        vent = incomplete(
+            VentilationTrap, Zh=4, H0=24e-3, D0=34e-3, W1=44e-3, W2=None, Alpha0=0
+        )
         assert PVentTrap(vent=vent, lam=lam).check() == "You must set W2 !"
 
-        vent = incomplete(VentilationTrap, Zh=4, H0=24e-3, D0=34e-3, W1=None, W2=54e-3, Alpha0=0)
+        vent = incomplete(
+            VentilationTrap, Zh=4, H0=24e-3, D0=34e-3, W1=None, W2=54e-3, Alpha0=0
+        )
         assert PVentTrap(vent=vent, lam=lam).check() == "You must set W1 !"
 
-        vent = incomplete(VentilationTrap, Zh=4, H0=24e-3, D0=None, W1=44e-3, W2=54e-3, Alpha0=0)
+        vent = incomplete(
+            VentilationTrap, Zh=4, H0=24e-3, D0=None, W1=44e-3, W2=54e-3, Alpha0=0
+        )
         assert PVentTrap(vent=vent, lam=lam).check() == "You must set D0 !"
 
-        vent = incomplete(VentilationTrap, Zh=4, H0=None, D0=34e-3, W1=44e-3, W2=54e-3, Alpha0=0)
+        vent = incomplete(
+            VentilationTrap, Zh=4, H0=None, D0=34e-3, W1=44e-3, W2=54e-3, Alpha0=0
+        )
         assert PVentTrap(vent=vent, lam=lam).check() == "You must set H0 !"
 
         set_empty(vent, "Zh")  # Default value

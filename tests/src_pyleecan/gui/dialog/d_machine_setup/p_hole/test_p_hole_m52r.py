@@ -1,4 +1,3 @@
-
 import sys
 
 from PySide6 import QtWidgets
@@ -73,7 +72,9 @@ class TestPHoleM52R:
         )
         assert self.test_obj.hole[0].magnet_0 is not None  # The default magnet
 
-        self.widget = PHoleM52R(self.test_obj.hole[0], self.material_dict, lam=self.test_obj)
+        self.widget = PHoleM52R(
+            self.test_obj.hole[0], self.material_dict, lam=self.test_obj
+        )
         assert not self.widget.w_mat_1.isHidden()
 
     def test_set_W0(self):

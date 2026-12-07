@@ -52,7 +52,9 @@ the `check` methods, called before a simulation.
 An object does not know what holds it: a method which needs its container takes it as a keyword argument.
 
 ```python
-surface = machine.stator.slot.comp_surface(lam=machine.stator)  # The slot needs its lamination
+surface = machine.stator.slot.comp_surface(
+    lam=machine.stator
+)  # The slot needs its lamination
 print(surface)  # [m²]
 ```
 

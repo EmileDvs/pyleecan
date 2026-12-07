@@ -228,7 +228,9 @@ def test_xyz_sym():
     assert differences(VecField_rphiz, VecField) == [
         "len(self.components)"
     ]  # Now contains tangential comp
-    assert differences(VecField_rphiz.components["radial"], VecField.components["radial"])
+    assert differences(
+        VecField_rphiz.components["radial"], VecField.components["radial"]
+    )
 
 
 def test_get_vectorfield():

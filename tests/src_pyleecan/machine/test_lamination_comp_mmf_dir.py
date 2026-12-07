@@ -31,6 +31,8 @@ param_list = [
 ]
 
 is_show_fig = False
+
+
 @pytest.mark.femm
 @pytest.mark.parametrize("param_dict", param_list)
 def test_mmf_dir(param_dict, nb_worker=int(cpu_count() / 2)):
@@ -59,16 +61,18 @@ def test_mmf_dir(param_dict, nb_worker=int(cpu_count() / 2)):
     assert_almost_equal(q_axis, param_dict["rotor_d_axis"] + pi / 2 / p, decimal=4)
 
     # Check mmf rotating direction with current rotating in default
-    mmf_dir = machine.stator.comp_mmf_dir(is_plot=False, current_dir=current_dir_ref, machine=machine)
+    mmf_dir = machine.stator.comp_mmf_dir(
+        is_plot=False, current_dir=current_dir_ref, machine=machine
+    )
     assert mmf_dir == param_dict["mmf_dir"]
 
     # Check mmf rotating direction by reversing current rotating direction
     mmf_dir_inv = machine.stator.comp_mmf_dir(
         is_plot=False, current_dir=-current_dir_ref, machine=machine
     )
-    assert (
-        mmf_dir_inv == -mmf_dir
-    ), "mmf_dir_inv should be opposite when reversing current rotating direction"
+    assert mmf_dir_inv == -mmf_dir, (
+        "mmf_dir_inv should be opposite when reversing current rotating direction"
+    )
 
     # Check mmf rotating direction by reversing current rotating direction
     machine_B = machine.model_copy(deep=True)
@@ -78,9 +82,9 @@ def test_mmf_dir(param_dict, nb_worker=int(cpu_count() / 2)):
     mmf_dir_rev_wind = machine_B.stator.comp_mmf_dir(
         is_plot=False, current_dir=current_dir_ref, machine=machine_B
     )
-    assert (
-        mmf_dir_rev_wind == -mmf_dir
-    ), "mmf_dir_inv should be opposite when reversing machine winding pattern"
+    assert mmf_dir_rev_wind == -mmf_dir, (
+        "mmf_dir_inv should be opposite when reversing machine winding pattern"
+    )
 
     # Check torque sign with MagFEMM calculation
     if param_dict["Tem_av"] is not None:

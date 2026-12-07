@@ -889,7 +889,7 @@ values read from it:
 
 ```python
 def comp_height(self, lam: "Lamination | None" = None) -> float:
-    lam = container_or_parent(self, lam, "lam")   # fallback: self.parent
+    lam = container_or_parent(self, lam, "lam")  # fallback: self.parent
     Rbo = lam.get_Rbo()
 ```
 

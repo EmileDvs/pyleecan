@@ -1,4 +1,3 @@
-
 import pytest
 from numpy import exp, pi, sqrt
 
@@ -857,19 +856,19 @@ def test_split_line(test_dict):
         )
         assert abs(top_list[ii].get_center() - test_dict["center"]) == pytest.approx(
             0, abs=DELTA
-        ), ("Center error: " + msg)
+        ), "Center error: " + msg
         assert abs(
             top_list[ii].get_begin() - test_dict["Zs_top"][ii].get_begin()
-        ) == pytest.approx(0, abs=DELTA), ("Begin error: " + msg)
+        ) == pytest.approx(0, abs=DELTA), "Begin error: " + msg
         assert abs(
             top_list[ii].get_end() - test_dict["Zs_top"][ii].get_end()
-        ) == pytest.approx(0, abs=DELTA), ("End error: " + msg)
+        ) == pytest.approx(0, abs=DELTA), "End error: " + msg
         assert top_list[ii].comp_radius() == test_dict["Zs_top"][ii].comp_radius(), (
             "Radius error: " + msg
         )
         assert top_list[ii].get_angle() == pytest.approx(
             test_dict["Zs_top"][ii].get_angle(), abs=DELTA
-        ), ("Angle error: " + msg)
+        ), "Angle error: " + msg
 
     # Check bottom list
     assert len(bot_list) == len(test_dict["Zs_bot"])
@@ -906,19 +905,19 @@ def test_split_line(test_dict):
         )
         assert abs(bot_list[ii].get_center() - test_dict["center"]) == pytest.approx(
             0, abs=DELTA
-        ), ("Center error: " + msg)
+        ), "Center error: " + msg
         assert abs(
             bot_list[ii].get_begin() - test_dict["Zs_bot"][ii].get_begin()
-        ) == pytest.approx(0, abs=DELTA), ("Begin error: " + msg)
+        ) == pytest.approx(0, abs=DELTA), "Begin error: " + msg
         assert abs(
             bot_list[ii].get_end() - test_dict["Zs_bot"][ii].get_end()
-        ) == pytest.approx(0, abs=DELTA), ("End error: " + msg)
+        ) == pytest.approx(0, abs=DELTA), "End error: " + msg
         assert bot_list[ii].comp_radius() == test_dict["Zs_bot"][ii].comp_radius(), (
             "Radius error: " + msg
         )
         assert bot_list[ii].get_angle() == pytest.approx(
             test_dict["Zs_bot"][ii].get_angle(), abs=DELTA
-        ), ("Angle error: " + msg)
+        ), "Angle error: " + msg
 
 
 # Compute the distance

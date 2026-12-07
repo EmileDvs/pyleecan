@@ -146,7 +146,11 @@ def test_opti_varopti(tmp_path):
     res = simu_ref.run()
     # Each individual of each generation evaluated, with its objectives
     assert sorted(set(res["ngen"].result)) == [0, 1]
-    assert len(res["ngen"].result) == len(res["Tem_av"].result) == len(res["Tem_h1"].result)
+    assert (
+        len(res["ngen"].result)
+        == len(res["Tem_av"].result)
+        == len(res["Tem_h1"].result)
+    )
 
     # Create a figure containing 4 subfigures (axes)
     fig, axs = plt.subplots(2, 2, figsize=(8, 8))

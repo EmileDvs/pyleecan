@@ -38,7 +38,9 @@ def test_every_field_described():
         for name, cls, field in own_fields()
         if not cls.model_fields[field].description
     ]
-    assert not missing, f"Fields without description in the Attributes section: {missing}"
+    assert not missing, (
+        f"Fields without description in the Attributes section: {missing}"
+    )
 
 
 def test_no_docstring_below_the_fields():
@@ -49,7 +51,9 @@ def test_no_docstring_below_the_fields():
     for name, cls in {name: cls for name, cls, _ in own_fields()}.items():
         below = source_attribute_docstrings(cls)
         found += [f"{name}.{field}" for field in below if field in cls.model_fields]
-    assert not found, f"Docstrings below fields, to keep in the Attributes section only: {found}"
+    assert not found, (
+        f"Docstrings below fields, to keep in the Attributes section only: {found}"
+    )
 
 
 def test_units_in_the_descriptions():
@@ -59,7 +63,9 @@ def test_units_in_the_descriptions():
         for name, cls, field in own_fields()
         if "unit" in (cls.model_fields[field].json_schema_extra or {})
     ]
-    assert not found, f"Units to write at the end of the description of the field: {found}"
+    assert not found, (
+        f"Units to write at the end of the description of the field: {found}"
+    )
 
 
 def test_field_descriptions_style():

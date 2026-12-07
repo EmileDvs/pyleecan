@@ -1,4 +1,3 @@
-
 import sys
 
 from numpy import pi

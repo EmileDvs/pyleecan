@@ -1,4 +1,3 @@
-
 import pytest
 from numpy import pi
 
@@ -45,7 +44,9 @@ class Test_VentilationPolar:
         assert len(centers) == 8
         for ii, center in enumerate(centers):
             assert np_abs(center) == pytest.approx(0.08 + 0.01 / 2)
-            assert angle(center) % (2 * pi) == pytest.approx((pi / 8 + ii * 2 * pi / 8) % (2 * pi))
+            assert angle(center) % (2 * pi) == pytest.approx(
+                (pi / 8 + ii * 2 * pi / 8) % (2 * pi)
+            )
         # The first duct of build_geometry (the others are its rotations)
         (surface,) = vent.build_geometry(lam=lam)
         assert centers[0] == pytest.approx(surface.point_ref)

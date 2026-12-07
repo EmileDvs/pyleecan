@@ -15,7 +15,9 @@ from pyleecan.slot.slot_w29 import SlotW29
     "slot",
     [
         SlotW14(Zs=6, H0=5e-3, H1=5e-3, H3=15e-3, W0=10e-3, W3=10e-3, wedge_type=2),
-        SlotW29(Zs=6, H0=1e-3, H1=1e-3, H2=10e-3, W0=5e-3, W1=8e-3, W2=10e-3, wedge_type=2),
+        SlotW29(
+            Zs=6, H0=1e-3, H1=1e-3, H2=10e-3, W0=5e-3, W1=8e-3, W2=10e-3, wedge_type=2
+        ),
     ],
 )
 def test_unknown_wedge_type_raises(slot):
@@ -35,8 +37,6 @@ def test_slot_w15_inward_opening_raises():
 
 def test_hole_ud_unknown_magnet_index_raises():
     hole = HoleUD(Zh=4, magnet_dict={})
-    lam = LamHole(
-        Rint=0.01, Rext=0.1, is_internal=True, is_stator=False, hole=[hole]
-    )
+    lam = LamHole(Rint=0.01, Rext=0.1, is_internal=True, is_stator=False, hole=[hole])
     with pytest.raises(ValueError, match="no magnet of index 0"):
         hole.comp_surface_magnet_id(0, lam=lam)

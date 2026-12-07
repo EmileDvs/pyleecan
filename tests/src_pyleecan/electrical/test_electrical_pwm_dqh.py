@@ -6,7 +6,6 @@ own (time) n2dqh, which does not take the current direction and frequency:
 the electrical simulation with PWM raised a TypeError.
 """
 
-
 import pytest
 
 from pyleecan import load_machine
@@ -34,6 +33,4 @@ def test_elec_simulation_with_pwm():
     out = simu.run()
     assert out.elec.Us is not None
     assert out.elec.Is is not None
-    assert out.elec.PWM.get_modulation_index() == pytest.approx(
-        2 * 2**0.5 * 50 / 500
-    )
+    assert out.elec.PWM.get_modulation_index() == pytest.approx(2 * 2**0.5 * 50 / 500)

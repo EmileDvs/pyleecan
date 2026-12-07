@@ -1,4 +1,3 @@
-
 import sys
 
 import pytest
@@ -201,7 +200,9 @@ class TestDAVDuctPolar:
     def test_check_PVentPolar(self, setup):
         """Test that check of PVentPolar."""
         lam = Lamination(Rint=0.1, Rext=1, is_stator=True, is_internal=True)
-        vent = incomplete(VentilationPolar, Zh=1, H0=21e-3, D0=31e-3, W1=41e-3, Alpha0=None)
+        vent = incomplete(
+            VentilationPolar, Zh=1, H0=21e-3, D0=31e-3, W1=41e-3, Alpha0=None
+        )
         assert PVentPolar(vent=vent, lam=lam).check() is None
         assert vent.Alpha0 == 0  # check set default value to 0
 

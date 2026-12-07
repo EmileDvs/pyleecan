@@ -361,7 +361,7 @@ def test_SlotMulti_stator(tmp_path):
 
 
 def test_SlotUD(tmp_path):
-    """Figure 14: User Defined slot "snowflake". """
+    """Figure 14: User Defined slot "snowflake"."""
 
     plt.close("all")
     # Enfore first point on rotor bore

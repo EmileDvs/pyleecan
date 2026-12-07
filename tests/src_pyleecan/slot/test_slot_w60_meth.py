@@ -60,8 +60,7 @@ class Test_SlotW60_meth:
 
     @pytest.mark.parametrize("test_dict", slotW60_test)
     def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct.
-        """
+        """Check that the computation of the surface is correct."""
         test_obj = test_dict["test_obj"]
         result = test_obj.slot.comp_surface(lam=test_obj)
 
@@ -76,8 +75,7 @@ class Test_SlotW60_meth:
 
     @pytest.mark.parametrize("test_dict", slotW60_test)
     def test_comp_surface_active(self, test_dict):
-        """Check that the computation of the winding surface is correct.
-        """
+        """Check that the computation of the winding surface is correct."""
         test_obj = test_dict["test_obj"]
         result = test_obj.slot.comp_surface_active(lam=test_obj)
 
@@ -88,8 +86,7 @@ class Test_SlotW60_meth:
 
     @pytest.mark.parametrize("test_dict", slotW60_test)
     def test_comp_height(self, test_dict):
-        """Check that the computation of the height is correct.
-        """
+        """Check that the computation of the height is correct."""
         test_obj = test_dict["test_obj"]
         result = test_obj.slot.comp_height(lam=test_obj)
 
@@ -104,8 +101,7 @@ class Test_SlotW60_meth:
 
     @pytest.mark.parametrize("test_dict", slotW60_test)
     def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect.
-        """
+        """Check that the computation of the average opening angle iscorrect."""
         test_obj = test_dict["test_obj"]
         a = test_obj.slot.comp_angle_opening(lam=test_obj)
         assert a == 2 * pi / test_obj.slot.Zs
@@ -116,8 +112,7 @@ class Test_SlotW60_meth:
 
     @pytest.mark.parametrize("test_dict", slotW60_test)
     def test_comp_angle_active_eq(self, test_dict):
-        """Check that the computation of the average angle is correct.
-        """
+        """Check that the computation of the average angle is correct."""
         test_obj = test_dict["test_obj"]
         result = test_obj.slot.comp_angle_active_eq(lam=test_obj)
 

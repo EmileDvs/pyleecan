@@ -1,4 +1,3 @@
-
 import sys
 
 import pytest
@@ -132,20 +131,30 @@ class TestPMSlot14:
         """Check that the check is working correctly."""
         self.test_obj = LamSlotMag(Rint=0.1, Rext=0.2)
         # H0
-        self.test_obj.slot = incomplete(SlotM14, H0=None, H1=0.10, W0=0.10, W1=0.10, Rtopm=0.1)
+        self.test_obj.slot = incomplete(
+            SlotM14, H0=None, H1=0.10, W0=0.10, W1=0.10, Rtopm=0.1
+        )
         self.widget = PMSlot14(self.test_obj, self.material_dict)
         assert self.widget.check(self.test_obj) == "You must set H0 !"
         # H1
-        self.test_obj.slot = incomplete(SlotM14, H0=0.10, H1=None, W0=0.10, W1=0.10, Rtopm=0.1)
+        self.test_obj.slot = incomplete(
+            SlotM14, H0=0.10, H1=None, W0=0.10, W1=0.10, Rtopm=0.1
+        )
         assert self.widget.check(self.test_obj) == "You must set H1 !"
         # W0
-        self.test_obj.slot = incomplete(SlotM14, H0=0.10, H1=0.10, W0=None, W1=0.10, Rtopm=0.1)
+        self.test_obj.slot = incomplete(
+            SlotM14, H0=0.10, H1=0.10, W0=None, W1=0.10, Rtopm=0.1
+        )
         assert self.widget.check(self.test_obj) == "You must set W0 !"
         # W1
-        self.test_obj.slot = incomplete(SlotM14, H0=0.10, H1=0.10, W0=0.10, W1=None, Rtopm=0.1)
+        self.test_obj.slot = incomplete(
+            SlotM14, H0=0.10, H1=0.10, W0=0.10, W1=None, Rtopm=0.1
+        )
         assert self.widget.check(self.test_obj) == "You must set W1 !"
         # Rtopm
-        self.test_obj.slot = incomplete(SlotM14, H0=0.10, H1=0.10, W0=0.10, W1=0.1, Rtopm=None)
+        self.test_obj.slot = incomplete(
+            SlotM14, H0=0.10, H1=0.10, W0=0.10, W1=0.1, Rtopm=None
+        )
         assert self.widget.check(self.test_obj) == "You must set Rtopm !"
 
     def test_set_material(self):

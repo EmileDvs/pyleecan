@@ -1,4 +1,3 @@
-
 import pytest
 
 from pyleecan._core.errors import (
@@ -360,7 +359,12 @@ class Test_HoleM50_meth:
             H2=0.5e-3,
             H3=6.8e-3,
         )
-        assert hole.comp_surface_magnet_id(3, lam=LamHole(Rint=0.01, Rext=0.1, hole=[hole])) == 0
+        assert (
+            hole.comp_surface_magnet_id(
+                3, lam=LamHole(Rint=0.01, Rext=0.1, hole=[hole])
+            )
+            == 0
+        )
 
     @incomplete_allowed()
     def test_check(self):

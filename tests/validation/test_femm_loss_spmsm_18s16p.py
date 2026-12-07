@@ -88,7 +88,9 @@ def test_losses_SPMSM():
         "stator core": np.float64(3.3278595306143064),
         "stator joule": np.float64(4.385847766901312),
         "stator proximity": np.float64(0.05525019341272971),
-        "rotor core": np.float64(0.04261303524174484),  # FEMM 5.0 (0.04407 with FEMM 4.2)
+        "rotor core": np.float64(
+            0.04261303524174484
+        ),  # FEMM 5.0 (0.04407 with FEMM 4.2)
         "rotor magnets": np.float64(1.2951002420384434),
         "stator joule + stator core + stator proximity + rotor core + rotor magnets": np.float64(
             9.108130960938993

@@ -1,4 +1,3 @@
-
 """
 Test Pyleecan optimization module using Zitzler–Deb–Thiele's function N. 3.
 """

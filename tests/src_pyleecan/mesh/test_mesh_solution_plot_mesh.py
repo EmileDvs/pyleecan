@@ -1,5 +1,3 @@
-
-
 from pyleecan.mesh.element_mat import ElementMat
 from pyleecan.mesh.mesh_mat import MeshMat
 from pyleecan.mesh.mesh_solution import MeshSolution

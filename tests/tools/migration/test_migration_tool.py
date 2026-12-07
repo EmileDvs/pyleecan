@@ -216,7 +216,10 @@ def test_convert(source, expected):
         ("import pyleecan\nload('old.pkl')\n", "file"),
         ("import pyleecan.Classes.Arc1\n", "import"),
         # Structural model: StressElmer in a Mechanics; struct of an unknown object
-        ("from pyleecan.Classes.StructElmer import StructElmer\ns = StructElmer()\n", "constructor"),
+        (
+            "from pyleecan.Classes.StructElmer import StructElmer\ns = StructElmer()\n",
+            "constructor",
+        ),
         ("import pyleecan\nprint(out.struct.meshsolution)\n", "attribute"),
     ],
 )

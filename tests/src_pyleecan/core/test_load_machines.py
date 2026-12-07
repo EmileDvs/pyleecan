@@ -22,7 +22,9 @@ def module_names():
 
 def test_no_dataclass_reference():
     """The dataclass implementation (deleted in Phase 2) is named nowhere."""
-    pattern = re.compile(r"(Classes_new|Functions_new|GUI_new|backend_classes|dacite)\b")
+    pattern = re.compile(
+        r"(Classes_new|Functions_new|GUI_new|backend_classes|dacite)\b"
+    )
     found = [
         f"{path.relative_to(MAIN_DIR)}:{number}"
         for path in package_modules()

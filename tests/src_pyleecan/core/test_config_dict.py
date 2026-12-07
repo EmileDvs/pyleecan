@@ -26,7 +26,9 @@ def test_same_content_as_json_dump(conf_path, tmp_path):
     save_config_dict(config)
     expected = tmp_path / "expected.json"
     with open(expected, "w", newline="\n", encoding="utf-8") as expected_file:
-        json.dump(config, expected_file, sort_keys=True, indent=4, separators=(",", ": "))
+        json.dump(
+            config, expected_file, sort_keys=True, indent=4, separators=(",", ": ")
+        )
     assert conf_path.read_bytes() == expected.read_bytes()
     assert sorted(listdir(tmp_path)) == ["config.json", "expected.json"]
 

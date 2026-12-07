@@ -74,7 +74,9 @@ class Slot:
 def comp_mass(lam=None, lamination=None):
     """A renamed argument: the old one works and warns."""
     if lamination is not None:
-        warn_deprecated("argument lamination of comp_mass", "2.1", use="lam", removed_in="3.0")
+        warn_deprecated(
+            "argument lamination of comp_mass", "2.1", use="lam", removed_in="3.0"
+        )
         lam = lamination
     return lam
 ```

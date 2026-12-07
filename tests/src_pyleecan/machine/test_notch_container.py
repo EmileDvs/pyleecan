@@ -1,6 +1,5 @@
 """The shape of a notch is given the lamination of the notch."""
 
-
 import pytest
 
 from pyleecan import load_machine

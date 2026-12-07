@@ -1,4 +1,3 @@
-
 import sys
 from os import listdir, mkdir
 from os.path import isfile, join

@@ -1,4 +1,3 @@
-
 import sys
 
 from numpy import pi
@@ -155,7 +154,9 @@ class TestPWSlot22:
         assert self.widget.check(self.test_obj) == "You must set W0 !"
         self.test_obj.slot = incomplete(SlotW22, H0=0.10, H2=0.12, W0=0.13, W2=None)
         assert self.widget.check(self.test_obj) == "You must set W2 !"
-        self.test_obj.slot = incomplete(SlotW22, H0=0.10, H2=0.12, W0=0.13, W2=0.15, Zs=None)
+        self.test_obj.slot = incomplete(
+            SlotW22, H0=0.10, H2=0.12, W0=0.13, W2=0.15, Zs=None
+        )
         assert self.widget.check(self.test_obj) == "You must set Zs !"
 
     def test_set_wedge(self):

@@ -339,9 +339,9 @@ class TestComplexRulecurve_B_H:
 
         else:
             msg = f"{machine.stator.mat_type.mag.BH_curve.__class__.__name__} exepected {ImportMatrixVal}"
-            assert (
-                machine.stator.mat_type.mag.BH_curve.__class__ == ImportMatrixVal
-            ), msg
+            assert machine.stator.mat_type.mag.BH_curve.__class__ == ImportMatrixVal, (
+                msg
+            )
 
             # if a curve is set into materail, check if all element are equivalent
             tab_curve = machine.stator.mat_type.mag.BH_curve.value

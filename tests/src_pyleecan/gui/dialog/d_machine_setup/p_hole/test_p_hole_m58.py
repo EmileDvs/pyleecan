@@ -1,4 +1,3 @@
-
 import sys
 
 from PySide6 import QtWidgets
@@ -70,7 +69,9 @@ class TestPHoleM58:
         self.test_obj.hole[0] = HoleM58(
             H0=0.20, H1=0.21, H2=0.22, W0=0.23, W1=0.24, W2=0.25, W3=0.27, R0=0.29
         )
-        self.widget = PHoleM58(self.test_obj.hole[0], self.material_dict, lam=self.test_obj)
+        self.widget = PHoleM58(
+            self.test_obj.hole[0], self.material_dict, lam=self.test_obj
+        )
         assert self.widget.lf_H0.value() == 0.20
         assert self.widget.lf_H1.value() == 0.21
         assert self.widget.lf_H2.value() == 0.22
@@ -193,7 +194,9 @@ class TestPHoleM58:
             )
         )
 
-        self.widget = PHoleM58(self.test_obj.hole[1], self.material_dict, lam=self.test_obj)
+        self.widget = PHoleM58(
+            self.test_obj.hole[1], self.material_dict, lam=self.test_obj
+        )
 
         assert self.widget.w_mat_1.isHidden()
 

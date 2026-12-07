@@ -1,4 +1,3 @@
-
 import logging
 from os import listdir, remove
 from os.path import isdir, isfile, join

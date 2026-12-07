@@ -17,7 +17,9 @@ def test_plot_limits_kept(name, caplog):
         fig, ax = machine.plot(is_show_fig=False)
         xlim, ylim = ax.get_xlim(), ax.get_ylim()
         fig.canvas.draw()
-    assert not [record for record in caplog.records if "Ignoring fixed" in record.message]
+    assert not [
+        record for record in caplog.records if "Ignoring fixed" in record.message
+    ]
     assert (ax.get_xlim(), ax.get_ylim()) == (xlim, ylim)
     assert ax.get_aspect() == 1
     plt.close(fig)

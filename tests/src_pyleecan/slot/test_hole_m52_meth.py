@@ -1,4 +1,3 @@
-
 import pytest
 
 from pyleecan._core.errors import S52_NoneError, S52_W1CheckError

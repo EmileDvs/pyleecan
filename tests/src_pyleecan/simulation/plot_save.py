@@ -29,7 +29,7 @@ def plot_save(output):
         y_min=0,
         y_max=360000,
         is_show_fig=False,
-        **dict_2D
+        **dict_2D,
     )
     # fig, (ax1, ax2) = plt.subplots(2)
     # # Plot machine

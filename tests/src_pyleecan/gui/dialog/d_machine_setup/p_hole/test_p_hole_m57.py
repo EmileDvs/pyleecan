@@ -77,7 +77,9 @@ class TestPHoleM57:
         self.test_obj.hole[0] = HoleM57(
             H1=0.21, H2=0.22, W0=0.23, W1=0.24, W2=0.25, W3=0.27, W4=0.29
         )
-        self.widget = PHoleM57(self.test_obj.hole[0], self.material_dict, lam=self.test_obj)
+        self.widget = PHoleM57(
+            self.test_obj.hole[0], self.material_dict, lam=self.test_obj
+        )
         assert self.widget.lf_H1.value() == 0.21
         assert self.widget.lf_H2.value() == 0.22
         assert self.widget.lf_W0.value() == 0.23

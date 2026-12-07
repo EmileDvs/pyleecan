@@ -1,4 +1,3 @@
-
 import sys
 
 from PySide6 import QtWidgets
@@ -151,7 +150,8 @@ class TestPWSlot60:
     def test_check(self):
         """Check that the check is working correctly."""
         self.test_obj = LamSlotWind(Rint=0.7, Rext=0.5)
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=None,
             W2=12.5e-3,
             H1=20e-3,
@@ -163,7 +163,8 @@ class TestPWSlot60:
         )
         self.widget = PWSlot60(self.test_obj)
         assert self.widget.check(self.test_obj) == "You must set W1 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=None,
             H1=20e-3,
@@ -174,7 +175,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set W2 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=None,
@@ -185,7 +187,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set H1 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=20e-3,
@@ -196,7 +199,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set H2 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=20e-3,
@@ -207,7 +211,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set R1 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=20e-3,
@@ -218,7 +223,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set H3 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=20e-3,
@@ -229,7 +235,8 @@ class TestPWSlot60:
             W3=2e-3,
         )
         assert self.widget.check(self.test_obj) == "You must set H4 !"
-        self.test_obj.slot = incomplete(SlotW60,
+        self.test_obj.slot = incomplete(
+            SlotW60,
             W1=25e-3,
             W2=12.5e-3,
             H1=20e-3,

@@ -14,7 +14,11 @@ from pyleecan.simulation import InputCurrent, OPdq, Simu1
 from pyleecan.use_case import UseCaseLUTdq
 
 MACHINE = load_machine("Toyota_Prius_loss")
-IRMS_MAX = 30e6 * MACHINE.stator.winding.conductor.comp_surface_active() * MACHINE.stator.winding.Npcp
+IRMS_MAX = (
+    30e6
+    * MACHINE.stator.winding.conductor.comp_surface_active()
+    * MACHINE.stator.winding.Npcp
+)
 """Maximum RMS current of v1: 30 A/mm2 in the conductors (254.8 Arms) [Arms]"""
 N0 = 1200
 """Speed [rpm]"""
@@ -104,10 +108,11 @@ def test_lowest_losses(lut):
     for objective, output in outputs.items():
         assert output.elec.Tem_av * omega == pytest.approx(power, rel=1e-3), objective
         assert output.mag.Tem_av * omega == pytest.approx(power, rel=0.06), objective
-        losses[objective] = (
-            output.elec.Pj_losses + output.loss.overall.scalar_value
-        )
+        losses[objective] = output.elec.Pj_losses + output.loss.overall.scalar_value
 
     assert losses["efficiency"] < 0.99 * losses["torque"]
-    Id = {objective: output.elec.OP.get_Id_Iq()["Id"] for objective, output in outputs.items()}
+    Id = {
+        objective: output.elec.OP.get_Id_Iq()["Id"]
+        for objective, output in outputs.items()
+    }
     assert Id["efficiency"] < Id["torque"]

@@ -59,14 +59,20 @@ for label in ("B_S", "B_R"):
     component = next(iter(ms.get_solution(label).field.components.values()))
     axis = next(axis for axis in component.axes if axis.name == "indice")
     indices.append(np.asarray(axis.get_values(), dtype=int))
-    norms.append(np.linalg.norm(ms.get_field("indice", "component", label=label), axis=-1))
+    norms.append(
+        np.linalg.norm(ms.get_field("indice", "component", label=label), axis=-1)
+    )
 z = centers[np.concatenate(indices)] @ [1, 1j]
 norm = np.concatenate(norms)
 rotated = z * np.exp(2j * np.pi / 4)  # one period of 4
-distance, image = cKDTree(np.c_[z.real, z.imag]).query(np.c_[rotated.real, rotated.imag])
+distance, image = cKDTree(np.c_[z.real, z.imag]).query(
+    np.c_[rotated.real, rotated.imag]
+)
 difference = np.where(distance < 3e-4, np.abs(norm[image] - norm), 0)
 for k in np.argsort(-difference)[:10]:
-    print(f"{np.degrees(np.angle(z[k])):.2f} deg, r = {abs(z[k]) * 1e3:.2f} mm: {norm[k]:.3f} T, image {norm[image[k]]:.3f} T")
+    print(
+        f"{np.degrees(np.angle(z[k])):.2f} deg, r = {abs(z[k]) * 1e3:.2f} mm: {norm[k]:.3f} T, image {norm[image[k]]:.3f} T"
+    )
 ```
 
 ## 3. What to expect (FEMM, `Kmesh_fineness=1`)

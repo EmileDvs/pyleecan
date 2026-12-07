@@ -1,5 +1,3 @@
-
-
 from numpy import array, pi
 
 from pyleecan.machine.lam_slot_multi import LamSlotMulti

@@ -1,6 +1,5 @@
 """Machine.check: machines of the library, rules of the laminations, slots, conductors."""
 
-
 import pytest
 
 from pyleecan import load

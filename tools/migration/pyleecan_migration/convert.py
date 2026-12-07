@@ -165,7 +165,10 @@ class MigrationMap:
                 needed -= self.OPTIONAL.get(method, set())
                 self.possible.setdefault(method, set()).update(needed)
 
-    OPTIONAL: ClassVar[dict[str, set[str]]] = {"run": {"output", "simu", "xoutput"}, "plot": {"machine"}}
+    OPTIONAL: ClassVar[dict[str, set[str]]] = {
+        "run": {"output", "simu", "xoutput"},
+        "plot": {"machine"},
+    }
     """Containers that a script does not need to give (a simulation builds its
     output)"""
 

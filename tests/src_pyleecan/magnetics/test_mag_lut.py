@@ -37,9 +37,7 @@ def simulation(N0, Id, Iq, mag):
 def solution_values(solution):
     """Values of a solution of the mesh, by component (one, "values", for a SolutionData)."""
     if isinstance(solution, SolutionVector):
-        return {
-            name: data.values for name, data in solution.field.components.items()
-        }
+        return {name: data.values for name, data in solution.field.components.items()}
     return {"values": solution.field.values}
 
 
@@ -52,7 +50,9 @@ def LUT():
         nb_worker=4,
         Kmesh_fineness=0.5,
         is_get_meshsolution=True,
-        solution_list=list(MagFEMM.SOLUTIONS),  # Every kind of solution, interpolated by MagLUT
+        solution_list=list(
+            MagFEMM.SOLUTIONS
+        ),  # Every kind of solution, interpolated by MagLUT
         loss_dict=loss_dict(),
     )
     simu = simulation(1000, 0, 0, mag)
@@ -91,7 +91,9 @@ def test_other_speed(LUT):
     # Every solution of the table (vectors and values of the elements, values of the nodes), the same values
     meshsolution, meshsolution_ref = output.mag.meshsolution, ref.mag.meshsolution
     assert set(meshsolution.solution_dict) == set(meshsolution_ref.solution_dict)
-    assert {label[:-2] for label in meshsolution.solution_dict} == set(MagFEMM.SOLUTIONS)
+    assert {label[:-2] for label in meshsolution.solution_dict} == set(
+        MagFEMM.SOLUTIONS
+    )
     for label in meshsolution.solution_dict:
         values, values_ref = (
             solution_values(ms[label]) for ms in (meshsolution, meshsolution_ref)

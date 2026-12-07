@@ -16,7 +16,11 @@ from pyleecan import load_machine
 from pyleecan.use_case import Reference, UseCaseLUTdq, UseCaseMTPA
 
 PRIUS = load_machine("Toyota_Prius")
-IRMS_MAX = 30e6 * PRIUS.stator.winding.conductor.comp_surface_active() * PRIUS.stator.winding.Npcp
+IRMS_MAX = (
+    30e6
+    * PRIUS.stator.winding.conductor.comp_surface_active()
+    * PRIUS.stator.winding.Npcp
+)
 """Maximum RMS current of v1: 30 A/mm2 in the conductors (254.8 Arms) [Arms]"""
 
 LUT_CASE = UseCaseLUTdq(

@@ -1,4 +1,3 @@
-
 from os.path import join
 
 import pytest
@@ -166,6 +165,6 @@ def test_import_periodicity():
 def test_import_header_is_a_value(tmp_path):
     """The header of a winding file is read as a value: code in it is refused, not run."""
     path = tmp_path / "winding.csv"
-    path.write_text('"(__import__(\'os\').getcwd())"\n0,0,0,1\n', encoding="utf-8")
+    path.write_text("\"(__import__('os').getcwd())\"\n0,0,0,1\n", encoding="utf-8")
     with pytest.raises(ValueError, match="malformed"):
         WindingUD().import_from_csv(str(path))

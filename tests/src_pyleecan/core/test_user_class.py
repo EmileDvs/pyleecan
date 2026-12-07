@@ -39,7 +39,9 @@ def test_save_load(tmp_path):
     machine.save(path)
     loaded = load(path)
     assert type(loaded.stator.slot) is SlotMine and loaded.stator.slot.W0 == 0.02
-    assert SlotMine.model_validate(machine.stator.slot.model_dump()) == machine.stator.slot
+    assert (
+        SlotMine.model_validate(machine.stator.slot.model_dump()) == machine.stator.slot
+    )
 
 
 def test_package_class_has_priority():

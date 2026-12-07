@@ -1,4 +1,3 @@
-
 import pytest
 from numpy import arcsin, exp
 

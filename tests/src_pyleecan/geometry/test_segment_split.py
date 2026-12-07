@@ -148,9 +148,9 @@ class Test_Segment_Split:
                 + ", expected: "
                 + str(test_dict["Ze_top"])
             )
-            assert (
-                round(abs(abs(seg_top[0].end - test_dict["Ze_top"]) - 0), 7) == 0
-            ), msg
+            assert round(abs(abs(seg_top[0].end - test_dict["Ze_top"]) - 0), 7) == 0, (
+                msg
+            )
         else:  # No intersection
             assert test_dict["Zb_top"] is None
 
@@ -172,9 +172,9 @@ class Test_Segment_Split:
                 + ", expected: "
                 + str(test_dict["Ze_bot"])
             )
-            assert (
-                round(abs(abs(seg_bot[0].end - test_dict["Ze_bot"]) - 0), 7) == 0
-            ), msg
+            assert round(abs(abs(seg_bot[0].end - test_dict["Ze_bot"]) - 0), 7) == 0, (
+                msg
+            )
         else:  # No intersection
             assert test_dict["Zb_bot"] is None
 

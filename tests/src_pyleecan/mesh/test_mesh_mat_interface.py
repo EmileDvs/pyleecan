@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from pyleecan.mesh.element_mat import ElementMat
@@ -41,9 +40,9 @@ class Test_interface:
         solution = np.array([[2, 0], [4, 2]])
         result = new_seg_mesh.element_dict["line"].connectivity
         for res in result:
-            assert np.any(
-                np.all(np.isin(solution, res), axis=1)
-            ), f"Wrong result, {res} is not in {solution}"
+            assert np.any(np.all(np.isin(solution, res), axis=1)), (
+                f"Wrong result, {res} is not in {solution}"
+            )
 
     def test_ElementMat_NodeMat_corner_ext(self):
         """Unittest with an external corner interface."""
@@ -69,9 +68,9 @@ class Test_interface:
         solution = np.array([[0, 1], [1, 5]])
         result = new_seg_mesh.element_dict["line"].connectivity
         for res in result:
-            assert np.any(
-                np.all(np.isin(solution, res), axis=1)
-            ), f"Wrong result, {res} is not in {solution}"
+            assert np.any(np.all(np.isin(solution, res), axis=1)), (
+                f"Wrong result, {res} is not in {solution}"
+            )
 
     def test_ElementMat_NodeMat_corner_int(self):
         """Unittest with an internal corner interface."""
@@ -97,9 +96,9 @@ class Test_interface:
         solution = np.array([[0, 1], [1, 5]])
         result = new_seg_mesh.element_dict["line"].connectivity
         for res in result:
-            assert np.any(
-                np.all(np.isin(solution, res), axis=1)
-            ), f"Wrong result, {res} is not in {solution}"
+            assert np.any(np.all(np.isin(solution, res), axis=1)), (
+                f"Wrong result, {res} is not in {solution}"
+            )
 
     def test_ElementMat_NodeMat_self(self):
         """Unittest with interface of a mesh on itself."""
@@ -118,9 +117,9 @@ class Test_interface:
         solution = np.array([[0, 1], [0, 2], [1, 2], [2, 3], [3, 0]])
         result = new_seg_mesh.element_dict["line"].connectivity
         for res in result:
-            assert np.any(
-                np.all(np.isin(solution, res), axis=1)
-            ), f"Wrong result, {res} is not in {solution}"
+            assert np.any(np.all(np.isin(solution, res), axis=1)), (
+                f"Wrong result, {res} is not in {solution}"
+            )
 
 
 if __name__ == "__main__":

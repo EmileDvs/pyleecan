@@ -1,4 +1,3 @@
-
 from pyleecan import load_machine
 
 

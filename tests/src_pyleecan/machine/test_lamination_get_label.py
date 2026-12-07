@@ -4,7 +4,6 @@ The surface builders of the slots and holes take ``lam_label`` (the laminations 
 ``self.get_label(machine=machine)``): they do not need the machine.
 """
 
-
 import pytest
 
 from pyleecan import load_machine

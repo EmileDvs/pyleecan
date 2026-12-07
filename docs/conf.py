@@ -106,7 +106,9 @@ def add_attributes(app, what, name, obj, options, lines):
     lines[start:end] = [*section, ""] if end < len(lines) else section
 
 
-LIST_DEFAULT = re.compile(r"^(?P<head>\S+ : .*?), default (?P<default>\[.*\])(?P<tail>(?:, .*)?)$")
+LIST_DEFAULT = re.compile(
+    r"^(?P<head>\S+ : .*?), default (?P<default>\[.*\])(?P<tail>(?:, .*)?)$"
+)
 """Line of a field whose default is a list: ``name : type, default [...], limits``"""
 
 

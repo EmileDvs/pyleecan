@@ -7,7 +7,6 @@ mass needs the machine, the equivalent circuit computes its resistance from
 the machine of the simulation.
 """
 
-
 import pytest
 
 from pyleecan import load_machine
@@ -36,7 +35,13 @@ def test_set_W3_without_lamination_clears_W1_W2(prius):
     """
     lam = prius.stator
     lam.slot = SlotW11(
-        Zs=48, W0=2e-3, H0=1e-3, H1=1e-3, H2=30e-3, R1=1e-3, W3=4e-3,
+        Zs=48,
+        W0=2e-3,
+        H0=1e-3,
+        H1=1e-3,
+        H2=30e-3,
+        R1=1e-3,
+        W3=4e-3,
         is_cstt_tooth=True,
     )
     surface = lam.slot.comp_surface(lam=lam)
@@ -49,8 +54,12 @@ def test_set_W3_without_lamination_clears_W1_W2(prius):
 
 def test_frame_bar_mass_from_the_machine(prius):
     prius.frame = FrameBar(
-        Nbar=9, wbar=0.01, Lfra=0.12, Rint=prius.stator.Rext + 0.01,
-        Rext=prius.stator.Rext + 0.02, mat_type=prius.stator.mat_type,
+        Nbar=9,
+        wbar=0.01,
+        Lfra=0.12,
+        Rint=prius.stator.Rext + 0.01,
+        Rext=prius.stator.Rext + 0.02,
+        mat_type=prius.stator.mat_type,
     )
     masses = prius.comp_masses()
     assert masses["Frame"] > 0
@@ -60,7 +69,9 @@ def test_frame_bar_mass_from_the_machine(prius):
 def test_eec_resistance_from_the_simulation_machine(prius):
     """R1 not given: computed from the machine passed by Electrical.run."""
     simu = Simu1(name="test_phase2_eec", machine=prius)
-    simu.input = InputVoltage(OP=OPdq(N0=1000, Ud_ref=50, Uq_ref=100), Na_tot=64, Nt_tot=64)
+    simu.input = InputVoltage(
+        OP=OPdq(N0=1000, Ud_ref=50, Uq_ref=100), Na_tot=64, Nt_tot=64
+    )
     simu.elec = Electrical(eec=EEC_PMSM(Ld=0.0005, Lq=0.001, Phid_mag=0.1, Phiq_mag=0))
     out = simu.run()
     assert out.elec.eec.R1 is not None and out.elec.eec.R1 > 0
