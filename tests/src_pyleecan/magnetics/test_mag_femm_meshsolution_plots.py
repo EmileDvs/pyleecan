@@ -153,6 +153,7 @@ def test_FEMM_meshsolution_plots_slotless(tmp_path):
         type_BH_stator=2,
         type_BH_rotor=0,
         is_get_meshsolution=True,
+        solution_list=["B", "H", "\\mu"],  # The solutions plotted
         is_periodicity_a=True,
         is_periodicity_t=False,
     )
@@ -272,6 +273,7 @@ def test_FEMM_meshsolution_plots_Prius(tmp_path):
         type_BH_stator=2,
         type_BH_rotor=0,
         is_get_meshsolution=True,
+        solution_list=["B", "H", "\\mu"],  # The solutions plotted
         is_periodicity_a=True,
         is_periodicity_t=False,
     )

@@ -167,6 +167,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   four, as before). The labels are checked when the field is set (a list of `Literal`: `FEMMSolutionLabel` of
   `pyleecan.magnetics.mag_femm`, `ElmerSolutionLabel` of `pyleecan.magnetics.mag_elmer`). `MagLUT` interpolates
   all the solutions of the mesh of its table (the `solution_list` of the model which computed the table).
+  `Output.plot_B_mesh` draws its field lines (`is_contour=True`) from `A_z` at the nodes: add `"A_z"` to the
+  `solution_list`, or plot with `is_contour=False` (the error says so); the simulation of the GUI asks for it.
 - **Torque of the magnetic models**: `Magnetics.type_torque` (every model) replaces `MagFEMM.is_calc_torque_energy`:
   `"MST"` (default) the Maxwell stress tensor in the air gap, from the air gap flux density; `"model"` the torque of
   the solver (FEMM: weighted stress tensor on the rotor, the default of v1, its docstring said "energy" by mistake;

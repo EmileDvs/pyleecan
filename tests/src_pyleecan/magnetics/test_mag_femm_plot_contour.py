@@ -81,6 +81,7 @@ def test_Benchmark_plot_contour_B_FEMM(tmp_path):
         is_periodicity_a=False,
         is_periodicity_t=False,
         is_get_meshsolution=True,
+        solution_list=["B", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
         nb_worker=3,
         Kmesh_fineness=0.5,
     )
@@ -125,6 +126,7 @@ def test_Benchmark_skew_plot_contour_B_FEMM(tmp_path):
         is_periodicity_a=False,
         is_periodicity_t=False,
         is_get_meshsolution=True,
+        solution_list=["B", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
         nb_worker=3,
         Kmesh_fineness=0.5,
     )

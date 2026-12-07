@@ -638,7 +638,8 @@ class Output(PyleecanModel):
         pv_plotter : pyvista.Plotter, optional
             Existing plotter to use
         is_contour : bool
-            True for a contour plot, False for a glyph plot
+            True to draw the field lines over the flux density (needs the nodal vector potential "A_z" in the
+            mesh solution: ``solution_list`` of MagFEMM)
         is_2D : bool
             True plot in 2 dimensions (view on XY)
         """
@@ -712,10 +713,12 @@ class Output(PyleecanModel):
             field=field,
         )
 
+        # Draw the field lines: contours of the vector potential at the nodes
         if is_contour:
-            if MS_B_plot["A_z"].type_element != "node":
+            if "A_z" not in MS_B_plot.keys() or MS_B_plot["A_z"].type_element != "node":
                 raise ValueError(
-                    "Cannot field lines if A_z calculated on nodes is not in meshsolution"
+                    "plot_B_mesh: the field lines (is_contour=True) need the vector potential at the nodes, not in"
+                    ' the mesh solution: add "A_z" to the solution_list of MagFEMM, or plot with is_contour=False'
                 )
             mesh_pv_Az, field_A, field_name_A = MS_B_plot.get_mesh_field_pv(
                 *args,

@@ -49,6 +49,7 @@ def test_FEMM_Loss_Prius():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
+        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -154,6 +155,7 @@ def test_FEMM_Loss_diff():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
+        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 
@@ -454,6 +456,7 @@ def test_FEMM_Id_Iq():
         is_periodicity_t=True,
         nb_worker=4,
         is_get_meshsolution=True,
+        solution_list=["B", "A_z^{element}", "A_z"],  # A_z at the nodes: field lines of plot_B_mesh
         is_fast_draw=True,
     )
 

@@ -120,6 +120,8 @@ class SSimu(Ui_SSimu, QWidget):
             T_mag=20,
             nb_worker=cpu_count(),
             is_fast_draw=False,
+            # The solutions of the loss models, and A_z at the nodes for the field lines of the B plot
+            solution_list=["B", "A_z^{element}", "A_z"],
         )
         self.simu.force = None
 
