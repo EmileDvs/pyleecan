@@ -303,14 +303,3 @@ class TestPWSlot23:
         self.widget.apply_draft()
         assert self.test_obj.slot.wedge_mat is not None
         assert self.test_obj.slot.wedge_mat.name == "M400-50A"
-
-
-if __name__ == "__main__":
-    a = TestPWSlot23()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    a.test_output_txt()
-    a.test_set_H1()
-    print("Done")

@@ -352,13 +352,3 @@ def test_period_single():
     result = Field.get_along("time")
     assert_array_almost_equal(np.array([0, 3, 6, 9, 12, 15]), result["time"])
     assert_array_almost_equal(np.array([10, -10, 10, -10, 10, -10]), result["X"])
-
-
-if __name__ == "__main__":
-    test_period_linspace()
-    test_period_1d()
-    test_antiperiod_linspace()
-    test_antiperiod_1d()
-    test_period_2d()
-    test_pattern()
-    test_period_single()

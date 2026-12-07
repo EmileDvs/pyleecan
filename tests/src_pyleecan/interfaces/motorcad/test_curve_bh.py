@@ -350,10 +350,3 @@ class TestComplexRulecurve_B_H:
                 assert ele[0] == tab_curve_expected[nb_ele][0], msg
                 msg = f"{ele[1]} exepected {tab_curve_expected[nb_ele][1]}"
                 assert ele[1] == tab_curve_expected[nb_ele][1], msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRulecurve_B_H()
-    for test_dict in material_l:
-        a.test_curve_B_H(test_dict)
-    print("Test Done")

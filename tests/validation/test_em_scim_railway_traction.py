@@ -133,8 +133,6 @@ def test_EM_Railway_Traction_maxwell_current_enforced():
             **dict_2D,
         )
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.very_slow
@@ -219,10 +217,3 @@ def test_EM_Railway_Traction_varslip():
             ylabel="Average torque [Nm]",
             legend_list=["EEC", "FEMM"],
         )
-
-    return out
-
-
-if __name__ == "__main__":
-    # out = test_EM_Railway_Traction_maxwell_current_enforced()
-    out = test_EM_Railway_Traction_varslip()

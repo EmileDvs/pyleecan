@@ -310,13 +310,3 @@ class TestPWSlot10:
         self.test_obj.slot = SlotW10(H0=0.10, H1=0.1, H2=0.12, W0=0.01, W1=0.014)
         msg = "The slot height is greater than the lamination !"
         assert PWSlot10.check(self.test_obj) == msg
-
-
-if __name__ == "__main__":
-    a = TestPWSlot10()
-    a.setup_class()
-    a.setup_method()
-    # a.test_init()
-    a.test_set_wedge()
-    a.teardown_class()
-    print("Done")

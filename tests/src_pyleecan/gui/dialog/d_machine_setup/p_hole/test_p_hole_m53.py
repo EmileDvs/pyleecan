@@ -216,12 +216,3 @@ class TestPHoleM53:
 
         assert self.widget.w_mat_1.isHidden()
         assert self.widget.w_mat_2.isHidden()
-
-
-if __name__ == "__main__":
-    a = TestPHoleM53()
-    a.setup_class()
-    a.setup_method()
-    a.test_comp_output()
-    a.teardown_class()
-    print("Done")

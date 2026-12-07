@@ -303,23 +303,3 @@ class TestSWindCond:
         assert self.widget2.w_cond.lf_Wins_cond.value() == 0.031
         assert self.test_obj.rotor.winding.conductor.Wins_wire == 0.021
         assert self.test_obj.rotor.winding.conductor.Wins_cond == 0.031
-
-
-if __name__ == "__main__":
-    a = TestSWindCond()
-    a.setup_class()
-    a.setup_method()
-    # a.test_init()
-    # a.test_set_Wins_wire()
-    # a.test_set_Wwire()
-    # a.test_set_Lewout()
-    # a.test_set_Wins_cond()
-    # a.test_check()
-    # a.test_init_PCondType12()
-    # a.test_check_PCondType12()
-    # a.test_set_si_Nwpc1_rad()
-    # a.test_set_si_Nwpc1_tan()
-    # a.test_set_si_Nwpc1()
-    a.test_insulation_group()
-    a.teardown_class()
-    print("Done")

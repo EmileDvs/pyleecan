@@ -103,8 +103,3 @@ def test_filter_field():
     assert indices == [0, 3, 6, 9]
     result = Field.get_along("time", "loadcases" + str(indices))
     assert result[Field.symbol].shape == (11, 4)
-
-
-if __name__ == "__main__":
-    test_filter_meth()
-    test_filter_field()

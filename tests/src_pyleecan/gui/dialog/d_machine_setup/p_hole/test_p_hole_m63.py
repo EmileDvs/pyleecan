@@ -104,12 +104,3 @@ class TestPHoleM63:
         self.widget.ck_is_top_flat.setChecked(True)
         self.widget.apply_draft()
         assert self.test_obj.hole[0].top_flat
-
-
-if __name__ == "__main__":
-    a = TestPHoleM63()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

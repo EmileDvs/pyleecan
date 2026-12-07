@@ -90,14 +90,3 @@ class TestPWSlotUD:
         assert self.widget.dxf_gui is not None
         assert self.widget.dxf_gui.si_Zs.value() == 42
         self.widget.dxf_gui.close()
-
-
-if __name__ == "__main__":
-    a = TestPWSlotUD()
-    a.setup_class()
-    a.setup_method()
-    # a.test_init()
-    # a.test_set_wedge()
-    a.test_open_dxf_gui()
-    a.teardown_class()
-    print("Done")

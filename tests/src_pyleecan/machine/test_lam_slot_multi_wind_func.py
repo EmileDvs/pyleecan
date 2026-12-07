@@ -35,7 +35,3 @@ def test_wind_func():
     )
 
     assert_array_almost_equal(wf, wf_multi)
-
-
-if __name__ == "__main__":
-    test_wind_func()

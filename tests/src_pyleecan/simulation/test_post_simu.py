@@ -47,5 +47,3 @@ def test_post_simu():
 
 
 # To run it without pytest
-if __name__ == "__main__":
-    out = test_post_simu()

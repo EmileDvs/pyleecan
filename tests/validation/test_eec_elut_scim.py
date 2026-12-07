@@ -256,11 +256,3 @@ def test_EEC_ELUT_SCIM_Audi_eTron(param_dict, is_run=True, is_linear=False):
         assert_almost_equal(I1_abs / 10, param_dict["I1_abs"] / 10, decimal=0)
         assert_almost_equal(Pjoule_s / 1000, param_dict["Pjoule_s"] / 1000, decimal=0)
         assert_almost_equal(Pjoule_r / 100, param_dict["Pjoule_r"] / 100, decimal=0)
-
-
-if __name__ == "__main__":
-    test_EEC_ELUT_Railway_Traction()
-    test_EEC_ELUT_SCIM_Audi_eTron(param_dict=param_list_Audi_eTron[0])
-    test_EEC_ELUT_SCIM_Audi_eTron(param_dict=param_list_Audi_eTron[1])
-
-    print("Done")

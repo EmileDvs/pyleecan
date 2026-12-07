@@ -105,8 +105,6 @@ def test_IPMSM_AGSF_spectrum_no_sym():
     test = abs(XP_rad1 - Prad) / mean(XP_rad1)
     assert_array_almost_equal(test, 0, decimal=1)  # Less than 10% error
 
-    return out
-
 
 @pytest.mark.femm
 def test_IPMSM_AGSF_spectrum_sym():
@@ -189,20 +187,3 @@ def test_IPMSM_AGSF_spectrum_sym():
 
     test = abs(XP_rad1 - Prad) / mean(XP_rad1)
     assert_array_almost_equal(test, 0, decimal=1)  # Less than 10% error
-
-    return out
-
-
-if __name__ == "__main__":
-    out = test_IPMSM_AGSF_spectrum_sym()
-    # out2 = test_IPMSM_AGSF_spectrum_no_sym()
-
-    # out.force.AGSF.plot_2D_Data(
-    #     "wavenumber",
-    #     "freqs=160",
-    #     data_list=[out2.force.AGSF],
-    #     legend_list=["Periodic", "Full"],
-    #     save_path=join(tmp_path, simu.name + "_space_fft_freq160.png"),
-    #     is_show_fig=False,
-    #     **dict_2D
-    # )

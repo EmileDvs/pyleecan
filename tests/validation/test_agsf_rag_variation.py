@@ -105,5 +105,3 @@ def test_Benchmark_AGSF_Rag(tmp_path):
         barwidth=800,
         **dict_2D,
     )
-
-    return out

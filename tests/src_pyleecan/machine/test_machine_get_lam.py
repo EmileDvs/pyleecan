@@ -100,9 +100,3 @@ class Test_get_lam_methods:
         assert "ERROR, Stator-0 has a different pole pair number than Rotor-1" == str(
             e.value
         )
-
-
-if __name__ == "__main__":
-    a = Test_get_lam_methods()
-    a.test_get_pole_pair()
-    print("Done")

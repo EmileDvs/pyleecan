@@ -151,17 +151,3 @@ class Test_Magnet_Type_18_meth:
         test_obj = test_dict["test_obj"]
         a = test_obj.comp_radius_mec()
         assert a == pytest.approx(test_dict["Rmec"], rel=DELTA)
-
-
-if __name__ == "__main__":
-    a = Test_Magnet_Type_18_meth()
-    for test_dict in Mag18_test:
-        a.test_schematics(test_dict)
-        a.test_comp_mec_radius(test_dict)
-        a.test_comp_width_opening(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_comp_height_active(test_dict)
-    print("Done")

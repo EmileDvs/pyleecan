@@ -53,12 +53,3 @@ class TestSaveEmit:
         ):
             self.widget.close()
         assert self.widget.qmessagebox_question is not None
-
-
-if __name__ == "__main__":
-    a = TestSaveEmit()
-    a.setup_class()
-    a.setup_method()
-    a.test_save_emit()
-    a.teardown_class()
-    print("Done")

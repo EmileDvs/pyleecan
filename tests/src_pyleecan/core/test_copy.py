@@ -71,7 +71,3 @@ def test_copy_out():
     print("New method: " + str(T_new / Nb_copy))
 
     assert len(differences(out_3, out_2, is_add_value=True)) == 0
-
-
-if __name__ == "__main__":
-    test_copy_out()

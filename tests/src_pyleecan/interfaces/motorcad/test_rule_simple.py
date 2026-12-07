@@ -81,11 +81,3 @@ class TestRuleSimple:
 
     def test_string(self):
         pass
-
-
-if __name__ == "__main__":
-    a = TestRuleSimple()
-    a.test_identity()
-    a.test_scaling()
-    a.test_scaling_unit()
-    print("Done")

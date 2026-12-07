@@ -400,20 +400,3 @@ class Test_SlotW14_meth:
         b = 0
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs(a - b) < DELTA, msg
-
-
-if __name__ == "__main__":
-    a = Test_SlotW14_meth()
-    for ii, test_dict in enumerate(slotW14_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        a.test_schematics(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_surface_opening(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_build_geometry_active(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_angle_active_eq(test_dict)
-        a.test_comp_surface_wedge(test_dict)
-        a.test_get_H1()
-        print("Done")

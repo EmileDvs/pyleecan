@@ -92,10 +92,3 @@ class Test_HoleM57_meth:
         a, b = Rmax, Rmax_a
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
-
-
-if __name__ == "__main__":
-    a = Test_HoleM57_meth()
-    for test_dict in HoleM57_test:
-        a.test_comp_radius(test_dict)
-    print("Done")

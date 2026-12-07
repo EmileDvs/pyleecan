@@ -270,12 +270,3 @@ class TestPHoleM50:
         assert self.widget.out_magnet_surface.text() == "Magnet surface: ?"
         assert self.widget.out_alpha.text() == "alpha: ?"
         assert self.widget.out_W5.text() == "Max magnet width: ?"
-
-
-if __name__ == "__main__":
-    a = TestPHoleM50()
-    a.setup_class()
-    a.setup_method()
-    a.test_comp_output()
-    a.teardown_class()
-    print("Done")

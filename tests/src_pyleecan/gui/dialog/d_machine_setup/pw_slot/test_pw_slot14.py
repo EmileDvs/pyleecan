@@ -181,13 +181,3 @@ class TestPWSlot14:
         assert str(self.widget.c_wedge_type.currentText()) == "Standard"
         self.widget.apply_draft()
         assert self.test_obj.slot.wedge_type == 1
-
-
-if __name__ == "__main__":
-    a = TestPWSlot14()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    a.test_set_wedge()
-    print("Done")

@@ -199,12 +199,3 @@ class TestPHoleM58:
         )
 
         assert self.widget.w_mat_1.isHidden()
-
-
-if __name__ == "__main__":
-    a = TestPHoleM58()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

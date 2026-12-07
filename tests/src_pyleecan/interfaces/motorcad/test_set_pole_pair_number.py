@@ -66,10 +66,3 @@ class TestComplexRulePolePairNumber:
         expected_value = 6
         msg = f"{pole_number} expected {expected_value}"
         assert pole_number == pytest.approx(6), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRulePolePairNumber()
-    a.test_set_pole_pair_number_SIPMSM()
-    a.test_set_pole_pair_number_IPMSM()
-    print("Done")

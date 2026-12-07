@@ -549,7 +549,7 @@ v2 is faster.
   The library is read only, the files of the user are never replaced nor deleted. A string of a field
   accepting strings (a library machine of `UseCase.machines`, a label of `solution_list`) is kept, not read
   as the name of a file.
-- **Tests**: about 9000 fast tests (2 min), run on each push with the short FEMM tests (FEMM 5.0 built on
+- **Tests**: about 11000 fast tests (2 min 30 s), run on each push with the short FEMM tests (FEMM 5.0 built on
   Linux); coverage measured (80 % of the lines with all the tests but the very long and Elmer ones,
   `docs/v2/coverage.md`). Every class is checked with the same contract (creation, copy, save, load,
   limits), every converted GUI page too (empty, refused and valid value of each field); the FEMM interface with
@@ -560,7 +560,7 @@ v2 is faster.
   with its checks and a troubleshooting guide (`tools/femm/fem_file.py`, `tools/femm/troubleshooting.md`); layout,
   imports, containers, names and content of the wheel are tested. No window, no dependence
   on the files of the user, same random values in every run; the tests write in a temporary folder, so two
-  runs at the same time are possible.
+  runs at the same time are possible. The tests are run by pytest only (no `__main__` blocks, no returned values).
 - **No `eval` of data**: the header of a winding file (`WindingUD.import_from_csv`) and the indices of an axis
   (`SolutionData.get_axes_list`) are read as values (`ast.literal_eval`): code in a file is refused, not run.
   The functions given by their source (`lambda`, `.py` file) still run when a file is loaded, on purpose

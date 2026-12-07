@@ -401,9 +401,3 @@ def test_magnet_of_the_rotor():
 
 
 # To run it without pytest
-if __name__ == "__main__":
-    test_comp_core_loss_freq_time()
-
-    test_comp_magnet_loss_freq_time()
-
-    print("Done")

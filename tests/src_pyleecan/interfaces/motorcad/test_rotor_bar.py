@@ -70,10 +70,3 @@ class TestComplexRuleRotorBar:
         Lewout = test_dict["Lewout"]
         msg = f"{machine.rotor.winding.Lewout} expected {Lewout}"
         assert machine.rotor.winding.Lewout == pytest.approx(Lewout), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleRotorBar()
-    for test_dict in rotor_bar_test:
-        a.test_rotor_bar(test_dict)
-    print("Test Done")

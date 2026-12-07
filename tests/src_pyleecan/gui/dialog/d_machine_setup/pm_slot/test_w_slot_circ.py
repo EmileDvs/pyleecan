@@ -101,13 +101,3 @@ class TestSlotCirc:
         # W0
         self.test_obj.slot = incomplete(SlotCirc, H0=0.10, W0=None)
         assert self.widget.check(self.test_obj) == "You must set W0 !"
-
-
-if __name__ == "__main__":
-    a = TestSlotCirc()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.test_output_txt()
-    a.teardown_class()
-    print("Done")

@@ -124,10 +124,3 @@ class Test_get_solution(TestCase):
         result = np_abs(expected - field).sum()
         msg = "Wrong result: returned " + str(field) + ", expected: " + str(expected)
         self.assertAlmostEqual(result, 0, msg=msg, delta=DELTA)
-
-
-if __name__ == "__main__":
-    test = Test_get_solution()
-    test.test_SolutionData()
-    test.test_SolutionMat()
-    test.test_SolutionVector()

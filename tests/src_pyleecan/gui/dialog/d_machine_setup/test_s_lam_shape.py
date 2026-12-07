@@ -204,8 +204,3 @@ class TestSLamShape:
             is_stator=True,
         )
         assert setup["widget"].out_axial_duct.text() == "Axial: 1 set (20 ducts)"
-
-
-if __name__ == "__main__":
-    pytest.main([__file__])
-    print("Done")

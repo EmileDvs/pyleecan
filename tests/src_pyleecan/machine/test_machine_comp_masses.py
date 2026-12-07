@@ -267,15 +267,3 @@ def test_comp_mass_shaft_none():
     result = test_obj.comp_masses()
 
     assert result["Shaft"] == 0
-
-
-if __name__ == "__main__":
-    for test_dict in M_test:
-        test_comp_surface_rotor(test_dict)
-        test_comp_surface_stator(test_dict)
-        test_comp_volume_rotor(test_dict)
-        test_comp_volume_stator(test_dict)
-        test_comp_mass(test_dict)
-
-    test_comp_mass_shaft_none()
-    print("Done")

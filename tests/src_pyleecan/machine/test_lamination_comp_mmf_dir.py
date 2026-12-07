@@ -127,10 +127,3 @@ def test_mmf_dir(param_dict, nb_worker=int(cpu_count() / 2)):
             out.mag.B.components["radial"].plot_3D_Data("freqs", "wavenumber")
 
             out.elec.get_Is(output=out).plot_2D_Data("time", "phase[]")
-
-
-if __name__ == "__main__":
-    for param_dict in param_list:
-        test_mmf_dir(param_dict)
-
-    # out = test_mmf_dir(param_list[1])

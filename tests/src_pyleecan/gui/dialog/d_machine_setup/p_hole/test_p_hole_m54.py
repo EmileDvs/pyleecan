@@ -95,12 +95,3 @@ class TestPHoleM54:
         assert self.widget.hole.R1 == 0.36
         self.widget.apply_draft()
         assert self.test_obj.hole[0].R1 == 0.36
-
-
-if __name__ == "__main__":
-    a = TestPHoleM54()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

@@ -95,12 +95,3 @@ class TestDAVDuct:
             == VENT_POLAR_INDEX
         )
         assert self.widget.tab_vent.widget(2).w_vent.si_Zh.value() == 3
-
-
-if __name__ == "__main__":
-    a = TestDAVDuct()
-    a.setup_class()
-    a.setup_method()
-    a.test_init_all_type()
-    a.teardown_class()
-    print("Done")

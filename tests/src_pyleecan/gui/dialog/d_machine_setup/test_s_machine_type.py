@@ -357,12 +357,3 @@ class TestSMachineType:
         set_empty(self.test_obj.stator, "winding")
 
         assert self.widget.check(self.test_obj) == "Missing stator winding"
-
-
-if __name__ == "__main__":
-    a = TestSMachineType()
-    a.setup_class()
-    a.setup_method()
-    a.test_set_p_sipmsm()
-    a.teardown_class()
-    print("Done")

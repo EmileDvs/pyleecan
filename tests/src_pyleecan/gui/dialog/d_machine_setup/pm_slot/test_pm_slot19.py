@@ -131,13 +131,3 @@ class TestPMSlot19:
         assert self.test_obj.magnet.type_magnetization == 2
         self.widget.w_mag.c_type_magnetization.setCurrentIndex(0)
         assert self.test_obj.magnet.type_magnetization == 0
-
-
-if __name__ == "__main__":
-    a = TestPMSlot19()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    a.test_output_txt()
-    print("Done")

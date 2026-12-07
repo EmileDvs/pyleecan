@@ -141,15 +141,3 @@ class TestSMSlot:
         ):
             self.widget.b_plot.clicked.emit()
         assert "South Pole: You must set W0 !" in self.widget.test_err_msg
-
-
-if __name__ == "__main__":
-    a = TestSMSlot()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    # a.test_change_pole_distribution()
-    # a.test_update_slot_type()
-    a.test_check()
-    a.teardown_class()
-    print("Done")

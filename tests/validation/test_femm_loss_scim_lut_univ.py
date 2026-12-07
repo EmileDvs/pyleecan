@@ -375,10 +375,5 @@ def test_FEMM_loss_SCIM_with_param():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 # To run it without pytest
-if __name__ == "__main__":
-    # out = test_FEMM_loss_SCIM()
-    out = test_FEMM_loss_SCIM_with_param()

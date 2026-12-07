@@ -110,8 +110,3 @@ def test_compare_ignore():
     assert len(diff_list2) == 2
     assert "self.path" in diff_list2
     assert "self.mag.mur_lin" in diff_list2
-
-
-if __name__ == "__main__":
-    test_compare()
-    test_compare_ignore()

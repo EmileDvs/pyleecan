@@ -81,13 +81,3 @@ class TestSWPole:
         assert type(self.test_obj.rotor.slot) is SlotW60
         assert self.test_obj.rotor.slot.Zs == 8
         assert type(self.widget.w_slot) is PWSlot60
-
-
-if __name__ == "__main__":
-    a = TestSWPole()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    # a.test_c_slot_type()
-    a.teardown_class()
-    print("Done")

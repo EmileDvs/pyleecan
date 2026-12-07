@@ -209,15 +209,3 @@ class TestSSkew:
             ).value()
             == -1.875
         )
-
-
-if __name__ == "__main__":
-    a = TestSSkew()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    # a.test_set_continuous()
-    # a.test_set_user_defined()
-    # a.test_init_skew()
-    a.teardown_class()
-    print("Done")

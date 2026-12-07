@@ -107,7 +107,5 @@ def test_FEMM_skew(tmp_path):
         **dict_2D,
     )
 
-    return out_no_skew, out_list
-
 
 # To run it without pytest

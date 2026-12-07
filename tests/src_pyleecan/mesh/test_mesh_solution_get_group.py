@@ -107,7 +107,3 @@ def test_MeshMat_2group():
     testA = np.sum(abs(solution - field))
     msg = "Wrong output: returned " + str(field) + ", expected: " + str(solution)
     assert testA == pytest.approx(0, rel=DELTA), msg
-
-
-if __name__ == "__main__":
-    Xout = test_MeshMat_2group()

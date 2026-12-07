@@ -70,7 +70,3 @@ def test_perm_coord():
         MSol_before.get_solution().field[0, [0, 2, 1]]
         == MSol.get_solution().field[0, :]
     ).all()
-
-
-if __name__ == "__main__":
-    test_perm_coord()

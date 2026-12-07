@@ -578,16 +578,6 @@ def test_get_data_along_integrate_local_pattern():
     # )
 
 
-if __name__ == "__main__":
-    # test_get_data_along_single()
-    # test_get_data_along_integrate()
-    # test_get_data_along_derivate()
-    # test_get_data_along_antiderivate()
-    # test_get_data_along_to_linspace()
-    # test_get_data_along_integrate_local()
-    test_get_data_along_integrate_local_pattern()
-
-
 @pytest.mark.parametrize("phase", [0, np.pi / 2, 1])
 def test_get_data_along_antiderivate_antiperiod(phase):
     """Anti-periodic time axis (half period stored): the antiderivative is anti-periodic too,

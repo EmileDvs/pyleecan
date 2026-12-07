@@ -59,9 +59,3 @@ def test_split_line(test_dict):
         + "\nExpected:\n"
         + str(test_dict["exp_bot_surf"])
     )
-
-
-if __name__ == "__main__":
-    for test_dict in split_test:
-        test_split_line(test_dict)
-    print("Done")

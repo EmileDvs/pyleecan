@@ -53,13 +53,3 @@ class Test_get_node2element:
         testA = np.sum(abs(solution - elem_tag))
         msg = "Wrong output: returned " + str(ind_elem) + ", expected: " + str(solution)
         assert abs(testA - 0) < self.DELTA, msg
-
-
-if __name__ == "__main__":
-    test_obj = Test_get_node2element()
-    test_obj.setup_method(None)
-    test_obj.test_ElementMat_get_node2element()
-    test_obj.setup_method(None)
-    test_obj.test_MeshMat_get_node2element()
-    test_obj.setup_method(None)
-    test_obj.test_MeshMat_fakenode()

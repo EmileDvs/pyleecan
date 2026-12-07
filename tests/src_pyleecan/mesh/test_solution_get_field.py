@@ -127,10 +127,3 @@ def test_SolutionData():
     result = np.sum(np.abs(correction - field))
     msg = "Wrong result: returned " + str(field) + ", expected: " + str(correction)
     np.testing.assert_almost_equal(result, 0, err_msg=msg)
-
-
-if __name__ == "__main__":
-    test_SolutionMat()
-    test_SolutionData()
-    test_SolutionVector()
-    # test_plot_contour_2group()

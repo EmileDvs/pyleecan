@@ -165,9 +165,3 @@ def test_spm_Elmer():
     # outp.mag.get_meshsolution().plot_contour(label="B")
     # outp.mag.get_meshsolution().plot_contour(label="A")
     # outp.mag.get_meshsolution().plot_contour(label="J")
-
-
-if __name__ == "__main__":
-    test_ipm_Elmer()
-    test_spm_Elmer()
-    print("Done")

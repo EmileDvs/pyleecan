@@ -60,11 +60,3 @@ class TestComplexRuleSlotM12:
         # check the convertion
         assert machine.rotor.slot.W1 == pytest.approx(W1)
         assert machine.rotor.slot.W0 == pytest.approx(W0)
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSlotM12()
-
-    for test_dict in slotM12_test:
-        a.test_inset_breadloaf_slotM12(test_dict)
-    print("Test Done")

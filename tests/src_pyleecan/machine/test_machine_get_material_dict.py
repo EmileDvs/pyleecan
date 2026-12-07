@@ -40,8 +40,3 @@ def test_material_dict_unique():
     }
 
     assert mat_dict == exp_dict
-
-
-if __name__ == "__main__":
-    test_material_dict()
-    test_material_dict_unique()

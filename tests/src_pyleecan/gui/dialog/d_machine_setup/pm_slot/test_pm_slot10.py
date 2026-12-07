@@ -249,15 +249,3 @@ class TestPMSlot10:
         self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
 
         assert self.widget.slot.H1 == 0.61
-
-
-if __name__ == "__main__":
-    a = TestPMSlot10()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.test_output_txt()
-    a.teardown_class()
-    a.test_set_material()
-    a.test_set_Wkey()
-    print("Done")

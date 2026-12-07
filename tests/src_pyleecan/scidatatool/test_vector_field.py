@@ -279,7 +279,3 @@ def test_get_vectorfield():
         VecField_sliced.components["radial"].values[:, 0],
         VecField.components["radial"].values[:, 0],
     )
-
-
-if __name__ == "__main__":
-    test_get_vectorfield()

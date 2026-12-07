@@ -68,8 +68,6 @@ class Test_StressElmer:
         simu.input = InputVoltage(OP=OPdq(N0=10000))  # rpm
         simu.run(output=output)
 
-        return output
-
     @pytest.mark.skip(
         reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
     )
@@ -97,8 +95,6 @@ class Test_StressElmer:
         # set rotor speed and run simulation
         simu.input = InputVoltage(OP=OPdq(N0=10000))  # rpm
         simu.run(output=output)
-
-        return output
 
     @pytest.mark.skip(
         reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
@@ -133,5 +129,3 @@ class Test_StressElmer:
         # set rotor speed and run simulation
         simu.input = InputVoltage(OP=OPdq(N0=10000))  # rpm
         simu.run(output=output)
-
-        return output

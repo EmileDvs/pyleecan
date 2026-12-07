@@ -254,12 +254,3 @@ class TestSBar:
 
         lam.winding.conductor = incomplete(CondType21, Hbar=0.014, Wbar=None)
         assert self.widget.check(lam) == "You must set Wbar !"
-
-
-if __name__ == "__main__":
-    a = TestSBar()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

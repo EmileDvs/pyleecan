@@ -106,12 +106,3 @@ class TestPWSlot24:
             self.widget.check(self.test_obj)
             == "The slot height is greater than the lamination !"
         )
-
-
-if __name__ == "__main__":
-    a = TestPWSlot24()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

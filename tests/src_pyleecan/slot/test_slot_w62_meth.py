@@ -414,12 +414,3 @@ class Test_SlotW62_meth:
 
         with pytest.raises(S62_WindHError):
             lam.slot.check(lam=lam)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW62_meth()
-    lam.slot.plot(lam=lam)
-    for test_dict in slotW62_test:
-        a.test_comp_height(test_dict)
-        a.test_comp_angle_opening(test_dict)
-    print("Done")

@@ -65,10 +65,3 @@ class TestComplexRuleNotch:
         assert machine.rotor.notch[0].notch_shape.W1 == pytest.approx(W1), msg
         msg = f"{machine.rotor.notch[0].notch_shape.W0} expected {W0}"
         assert machine.rotor.notch[0].notch_shape.W0 == pytest.approx(W0), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleNotch()
-    for test_dict in notch_l:
-        a.test_add_notch(test_dict)
-    print("Test Done")

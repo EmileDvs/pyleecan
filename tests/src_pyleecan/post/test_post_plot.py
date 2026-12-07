@@ -155,8 +155,6 @@ def test_PostPlot():
         "plot_Is.png",
     }
 
-    return out
-
 
 # To run it without pytest
 
@@ -166,7 +164,3 @@ def test_without_method(caplog):
     with caplog.at_level(logging.ERROR):
         PostPlot(name="flux").run(Output())
     assert "PostPlot.method is not set" in caplog.text
-
-
-if __name__ == "__main__":
-    out = test_PostPlot()

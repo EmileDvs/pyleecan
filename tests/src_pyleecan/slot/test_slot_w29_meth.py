@@ -407,19 +407,3 @@ class Test_SlotW29_meth:
         result = lam.slot.get_surface(lam=lam)
         assert len(result.get_lines()) == 12
         assert result.is_inside(result.point_ref)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW29_meth()
-    for ii, test_dict in enumerate(slotW29_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        a.test_schematics(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_surface_opening(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_build_geometry_active(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_angle_active_eq(test_dict)
-        a.test_comp_surface_wedge(test_dict)
-        print("Done")

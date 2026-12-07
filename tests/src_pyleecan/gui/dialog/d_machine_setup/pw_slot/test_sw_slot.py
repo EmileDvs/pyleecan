@@ -323,12 +323,3 @@ class TestSWSlot:
             assert type(self.test_obj.stator.slot) is slot_list[ii]
             assert type(self.widget.w_slot) is WIDGET_LIST[ii]
             assert self.widget.w_slot.w_out.out_Wlam.text() == "Stator width: 0.1 [m]"
-
-
-if __name__ == "__main__":
-    a = TestSWSlot()
-    a.setup_class()
-    a.setup_method()
-    a.test_c_slot_type()
-    a.teardown_class()
-    print("Done")

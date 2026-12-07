@@ -89,10 +89,3 @@ class TestComplexRuleWindingLayer:
         assert machine.stator.winding.is_change_layer == pytest.approx(
             is_change_layer
         ), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleWindingLayer()
-    for test_dict in winding_test:
-        a.test_winding_layer(test_dict)
-    print("Test Done")

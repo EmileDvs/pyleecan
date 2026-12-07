@@ -448,9 +448,3 @@ class Test_HoleM50_meth:
             test_obj = lam.model_copy(deep=True)
             test_obj.hole[0].W3 = 0.1 * 1e-3
             test_obj.hole[0].check(lam=test_obj)
-
-
-if __name__ == "__main__":
-    a = Test_HoleM50_meth()
-    a.test_check()
-    print("Done")

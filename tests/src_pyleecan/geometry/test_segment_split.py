@@ -177,12 +177,3 @@ class Test_Segment_Split:
             )
         else:  # No intersection
             assert test_dict["Zb_bot"] is None
-
-
-if __name__ == "__main__":
-    a = Test_Segment_Split()
-    for ii, test_dict in enumerate(split_list):
-        print(ii)
-        a.test_intersect(test_dict)
-    # a.test_intersect(split_list[5])
-    print("Done")

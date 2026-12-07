@@ -111,10 +111,3 @@ def test_desc_Outer_Rotor():
     desc_dict = test_obj.comp_desc_dict()
     assert desc_dict[3]["name"] == "Topology"
     assert desc_dict[3]["value"] == "External Rotor"
-
-
-if __name__ == "__main__":
-    test_desc_IPMSM()
-    test_desc_SCIM()
-    test_desc_Outer_Rotor()
-    print("Done")

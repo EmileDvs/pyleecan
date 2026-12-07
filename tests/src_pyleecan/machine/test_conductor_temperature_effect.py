@@ -26,7 +26,3 @@ def test_temperature_effect_magnet():
     Brm20 = magnet.mag.get_Brm()
     Brm100 = magnet.mag.get_Brm(T_op=T_op)
     assert_almost_equal(Brm100 / Brm20, 1 + magnet.mag.alpha_Br * (T_op - T_ref))
-
-
-if __name__ == "__main__":
-    test_temperature_effect_magnet()

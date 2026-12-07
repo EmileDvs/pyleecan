@@ -152,11 +152,3 @@ def test_sum(val_dict):
 
     if is_show_fig:
         df3.plot_2D_Data("freqs", data_list=[df3_bis], legend_list=["conv", "FFT"])
-
-
-if __name__ == "__main__":
-    for val_dict in val_list:
-        test_conv(val_dict)
-
-    for val_dict in val_list:
-        test_sum(val_dict)

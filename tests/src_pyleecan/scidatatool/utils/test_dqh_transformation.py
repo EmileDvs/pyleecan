@@ -106,10 +106,3 @@ def test_dqh_transformation(param_dict):
         if is_show_fig:
             In_data.plot_2D_Data("time", "phase[]")
             I_dqh_data.plot_2D_Data("time", "phase[]")
-
-
-if __name__ == "__main__":
-    for param_dict in param_list:
-        test_dqh_transformation(param_dict)
-
-    # test_dqh_transformation(param_list[1])

@@ -58,7 +58,5 @@ def test_AGSF_slotless(tmp_path):
         **dict_2D,
     )
 
-    return out
-
 
 # To run it without pytest

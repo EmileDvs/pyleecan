@@ -522,19 +522,3 @@ def test_load_file_of_this_version(tmp_path):
     slot.save(tmp_path / "slot.json")
     assert __version__ in (tmp_path / "slot.json").read_text()
     assert load(tmp_path / "slot.json") == slot
-
-
-if __name__ == "__main__":
-    test_save_OPM_None_retro()
-    # for file_dict in OPM_list:
-    #    test_save_OPM_retro(file_dict)
-
-    # for file_dict in hole_list:
-    #     test_save_load_hole_retro(file_dict)
-
-    # for file_dict in wind_list:
-    #     test_save_load_wind_retro(file_dict)
-    for file_dict in Hmag_Wmag_list:
-        test_load_Hmag_Wmag(file_dict)
-
-    print("Done")

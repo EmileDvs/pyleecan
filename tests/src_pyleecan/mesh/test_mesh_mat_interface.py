@@ -120,9 +120,3 @@ class Test_interface:
             assert np.any(np.all(np.isin(solution, res), axis=1)), (
                 f"Wrong result, {res} is not in {solution}"
             )
-
-
-if __name__ == "__main__":
-    test = Test_interface()
-    test.setup_method(None)
-    test.test_MeshMat_flat()

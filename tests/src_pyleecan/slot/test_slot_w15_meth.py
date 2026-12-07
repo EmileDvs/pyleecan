@@ -260,19 +260,3 @@ class Test_SlotW15_meth:
 
         # result = lam.slot.get_surface()
         # assert len(result.get_lines()) == 12
-
-
-if __name__ == "__main__":
-    a = Test_SlotW15_meth()
-    a.test_get_surface_X()
-    for ii, test_dict in enumerate(slotW15_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        a.test_schematics(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_surface_opening(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_build_geometry_active(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_angle_active_eq(test_dict)
-        print("Done")

@@ -156,9 +156,3 @@ class Test_Circle_meth:
         assert len(points) == len(test_dict["result"])
         for ii in range(len(points)):
             assert abs(points[ii] - test_dict["result"][ii]) < 1e-6
-
-
-if __name__ == "__main__":
-    a = Test_Circle_meth()
-    for test_dict in lines_test:
-        a.test_get_lines(test_dict)

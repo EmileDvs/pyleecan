@@ -34,9 +34,3 @@ class TestComplexRuleSlotW21:
         excepted_value = 0.001619775
         msg = f"{machine.stator.slot.H1} expected {excepted_value}"
         assert machine.stator.slot.H1 == pytest.approx(excepted_value), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSlotW21()
-    a.test_slotW21_H1()
-    print("Test Done")

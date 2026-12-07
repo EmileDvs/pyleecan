@@ -207,5 +207,3 @@ def test_Benchmark_Tensor(tmp_path):
         # is_show_fig=True,
         save_path=join(tmp_path, "magneto_plot_glyph2.png"),
     )
-
-    return out

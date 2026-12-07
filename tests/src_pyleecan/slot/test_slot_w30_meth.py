@@ -309,20 +309,3 @@ class Test_SlotW30_meth:
 
         with pytest.raises(S30_W0Error):
             lam.slot.check(lam=lam)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW30_meth()
-    a.test_check()
-    a.test_get_surface_X()
-    for ii, test_dict in enumerate(slotW30_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        a.test_schematics(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_surface_opening(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_build_geometry_active(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_angle_active_eq(test_dict)
-        print("Done")

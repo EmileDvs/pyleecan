@@ -92,8 +92,6 @@ def test_IPMSM(tmp_path):
         **dict_2D,
     )
 
-    return out, out2
-
 
 @pytest.mark.slow
 @pytest.mark.femm
@@ -176,4 +174,3 @@ def test_Benchmark(tmp_path):
         barwidth=2000,
         **dict_2D,
     )
-    return out, out2, out3

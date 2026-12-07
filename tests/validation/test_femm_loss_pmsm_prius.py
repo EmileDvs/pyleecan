@@ -162,8 +162,6 @@ def test_FEMM_Loss_Prius():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.femm
@@ -253,8 +251,6 @@ def test_FEMM_Loss_diff():
 
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
-
-    return out
 
 
 @pytest.mark.femm
@@ -403,8 +399,6 @@ def test_LossFEMM_Prius():
             else:
                 loss.plot_mesh(group_names=group_names)
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.femm
@@ -534,13 +528,5 @@ def test_FEMM_Id_Iq():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 # To run it without pytest
-if __name__ == "__main__":
-    # test_FEMM_Loss_diff()
-    # test_FEMM_Loss_Prius()
-    test_LossFEMM_Prius()
-    # test_FEMM_Id_Iq()
-    print("Done")

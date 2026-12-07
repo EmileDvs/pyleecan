@@ -206,9 +206,3 @@ def test_filter_spectral_leakage_vectorfield():
         X_vf.components["tangential"].plot_3D_Data("freqs", "wavenumber")
         FFT_vf_filt.components["tangential"].plot_3D_Data("freqs", "wavenumber")
         FFT_vf_nudft.components["tangential"].plot_3D_Data("freqs", "wavenumber")
-
-
-if __name__ == "__main__":
-    # test_filter_spectral_leakage_1d()
-    # test_filter_spectral_leakage_2d()
-    test_filter_spectral_leakage_vectorfield()

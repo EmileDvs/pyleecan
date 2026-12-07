@@ -115,21 +115,3 @@ class Test_HoleM63_meth:
         a, b = Rmax, Rmax_a
         msg = f"For Rmax: Return {a} expected {b}"
         assert abs((a - b) / a - 0) < DELTA, msg
-
-
-if __name__ == "__main__":
-    a = Test_HoleM63_meth()
-    for test_dict in holeM63_test:
-        carac = test_dict["carac"]
-        print(f"Test - {carac} - schematics")
-        a.test_schematics(test_dict)
-        print(f"Done - {carac} - schematics")
-        print(f"Test - {carac} - comp_radius")
-        a.test_comp_radius(test_dict)
-        print(f"Done - {carac} - comp_radius")
-        print(f"Test - {carac} - comp_surface")
-        a.test_comp_surface(test_dict)
-        print(f"Done - {carac} - comp_surface")
-        print(f"Test - {carac} - comp_surface_mag")
-
-    print("Done")

@@ -68,10 +68,3 @@ class TestComplexRuleSlotM13:
         # check the convertion
         msg = f"{machine.rotor.slot.H1} expected {H1}"
         assert machine.rotor.slot.H1 == pytest.approx(H1), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSlotM13()
-    for test_dict in slotW62_test:
-        a.test_salient_pole_slotW62(test_dict)
-    print("Test Done")

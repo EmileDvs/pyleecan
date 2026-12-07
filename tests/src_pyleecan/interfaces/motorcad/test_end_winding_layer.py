@@ -66,10 +66,3 @@ class TestComplexRuleEndWindingLenght:
         # check the convertion
         msg = f"{machine.stator.winding.Lewout} expected {Lewout}"
         assert machine.stator.winding.Lewout == pytest.approx(Lewout), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleEndWindingLenght()
-    for test_dict in winding_test:
-        a.test_end_winding_lenght(test_dict)
-    print("Test Done")

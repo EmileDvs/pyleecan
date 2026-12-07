@@ -203,10 +203,3 @@ class Test_SlotW60_meth:
         )
         with pytest.raises(S60_WindWError):
             lam.slot.check(lam=lam)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW60_meth()
-    for test_dict in slotW60_test:
-        a.test_get_surfaces(test_dict)
-    print("Done")

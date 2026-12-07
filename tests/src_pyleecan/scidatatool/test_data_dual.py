@@ -82,7 +82,3 @@ def test_datadual():
     Field_dual_1.plot_2D_Data("freqs")
     Field_dual_2.plot_2D_Data("time")
     Field_dual_2.plot_2D_Data("freqs")
-
-
-if __name__ == "__main__":
-    test_datadual()

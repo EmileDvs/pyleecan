@@ -116,10 +116,3 @@ class TestComplexRuleSlotM14:
         assert machine.rotor.slot.W1 == pytest.approx(W1), msg
         msg = f"{machine.rotor.slot.Rtopm} expected {Rtopm}"
         assert machine.rotor.slot.Rtopm == pytest.approx(Rtopm), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSlotM14()
-    for test_dict in slotM14_test:
-        a.test_surface_radial_slotM14(test_dict)
-    print("Test Done")

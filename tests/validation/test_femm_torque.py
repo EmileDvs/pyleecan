@@ -147,5 +147,3 @@ def test_FEMM_torque(tmp_path):
         save_path=join(tmp_path, "test_FEMM_torque.png"),
         is_show_fig=False,
     )
-
-    return Xout

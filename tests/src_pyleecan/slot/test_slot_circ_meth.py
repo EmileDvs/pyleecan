@@ -310,22 +310,3 @@ class Test_SlotCirc_meth:
         result = lam.slot.get_surface(lam=lam)
         assert len(result.get_lines()) == 3
         assert result.is_inside(result.point_ref)
-
-
-if __name__ == "__main__":
-    a = Test_SlotCirc_meth()
-    # a.test_comp_surface(slotCirc_test[2])
-    a.test_build_geometry_active(slotCirc_test[6])
-    for ii, test_dict in enumerate(slotCirc_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        # a.test_check_retro(test_dict)
-        # a.test_schematics(test_dict)
-        # a.test_comp_surface(test_dict)
-        # a.test_comp_surface_active(test_dict)
-        # a.test_comp_surface_opening(test_dict)
-        # a.test_comp_height(test_dict)
-        a.test_build_geometry_active(test_dict)
-        # a.test_comp_angle_opening(test_dict)
-        # a.test_comp_angle_active_eq(test_dict)
-    a.test_get_surface_X()
-    print("Done")

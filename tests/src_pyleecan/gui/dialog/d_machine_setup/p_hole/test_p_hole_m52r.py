@@ -175,12 +175,3 @@ class TestPHoleM52R:
         assert self.widget.out_slot_surface.text() == "Hole surface: 0.0005166 [m²]"
         assert self.widget.out_magnet_surface.text() == "Magnet surface: 0.000143 [m²]"
         assert self.widget.out_alpha.text() == "alpha: 0.02362 [rad] (1.353°)"
-
-
-if __name__ == "__main__":
-    a = TestPHoleM52R()
-    a.setup_class()
-    a.setup_method()
-    a.test_comp_output()
-    a.teardown_class()
-    print("Done")

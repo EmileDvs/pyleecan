@@ -95,10 +95,3 @@ class TestComplexRuleSkew:
 
         msg = f"{machine.rotor.skew.type_skew} expected {type_skew}"
         assert machine.rotor.skew.type_skew == pytest.approx(type_skew), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSkew()
-    for test_dict in skew_l:
-        a.test_skew(test_dict)
-    print("Test Done")

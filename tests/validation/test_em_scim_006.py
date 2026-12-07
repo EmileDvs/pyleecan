@@ -152,7 +152,6 @@ def test_EM_SCIM_006_maxwell_current_enforced():
             linestyles=["solid", "dashed"],
             **dict_2D,
         )
-    return out
 
 
 @pytest.mark.slow
@@ -237,11 +236,3 @@ def test_EM_SCIM_006_varslip():
             ylabel="Average torque [Nm]",
             legend_list=["EEC", "FEMM"],
         )
-
-    return out
-
-
-if __name__ == "__main__":
-    out = test_EM_SCIM_006_maxwell_current_enforced()
-    out = test_EM_SCIM_006_varslip()
-    print("Done")

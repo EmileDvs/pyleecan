@@ -66,11 +66,3 @@ def test_is_inside(test_dict):
         assert result == surf.is_inside(Z, if_online)
     else:
         assert result == surf.is_inside(Z)
-
-
-if __name__ == "__main__":
-    for test_dict in inside_test:
-        test_is_inside(test_dict)
-
-    # test_is_inside(inside_test[-1])
-    print("Done")

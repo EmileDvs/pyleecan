@@ -61,8 +61,6 @@ def test_EEC_PMSM(nb_worker=int(0.5 * cpu_count())):
             **dict_2D,
         )
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.very_slow
@@ -151,11 +149,5 @@ def test_EEC_PMSM_sync_rel(nb_worker=int(0.5 * cpu_count())):
             **dict_2D,
         )
 
-    return out
-
 
 # To run it without pytest
-if __name__ == "__main__":
-    out = test_EEC_PMSM()
-    out = test_EEC_PMSM_sync_rel()
-    print("Done")

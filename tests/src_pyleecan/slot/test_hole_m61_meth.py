@@ -418,25 +418,3 @@ class Test_HoleM61_meth:
         b = test_dict["hasmagnet_exp"]
         msg = "Return " + str(a) + " expected " + str(b)
         assert a == b, msg
-
-
-if __name__ == "__main__":
-    a = Test_HoleM61_meth()
-    for test_dict in HoleM61_test:
-        carac = test_dict["carac"]
-        print(f"Test - {carac} - schematics")
-        a.test_schematics(test_dict)
-        print(f"Done - {carac} - schematics")
-        print(f"Test - {carac} - comp_radius")
-        a.test_comp_radius(test_dict)
-        print(f"Done - {carac} - comp_radius")
-        print(f"Test - {carac} - comp_surface")
-        a.test_comp_surface(test_dict)
-        print(f"Done - {carac} - comp_surface")
-        print(f"Test - {carac} - comp_surface_mag")
-        a.test_comp_surface_mag(test_dict)
-        print(f"Done - {carac} - comp_surface_mag")
-        print(f"Test - {carac} - has_magnet")
-        a.test_has_magnet(test_dict)
-        print(f"Done - {carac} - has_magnet")
-    print("Done")

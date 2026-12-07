@@ -1,4 +1,3 @@
-import matplotlib.pyplot as plt
 from numpy import pi
 
 from pyleecan import load_machine
@@ -41,9 +40,3 @@ def test_notch(is_show_fig=False):
 
     Audi_eTron.plot(sym=2, is_show_fig=is_show_fig)
     Audi_eTron.plot(is_show_fig=is_show_fig)
-
-
-if __name__ == "__main__":
-    test_notch(is_show_fig=True)
-    plt.show()
-    print("Done")

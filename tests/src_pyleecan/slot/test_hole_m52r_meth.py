@@ -242,9 +242,3 @@ class Test_Hole52_meth:
         test_obj.hole = [HoleM52R(Zh=8, W0=99e-3, W1=1e-3, H0=12e-3, H1=18e-3, H2=2e-3)]
         with pytest.raises(S52R_widthCheckError):
             test_obj.hole[0].check(lam=test_obj)
-
-
-if __name__ == "__main__":
-    a = Test_Hole52_meth()
-    a.test_schematics(HoleM52R_test[0])
-    print("Done")

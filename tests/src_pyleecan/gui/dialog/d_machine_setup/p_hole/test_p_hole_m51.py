@@ -408,12 +408,3 @@ class TestPHoleM51:
         )
         assert not (self.widget.out_alpha.text() == "alpha: ?")
         assert not (self.widget.out_Whole.text() == "Wslot: ?")
-
-
-if __name__ == "__main__":
-    a = TestPHoleM51()
-    a.setup_class()
-    a.setup_method()
-    a.test_init_no_mag()
-    a.teardown_class()
-    print("Done")

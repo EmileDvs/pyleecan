@@ -190,8 +190,6 @@ def test_AGSF_SynRM(tmp_path, nb_worker=int(cpu_count() / 2)):
         **dict_3D,
     )
 
-    return out
-
     # ------------------------------------------------------
 
 

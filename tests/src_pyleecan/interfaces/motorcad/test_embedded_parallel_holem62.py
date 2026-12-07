@@ -83,10 +83,3 @@ class TestComplexRuleholeM62:
         # check the convertion
         msg = f"{machine.rotor.hole[0].W0} expected {W0}"
         assert machine.rotor.hole[0].W0 == pytest.approx(W0), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleholeM62()
-    for test_dict in holeM62_test:
-        a.test_embedded_parallel_holeM62(test_dict)
-    print("Test Done")

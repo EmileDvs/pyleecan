@@ -346,13 +346,3 @@ class TestPWSlot11:
         )
         with pytest.raises(SlotCheckError, match="You must set W3 !"):
             self.test_obj.slot.check(lam=self.test_obj)
-
-
-if __name__ == "__main__":
-    a = TestPWSlot11()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    a.test_init()
-    print("Done")

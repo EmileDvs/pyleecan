@@ -89,7 +89,3 @@ def test_skin_effect():
 
     assert_almost_equal(kr_skin, 5.0, decimal=1)  # from book
     assert_almost_equal(kl_skin, 0.299, decimal=1)  # not validated in book
-
-
-if __name__ == "__main__":
-    test_skin_effect()

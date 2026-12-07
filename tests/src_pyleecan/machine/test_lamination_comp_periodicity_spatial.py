@@ -172,17 +172,3 @@ def test_comp_periodicity(test_dict):
 
 
 # To run it without pytest
-if __name__ == "__main__":
-    # TP7.plot()
-    # SC0.plot()
-    # SP0.plot()
-    for ii, test_dict in enumerate(test_per_list):
-        if isinstance(test_dict["machine"], str):
-            machine_name = test_dict["machine"]
-        else:
-            machine_name = test_dict["machine"].name
-        print(str(ii) + " :" + machine_name)
-        test_comp_periodicity(test_dict)
-    print("Done")
-
-    # per_tuple = test_comp_periodicity(test_per_list[22])

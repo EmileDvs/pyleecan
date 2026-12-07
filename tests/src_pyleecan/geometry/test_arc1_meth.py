@@ -881,11 +881,3 @@ class Test_Arc1_meth:
         )
         with pytest.raises(PointTranslateArc1Error):
             arc.translate("error")
-
-
-if __name__ == "__main__":
-    a = Test_Arc1_meth()
-    for ii, test_dict in enumerate(split_half_test):
-        print(ii)
-        a.test_split_half(test_dict)
-    print("Done")

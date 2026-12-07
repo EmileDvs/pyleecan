@@ -82,10 +82,3 @@ class TestComplexRuleHoleM61:
 
         msg = f"{machine.rotor.hole[0].H0} expected {H0}"
         assert machine.rotor.hole[0].H0 == pytest.approx(H0), msg
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleHoleM61()
-    for test_dict in HoleM61_test:
-        a.test_interior_U_shape_holeM61(test_dict)
-    print("Test Done")

@@ -88,8 +88,3 @@ def test_request_largest():
         "r=0, radial, stator",
     ]
     assert result["B_r"].shape == (11, 5)
-
-
-if __name__ == "__main__":
-    # test_request_sum()
-    test_request_largest()

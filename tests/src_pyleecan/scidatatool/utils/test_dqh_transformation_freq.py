@@ -121,10 +121,3 @@ def test_dqh_transformation_freq(param_dict):
 
         In_df.plot_2D_Data("time", "phase[]")
         In_df.plot_2D_Data("freqs", "phase[]")
-
-
-if __name__ == "__main__":
-    for param_dict in param_list:
-        test_dqh_transformation_freq(param_dict)
-
-    # test_dqh_transformation_freq(param_list[1])

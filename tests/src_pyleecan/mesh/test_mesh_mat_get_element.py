@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from pyleecan.mesh.element_mat import ElementMat
 from pyleecan.mesh.mesh_mat import MeshMat
@@ -117,7 +116,3 @@ class Test_get_element_MeshMat:
     def test_get_connectivity_None(self):
         """Check if get_connectivity works correctly."""
         assert self.mesh.element_dict["triangle3"].get_connectivity(5).size == 0
-
-
-if __name__ == "__main__":
-    pytest.main([__file__])

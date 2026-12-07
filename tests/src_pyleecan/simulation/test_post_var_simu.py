@@ -100,7 +100,3 @@ def test_post_var_simu():
     assert type(out2[0].simu.machine.rotor.hole[0]) is HoleM51
     assert type(out2[1].simu.machine.rotor.hole[0]) is HoleM52
     assert type(out2[2].simu.machine.rotor.hole[0]) is HoleM53
-
-
-if __name__ == "__main__":
-    test_post_var_simu()

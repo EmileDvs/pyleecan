@@ -147,10 +147,5 @@ def test_losses_SPMSM():
         #     ],
         # )
 
-    return out
-
 
 # To run it without pytest
-if __name__ == "__main__":
-    # test_FEMM_Loss_SPMSM()
-    test_losses_SPMSM()

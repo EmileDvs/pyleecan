@@ -99,8 +99,3 @@ def test_triangle3():
     testA = elements == [None]
     msg = "Wrong result: returned " + str(elements) + ", expected: " + str([None])
     assert testA is True
-
-
-if __name__ == "__main__":
-    test_line()
-    test_triangle3()

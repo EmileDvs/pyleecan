@@ -67,11 +67,3 @@ class TestSlotUD_meth:
         assert slot_2.comp_surface(lam=self.Prius.stator) == pytest.approx(
             self.slot.comp_surface(lam=self.Prius.stator), rel=0.1
         )
-
-
-if __name__ == "__main__":
-    a = TestSlotUD_meth()
-    a.setup_method()
-    a.test_get_surface_X()
-    a.test_to_UD2()
-    print("Done")

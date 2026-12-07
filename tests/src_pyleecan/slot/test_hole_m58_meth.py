@@ -145,12 +145,3 @@ class Test_HoleM58_meth:
         a, b = Rmax, Rmax_a
         msg = f"For Rmax: Return {a} expected {b}"
         assert abs((a - b) / a - 0) < DELTA, msg
-
-
-if __name__ == "__main__":
-    a = Test_HoleM58_meth()
-    for test_dict in HoleM58_test:
-        a.test_schematics(test_dict)
-        a.test_magnet_None(test_dict)
-        a.test_magnet_Parallel(test_dict)
-    print("Done")

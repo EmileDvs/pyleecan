@@ -39,8 +39,3 @@ def test_convert_MeshMat():
     elements, _, _ = meshmat.get_element()
     assert_array_almost_equal(elements_pv["quad"], elements["quad"], decimal=1)
     assert_array_almost_equal(elements_pv["triangle"], elements["triangle"], decimal=1)
-
-
-if __name__ == "__main__":
-    test_convert_MeshVTK()
-    test_convert_MeshMat()

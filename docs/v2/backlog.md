@@ -88,8 +88,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     their tests to the file of the module they test.
   - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
     `mechanics/test_stress_elmer` (3 skipped):
-    finish or delete; 36 tests return a value (pattern of v1 to call them from `__main__`, a
-    `PytestReturnNotNoneWarning` each): the `return` and the `if __name__ == "__main__"` blocks deleted;
+    finish or delete;
     `TODO`s left in the tests (`test_get_data_along` 2 discrepancies, `test_slice` `'X<2'` error,
     `test_import_mesh_unv` mixed elements, `test_lam_slot_wind_meth` assert commented, `test_elmer_result_load_data`,
     `test_struct_elmer`): solved or turned into tasks.

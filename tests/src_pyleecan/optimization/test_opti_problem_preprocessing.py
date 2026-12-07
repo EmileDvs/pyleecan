@@ -81,7 +81,3 @@ def test_opti_preprocessing():
     res = solver.solve()
 
     assert res["R_s_w0"].result == list(repeat(40, len(res["R_s_w0"].result)))
-
-
-if __name__ == "__main__":
-    test_opti_preprocessing()

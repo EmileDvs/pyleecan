@@ -90,5 +90,3 @@ def test_compare_Kmesh(tmp_path):
         barwidth=800,
         **dict_2D,
     )
-
-    return out, out2, out3

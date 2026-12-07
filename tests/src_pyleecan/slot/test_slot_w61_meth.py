@@ -184,10 +184,3 @@ class Test_SlotW61_meth:
         test_obj.is_internal = True
         with pytest.raises(S61_WindWError):
             test_obj.slot.check(lam=test_obj)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW61_meth()
-    for test_dict in slotW61_test:
-        a.test_get_surfaces(test_dict)
-    print("Done")

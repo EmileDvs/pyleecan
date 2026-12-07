@@ -123,10 +123,3 @@ class Test_converter_mot:
         expected_value = 31.9326923076923
         msg = f"{machine.stator.slot.W1} expected {expected_value}"
         assert abs(machine.stator.slot.W1) == pytest.approx(expected_value), msg
-
-
-if __name__ == "__main__":
-    a = Test_converter_mot()
-    a.test_rule_equation_0()
-    a.test_rule_equation_1()
-    print("Done")

@@ -95,7 +95,3 @@ def test_EEC_SCIM():
             ylabel="Magnetizing inductance [H]",
             legend_list=["LUT", "FEA"],
         )
-
-
-if __name__ == "__main__":
-    test_EEC_SCIM()

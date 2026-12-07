@@ -125,10 +125,3 @@ def test_var_load_without_OP_matrix():
 
 
 # To run it without pytest
-if __name__ == "__main__":
-    a = Test_OP_matrix_meth()
-    a.test_OP_matrix_out_of_order()
-    a.test_OP_matrix_convert()
-    a.test_simu_get_OP_array()
-    a.test_get_all()
-    print("Done")

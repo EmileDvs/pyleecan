@@ -32,7 +32,3 @@ class Test_ElmerResults:
 
 
 # To run it without pytest
-if __name__ == "__main__":
-    # create test object and test to load result file
-    obj = Test_ElmerResults()
-    obj.test_ElmerResults()

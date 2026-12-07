@@ -105,12 +105,3 @@ class TestPHoleM62:
         assert str(self.widget.c_W0_unit.currentText()) == "[rad]"
         self.widget.apply_draft()
         assert self.test_obj.hole[0].W0_is_rad
-
-
-if __name__ == "__main__":
-    a = TestPHoleM62()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

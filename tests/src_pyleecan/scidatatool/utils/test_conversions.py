@@ -371,12 +371,6 @@ def test_db_sum():
     assert noise_db == result_db["W"]
 
 
-if __name__ == "__main__":
-    test_db_sum()
-    # test_norm()
-    print("Done")
-
-
 def test_rphiz_to_xyz():
     """Cylindrical to cartesian coordinates, the axial one kept (it was dropped)."""
     values = np.array([[2, np.pi / 2, 3], [1, 0, -1]])

@@ -40,7 +40,3 @@ def test_resistance_inductance():
     )
     Rs = Toyota_Prius.stator.comp_resistance_wind()
     assert_almost_equal(Rs, 0.05, decimal=2)
-
-
-if __name__ == "__main__":
-    test_resistance_inductance()

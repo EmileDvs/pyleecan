@@ -943,10 +943,6 @@ def test_fft1d_non_uniform(per_a=2, is_apera=True, is_add_zero_freq=False):
     val_check = A0 * np.cos(2 * np.pi * slip * f * Time.get_values())
     assert_array_almost_equal(val_time.values[:, 0], val_check)
 
-
-if __name__ == "__main__":
-    # test_ifft2d_period()
-    test_fft1d_non_uniform(is_add_zero_freq=False)
     # test_fft1d_non_uniform(is_add_zero_freq=False)
     # test_fft2_interp()
 

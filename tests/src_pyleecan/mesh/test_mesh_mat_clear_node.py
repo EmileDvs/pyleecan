@@ -30,7 +30,3 @@ def test_MeshMat():
 
     msg = "Wrong output: returned " + str(nb_nd_clear) + ", expected: " + str(5)
     assert nb_nd_clear == 5, msg
-
-
-if __name__ == "__main__":
-    out = test_MeshMat()

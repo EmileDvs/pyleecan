@@ -663,12 +663,3 @@ class TestSMHoleMag:
             self.widget.out_hole_pitch.text()
             == "Slot pitch: 360 / 2p = 45 [°] = 0.7854 [rad]"
         )
-
-
-if __name__ == "__main__":
-    a = TestSMHoleMag()
-    a.setup_class()
-    a.setup_method()
-    a.test_add_remove_hole_SyRM()
-    a.teardown_class()
-    print("Done")

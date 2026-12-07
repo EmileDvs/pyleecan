@@ -85,7 +85,3 @@ def test_opti_datakeeper_list():
     res = solver.solve()
 
     assert res["R_s_w0"].result == res["R_s_w0_bis"].result
-
-
-if __name__ == "__main__":
-    test_opti_datakeeper_list()

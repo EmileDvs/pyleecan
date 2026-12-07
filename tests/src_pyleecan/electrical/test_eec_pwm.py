@@ -117,10 +117,3 @@ def test_EEC_PWM(param_dict):
             ylabel="Amplitude [A]",
             legend_list=legend_list,
         )
-
-
-if __name__ == "__main__":
-    for param_dict in param_list:
-        test_EEC_PWM(param_dict)
-
-    # test_EEC_PWM(param_list[1])

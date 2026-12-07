@@ -160,11 +160,3 @@ class TestWSlotMag:
             self.widget.c_slot_type.currentText() == "Trapezoidal Magnet with polar top"
         )
         assert type(self.test_obj.rotor.slot) is SlotM19
-
-
-if __name__ == "__main__":
-    a = TestWSlotMag()
-    a.setup_class()
-    a.setup_method()
-    a.teardown_class()
-    print("Done")

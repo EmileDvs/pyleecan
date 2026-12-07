@@ -301,12 +301,6 @@ def test_change_referential_vf_spectrum():
         Field_RR.plot_3D_Data("freqs", "wavenumber", is_same_size=True)
 
 
-if __name__ == "__main__":
-    test_change_referential_vf_waveform_per()
-    test_change_referential_vf_waveform_aper()
-    test_change_referential_vf_spectrum()
-
-
 def test_change_referential_time_values():
     """Time axis of values (Data1D) back to its antiperiod: the time of the antiperiod (was the whole period)."""
     time = np.linspace(0, 1, 40, endpoint=False)

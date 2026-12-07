@@ -217,12 +217,3 @@ class TestPWSlot63:
             H2=60e-3,
         )
         assert self.widget.check(self.test_obj) == "You must have W1 > W0"
-
-
-if __name__ == "__main__":
-    a = TestPWSlot63()
-    a.setup_class()
-    a.setup_method()
-    a.test_init()
-    a.teardown_class()
-    print("Done")

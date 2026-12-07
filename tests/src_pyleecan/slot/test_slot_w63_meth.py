@@ -282,14 +282,3 @@ class Test_SlotW63_meth:
 
         with pytest.raises(S63_W0CheckError):
             lam.slot.check(lam=lam)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW63_meth()
-    for test_dict in slotW63_test:
-        a.test_build_geometry_active_error(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_get_surfaces(test_dict)
-    print("Done")

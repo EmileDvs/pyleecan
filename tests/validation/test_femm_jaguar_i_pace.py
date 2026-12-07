@@ -188,8 +188,6 @@ def test_FEMM_Loss_Jaguar():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 @pytest.mark.slow
 @pytest.mark.femm
@@ -295,12 +293,5 @@ def test_FEMM_Loss_Jaguar_no_skew():
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
 
-    return out
-
 
 # To run it without pytest
-if __name__ == "__main__":
-    # find_best_phi0_jaguar()
-    # test_FEMM_Loss_Jaguar_no_skew()
-    test_FEMM_Loss_Jaguar()
-    # test_FEMM_Jaguar_with_skew()

@@ -50,11 +50,3 @@ def test_lam_comp_surface(test_obj):
     S3 = surf[0].comp_surface()
 
     assert S1 / 4 == pytest.approx(S3, rel=1e-4)
-
-
-if __name__ == "__main__":
-    test_lam_comp_surface(lam_list[0])
-    test_lam_comp_surface(lam_list[1])
-    test_lam_comp_surface(lam_list[2])
-    test_lam_comp_surface(lam_list[3])
-    print("Done")

@@ -58,10 +58,3 @@ class TestComplexRuleSlotM15:
         # check the convertion
         assert machine.rotor.slot.W1 == pytest.approx(W1)
         assert machine.rotor.slot.Rtopm == pytest.approx(Rtopm)
-
-
-if __name__ == "__main__":
-    a = TestComplexRuleSlotM15()
-    for test_dict in slotM15_test:
-        a.test_inset_parallel_slotM15(test_dict)
-    print("Test Done")

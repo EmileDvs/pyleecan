@@ -186,17 +186,3 @@ class Test_SlotW28_meth:
 
         with pytest.raises(S28_R1R1CheckError):
             lam.slot.check(lam=lam)
-
-
-if __name__ == "__main__":
-    a = Test_SlotW28_meth()
-    for ii, test_dict in enumerate(slotW28_test):
-        print("Running test for Slot[" + str(ii) + "]")
-        a.test_schematics(test_dict)
-        a.test_comp_surface(test_dict)
-        a.test_comp_surface_active(test_dict)
-        a.test_comp_surface_opening(test_dict)
-        a.test_comp_height(test_dict)
-        a.test_comp_angle_opening(test_dict)
-        a.test_comp_angle_active_eq(test_dict)
-        print("Done")

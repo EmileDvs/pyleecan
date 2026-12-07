@@ -1117,11 +1117,3 @@ def test_is_on_line(test_dict):
     result = arc_obj.is_on_line(test_dict["Z"])
 
     assert result == test_dict["result"]
-
-
-if __name__ == "__main__":
-    # test_split_line(split_test[31])
-    for ii, test_dict in enumerate(split_test):
-        print(ii)
-        test_split_line(test_dict)
-    print("Done")
