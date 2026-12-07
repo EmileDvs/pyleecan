@@ -68,6 +68,7 @@ class DataDual(DataND):
         is_squeeze: bool = True,
         is_magnitude: bool = False,
         corr_unit=None,
+        interp_method: str | dict[str, str] = "linear",
     ):
         """Returns the ndarray of the field, using conversions and symmetries if needed.
 
@@ -87,6 +88,8 @@ class DataDual(DataND):
             True to compute the magnitude
         corr_unit : str, optional
             Unit of the values given to the method, if it is not the one of the object
+        interp_method : str or dict
+            Interpolation at the values of axis_data: "linear", or "fourier" (time and angle axes; ``DataND.get_along``)
 
         Returns
         -------
@@ -112,6 +115,7 @@ class DataDual(DataND):
             is_squeeze=is_squeeze,
             is_magnitude=is_magnitude,
             corr_unit=corr_unit,
+            interp_method=interp_method,
         )
 
     def get_axes(self, *args):

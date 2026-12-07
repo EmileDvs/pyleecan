@@ -1992,7 +1992,7 @@ pyleecan.scidatatool.DataDual(DataND)
 pyleecan.scidatatool.DataDual.axes_df: list[Data]
 pyleecan.scidatatool.DataDual.axes_dt: list[Data]
 pyleecan.scidatatool.DataDual.dqh2n(self, n, is_n_rms=False, phase_dir=None)
-pyleecan.scidatatool.DataDual.get_along(self, *args, unit='SI', is_norm=False, axis_data=None, is_squeeze=True, is_magnitude=False, corr_unit=None)
+pyleecan.scidatatool.DataDual.get_along(self, *args, unit='SI', is_norm=False, axis_data=None, is_squeeze=True, is_magnitude=False, corr_unit=None, interp_method='linear')
 pyleecan.scidatatool.DataDual.get_axes(self, *args)
 pyleecan.scidatatool.DataDual.is_freq(*args) [staticmethod]
 pyleecan.scidatatool.DataDual.n2dqh(self, is_dqh_rms=True, phase_dir=None)
@@ -2030,7 +2030,7 @@ pyleecan.scidatatool.DataND.compare_phase_along(self, *args, unit='SI', data_lis
 pyleecan.scidatatool.DataND.export_along(self, *args, is_2D=True, unit='SI', save_path, file_name=None, file_format='csv', is_multiple_files=False, plot_options=None, CHAR_LIST=None)
 pyleecan.scidatatool.DataND.filter_spectral_leakage(self, freqs_th, axes_list_filt=None, arg_list=None, Wmatf=..., If=..., is_return_calc_data=False)
 pyleecan.scidatatool.DataND.format_matrix(a, char_list) [staticmethod]
-pyleecan.scidatatool.DataND.get_along(self, *args, unit='SI', is_norm=False, axis_data=None, is_squeeze=True, is_magnitude=False, corr_unit=None)
+pyleecan.scidatatool.DataND.get_along(self, *args, unit='SI', is_norm=False, axis_data=None, is_squeeze=True, is_magnitude=False, corr_unit=None, interp_method='linear')
 pyleecan.scidatatool.DataND.get_axes(self, *args)
 pyleecan.scidatatool.DataND.get_data_along(self, *args, unit='SI', is_norm=False, axis_data=None)
 pyleecan.scidatatool.DataND.get_harmonics(self, N_harm, *args, unit='SI', is_norm=False, axis_data=None, is_flat=False)
@@ -2087,8 +2087,10 @@ pyleecan.scidatatool.RequestedAxis.get_axis(self, axis, is_real, *, operation_li
 pyleecan.scidatatool.RequestedAxis.index: int | None
 pyleecan.scidatatool.RequestedAxis.indices: list[Any] | None
 pyleecan.scidatatool.RequestedAxis.input_data: ndarray | None
+pyleecan.scidatatool.RequestedAxis.interp_method: Literal['linear', 'fourier']
 pyleecan.scidatatool.RequestedAxis.is_components: bool
 pyleecan.scidatatool.RequestedAxis.is_pattern: bool
+pyleecan.scidatatool.RequestedAxis.is_periodic: bool
 pyleecan.scidatatool.RequestedAxis.is_step: bool
 pyleecan.scidatatool.RequestedAxis.name: str
 pyleecan.scidatatool.RequestedAxis.noct: int | None

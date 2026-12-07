@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from importlib import import_module
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -50,6 +50,10 @@ class RequestedAxis(PyleecanModel):
         To store original axis values (useful in case of non uniform fft)
     is_components : bool, default False
         To indicate if the values are strings
+    is_periodic : bool, default False
+        True when the values asked (axis_data) are taken modulo the length of the whole axis (time and angle axes)
+    interp_method : {'linear', 'fourier'}, default "linear"
+        Interpolation at the values asked: linear, or by the Fourier series of the samples (periodic axes)
     """
 
     name: str = ""
@@ -69,6 +73,8 @@ class RequestedAxis(PyleecanModel):
     noct: int | None = None
     corr_values: NDArray | None = None
     is_components: bool = False
+    is_periodic: bool = False
+    interp_method: Literal["linear", "fourier"] = "linear"
 
     def get_axis(
         self,
@@ -188,6 +194,14 @@ class RequestedAxis(PyleecanModel):
                 is_smallestperiod = True
                 is_oneperiod = False
                 is_antiperiod = False
+            elif self._is_periodic_request(axis, is_real):
+                # Values asked on a periodic axis: the whole axis, the values taken modulo its length (the period of
+                # the field; the symmetries of a time axis may hold only with a rotation of the angle)
+                is_smallestperiod = False
+                is_oneperiod = False
+                is_antiperiod = False
+                self.extension = "whole"
+                self.is_periodic = True
             else:
                 if self.input_data is not None and not self.is_step:
                     # Check if symmetries need to be reconstructed to match input_data
@@ -195,6 +209,8 @@ class RequestedAxis(PyleecanModel):
                         is_smallestperiod=True,
                         operation=self.operation,
                         is_real=is_real,
+                        unit=self.unit,
+                        corr_unit=self.corr_unit,
                     )
                     if min(self.input_data) >= min(axis_values) and max(
                         self.input_data
@@ -207,6 +223,8 @@ class RequestedAxis(PyleecanModel):
                             is_oneperiod=True,
                             operation=self.operation,
                             is_real=is_real,
+                            unit=self.unit,
+                            corr_unit=self.corr_unit,
                         )
                         if min(self.input_data) >= min(axis_values) and max(
                             self.input_data
@@ -287,7 +305,11 @@ class RequestedAxis(PyleecanModel):
             if self.input_data is None:
                 self.values = values
             else:
-                if len(self.input_data) == 2 and self.extension != "axis_data":
+                if (
+                    len(self.input_data) == 2
+                    and self.extension != "axis_data"
+                    and not self.is_periodic
+                ):
                     indices = [
                         i
                         for i, x in enumerate(values)
@@ -315,3 +337,32 @@ class RequestedAxis(PyleecanModel):
                 self.values = values[self.indices]
                 if self.extension in operation_list:
                     self.indices = None
+
+    def _is_periodic_request(self, axis, is_real: bool) -> bool:
+        """True when values are asked (axis_data) on a periodic axis: time or angle, sampled uniformly in the unit asked
+        (a normalization included), its whole axis one period as in their Fourier transforms (N samples, the next
+        period starting one step after the last one).
+        """
+        if (
+            self.extension != "axis_data"
+            or self.input_data is None
+            or self.name not in PERIODIC_AXES
+            or self.is_pattern
+            or self.transform is not None
+            or self.operation is not None
+        ):
+            return False
+
+        # Uniform sampling of the whole axis
+        values = np.asarray(
+            axis.get_values(is_real=is_real, unit=self.unit, corr_unit=self.corr_unit),
+            dtype=float,
+        )
+        if values.size < 2:
+            return False
+        step = values[1] - values[0]
+        return step != 0 and bool(np.allclose(np.diff(values), step, rtol=1e-6))
+
+
+PERIODIC_AXES = ("time", "angle")
+"""Axes whose values asked (axis_data) are taken modulo their period"""

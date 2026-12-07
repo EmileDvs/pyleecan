@@ -99,11 +99,6 @@ with FEMM 5.0, `OutElec.Pj_losses` after the losses split between the electrical
 
 Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 
-- **SciDataTool interpolation in a normalization** (maintainer, 2026-12-04): `get_along("time->angle_elec=axis_data")`
-  interpolating at values given in the normalization (today the range of `axis_data` is checked in SI, and
-  `interp1d` extrapolates linearly between the last sample and the end of the period instead of wrapping it). To
-  generalize what `MagLUT` does by hand (`_time_ratio`, `_interp_periodic`: the times of another simulation at the
-  same electrical angles, interpolated periodically on one period), then use it in `MagLUT`.
 - **SCIM from a slip table given by hand** (2026-12-07): `test_femm_loss_scim_lut_univ.py::test_FEMM_loss_SCIM_with_param`
   (skipped) gives 142 Arms and 15.6 kW of stator Joule losses at its first point (202.5 V, 728.7 rpm, slip 0.284),
   where its parameters say 9 A, 24.6 N.m, 50 W (MotorAnalysis): its equivalent circuit (`R2` 1.4 µOhm, `L2` 44 nH,

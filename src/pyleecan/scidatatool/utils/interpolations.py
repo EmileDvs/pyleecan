@@ -122,6 +122,70 @@ def get_interpolation(
         return f(new_axis_values)
 
 
+def get_interpolation_periodic(
+    values: np.ndarray,
+    axis_values: np.ndarray,
+    new_axis_values: np.ndarray,
+    index: int,
+    method: str = "linear",
+) -> np.ndarray:
+    """Returns the field along an axis sampled uniformly on one period, interpolated at new values of the axis taken
+    modulo the period (no extrapolation: after the last sample comes the first one of the next period).
+
+    Parameters
+    ----------
+    values: ndarray
+        array of a field
+    axis_values: ndarray
+        values of the axis on one period, uniform (increasing or decreasing), without the endpoint
+    new_axis_values: ndarray
+        values of the new axis, anywhere
+    index : int
+        index of the axis
+    method : str
+        "linear", or "fourier": the Fourier series of the samples (exact for a field without harmonics above half
+        the sampling frequency); the values of the axis are taken as they are
+
+    Returns
+    -------
+    ndarray of the interpolated field
+    """
+    axis_values = np.asarray(axis_values, dtype=float)
+    new_axis_values = np.asarray(new_axis_values, dtype=float)
+
+    # Single sample: the same value everywhere
+    N = axis_values.size
+    if N == 1:
+        return np.take(values, np.zeros(new_axis_values.size, dtype=int), axis=index)
+
+    # Position of the new values counted in samples (rounded when close to a sample)
+    step = axis_values[1] - axis_values[0]
+    position = (new_axis_values - axis_values[0]) / step
+    rounded = np.round(position)
+    position = np.where(np.isclose(position, rounded, atol=1e-6), rounded, position)
+
+    # Sample below each new value (modulo the period) and position between it and the next one
+    i0 = np.floor(position).astype(int)
+    fraction = position - i0
+    i0 = np.mod(i0, N)
+
+    if np.all(fraction == 0):
+        # New values on the samples: no interpolation
+        if i0.size == N and np.all(i0 == np.arange(N)):
+            return values
+        return np.take(values, i0, axis=index)
+
+    if method == "fourier":
+        return _interp_fourier(values, position, index)
+
+    # Linear interpolation between the sample below and the next one (the first after the last)
+    shape = [1] * values.ndim
+    shape[index] = -1
+    v0 = np.take(values, i0, axis=index)
+    v1 = np.take(values, np.mod(i0 + 1, N), axis=index)
+    return v0 + fraction.reshape(shape) * (v1 - v0)
+
+
 def get_interpolation_step(
     values: np.ndarray, axis_values: list, new_axis_values: list, index
 ):
@@ -223,3 +287,36 @@ def get_interpolation_step(
                                 values, -1, axis=index
                             )
             return np.array(new_values)
+
+
+def _interp_fourier(values: np.ndarray, position: np.ndarray, index: int) -> np.ndarray:
+    """Values along an axis sampled uniformly on one period, at positions counted in samples: the real Fourier series
+    of the samples (the term at half the sampling frequency as a cosine), equal to the samples at whole positions.
+    """
+    # Number of samples on the period
+    N = values.shape[index]
+
+    if np.iscomplexobj(values):
+        # Complex field: the whole spectrum, the orders signed (the one at half the sampling frequency negative)
+        spectrum = np.moveaxis(np.fft.fft(values, axis=index), index, 0)
+        orders = np.fft.fftfreq(N, d=1 / N)
+        phase = np.exp(2j * np.pi * np.outer(position, orders) / N) / N
+        return np.moveaxis(np.tensordot(phase, spectrum, axes=(1, 0)), 0, index)
+
+    # Spectrum of the samples (positive orders), the axis put first
+    spectrum = np.moveaxis(np.fft.rfft(values, axis=index), index, 0)
+    orders = np.arange(spectrum.shape[0])
+
+    # Factors of the real series: 1 for the mean value, 2 for the other orders (the negative ones)
+    factors = np.full(orders.size, 2.0)
+    factors[0] = 1
+    if N % 2 == 0:
+        # Term at half the sampling frequency: its cosine only (real part)
+        factors[-1] = 1
+
+    # Sum of the series at the positions
+    phase = np.exp(2j * np.pi * np.outer(position, orders) / N) * factors / N
+    result = np.real(np.tensordot(phase, spectrum, axes=(1, 0)))
+
+    # The axis put back in its place
+    return np.moveaxis(result, 0, index)

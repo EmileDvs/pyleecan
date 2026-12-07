@@ -235,12 +235,13 @@ class MagLUT(Magnetics):
             )
         _check_no_skew(outmag_ref.Slice)
 
-        # Times of the table at the electrical angles of the simulation (the speeds may differ)
-        ratio = _time_ratio(Time, outmag_ref.axes_dict["time"])
+        # Check that the table and the simulation turn the same way (the speeds may differ)
+        _check_time_axes(Time, outmag_ref.axes_dict["time"])
 
-        # Shifts of the slice (skew with MagLUTdq): times of the table and angles of the air gap
+        # Electrical angles of the slice (the table taken at them), shifted with the angles of the air gap for a
+        # skew (MagLUTdq)
         time_shift, angle_shift = self._get_slice_shift(Time)
-        time = (Time.get_values(is_smallestperiod=True) + time_shift) * ratio
+        angle_elec = _get_angle_elec(Time, Time, time_shift)
         angle = Angle.get_values(is_smallestperiod=True) - angle_shift
 
         # Air gap radius of the table (for the torque of the Maxwell stress tensor)
@@ -258,17 +259,14 @@ class MagLUT(Magnetics):
                 out_dict[key] = _weighted_sum(
                     [mag.B.components[component] for mag in outmags.values()],  # ty: ignore[unresolved-attribute]
                     list(weights.values()),
-                    time=time,
+                    angle_elec=angle_elec,
                     angle=angle,
                     is_slice=True,
-                    is_full_time=time_shift != 0,
                 )
 
         # Interpolate the torque of the table (else computed from the flux density by OutMag.store)
         if self.type_torque == "model":
-            out_dict["Tem"] = self._interp_torque(
-                output, axes_dict=axes_dict, ratio=ratio
-            )
+            out_dict["Tem"] = self._interp_torque(output, axes_dict=axes_dict)
 
         # Interpolate the winding flux linkage, by lamination
         if self.is_comp_flux_linkage and outmag_ref.Phi_wind_slice:
@@ -276,9 +274,8 @@ class MagLUT(Magnetics):
                 label: _weighted_sum(
                     [mag.Phi_wind_slice[label] for mag in outmags.values()],
                     list(weights.values()),
-                    time=time,
+                    angle_elec=angle_elec,
                     is_slice=True,
-                    is_full_time=time_shift != 0,
                 )
                 for label in outmag_ref.Phi_wind_slice
             }
@@ -293,7 +290,6 @@ class MagLUT(Magnetics):
                 output,
                 outmag_ref.meshsolution,
                 axes_dict=axes_dict,
-                ratio=ratio,
                 weights=weights,
             )
             # Axes of the elements and nodes of the mesh
@@ -374,7 +370,6 @@ class MagLUT(Magnetics):
         meshsolution: MeshSolution,
         *,
         axes_dict: dict[str, Data],
-        ratio: float,
         weights: dict[int, np.ndarray],
     ) -> MeshSolution:
         """Mesh solution of the table weighted on the time axes of the simulation (stator frame: "_S", rotor
@@ -407,8 +402,8 @@ class MagLUT(Magnetics):
             if frame not in weights_frame:
                 weights_frame[frame] = self.comp_weights(output, Time=Time)
 
-            # Times of the table at the electrical angles of the simulation
-            time = Time.get_values(is_smallestperiod=True) * ratio
+            # Electrical angles of the time axis of the frame (the table taken at them)
+            angle_elec = _get_angle_elec(axes_dict["time"], Time)
 
             # Fields of the solution in the simulations of the table
             fields = []
@@ -422,13 +417,16 @@ class MagLUT(Magnetics):
 
             # Weighted sum of the fields
             solution.field = _weighted_field(
-                fields, list(weights_frame[frame].values()), time=time, Time=Time
+                fields,
+                list(weights_frame[frame].values()),
+                angle_elec=angle_elec,
+                Time=Time,
             )
 
         return result
 
     def _interp_torque(
-        self, output: Output, *, axes_dict: dict[str, Data], ratio: float
+        self, output: Output, *, axes_dict: dict[str, Data]
     ) -> np.ndarray:
         """Torque of the simulations of the table weighted on the time axis of the torque of the simulation, for the
         slice being solved (Nt,).
@@ -449,12 +447,14 @@ class MagLUT(Magnetics):
                 )
             torques.append(Tem_slice)
 
-        # Times of the table at the electrical angles of the simulation, shifted for the slice
+        # Electrical angles of the time axis of the torque, shifted for the slice
         time_shift = self._get_slice_shift(Time)[0]
-        time = (Time.get_values(is_smallestperiod=True) + time_shift) * ratio
+        angle_elec = _get_angle_elec(axes_dict["time"], Time, time_shift)
 
         # Weighted sum of the torques
-        return _weighted_sum(torques, list(weights.values()), time=time, is_slice=True)
+        return _weighted_sum(
+            torques, list(weights.values()), angle_elec=angle_elec, is_slice=True
+        )
 
     def _is_mesh_needed(self) -> bool:
         """True if the mesh solution is interpolated: asked (``is_get_meshsolution``) or needed by the losses
@@ -484,133 +484,10 @@ def _check_no_skew(Slice: SliceModel | None) -> None:
         )
 
 
-def _interp_fourier(values: np.ndarray, position: np.ndarray, index: int) -> np.ndarray:
-    """Values along an axis sampled uniformly on one period, at positions counted in samples: the real Fourier series
-    of the samples (the term at half the sampling frequency as a cosine), equal to the samples at whole positions.
-    """
-    # Number of samples on the period
-    N = values.shape[index]
-
-    # Spectrum of the samples (positive orders), the axis put first
-    spectrum = np.moveaxis(np.fft.rfft(values, axis=index), index, 0)
-    orders = np.arange(spectrum.shape[0])
-
-    # Factors of the real series: 1 for the mean value, 2 for the other orders (the negative ones)
-    factors = np.full(orders.size, 2.0)
-    factors[0] = 1
-    if N % 2 == 0:
-        # Term at half the sampling frequency: its cosine only (real part)
-        factors[-1] = 1
-
-    # Sum of the series at the positions
-    phase = np.exp(2j * np.pi * np.outer(position, orders) / N) * factors / N
-    result = np.real(np.tensordot(phase, spectrum, axes=(1, 0)))
-
-    # The axis put back in its place
-    return np.moveaxis(result, 0, index)
-
-
-def _interp_periodic(
-    values: np.ndarray,
-    axis_values: np.ndarray,
-    new_values: np.ndarray,
-    index: int,
-    *,
-    is_fourier: bool = False,
-) -> np.ndarray:
-    """Values along an axis sampled uniformly on one period, interpolated at new values of the axis (taken modulo the
-    period): linearly, or by the Fourier series of the samples with is_fourier (exact for a quantity without
-    harmonics above half the sampling frequency); no interpolation at the values of the axis.
-    """
-    # Single value: the same at every new value
-    N = axis_values.size
-    if N == 1:
-        return np.take(values, np.zeros(new_values.size, dtype=int), axis=index)
-
-    # Check that the axis is uniform
-    step = axis_values[1] - axis_values[0]
-    if not np.allclose(np.diff(axis_values), step):
-        raise ValueError(
-            "The axis of the look-up table is not uniform: it cannot be interpolated periodically"
-        )
-    # Position of the new values counted in samples (rounded when close to a sample)
-    position = (new_values - axis_values[0]) / step
-    rounded = np.round(position)
-    position = np.where(np.isclose(position, rounded, atol=1e-6), rounded, position)
-
-    # Sample below each new value (modulo the period) and position between it and the next one
-    i0 = np.floor(position).astype(int)
-    fraction = position - i0
-    i0 = np.mod(i0, N)
-
-    if np.all(fraction == 0):
-        # New values on the samples: no interpolation
-        if i0.size == N and np.all(i0 == np.arange(N)):
-            # Same axis
-            return values
-        return np.take(values, i0, axis=index)
-
-    if is_fourier:
-        # Fourier series of the samples
-        return _interp_fourier(values, position, index)
-
-    # Linear interpolation between the sample below and the next one (periodic)
-    shape = [1] * values.ndim
-    shape[index] = -1
-    v0 = np.take(values, i0, axis=index)
-    v1 = np.take(values, np.mod(i0 + 1, N), axis=index)
-    return v0 + fraction.reshape(shape) * (v1 - v0)
-
-
-def _interp_values(
-    data: DataND,
-    *,
-    time: np.ndarray,
-    angle: np.ndarray | None = None,
-    is_slice: bool = False,
-    is_full_time: bool = False,
-) -> np.ndarray:
-    """Values of a quantity of the table at times (and angles) of the table: its time and angle axes on one period,
-    interpolated periodically; the other axes as stored (smallest period), but the slice axis "z" with is_slice (its
-    first slice: the table has no skew).
-
-    With is_full_time, the whole time axis (times out of the first period: the air gap flux density and the phase
-    quantities repeat after a period of the time axis only turned or with the phases permuted).
-    """
-    # Axes to get: time and angle on one period (time whole with is_full_time), the others as stored
-    names = [axis.name for axis in data.axes]
-    args = list()
-    for name in names:
-        if name == "time" and is_full_time:
-            args.append("time")
-        elif name in ("time", "angle"):
-            args.append(f"{name}[oneperiod]")
-        else:
-            args.append(f"{name}[smallestperiod]")
-
-    # Values of the table on these axes
-    result = data.get_along(*args, is_squeeze=False)
-    values = np.asarray(result[data.symbol])
-
-    # Interpolate periodically: the time by Fourier series, the angle linearly
-    for index, name in enumerate(names):
-        if name == "time":
-            values = _interp_periodic(
-                values, np.asarray(result["time"]), time, index, is_fourier=True
-            )
-        elif name == "angle" and angle is not None:
-            values = _interp_periodic(values, np.asarray(result["angle"]), angle, index)
-
-    # First slice only (the table has no skew)
-    if is_slice and "z" in names:
-        values = np.take(values, 0, axis=names.index("z"))
-
-    return values
-
-
-def _time_ratio(Time: Data, Time_LUT: Data) -> float:
-    """Ratio of the times of the table to the times of the simulation at the same electrical angles (``angle_elec``
-    normalization: the inverse ratio of the electrical frequencies).
+def _check_time_axes(Time: Data, Time_LUT: Data) -> None:
+    """Check that the simulation and the table have the electrical angle of their times (``angle_elec``
+    normalization) and turn the same way: rotor from the same angle in the same direction, currents in the same
+    direction (the speeds may differ).
     """
     # Electrical angle normalizations of the simulation and of the table
     norm = Time.normalizations.get("angle_elec")
@@ -633,17 +510,64 @@ def _time_ratio(Time: Data, Time_LUT: Data) -> float:
                 " (Input.rot_dir, Input.angle_rotor_initial)"
             )
 
-    # Ratio of the electrical periods, negative if the currents turn the other way
-    ratio = norm_LUT.ref / norm.ref
-    if ratio <= 0:
+    # Check that the currents turn the same way (the electrical angles of the same sign)
+    if norm_LUT.ref / norm.ref <= 0:  # ty: ignore[unresolved-attribute]
         raise ValueError(
             "The currents of the simulation do not turn as the ones of the look-up table (Input.current_dir)"
         )
-    return float(ratio)
+
+
+def _get_angle_elec(Time_ref: Data, Time: Data, time_shift: float = 0.0) -> np.ndarray:
+    """Electrical angles of a time axis of the simulation (on its smallest period, shifted by time_shift [s]), by the
+    ``angle_elec`` normalization of its main time axis Time_ref [rad].
+    """
+    norm = Time_ref.normalizations["angle_elec"]
+    return norm.normalize(Time.get_values(is_smallestperiod=True) + time_shift)
+
+
+def _interp_values(
+    data: DataND,
+    *,
+    angle_elec: np.ndarray,
+    angle: np.ndarray | None = None,
+    is_slice: bool = False,
+) -> np.ndarray:
+    """Values of a quantity of the table at electrical angles (and angles of the air gap): its time axis by its
+    ``angle_elec`` normalization (Fourier series of one period), its angle axis linearly, both periodic (SciDataTool
+    ``axis_data``); the other axes as stored (smallest period), but the slice axis "z" with is_slice (its first slice:
+    the table has no skew).
+    """
+    # Axes to get: the time at the electrical angles, the angle at the angles given (else one period), the others as
+    # stored
+    names = [axis.name for axis in data.axes]
+    args = list()
+    axis_data = {"time": angle_elec}
+    for name in names:
+        if name == "time":
+            args.append("time->angle_elec=axis_data")
+        elif name == "angle" and angle is not None:
+            args.append("angle=axis_data")
+            axis_data["angle"] = angle
+        elif name == "angle":
+            args.append("angle[oneperiod]")
+        else:
+            args.append(f"{name}[smallestperiod]")
+
+    # Values of the table at these axes: the time by its Fourier series, the angle linearly
+    result = data.get_along(
+        *args, axis_data=axis_data, is_squeeze=False, interp_method={"time": "fourier"}
+    )
+    values = np.asarray(result[data.symbol])
+
+    # First slice only (the table has no skew)
+    if is_slice and "z" in names:
+        values = np.take(values, 0, axis=names.index("z"))
+
+    return values
 
 
 def _weighted_field(
-    fields: list, weights: list[np.ndarray], *, time: np.ndarray, Time: Data
+    fields: list, weights: list[np.ndarray], *, angle_elec: np.ndarray, Time: Data
 ):
     """Field of a mesh solution (DataND, or VectorField of DataND) weighted, on the time axis of the simulation."""
     if isinstance(fields[0], VectorField):
@@ -653,7 +577,7 @@ def _weighted_field(
             key: _weighted_field(
                 [field.components[key] for field in fields],
                 weights,
-                time=time,
+                angle_elec=angle_elec,
                 Time=Time,
             )
             for key in fields[0].components
@@ -661,7 +585,7 @@ def _weighted_field(
         return result
     # Weighted sum of the values of the fields
     field: DataND = fields[0]
-    values = _weighted_sum(fields, weights, time=time)
+    values = _weighted_sum(fields, weights, angle_elec=angle_elec)
 
     # Time axis of the simulation, the other axes as stored (the values on their smallest period)
     axes = [
@@ -675,20 +599,19 @@ def _weighted_sum(
     data_list: list[DataND],
     weights: list[np.ndarray],
     *,
-    time: np.ndarray,
+    angle_elec: np.ndarray,
     angle: np.ndarray | None = None,
     is_slice: bool = False,
-    is_full_time: bool = False,
 ) -> np.ndarray:
-    """Sum of quantities of the simulations of the table, each at the times (and angles) of the table, multiplied by
-    their weights on the time steps (the mean weight for a quantity without time axis); one slice with is_slice, the
-    whole time axis with is_full_time (``_interp_values``).
+    """Sum of quantities of the simulations of the table, each at electrical angles (and angles of the air gap),
+    multiplied by their weights on the time steps (the mean weight for a quantity without time axis); one slice with
+    is_slice (``_interp_values``).
     """
     total = None
     for data, weight in zip(data_list, weights, strict=True):
         # Values of the simulation at the times (and angles) asked
         values = _interp_values(
-            data, time=time, angle=angle, is_slice=is_slice, is_full_time=is_full_time
+            data, angle_elec=angle_elec, angle=angle, is_slice=is_slice
         )
 
         # Multiply by the weights: on each time step, or their mean without time axis

@@ -187,6 +187,14 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- **SciDataTool, values of a time or angle axis** (`get_along("time=axis_data")`, `"angle=axis_data"`): given in SI or
+  in a normalization (`"time->angle_elec=axis_data"`: the values of `axis_data` are electrical angles), taken modulo
+  the length of the whole axis, its period as in the Fourier transforms (after the last sample comes the first one
+  of the next period), instead of extrapolated linearly out of the samples; interpolated linearly, or by the Fourier
+  series of the samples (`interp_method="fourier"`, or by axis: `{"time": "fourier"}`; exact for a field without
+  harmonics above half the sampling frequency). The range of the values of `axis_data` on another axis is checked
+  in the unit asked (it was in SI). `MagLUT` takes the quantities of its table at the electrical angles of the
+  simulation through it (its own periodic interpolation and the ratio of the times removed).
 - **Average torque of a PMSM from its dq currents and flux linkages** (`EEC_PMSM.comp_torque`, called by
   `Electrical.run`): `Tem_av = qs p (Phid Iq - Phiq Id)`, as the search of the operating points of `ElecLUTdq`,
   instead of the power balance `(Pem_av - Pj_losses) / Omega` (the same value when the Joule losses are the ones of

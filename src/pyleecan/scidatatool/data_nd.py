@@ -62,6 +62,7 @@ from pyleecan.scidatatool.utils.fix_axes_order import fix_axes_order
 from pyleecan.scidatatool.utils.interpolations import (
     get_common_base,
     get_interpolation,
+    get_interpolation_periodic,
     get_interpolation_step,
 )
 from pyleecan.scidatatool.utils.omp import comp_undersampled_axe, omp
@@ -1058,6 +1059,7 @@ class DataND(Data):
         is_squeeze: bool = True,
         is_magnitude: bool = False,
         corr_unit=None,
+        interp_method: str | dict[str, str] = "linear",
     ):
         """Returns the ndarray of the field, using conversions and symmetries if needed.
 
@@ -1077,10 +1079,19 @@ class DataND(Data):
             True to compute the magnitude
         corr_unit : str, optional
             Unit of the values given to the method, if it is not the one of the object
+        interp_method : str or dict
+            Interpolation at the values of axis_data: "linear", or "fourier" (the Fourier series of the samples, on
+            the time and angle axes, periodic); a dict gives it by axis name ({"time": "fourier"})
 
         Returns
         -------
         list of 1Darray of axes values, ndarray of field values
+
+        Notes
+        -----
+        The values of axis_data on the time and angle axes, in their unit or a normalization
+        ("time->angle_elec=axis_data"), are taken modulo the period of the axis: after the last sample comes the
+        first one of the next period (no extrapolation).
         """
         # Read the axes input in args
         if axis_data is None:
@@ -1092,6 +1103,13 @@ class DataND(Data):
         args = fix_axes_order([axis.name for axis in self.get_axes()], args)
 
         axes_list = read_input_strings(args, axis_data)
+        for axis_requested in axes_list:
+            if isinstance(interp_method, dict):
+                axis_requested.interp_method = interp_method.get(
+                    axis_requested.name, "linear"
+                )
+            else:
+                axis_requested.interp_method = interp_method
         # Extract the requested axes (symmetries + unit)
         axes_list, transforms = self._comp_axes(axes_list)
         # Get the field
@@ -4170,7 +4188,16 @@ class DataND(Data):
         # Interpolate over axis values
         for axis_requested in axes_list:
             if axis_requested.input_data is not None:
-                if axis_requested.is_step:
+                if axis_requested.is_periodic:
+                    # Periodic axis: the values asked taken modulo its period
+                    values = get_interpolation_periodic(
+                        values,
+                        axis_requested.values,
+                        axis_requested.input_data,
+                        axis_requested.index,
+                        method=axis_requested.interp_method,
+                    )
+                elif axis_requested.is_step:
                     values = get_interpolation_step(
                         values,
                         axis_requested.values,
