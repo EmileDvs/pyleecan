@@ -437,6 +437,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   - `B904`: an error raised while handling another one keeps it as its cause (`raise ... from error`: the traceback
     shows the original error, not "During handling of the above exception, another exception occurred").
   - `E711`, `E712`, `E721`: comparisons to `None`, `True` and `False`, and of types, with `is` / `not`.
+  - `PLW0133`: an exception created and not raised (six were: the Motor-CAD rules and `Arc.split_line`).
   - `TRY002`: no `raise Exception(...)` (127 in v1): the class of the error, so that a caller can catch it
     (`ValueError` for a wrong value, `FieldMissingError` for a value not given or not computed yet, `TypeError`,
     `NotImplementedError`, `FileNotFoundError`, `RuntimeError` for a failure of a geometry algorithm,
@@ -617,6 +618,10 @@ Simulations:
 - `MeshSolution.get_field(is_surf=True)` without `is_center`: the field of the outer surface at its nodes (was a
   `NameError`); `RefTriangle3.get_element_area` of triangles in space (was a `NameError`, now half the norm of the
   cross product); `MeshVTK.get_normals` with another location than `"center"` or `"point"`: named.
+- Motor-CAD conversion: shaft spoke ducts of the rotor (no equivalent) raised a `NameError` (now skipped with their
+  message, as the rectangular ducts); a value of a `.mot` file before its first section is named; the rules of the
+  ducts and holes created their error on an index which is not an int without raising it.
+- `Arc.split_line` created its error of an unexpected intersection without raising it.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).

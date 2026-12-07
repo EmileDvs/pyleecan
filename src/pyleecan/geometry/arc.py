@@ -623,4 +623,4 @@ class Arc(Line):
             elif Ze.imag < -DELTA:  # Begin== Int1, End on Bot
                 return [line2], line_list
             else:
-                Exception("Split Arc error (case 2 int)")
+                raise RuntimeError("Split Arc error (case 2 int)")

@@ -225,7 +225,6 @@ possibly-unresolved-reference = "error"
 # Packages not cleaned yet (Step 17 of docs/v2/phase2_release.md): each one leaves the list when it is clean
 include = [
     "src/pyleecan/gui/**",
-    "src/pyleecan/interfaces/**",
     "src/pyleecan/scidatatool/**",
     "src/pyleecan/slot/**",
 ]
@@ -290,6 +289,7 @@ select = [
     "E711",  # Comparison to None with == (is None)
     "E712",  # Comparison to True or False with ==
     "E721",  # Comparison of types with == (is)
+    "PLW0133",  # Exception created and not raised
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]

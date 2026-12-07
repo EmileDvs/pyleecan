@@ -262,8 +262,10 @@ class gmsh_pyleecan:
         }
 
         nsurf = 0  # number of surfaces
+        rotor_cloops = []  # Loops of the magnets and bars of the rotor
         # Drawing Rotor and Shaft surfaces
         if not is_lam_only_S:
+            lam_rotor_surf_id = None
             for surf in rotor_list:
                 nsurf += 1
                 # print(surf.label)
@@ -299,9 +301,11 @@ class gmsh_pyleecan:
                     mesh_size_R,
                 )
 
+            if lam_rotor_surf_id is None:
+                raise ValueError("The surfaces of the rotor have no lamination")
+
             lam_and_holes = []
             ext_lam_loop = None
-            rotor_cloops = []
             # loop though all (surface) entries of the rotor lamination
             for s_data in gmsh_dict.values():
                 lloop = []
@@ -526,6 +530,8 @@ class gmsh_pyleecan:
                 mesh_size_SB,
             )
 
+        # Air gap surfaces of the rotor and the stator, cut by the laminations
+        rotor_ag_before = stator_ag_before = None
         if is_sliding_band and (not is_lam_only_R) and (not is_lam_only_S):
             if sym == 1:
                 lloop1 = []
@@ -638,6 +644,10 @@ class gmsh_pyleecan:
                         continue
 
                 if is_sliding_band and (not is_lam_only_R) and (not is_lam_only_S):
+                    if rotor_ag_before is None or stator_ag_before is None:
+                        raise ValueError(
+                            "The sliding band needs the air gap surfaces of the rotor and the stator"
+                        )
                     rotor_surf_gmsh_list = []
                     for tid in rotor_dict:
                         # Discard Origin
@@ -742,6 +752,10 @@ class gmsh_pyleecan:
                             stator_ag_before = (2, s_data["tag"])
 
                 if is_sliding_band and (not is_lam_only_R) and (not is_lam_only_S):
+                    if rotor_ag_before is None or stator_ag_before is None:
+                        raise ValueError(
+                            "The sliding band needs the air gap surfaces of the rotor and the stator"
+                        )
                     rotor_surf_gmsh_list = []
                     for tid in rotor_dict:
                         # Discard Origin

@@ -33,10 +33,9 @@ def other_to_P(
         A pyleecan machine
     """
 
-    if isinstance(rule.param_dict["duct_id"], int):
-        duct_id = rule.param_dict["duct_id"]
-    else:
-        ValueError("duct_id isn't int")
+    duct_id = rule.param_dict["duct_id"]
+    if not isinstance(duct_id, int):
+        raise ValueError(f"duct_id must be an int, not {duct_id!r}")
 
     lam_name_MC = rule.param_dict["lam_name_MC"]
     lam_name_py = rule.param_dict["lam_name_py"]

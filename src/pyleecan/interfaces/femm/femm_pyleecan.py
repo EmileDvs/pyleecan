@@ -956,13 +956,10 @@ class femm_pyleecan:
                     materials.append("Air")
                 prop_dict[label_dict["full"]] = "Air"
             elif WEDGE_LAB in label_dict["surf_type"]:  # Wedge
-                # Get the material used for the wedge
-                if STATOR_LAB in label_dict["lam_type"]:
-                    wedge_mat = stator.slot.wedge_mat
-                    lam_mat = stator.mat_type
-                elif ROTOR_LAB in label_dict["lam_type"]:
-                    wedge_mat = rotor.slot.wedge_mat
-                    lam_mat = rotor.mat_type
+                # Get the material used for the wedge (a label is of the stator or the rotor)
+                lam = stator if STATOR_LAB in label_dict["lam_type"] else rotor
+                wedge_mat = lam.slot.wedge_mat
+                lam_mat = lam.mat_type
                 if wedge_mat is None:  # No wedge surface without material
                     raise FieldMissingError(
                         "Slot.wedge_mat is None: a wedge surface needs its material"
@@ -1010,10 +1007,8 @@ class femm_pyleecan:
                 key_mat = get_obj_from_label(machine, label_dict=label_dict)
                 mat_name = key_mat.name
                 # Check if the key has the same material as the lamination
-                if STATOR_LAB in label_dict["lam_type"]:
-                    lam_mat = stator.mat_type
-                elif ROTOR_LAB in label_dict["lam_type"]:
-                    lam_mat = rotor.mat_type
+                lam = stator if STATOR_LAB in label_dict["lam_type"] else rotor
+                lam_mat = lam.mat_type
                 if mat_name == lam_mat.name:
                     mat_name = label_dict["lam_label"] + " " + LAM_MAT_NAME
                 elif mat_name not in materials:

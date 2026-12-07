@@ -3430,6 +3430,7 @@ class ConvertMC(Convert):
                 # Shaft_spoke
                 elif type_duct == f"{lam_name}_Shaft_Spoke_Ducts":
                     get_logger(self).info("ShaftSpoke ins't define in pyleecan")
+                    return
 
                 # Arcduct
                 elif type_duct == f"{lam_name}_Arc_Ducts":
@@ -3989,6 +3990,7 @@ class ConvertMC(Convert):
                 ####
 
                 other_dict = {}
+                temp_dict = None  # Values of the current section
                 for raw_line in file:
                     # deleted \n in line
                     line = raw_line.strip("\n")
@@ -4016,6 +4018,10 @@ class ConvertMC(Convert):
 
                         if value == (""):
                             pass
+                        elif temp_dict is None:
+                            raise ValueError(
+                                f"Line '{line}' of {file_path} before the first section ([...])"
+                            )
                         else:
                             temp_dict[lb[0]] = value
 

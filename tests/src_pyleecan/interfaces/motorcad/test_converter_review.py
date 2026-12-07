@@ -1,5 +1,8 @@
 """Step 6 review of the converter (pyleecan to Motor-CAD): bugs found by ty."""
 
+import importlib
+from types import SimpleNamespace
+
 import pytest
 
 from pyleecan import load_machine
@@ -106,3 +109,40 @@ def test_notch_to_P():
 def test_material_path():
     with pytest.raises(ValueError, match="Problem in material path"):
         ConvertMC().convert_material_to_P("machine.stator.notch[0].mat")
+
+
+def test_shaft_spoke_ducts(converter):
+    """Shaft spoke ducts of the rotor (no equivalent in pyleecan): not converted (was a NameError)."""
+    converter.other_dict = {
+        "[Through_Vent]": {"Rotor_Duct_Type": "Rotor_Shaft_Spoke_Ducts"}
+    }
+    converter.convert_duct_to_P(is_stator=False)
+    assert converter.machine.rotor.axial_vent == []
+
+
+def test_mot_value_before_section(tmp_path):
+    """A value of a .mot file before its first section is named (was a NameError)."""
+    path = tmp_path / "machine.mot"
+    path.write_text("Stator_Bore=80\n[Units]\nUnits_Length=mm\n")
+    with pytest.raises(ValueError, match="before the first section"):
+        ConvertMC().convert_other_to_dict(str(path))
+
+
+@pytest.mark.parametrize(
+    "module, key",
+    [
+        ("arc_duct_polar", "duct_id"),
+        ("embedded_breadloaf_holem63", "hole_id"),
+        ("embedded_parallel_holem62", "hole_id"),
+        ("interior_u_shape_holem61", "hole_id"),
+        ("interior_v_web_holem57", "hole_id"),
+    ],
+)
+def test_rule_index_checked(module, key):
+    """The index of the duct or hole of a rule is an int (the error was created, not raised: NameError)."""
+    rule = SimpleNamespace(param_dict={key: "0"})
+    other_to_P = importlib.import_module(
+        f"pyleecan.interfaces.motorcad.utils.{module}"
+    ).other_to_P
+    with pytest.raises(ValueError, match=f"{key} must be an int"):
+        other_to_P(rule, None, {}, {})

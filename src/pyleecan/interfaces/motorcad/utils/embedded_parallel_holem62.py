@@ -32,10 +32,9 @@ def other_to_P(
     machine : Machine
         A pyleecan machine
     """
-    if isinstance(rule.param_dict["hole_id"], int):
-        hole_id = rule.param_dict["hole_id"]
-    else:
-        ValueError("hole_id isn't int")
+    hole_id = rule.param_dict["hole_id"]
+    if not isinstance(hole_id, int):
+        raise ValueError(f"hole_id must be an int, not {hole_id!r}")
 
     rule.unit_type = "m"
     other_path_list = ["[Dimensions]", "Magnet_Embed_Depth"]
