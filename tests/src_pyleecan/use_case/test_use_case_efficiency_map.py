@@ -77,7 +77,7 @@ def test_powers(case_values):
 
 def test_dq_maps(case_values):
     """At 1000 and 6000 rpm, on 41 x 41 currents of the table: the largest feasible torque, the one of the MTPA."""
-    case, values = case_values
+    _case, values = case_values
     low, high = values["dq_maps"]
     assert (low["N0"], high["N0"]) == (1000.0, 6000.0)
     assert low["Tem"].shape == (41, 41)
@@ -100,7 +100,7 @@ def test_dq_maps(case_values):
 def test_plots(case_values):
     """The maps of the torque-speed and dq planes, a loss by name; an unknown name."""
     case, values = case_values
-    fig, ax = case.plot_map(values, is_show_fig=False)
+    _fig, ax = case.plot_map(values, is_show_fig=False)
     assert ax.get_xlabel() == "Speed [rpm]" and ax.get_ylabel() == "Torque [N.m]"
     assert ax.get_title() == "Efficiency map"
     _, ax = case.plot_map(
@@ -166,7 +166,7 @@ def test_mtpa_reused(case_values, monkeypatch):
     """The outputs of the MTPA are the ones of the map when they have the losses asked: the Joule losses only; with
     the stator core losses, the map simulates the currents of the MTPA again.
     """
-    _, values = case_values
+    _, _values = case_values
     mtpa_output = mtpa_case()(fidelity="fast").output
     case = map_case(mtpa_case=mtpa_output)
     assert case.run_simu() is mtpa_output

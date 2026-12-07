@@ -671,7 +671,7 @@ class DataND(Data):
 
         # Get requested data
         if is_2D:
-            Xdata, Ydatas, title, xlabel, ylabel, legends = self.plot_2D_Data(
+            Xdata, Ydatas, title, xlabel, _ylabel, legends = self.plot_2D_Data(
                 *args, **plot_options, unit=unit, is_export=True
             )
             axes_list_new = []

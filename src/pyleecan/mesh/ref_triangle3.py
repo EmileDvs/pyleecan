@@ -105,7 +105,7 @@ class RefTriangle3(RefElement):
             else:
                 pt = ref_pt[ii, :]
 
-            [jacob, detJ] = self.jacobian(pt, vert)
+            [jacob, _detJ] = self.jacobian(pt, vert)
             real_points[ii, :] = np.array(vert[0, :] + np.dot(pt, jacob), dtype=float)
 
         return real_points

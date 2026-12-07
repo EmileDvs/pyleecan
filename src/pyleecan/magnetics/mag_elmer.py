@@ -1218,7 +1218,7 @@ class MagElmer(Magnetics):
         self.get_path_save(output)
 
         scalars_file = os.path.join(elmermesh_folder, "scalars.dat")
-        ecp, mfe, agt, iv, im, tq = np.loadtxt(
+        _ecp, _mfe, _agt, _iv, _im, tq = np.loadtxt(
             scalars_file, unpack=True, usecols=(0, 1, 2, 3, 4, 5)
         )
         # ecp: eddy current power

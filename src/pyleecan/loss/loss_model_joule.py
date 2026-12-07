@@ -133,7 +133,7 @@ class LossModelJoule(LossModel):
             raise ValueError("Cannot calculate joule losses if OutElec is None")
 
         # Get magnetic meshsolution and label suffix of the frame in which group quantities are calculated
-        meshsol, suffix = output.get_frame_meshsolution(self.group, "Joule losses")
+        meshsol, _suffix = output.get_frame_meshsolution(self.group, "Joule losses")
 
         machine = output.simu.machine
         lam = machine.stator if "stator" in self.group else machine.rotor
@@ -232,7 +232,7 @@ class LossModelJoule(LossModel):
             raise ValueError("Cannot calculate Joule losses if OutElec is None")
 
         # Get magnetic meshsolution and label suffix of the frame in which group quantities are calculated
-        meshsol, suffix = output.get_frame_meshsolution(self.group, "Joule losses")
+        meshsol, _suffix = output.get_frame_meshsolution(self.group, "Joule losses")
 
         machine = output.simu.machine
         lam = machine.stator if "stator" in self.group else machine.rotor

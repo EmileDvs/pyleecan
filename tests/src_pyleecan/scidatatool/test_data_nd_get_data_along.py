@@ -461,7 +461,7 @@ def test_get_data_along_integrate_local():
         number=20,
         include_endpoint=False,
     )
-    ta, at = np.meshgrid(Time.get_values(), Angle.get_values())
+    ta, _at = np.meshgrid(Time.get_values(), Angle.get_values())
     field = A * np.ones(ta.shape)
     Field = DataTime(
         name="Example field",

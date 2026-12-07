@@ -409,7 +409,7 @@ class Arc(Line):
         """
 
         # Init fig
-        (fig, ax, patch_leg, label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
+        (fig, ax, _patch_leg, _label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
 
         # Plot the line
         points = self.discretize(nb_point=10000)

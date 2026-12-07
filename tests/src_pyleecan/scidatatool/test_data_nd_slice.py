@@ -102,7 +102,7 @@ def test_slice():
         values_whole=[-1, 0, 0, 1],
         rebuild_indices=[0, 0, 1, 1],
     )
-    at, ta, zat = meshgrid(angle, time, zlong)
+    at, ta, _zat = meshgrid(angle, time, zlong)
     field = 2e5 * cos(2 * pi * 2 * f * ta + 2 * at)
     Field = DataTime(
         name="Radial AGSF",

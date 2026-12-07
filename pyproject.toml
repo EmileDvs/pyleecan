@@ -279,13 +279,14 @@ select = [
     "E712",  # Comparison to True or False with ==
     "E721",  # Comparison of types with == (is)
     "PLW0133",  # Exception created and not raised
+    "RUF059",  # Unpacked variable never used: named with a leading underscore
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
 [tool.ruff.lint.per-file-ignores]
-"src/pyleecan/_vendor/**" = ["TID252", "D", "F811", "F841", "E7", "B", "PLW2901", "RUF012", "T201", "BLE001", "I", "UP", "TRY002"]  # Vendored code: self-contained, edited as little as possible
+"src/pyleecan/_vendor/**" = ["TID252", "D", "F811", "F841", "E7", "B", "PLW2901", "RUF012", "RUF059", "T201", "BLE001", "I", "UP", "TRY002"]  # Vendored code: self-contained, edited as little as possible
 "**/ui_*.py" = ["D", "F811", "F841", "E7", "I", "UP"]  # Compiled from the .ui files
 "src/pyleecan/gui/**" = ["BLE001"]  # The GUI shows the error of any computation (dialog, "?") instead of stopping
 "tutorials/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader

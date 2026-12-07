@@ -175,7 +175,7 @@ class MatMagnetics(PyleecanModel):
         -------
         None
         """
-        (fig, axes, patch_leg, label_leg) = init_fig(fig)
+        (fig, axes, _patch_leg, _label_leg) = init_fig(fig)
 
         BH = self.get_BH()
 

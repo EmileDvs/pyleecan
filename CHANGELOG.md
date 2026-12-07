@@ -439,6 +439,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
     shows the original error, not "During handling of the above exception, another exception occurred").
   - `E711`, `E712`, `E721`: comparisons to `None`, `True` and `False`, and of types, with `is` / `not`.
   - `PLW0133`: an exception created and not raised (six were: the Motor-CAD rules and `Arc.split_line`).
+  - `RUF059`: an unpacked variable never used is named with a leading underscore (102, none a bug).
   - `TRY002`: no `raise Exception(...)` (127 in v1): the class of the error, so that a caller can catch it
     (`ValueError` for a wrong value, `FieldMissingError` for a value not given or not computed yet, `TypeError`,
     `NotImplementedError`, `FileNotFoundError`, `RuntimeError` for a failure of a geometry algorithm,

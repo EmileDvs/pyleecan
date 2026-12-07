@@ -206,7 +206,7 @@ class SlotW11(Slot):
             Height of the slot [m]
 
         """
-        W1, W2 = self._get_W1_W2(lam=lam)
+        _W1, W2 = self._get_W1_W2(lam=lam)
 
         Rbo = self.get_Rbo(lam=lam)
 
@@ -309,7 +309,7 @@ class SlotW11(Slot):
             Slot opening surface [m**2]
 
         """
-        W1, W2 = self._get_W1_W2(lam=lam)
+        W1, _W2 = self._get_W1_W2(lam=lam)
 
         Rbo = self.get_Rbo(lam=lam)
 
@@ -934,7 +934,7 @@ class SlotW11(Slot):
             # Getting the main plot
             if lam is None:
                 raise ParentMissingError("Error: The slot is not inside a Lamination")
-            W1, W2 = self._get_W1_W2(lam=lam)
+            _W1, _W2 = self._get_W1_W2(lam=lam)
             fig, ax = lam.plot(
                 alpha=np.pi / self.Zs, is_show_fig=False, fig=fig, ax=ax
             )  # center slot on Ox axis

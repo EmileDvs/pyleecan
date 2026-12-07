@@ -33,7 +33,7 @@ def test_MeshMat_1group():
     meshsol.group["rotor"] = np.array([2])
 
     MS_grp = meshsol.get_group("stator")
-    elements_grp, nb_element, indices = MS_grp.mesh.get_element()
+    elements_grp, _nb_element, _indices = MS_grp.mesh.get_element()
     solution = np.array([[0, 1, 2], [1, 2, 3]])
     result_tgl = elements_grp["triangle"]
     testA = np.sum(abs(solution - result_tgl))
@@ -41,7 +41,7 @@ def test_MeshMat_1group():
     assert testA == pytest.approx(0, rel=DELTA), msg
 
     MS_grp = meshsol.get_group("rotor")
-    elements_grp, nb_element, indices = MS_grp.mesh.get_element()
+    elements_grp, _nb_element, _indices = MS_grp.mesh.get_element()
     solution = np.array([[3, 3], [1, 2], [2, 3]])
     results = elements_grp["triangle"]  # The node indices have changed !
     nodes = MS_grp.mesh.get_node_coordinate(results)
@@ -95,7 +95,7 @@ def test_MeshMat_2group():
     meshsol.group["rotor"] = [98, 100, 101]
 
     MS_grp = meshsol.get_group(["stator", "rotor"])
-    elements_grp, nb_element, indices = MS_grp.mesh.get_element()
+    elements_grp, _nb_element, _indices = MS_grp.mesh.get_element()
     solution = np.array([[0, 1, 2], [1, 2, 3], [0, 5, 6], [5, 6, 7], [8, 6, 7]])
     result_tgl = elements_grp["triangle"]
     testA = np.sum(abs(solution - result_tgl))

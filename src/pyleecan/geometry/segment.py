@@ -437,7 +437,7 @@ class Segment(Line):
         end = self.get_end()
 
         # Init fig
-        (fig, ax, patch_leg, label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
+        (fig, ax, _patch_leg, _label_leg) = init_fig(fig=fig, ax=ax, shape="rectangle")
 
         if is_arrow:  # Plot as double headed arrow
             ax.annotate(

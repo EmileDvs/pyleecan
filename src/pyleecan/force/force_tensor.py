@@ -169,7 +169,7 @@ class ForceTensor(Force):
         mu = np.moveaxis(mu, 0, -1)
 
         # Loop on elements and nodes for nodal forces
-        f, connect = self.element_loop(mesh, B, H, mu, indice, dim, Nt_tot)
+        f, _connect = self.element_loop(mesh, B, H, mu, indice, dim, Nt_tot)
 
         indices_nodes = mesh.node.indice.copy()
         Indices_Point = Data1D(name="indice", values=indices_nodes, is_components=True)

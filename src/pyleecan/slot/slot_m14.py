@@ -673,7 +673,7 @@ class SlotM14(Slot):
             Z3 = (Rbo + self.H0) * np.exp(+1j * self.W0 / 2)
             ZM1 = (Rbo + self.H0) * np.exp(-1j * self.W1 / 2)
             ZM4 = (Rbo + self.H0) * np.exp(+1j * self.W1 / 2)
-            (alpha_lim, ZM3, ZM2) = comp_flower_arc(
+            (_alpha_lim, ZM3, ZM2) = comp_flower_arc(
                 abs(np.angle(ZM1) - np.angle(ZM4)), self.Rtopm, abs(ZM1) - self.H1
             )
             ZM0 = Rbo + self.H0 - self.H1
@@ -683,7 +683,7 @@ class SlotM14(Slot):
             Z3 = (Rbo - self.H0) * np.exp(+1j * self.W0 / 2)
             ZM1 = (Rbo - self.H0) * np.exp(-1j * self.W1 / 2)
             ZM4 = (Rbo - self.H0) * np.exp(+1j * self.W1 / 2)
-            (alpha_lim, ZM3, ZM2) = comp_flower_arc(
+            (_alpha_lim, ZM3, ZM2) = comp_flower_arc(
                 abs(np.angle(ZM1) - np.angle(ZM4)), self.Rtopm, abs(ZM1) + self.H1
             )
             ZM0 = Rbo - self.H0 + self.H1

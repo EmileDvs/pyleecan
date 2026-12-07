@@ -22,7 +22,7 @@ class Test_get_axes_list(TestCase):
         solution.axis_name = ["time", "indice"]
         solution.axis_size = [2, 3]
 
-        axname, axsize = solution.get_axes_list()
+        _axname, axsize = solution.get_axes_list()
 
         msg = (
             "Wrong result: returned "
@@ -69,7 +69,7 @@ class Test_get_axes_list(TestCase):
         vecH = VectorField(name="Magnetic Field", symbol="H", components=componentsH)
         solution = SolutionVector(field=vecH, type_element="triangle", label="H")
 
-        axname, axsize = solution.get_axes_list()
+        _axname, axsize = solution.get_axes_list()
 
         correction = [10, 4, 2]
         msg = "Wrong result: returned " + str(axsize) + ", expected: " + str(correction)
@@ -98,7 +98,7 @@ class Test_get_axes_list(TestCase):
 
         solution = SolutionData(field=H, type_element="triangle", label="H")
 
-        axname, axsize = solution.get_axes_list()
+        _axname, axsize = solution.get_axes_list()
 
         correction = [10, 4]
         msg = "Wrong result: returned " + str(axsize) + ", expected: " + str(correction)
@@ -109,7 +109,9 @@ def test_solution_data_indices():
     """Axes given by their indices ("time[0, 2, 5]"): the size is the number of indices, read as a value."""
     time = DataLinspace(name="time", unit="s", initial=0, final=1, number=10)
     indices = Data1D(name="indice", values=[0, 1, 2, 4], is_components=True)
-    field = DataTime(name="H", unit="A/m", symbol="H", axes=[time, indices], values=np.zeros((10, 4)))
+    field = DataTime(
+        name="H", unit="A/m", symbol="H", axes=[time, indices], values=np.zeros((10, 4))
+    )
     solution = SolutionData(field=field, type_element="triangle", label="H")
 
     assert solution.get_axes_list("time[0, 2, 5]", "indice")[1] == [3, 4]

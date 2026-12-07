@@ -284,7 +284,7 @@ class SlotW23(Slot):
             Slot opening surface [m**2]
 
         """
-        W1, W2 = self._get_W1_W2(lam=lam)
+        W1, _W2 = self._get_W1_W2(lam=lam)
 
         Rbo = self.get_Rbo(lam=lam)
 

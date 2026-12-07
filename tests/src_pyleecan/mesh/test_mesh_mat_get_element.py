@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 
@@ -31,7 +30,7 @@ class Test_get_element_MeshMat:
         solution = dict()
         solution["triangle3"] = np.array([[2, 1, 0], [1, 2, 3], [3, 1, 4]])
         solution["segment2"] = np.array([[0, 1]])
-        result, nb, ind = self.mesh.get_element()
+        result, _nb, _ind = self.mesh.get_element()
 
         for key in result:
             testA = np.array_equal(result[key], solution[key])
@@ -50,7 +49,7 @@ class Test_get_element_MeshMat:
             []
         )  # np.array([[2, 1, 0], [1, 2, 3], [3, 1, 4]])
         solution["segment2"] = np.array([0, 1])
-        result, nb, ind = self.mesh.get_element(3)
+        result, _nb, _ind = self.mesh.get_element(3)
 
         for key in result:
             testA = np.array_equal(result[key], solution[key])
@@ -64,7 +63,7 @@ class Test_get_element_MeshMat:
 
         solution["triangle3"] = np.array([2, 1, 0]), np.array([1, 2, 3])
         solution["segment2"] = np.array([0, 1])
-        result, nb, ind = self.mesh.get_element([0, 1, 3])
+        result, _nb, _ind = self.mesh.get_element([0, 1, 3])
 
         for key in result:
             testA = np.array_equal(result[key], solution[key])
@@ -79,7 +78,7 @@ class Test_get_element_MeshMat:
     def test_MeshMat_add(self):
         """Unittest with MeshMat, add and get_element for 1 element."""
         tag_test = self.mesh.add_element([2, 1], "segment2")
-        result, nb, ind = self.mesh.get_element(tag_test)
+        result, _nb, _ind = self.mesh.get_element(tag_test)
         solution = np.array([2, 1])
         testA = np.sum(abs(result["segment2"] - solution))
         msg = "Wrong output: returned " + str(result) + ", expected: " + str(solution)
@@ -87,7 +86,7 @@ class Test_get_element_MeshMat:
         assert abs(testA - 0) < DELTA, msg
 
         tag_test = self.mesh.add_element([4, 2, 1], "triangle3")
-        result, nb, ind = self.mesh.get_element(tag_test)
+        result, _nb, _ind = self.mesh.get_element(tag_test)
         solution = np.array([4, 2, 1])
         testA = np.sum(abs(result["triangle3"] - solution))
         msg = "Wrong output: returned " + str(result) + ", expected: " + str(solution)
@@ -100,7 +99,7 @@ class Test_get_element_MeshMat:
         solution["triangle3"] = np.array([])
         solution["segment2"] = np.array([])
 
-        result, nb_element, indice_dict = self.mesh.get_element(
+        result, _nb_element, _indice_dict = self.mesh.get_element(
             -99999
         )  # We test what happened with stupid entry
 

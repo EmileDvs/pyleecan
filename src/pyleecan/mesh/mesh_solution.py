@@ -790,7 +790,7 @@ class MeshSolution(PyleecanModel):
         node_indice = np.array([], dtype=int)
         indice_dict = {}
         for sep in sep_list:
-            connect_dict, nb_element, indice_dict = mesh_init.get_element(sep)
+            connect_dict, _nb_element, indice_dict = mesh_init.get_element(sep)
 
             node_indice = []
             mesh_new = MeshMat(

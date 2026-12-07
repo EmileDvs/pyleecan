@@ -229,7 +229,7 @@ def test_slices_together(tmp_path, nb_worker, Nt):
 def test_slices_one_after_the_other(tmp_path, nb_worker, Nt):
     """As many workers as time steps or fewer: the slices one after the other, on the workers."""
     shifts = [(0.0, 0.1), (0.0, 0.2)]
-    mag, out_dicts, seen = run_slices(tmp_path, nb_worker, Nt, shifts)
+    _mag, out_dicts, seen = run_slices(tmp_path, nb_worker, Nt, shifts)
     assert [x["angles"] for x in out_dicts] == shifts
     assert seen == [(nb_worker, None)] * 2
 

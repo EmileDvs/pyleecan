@@ -15,8 +15,6 @@ def cross2d(a, b):
     return a[0] * b[1] - a[1] * b[0]
 
 
-
-
 def test_element_loop_1element():
     """Validation of element_loop method from ForceTensor module by comparing with analytical solution on an elementary triangle."""
 
@@ -51,7 +49,7 @@ def test_element_loop_1element():
     # Computation
     tensor = ForceTensor(tensor={"magnetostriction": True})
 
-    f, connect = tensor.element_loop(mesh, Be, He, mue, indice, dim, Nt_tot, alphaij)
+    f, _connect = tensor.element_loop(mesh, Be, He, mue, indice, dim, Nt_tot, alphaij)
 
     # Pressure of the magnetostrictive tensor, half of the force of an edge on each node
     mu_0 = 4 * np.pi * 1e-7

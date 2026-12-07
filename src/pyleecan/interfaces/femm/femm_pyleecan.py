@@ -1473,7 +1473,7 @@ class femm_pyleecan:
                     )
                 )
             else:
-                surf_list_ag, point_ref_ag = self.get_airgap_surface(
+                surf_list_ag, _point_ref_ag = self.get_airgap_surface(
                     lam_int=lam_list[ii],
                     lam_ext=lam_list[ii + 1],
                     sym=sym,

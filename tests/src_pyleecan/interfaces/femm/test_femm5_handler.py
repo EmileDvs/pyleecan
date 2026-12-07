@@ -107,7 +107,7 @@ def test_commands(femm):
 
 
 def test_mesh_solution(femm):
-    handler, commands = femm({"mo_getallelements()": "1\t2\t3\t0.5\t0.5\t1e-3\t10"})
+    handler, _commands = femm({"mo_getallelements()": "1\t2\t3\t0.5\t0.5\t1e-3\t10"})
     array = handler.call_array("mo_getallelements()", 7)
     assert array.tolist() == [[1, 2, 3, 0.5, 0.5, 1e-3, 10]]
 

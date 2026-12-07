@@ -251,7 +251,7 @@ class SurfLine(Surface):
             Axis containing the plot
         """
 
-        (fig, ax, patch_leg, label_leg) = init_fig(fig, ax)
+        (fig, ax, _patch_leg, _label_leg) = init_fig(fig, ax)
         ax.set_xlabel("[m]")
         ax.set_ylabel("[m]")
 

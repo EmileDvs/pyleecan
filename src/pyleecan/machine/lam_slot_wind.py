@@ -837,7 +837,7 @@ class LamSlotWind(LamSlot):
 
         qs = self.winding.qs  # number of phases
         # Number of point on rad and tan direction
-        Nrad, Ntan = self.winding.get_dim_wind(lam=self)
+        _Nrad, Ntan = self.winding.get_dim_wind(lam=self)
         Zs = self.slot.Zs  # Number of slot
         Zs0 = int(Zs / per_a)
 

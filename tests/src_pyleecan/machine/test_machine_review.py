@@ -138,7 +138,7 @@ def test_plot_anim_rotor(name):
     ):
         result = obj.plot_anim_rotor(Nframe=4, Tanim=100)
     assert result is anim.return_value  # Kept by the caller, else it stops
-    (fig, update), kwargs = anim.call_args
+    (_fig, update), kwargs = anim.call_args
     patches = kwargs["init_func"]()
     before = [patch.get_path().vertices[0].copy() for patch in patches]
     assert update(0) == patches

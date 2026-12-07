@@ -189,7 +189,7 @@ def _(mo):
 
 @app.cell
 def _(plt, values):
-    fig_torque, ax_torque = plt.subplots()
+    _fig_torque, ax_torque = plt.subplots()
 
     # One torque-speed curve per load rate
     for i_load, rate in enumerate(values["load_rate"][:, 0]):

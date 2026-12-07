@@ -80,7 +80,7 @@ class BoreFlower(Bore):
             R = lam.get_Rbo()
 
         # Compute the shape
-        (alpha_lim, zL, zR) = comp_flower_arc(2 * np.pi / self.N, self.Rarc, R)
+        (_alpha_lim, zL, zR) = comp_flower_arc(2 * np.pi / self.N, self.Rarc, R)
 
         # Create the lines
         bore_list = []

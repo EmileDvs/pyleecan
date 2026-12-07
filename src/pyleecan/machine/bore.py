@@ -498,7 +498,7 @@ class Bore(PyleecanModel):
         surf = self.get_surface(lam=lam)
 
         # Display the result
-        (fig, ax, patch_leg, label_leg) = init_fig(fig, ax)
+        (fig, ax, _patch_leg, _label_leg) = init_fig(fig, ax)
         ax.set_xlabel("(m)")
         ax.set_ylabel("(m)")
         ax.set_title("Bore")

@@ -304,7 +304,7 @@ def test_nudft_2d_wavenumber():
     )
 
     if is_plot:  # Display field and reconstructed field to compare
-        fig, axs = plt.subplots(2)
+        _fig, axs = plt.subplots(2)
         axs[0].imshow(field)
         axs[1].imshow(
             result_idft["X"].real, vmin=0.9 * np.min(field), vmax=1.1 * np.nanmax(field)

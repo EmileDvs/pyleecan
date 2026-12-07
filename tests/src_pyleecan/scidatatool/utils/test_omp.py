@@ -135,7 +135,7 @@ def test_omp_dataND():
 
     # Undersample the Time axis with 50% of the samples
     K = 0.2
-    M, Time_under = comp_undersampling(K, Time, seed=8)
+    _M, Time_under = comp_undersampling(K, Time, seed=8)
 
     # Compute a new grid and the resulting field
     time_under_coord, angle_under_coord = np.meshgrid(

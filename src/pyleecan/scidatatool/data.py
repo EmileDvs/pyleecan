@@ -110,7 +110,7 @@ class Data(PyleecanModel):
                         if component_list is None:  # default: extract all components
                             component_list = list(data.components)
                         ncomp = len(component_list)
-                        fig, axs = plt.subplots(
+                        fig, _axs = plt.subplots(
                             2, ncomp, tight_layout=True, figsize=(20, 10)
                         )
                         for j in range(0, index_max, index_step):
@@ -140,7 +140,7 @@ class Data(PyleecanModel):
                         component_list = list(data_list.components)
                     ncomp = len(component_list)
                     for j in range(0, index_max, index_step):
-                        fig, axs = plt.subplots(
+                        fig, _axs = plt.subplots(
                             1, ncomp, tight_layout=True, figsize=(20, 10)
                         )
                         save_path_temp = save_path + "\\temp_" + str(j) + ".png"

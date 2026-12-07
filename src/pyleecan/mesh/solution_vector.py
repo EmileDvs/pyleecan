@@ -175,9 +175,9 @@ class SolutionVector(Solution):
         #     args = args[0]
 
         if is_squeeze:
-            axname, axsize = self.get_axes_list(*args)
+            axname, _axsize = self.get_axes_list(*args)
         else:
-            axname, axsize = self.get_axes_list()
+            axname, _axsize = self.get_axes_list()
 
         components = self.field.components
         ind_0 = axname.index("component")
