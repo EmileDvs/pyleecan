@@ -187,6 +187,13 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- **Average torque of a PMSM from its dq currents and flux linkages** (`EEC_PMSM.comp_torque`, called by
+  `Electrical.run`): `Tem_av = qs p (Phid Iq - Phiq Id)`, as the search of the operating points of `ElecLUTdq`,
+  instead of the power balance `(Pem_av - Pj_losses) / Omega` (the same value when the Joule losses are the ones of
+  the circuit's resistance; the power balance stays for the SCIM). Split into its synchronous part, the flux of the
+  magnets (`OutElec.Tem_av_sync = qs p (Phid_mag Iq - Phiq_mag Id)`), and its reluctant part, the saliency
+  (`OutElec.Tem_av_rel`); `EEC_PMSM.comp_torque_sync_rel` gives the same split at the currents of the operating
+  point. `EEC_PMSM.solve` gives the flux linkages at the currents (voltage driven: the linear model of `Ld`, `Lq`).
 - **Mechanical model** (package `pyleecan.mechanics`, was `pyleecan.structural`): `Simu1.mech` (was `Simu1.struct`) is a
   `Mechanics` holding its sub-models: `stress`, the stress model (`Stress`, was `Structural`; `StressElmer`, was
   `StructElmer`), later the modal analysis, vibrations and noise, and the mechanical losses. `Output.mech` (was

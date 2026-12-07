@@ -459,10 +459,55 @@ class EEC_PMSM(EEC):
         self.Phid_mag, self.Phiq_mag = Phid_mag, Phiq_mag
         return Phid_mag, Phiq_mag
 
+    def comp_torque(self, out_dict: dict, *, machine: Machine) -> dict:
+        """Average torque from the dq currents and flux linkages, split into its synchronous and reluctant parts.
+
+            Tem_av = qs p (Phid Iq - Phiq Id)
+            Tem_av_sync = qs p (Phid_mag Iq - Phiq_mag Id)  (flux of the magnets)
+            Tem_av_rel = Tem_av - Tem_av_sync  (saliency: the flux of the currents)
+
+        The currents and flux linkages are RMS values (``solve``); the flux linkages not given are the ones of the
+        parameters at the currents (``Ld``, ``Lq`` and the flux of the magnets, else ``Phid``, ``Phiq``).
+
+        Parameters
+        ----------
+        out_dict : dict
+            Outputs of the circuit: "Id", "Iq" [Arms], "Phid", "Phiq" [Wbrms] if solved
+        machine : Machine
+            Machine of the equivalent circuit
+
+        Returns
+        -------
+        out_dict : dict
+            The outputs with "Tem_av", "Tem_av_sync" and "Tem_av_rel" [N.m] (the last two None without the flux of
+            the magnets)
+        """
+        qs = machine.stator.winding.qs
+        p = machine.get_pole_pair_number()
+        Id, Iq = out_dict["Id"], out_dict["Iq"]
+
+        # Flux linkages at the currents: the ones solved, else the ones of the parameters
+        Phid, Phiq = out_dict.get("Phid"), out_dict.get("Phiq")
+        if Phid is None or Phiq is None:
+            Phid, Phiq = self._get_Phidq(Id, Iq)
+
+        # Calculate the torque of the dq currents and flux linkages
+        out_dict["Tem_av"] = qs * p * (Phid * Iq - Phiq * Id)
+
+        # Split it: synchronous (flux of the magnets) and reluctant (the rest) torques
+        if self.Phid_mag is None:
+            out_dict["Tem_av_sync"] = out_dict["Tem_av_rel"] = None
+        else:
+            Phiq_mag = self.Phiq_mag or 0
+            out_dict["Tem_av_sync"] = qs * p * (self.Phid_mag * Iq - Phiq_mag * Id)
+            out_dict["Tem_av_rel"] = out_dict["Tem_av"] - out_dict["Tem_av_sync"]
+
+        return out_dict
+
     def comp_torque_sync_rel(
         self, *, machine: Machine
     ) -> tuple[float | np.ndarray, float | np.ndarray]:
-        """Calculate synchronous and reluctant torque.
+        """Calculate synchronous and reluctant torque at the currents of the operating point (``comp_torque``).
 
         Parameters
         ----------
@@ -476,36 +521,27 @@ class EEC_PMSM(EEC):
         Tem_rel : float or ndarray
             Reluctant torque [N.m]
         """
-
         OP = self.OP
         if OP is None:
             raise FieldMissingError(
                 f"{type(self).__name__}.OP is not set: the electrical model sets it, or set the operating point"
             )
-        qs = machine.stator.winding.qs
-        p = machine.get_pole_pair_number()
-
-        Id = OP.get_Id_Iq()["Id"]
-        Iq = OP.get_Id_Iq()["Iq"]
-        Phid = self.Phid
-        Phiq = self.Phiq
-
-        # Flux of the permanent magnets, computed if not set
-        Phid_mag = (
-            self.Phid_mag
-            if self.Phid_mag is not None
-            else self.comp_Phidq_mag(machine=machine)[0]
-        )
-        if Phid is None or Phiq is None:
+        if self.Phid is None or self.Phiq is None:
             raise FieldMissingError(
                 f"{type(self).__name__}: Phid and Phiq are not computed: call comp_parameters first"
             )
 
-        Tem_sync = qs * p * Phid_mag * Iq
+        # Flux of the permanent magnets, computed if not set
+        if self.Phid_mag is None:
+            self.comp_Phidq_mag(machine=machine)
 
-        Tem_rel = qs * p * ((Phid - Phid_mag) * Iq - Phiq * Id)
-
-        return Tem_sync, Tem_rel
+        # Torques at the currents of the operating point
+        Idq = OP.get_Id_Iq()
+        out_dict = self.comp_torque(
+            {"Id": Idq["Id"], "Iq": Idq["Iq"], "Phid": self.Phid, "Phiq": self.Phiq},
+            machine=machine,
+        )
+        return out_dict["Tem_av_sync"], out_dict["Tem_av_rel"]
 
     def solve(self) -> dict:
         """Compute the parameters dict for the equivalent electrical circuit.
@@ -568,11 +604,12 @@ class EEC_PMSM(EEC):
             # Solve system to get current array
             XI = np.linalg.solve(XR, XU - XE)
 
-            # Store values in out_dict
+            # Store values in out_dict, the flux linkages at the currents solved
             out_dict["Id"] = XI[0]
             out_dict["Iq"] = XI[1]
             out_dict["Ud"] = OP.get_Ud_Uq()["Ud"]
             out_dict["Uq"] = OP.get_Ud_Uq()["Uq"]
+            out_dict["Phid"], out_dict["Phiq"] = self._get_Phidq(XI[0], XI[1])
 
         elif OP.get_Id_Iq()["Id"] is not None:
             # Current Driven
@@ -587,6 +624,8 @@ class EEC_PMSM(EEC):
             out_dict["Uq"] = Uq
             out_dict["Id"] = OP.get_Id_Iq()["Id"]
             out_dict["Iq"] = OP.get_Id_Iq()["Iq"]
+            out_dict["Phid"] = Phid
+            out_dict["Phiq"] = Phiq
 
         else:
             raise FieldMissingError(
@@ -837,3 +876,17 @@ class EEC_PMSM(EEC):
         # Flux linkage of the magnets (open circuit)
         self.Phid_mag = LUT_ref.phidm
         self.Phiq_mag = 0
+
+    def _get_Phidq(self, Id: float, Iq: float) -> tuple[float, float]:
+        """Flux linkages at dq currents [Wbrms]: linear model (Ld, Lq, flux of the magnets), else Phid and Phiq."""
+        # Linear model of the flux linkages
+        if self.Ld is not None and self.Lq is not None and self.Phid_mag is not None:
+            return self.Phid_mag + self.Ld * Id, (self.Phiq_mag or 0) + self.Lq * Iq
+
+        # Flux linkages of the operating point
+        if self.Phid is None or self.Phiq is None:
+            raise FieldMissingError(
+                f"{type(self).__name__}: no flux linkage (Phid, Phiq, or Ld, Lq and Phid_mag): call comp_parameters"
+                " first"
+            )
+        return self.Phid, self.Phiq

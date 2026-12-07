@@ -118,7 +118,8 @@ class Electrical(PyleecanModel):
         return out_dict
 
     def comp_torque(self, out_dict: dict, N0):
-        """Compute the electrical average torque.
+        """Compute the electrical average torque from the power balance, (Pem_av - Pj_losses) / Omega (the circuits
+        without dq flux linkages: SCIM; a PMSM takes it from them, ``EEC_PMSM.comp_torque``).
 
         Parameters
         ----------
@@ -377,8 +378,11 @@ class Electrical(PyleecanModel):
         # Compute electromagnetic power
         out_dict = self.comp_power(out_dict, machine)
 
-        # Compute torque
-        self.comp_torque(out_dict, OP.get_N0())
+        # Compute torque: from the dq currents and flux linkages (PMSM), else from the power balance (SCIM)
+        if isinstance(eec_out, EEC_PMSM):
+            out_dict = eec_out.comp_torque(out_dict, machine=machine)
+        else:
+            self.comp_torque(out_dict, OP.get_N0())
 
         # Store electrical quantities contained in out_dict in OutElec, as Data object if necessary
         output.elec.store(out_dict, output=output)

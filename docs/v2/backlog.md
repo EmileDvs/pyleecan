@@ -118,12 +118,6 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 - **`type_torque="model"` and `solution_list` with Elmer** (2026-12-07): tested with FEMM (Step 13 of
   [phase2_release.md](phase2_release.md)); with `MagElmer` (torque of the rotor group, a label missing from the
   Elmer results) to run where Elmer is installed.
-- **`Tem_av` of the electrical model from the dq currents and flux** (maintainer, 2026-12-04): today
-  `Electrical.comp_power` takes it from the power balance (`(Pem_av - Pj_losses) / omega`, R I² of the equivalent
-  circuit). To compute instead from the dq currents and flux linkages (`qs p (Phid Iq - Phiq Id)`), and to store
-  the synchronous and reluctant components given by `EEC_PMSM.comp_torque_sync_rel` (new fields of `OutElec`).
-  Linked to the removal of `OutElec.Pj_losses` (the Joule losses by `LossModelJoule` of `Electrical.loss_dict`).
-
 - **Operating points solved by `ElecLUTdq`** (done 2026-12-06: `ElecLUTdq.solve` in `run`, `comp_OP` without
   simulation, check simulations of the losses with "efficiency"; `MagLUT` on `Magnetics.run`; `LUTdq` the
   interpolation only). Left: the largest torque of a speed is searched again by each `solve` (`UseCaseMTPA` asks a

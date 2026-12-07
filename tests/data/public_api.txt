@@ -56,6 +56,7 @@ pyleecan.electrical.EEC_PMSM.comp_Phidq(self, *, machine)
 pyleecan.electrical.EEC_PMSM.comp_Phidq_mag(self, *, machine)
 pyleecan.electrical.EEC_PMSM.comp_joule_losses(self, out_dict, machine)
 pyleecan.electrical.EEC_PMSM.comp_parameters(self, *, machine)
+pyleecan.electrical.EEC_PMSM.comp_torque(self, out_dict, *, machine)
 pyleecan.electrical.EEC_PMSM.comp_torque_sync_rel(self, *, machine)
 pyleecan.electrical.EEC_PMSM.solve(self)
 pyleecan.electrical.EEC_PMSM.solve_PWM(self, output, *, Us, is_skin_effect_inductance=False, is_filter_freqs=False, rtol=1e-06)
@@ -1774,6 +1775,8 @@ pyleecan.output.OutElec.P_out: float | None
 pyleecan.output.OutElec.Pem_av: float | None
 pyleecan.output.OutElec.Pj_losses: float | None
 pyleecan.output.OutElec.Tem_av: float | None
+pyleecan.output.OutElec.Tem_av_rel: float | None
+pyleecan.output.OutElec.Tem_av_sync: float | None
 pyleecan.output.OutElec.Us: DataND | None
 pyleecan.output.OutElec.axes_dict: dict[str, Data] | None
 pyleecan.output.OutElec.comp_PWM_theoretical_frequencies(self, freq_max=50000.0)

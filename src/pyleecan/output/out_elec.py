@@ -46,7 +46,11 @@ class OutElec(PyleecanModel):
     Pem_av : float or None, default None
         Average Electromagnetic power [W]
     Tem_av : float or None, default None
-        Average Electromagnetic torque [N.m]
+        Average Electromagnetic torque (PMSM: from the dq currents and flux linkages; SCIM: from the power balance) [N.m]
+    Tem_av_sync : float or None, default None
+        Synchronous part of the average torque, the flux of the magnets (PMSM) [N.m]
+    Tem_av_rel : float or None, default None
+        Reluctant part of the average torque, the saliency (PMSM) [N.m]
     phase_dir : int or None, default None, minimum -1, maximum 1
         Rotation direction of the stator phases (phase_dir*(n-1)*pi/qs, default value given by PHASE_DIR_REF)
     current_dir : int or None, default None, minimum -1, maximum 1
@@ -77,6 +81,8 @@ class OutElec(PyleecanModel):
     OP: _field_type_OP | None = None
     Pem_av: float | None = None
     Tem_av: float | None = None
+    Tem_av_sync: float | None = None
+    Tem_av_rel: float | None = None
     phase_dir: int | None = Field(default=None, ge=-1, le=1)
     current_dir: int | None = Field(default=None, ge=-1, le=1)
     PWM: ImportGenPWM | None = None
@@ -566,6 +572,8 @@ class OutElec(PyleecanModel):
 
         self.Pj_losses = out_dict["Pj_losses"]
         self.Tem_av = out_dict["Tem_av"]
+        self.Tem_av_sync = out_dict.get("Tem_av_sync")
+        self.Tem_av_rel = out_dict.get("Tem_av_rel")
         self.Pem_av = out_dict["Pem_av"]
         self.get_Jrms(output=output)
 
