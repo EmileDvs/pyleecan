@@ -78,6 +78,8 @@ def test_EEC_SCIM():
     )
     assert_almost_equal(Rs, 0.0055, 0)
     assert_almost_equal(Rr, 9.1e-5, 0)
+    # Inductances of the table at its currents
+    assert_almost_equal(Im_array, Im_table[1:], 4)
     assert_almost_equal(np.array(Phi_m_list)[:, 0] / Im_array, Lm_table[1:], 0)
 
     if is_show_fig:

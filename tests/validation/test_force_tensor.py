@@ -67,9 +67,10 @@ def test_Benchmark_Tensor(tmp_path):
     path = join(TEST_DATA_DIR, "Benchmark_model_stator_ms.csv")
     with open(path, encoding="utf-8") as file:
         reader = csv.reader(file, skipinitialspace=True)
-        l1 = next(reader)
+        # Header: title, sizes (nodes, dimension, time steps), column names
+        next(reader)
         l2 = next(reader)
-        l3 = next(reader)
+        next(reader)
         nb_node = int(l2[1])
         dim = int(l2[2])
         Nt_tot = int(l2[3])
@@ -144,24 +145,10 @@ def test_Benchmark_Tensor(tmp_path):
     )
     reference_forces_y = f2[..., 1]
 
-    relevant_mask_x = reference_forces_x > 1e-3 * np.max(reference_forces_x)
-    relevant_mask_y = reference_forces_y > 1e-3 * np.max(reference_forces_y)
-
-    relevant_computed_forces_x = computed_forces_x[relevant_mask_x]
-    relevant_reference_forces_x = reference_forces_x[relevant_mask_x]
-    relevant_computed_forces_y = computed_forces_y[relevant_mask_y]
-    relevant_reference_forces_y = reference_forces_y[relevant_mask_y]
-
     big_diff_mask_x = np.logical_and(
         np.abs(computed_forces_x - reference_forces_x) / np.abs(reference_forces_x)
         > 0.2,
         np.abs(computed_forces_x - reference_forces_x) / np.abs(reference_forces_x)
-        < 1.5,
-    )
-    big_diff_mask_y = np.logical_and(
-        np.abs(computed_forces_y - reference_forces_y) / np.abs(reference_forces_y)
-        > 0.2,
-        np.abs(computed_forces_y - reference_forces_y) / np.abs(reference_forces_y)
         < 1.5,
     )
 
@@ -193,7 +180,7 @@ def test_Benchmark_Tensor(tmp_path):
         axes=[Time, Indices_Point2],
         values=big_diff_y_x,
     )
-    components_diff_x["comp_y"] = fx_diff_data
+    components_diff_x["comp_y"] = fy_diff_data
 
     vec_force_dx = VectorField(
         name="Nodal forces dx", symbol="Fdx", components=components_diff_x

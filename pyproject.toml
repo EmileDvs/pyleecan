@@ -291,5 +291,4 @@ ban-relative-imports = "all"
 "src/pyleecan/gui/**" = ["BLE001"]  # The GUI shows the error of any computation (dialog, "?") instead of stopping
 "tutorials/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
 "{tests,tools}/**" = ["T201"]  # Prints of the tests and of the command line tools
-"tests/validation/**" = ["F841"]  # Expected values never compared: to compare (backlog), not deleted
 "!{src/pyleecan/use_case,tests/src_pyleecan/use_case}/**" = ["N802", "N803", "N806"]  # Lowercase names: new modules

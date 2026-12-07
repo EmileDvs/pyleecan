@@ -243,7 +243,6 @@ def test_FEMM_loss_SCIM_with_param():
 
     ELUT_Audi_eTron = LUTslip()
     ELUT_Audi_eTron.simu = Simu1(machine=machine)
-    R1_135 = 1 / (3 * 6.6**2 / 50)  # from Joule losses
     ELUT_Audi_eTron.simu.elec = Electrical(
         eec=EEC_SCIM(
             R1=0.582,
@@ -259,7 +258,7 @@ def test_FEMM_loss_SCIM_with_param():
             Im=1 * np.exp(1j * 80 * np.pi / 180),
         )
         # eec=EEC_SCIM(
-        #     R1=R1_135,
+        #     R1=1 / (3 * 6.6**2 / 50),  # From the Joule losses, at 135 degC
         #     L1=0.975 * 1.0899e-04,
         #     Tsta=135,
         #     R2=0.0108,

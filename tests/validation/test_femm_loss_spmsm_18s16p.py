@@ -79,9 +79,6 @@ def test_losses_SPMSM():
 
     out = simu.run()
 
-    speed_array = np.linspace(10, 8000, 100)
-    p = machine.get_pole_pair_number()
-
     # Check Power Dict
     power_dict = out.loss.get_power_dict(output=out)
     exp_power_dict = {
@@ -101,27 +98,19 @@ def test_losses_SPMSM():
     for key in power_dict:
         assert power_dict[key] == pytest.approx(exp_power_dict[key], rel=1e-2)
 
-    power_dict_ref = {
-        "mechanical power": 62.30,
-        "rotor core loss": 0.057,
-        "stator core loss": 3.41,
-        "prox loss": 0.06,
-        "joule loss": 4.37,
-        "magnet loss": 1.38,
-        "total loss": 9.27,
+    # Compare with the power and losses of the reference (femm.info/wiki/SPMLoss) within 10 % (the rotor core loss,
+    # 0.06 W of 9.3 W, within 0.02 W)
+    ref_power_dict = {
+        "total_power": 62.30,
+        "stator core": 3.41,
+        "stator proximity": 0.06,
+        "stator joule": 4.37,
+        "rotor magnets": 1.38,
+        "stator joule + stator core + stator proximity + rotor core + rotor magnets": 9.27,
     }
-
-    speed_array = np.linspace(10, 8000, 100)
-    p = machine.get_pole_pair_number()
-
-    array_list = [
-        np.array([o.get_loss_scalar(speed / 60 * p) for speed in speed_array])
-        for o in out.loss.loss_dict.values()
-    ]
-    power_val_ref = [62.30, 3.41, 0.06, 4.37, 0.06, 1.38, 9.27]
-
-    print(np.isclose(list(power_dict.values()), power_val_ref, rtol=0.1, atol=0))
-    # assert_allclose(list(power_dict.values()), power_val_ref, rtol = 0.1)
+    for key, value in ref_power_dict.items():
+        assert power_dict[key] == pytest.approx(value, rel=0.1), key
+    assert power_dict["rotor core"] == pytest.approx(0.057, abs=0.02)
 
     if is_show_fig:
         group_names = ["stator core", "rotor core", "rotor magnets"]

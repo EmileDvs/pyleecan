@@ -10,7 +10,9 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 ## Decisions for the maintainer
 
 - [ ] Sign of the nodal forces of `ForceTensor`: the code gives the opposite of the analytical values of its v1
-      test; then `test_force_tensor.py` (FEMM, skipped).
+      test; then `test_force_tensor.py` (FEMM, skipped): it plots the forces and their differences with the
+      reference but compares nothing (the masks of the nodes above 0.1 % of the maximum force, never used, deleted
+      2026-12-08): an assert to write with the sign.
 - [ ] `StressElmer` (the former `StructElmer`; 3 tests skipped; runs up to `process_mesh`): the contacts (`paired_bnds` of `gen_case`) and the
       mesh sizes name lines which the geometry does not have since v1 (`Magnet_0_Top`, `Hole_0_Left`...): contact
       pairs to define again (lines shared by a magnet and the lamination, per hole type), no reference for the
@@ -199,9 +201,6 @@ the fields accepting None (2026-12-05) and before.
       (W1), VentilationTrap (W1, W2). For each: refused by `check()` (`gt=0`) or the null line dropped (as
       `SlotW30`); the defaults of some classes (M10, M11, M19, W14, W15, M51, M54) do not fit a lamination of
       Rint 0.02 m and Rext 0.1 m (the probe, not a bug).
-- [ ] `tests/validation`: values computed or expected but never compared (21 unused variables, ruff F841 off there,
-      2026-12-05): `test_femm_jaguar_i_pace` (`exp_power_dict_t`), `test_force_tensor` (8), `test_femm_loss_spmsm_18s16p`
-      (3), `test_femm_loss_pmsm_prius` (2)...: compare them (FEMM, long runs), then remove the exception.
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
 - [ ] `Machine.check` refuses 14 of the 37 machines of the library (never ran in v1 for most of them): machine or check

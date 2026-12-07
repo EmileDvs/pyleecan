@@ -75,7 +75,7 @@ def find_best_phi0_jaguar():
 
     Xout_vop = simu_vop.run()
 
-    fig = Xout_vop.plot_multi("Phi0", "Tem_av")
+    Xout_vop.plot_multi("Phi0", "Tem_av")
 
     return Xout_vop
 

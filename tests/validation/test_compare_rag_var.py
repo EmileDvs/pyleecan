@@ -162,7 +162,6 @@ def test_compare_Rag_variation_Nmax_sensitivity(tmp_path):
     # K = [70]
     Nk = len(K)
 
-    out_list = list()
     AGSF_list = list()
     legend_list = list()
 

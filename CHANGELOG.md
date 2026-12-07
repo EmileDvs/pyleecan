@@ -415,9 +415,10 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - **Lint rules** (`ruff check`, `[tool.ruff.lint]` of `pyproject.toml`, checked by the CI without any warning; the
   vendored code and the modules compiled from the `.ui` files apart; v1 had syntax errors and undefined names only):
   - `E9`: syntax errors.
-  - `F` (pyflakes): undefined names, unused imports (464 removed) and local variables (225 removed; `tests/validation`
-    apart, its expected values never compared are to compare first), redefinitions, f-strings without placeholder,
-    arguments of `.format`, repeated keys of a dict, `import *`.
+  - `F` (pyflakes): undefined names, unused imports (464 removed) and local variables (225 removed; in
+    `tests/validation`, the reference values never compared are compared: losses of the SPMSM of the FEMM wiki,
+    currents of the SCIM table), redefinitions, f-strings without placeholder, arguments of `.format`, repeated keys
+    of a dict, `import *`.
   - `E722`: no bare `except:` (it caught `KeyboardInterrupt`: Ctrl+C swallowed during a long run).
   - `B006`: no mutable default argument (`[]`, `{}`: shared by every call; `None` and the value made in the body).
   - `B011`, `B015`, `B017`, `B018`, `B020`: no `assert False`, no comparison or expression without effect (7 checks

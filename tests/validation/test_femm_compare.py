@@ -203,12 +203,10 @@ def test_FEMM_compare_SIPMSM(tmp_path):
     time = ImportGenVectLin(start=0, stop=0.1, num=Nt_tot, endpoint=True)
     Na_tot = 1024
 
-    Ar = ImportMatrixVal(value=array([2.5219, 0.9511]) + pi / 6)
     simu.input = InputCurrent(
         Is=Is,
         Ir=None,  # No winding on the rotor
         OP=OPdq(N0=N0),
-        # angle_rotor=Ar,  # Will be computed
         time=time,
         Nt_tot=Nt_tot,
         Na_tot=Na_tot,
