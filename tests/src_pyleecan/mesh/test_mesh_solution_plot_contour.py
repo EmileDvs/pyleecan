@@ -1,5 +1,6 @@
 import numpy as np
 
+from pyleecan._core.lazy_modules import pv
 from pyleecan.mesh.element_mat import ElementMat
 from pyleecan.mesh.mesh_mat import MeshMat
 from pyleecan.mesh.mesh_solution import MeshSolution
@@ -40,6 +41,18 @@ def test_plot_contour_1group(tmp_path):
         is_show_fig=False,
         save_path=tmp_path / "plot_mesh_stator.png",
     )
+
+    # In a plotter given (its scalar bar was not set: NameError)
+    MSol.plot_contour(
+        pv_plotter=pv.Plotter(off_screen=True),
+        is_show_fig=False,
+        save_path=tmp_path / "plot_given.png",
+    )
+    assert {path.name for path in tmp_path.iterdir()} == {
+        "plot_mesh.png",
+        "plot_mesh_stator.png",
+        "plot_given.png",
+    }
 
 
 def test_plot_contour_2group(tmp_path):

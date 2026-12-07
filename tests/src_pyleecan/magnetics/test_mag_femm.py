@@ -13,6 +13,7 @@ import pytest
 
 from pyleecan import load, load_machine
 from pyleecan._core.errors import CheckTypeError
+from pyleecan._core.lazy_modules import pv
 from pyleecan.force import ForceMT, ForceTensor
 from pyleecan.interfaces.femm.handlers import femm_version
 from pyleecan.loss import LossModelMagnet, LossModelSteinmetz
@@ -301,6 +302,20 @@ def test_plots(tmp_path):
     for name, plot in figures.items():
         plot(str(tmp_path / f"{name}.png"))
     assert len(list(tmp_path.glob("*.png"))) == len(figures)
+
+    # In a plotter given (its scalar bar was not set: NameError), animated over the time steps with its field lines
+    plotter = pv.Plotter(off_screen=True)
+    output.plot_B_mesh(
+        "time[2]",
+        "indice",
+        "z[1]",
+        pv_plotter=plotter,
+        save_path=str(tmp_path / "given.png"),
+    )
+    output.plot_B_mesh(
+        "time", "indice", "z[1]", is_animated=True, save_path=str(tmp_path / "B.gif")
+    )
+    assert (tmp_path / "given.png").is_file() and (tmp_path / "B.gif").is_file()
 
     # Saved and loaded: the same mesh solution, plotted
     output.save(tmp_path / "output.json")

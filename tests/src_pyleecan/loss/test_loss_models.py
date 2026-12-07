@@ -382,6 +382,24 @@ def test_magnet_kseg_lamination_length():
     assert expected < 1
 
 
+def test_magnet_of_the_rotor():
+    """The magnet of a slot or of the first hole; a rotor without magnet named (was a NameError)."""
+    from pyleecan import load_machine
+    from pyleecan.errors import FieldMissingError
+    from pyleecan.loss.loss_model_magnet import LossModelMagnet
+
+    model = LossModelMagnet()
+    prius = load_machine("Toyota_Prius")
+    assert model._get_magnet(prius) is prius.rotor.hole[0].magnet_0
+    spmsm = load_machine("SPMSM_001")
+    assert model._get_magnet(spmsm) is spmsm.rotor.magnet
+    with pytest.raises(TypeError, match="LamSlotMag or LamHole.*not LamSlotWind"):
+        model._get_magnet(load_machine("Renault_Zoe"))
+    prius.rotor.hole[0].remove_magnet()
+    with pytest.raises(FieldMissingError, match="no magnet"):
+        model._get_magnet(prius)
+
+
 # To run it without pytest
 if __name__ == "__main__":
     test_comp_core_loss_freq_time()

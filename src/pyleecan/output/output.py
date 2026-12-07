@@ -463,18 +463,16 @@ class Output(PyleecanModel):
             for axe in axes_list:
                 # Init fundamental value to None for current axis
                 coeff = None
-                is_match = False
 
-                # Search if the current axis in SciDataTool axis dictionary
-                if axe.name in fft_dict.keys():
-                    # If yes, find the axis name of the fft
+                # Find the axis of the fft (None: the axis has no fft in SciDataTool)
+                if axe.name in fft_dict:
                     axe_fft = fft_dict[axe.name]
-                    is_match = True
                 elif axe.name in fft_dict.values():
                     axe_fft = axe.name
-                    is_match = True
+                else:
+                    axe_fft = None
 
-                if is_match:
+                if axe_fft is not None:
                     # Assign fundamental value depending on axis name
                     if axe_fft == "freqs":
                         coeff = f_elec
@@ -674,10 +672,18 @@ class Output(PyleecanModel):
                 font_size=10,
                 font=self.FONT_FAMILY_PYVISTA,
             )
+        else:
+            # Plot in the plotter given, with the scalar bar of pyleecan
+            sargs = pv_plotter_pyleecan.get_scalar_bar_args()
 
-        # Get the mesh_pv and field
+        # Get the mesh_pv and field (animated over the time steps: the first one, to adjust the view)
+        static_args = (
+            tuple("time[0]" if arg == "time" else arg for arg in args)
+            if is_animated
+            else args
+        )
         mesh_pv, field, field_name = MS_B_plot.get_mesh_field_pv(
-            *args,
+            *static_args,
             label="B",
             indices=indices,
             is_surf=is_surf,
@@ -713,15 +719,16 @@ class Output(PyleecanModel):
             field=field,
         )
 
-        # Draw the field lines: contours of the vector potential at the nodes
+        # Draw the field lines: contours of the vector potential at the nodes (mesh, field, field name)
+        contour = None
         if is_contour:
             if "A_z" not in MS_B_plot.keys() or MS_B_plot["A_z"].type_element != "node":
                 raise ValueError(
                     "plot_B_mesh: the field lines (is_contour=True) need the vector potential at the nodes, not in"
                     ' the mesh solution: add "A_z" to the solution_list of MagFEMM, or plot with is_contour=False'
                 )
-            mesh_pv_Az, field_A, field_name_A = MS_B_plot.get_mesh_field_pv(
-                *args,
+            contour = MS_B_plot.get_mesh_field_pv(
+                *static_args,
                 label="A_z",
                 indices=indices,
                 is_surf=is_surf,
@@ -729,6 +736,7 @@ class Output(PyleecanModel):
                 is_center=is_center,
                 field_name=field_name,
             )
+            mesh_pv_Az, field_A, field_name_A = contour
             mesh_pv_Az[field_name_A] = field_A
             contours = mesh_pv_Az.contour()
             pv_plotter.add_mesh(contours, color="black", line_width=5)
@@ -748,41 +756,31 @@ class Output(PyleecanModel):
             pv_plotter.open_gif(save_path)
             pv_plotter.clear()
 
+            # List the frames (field, phase, time index): each time step, or the complex field over a period
             if len(args) == 0 or "time" in args:
+                # Axes requested with the time (a slice of a skew...), else the time only
+                time_args = args if "time" in args else ("time",)
                 mesh_pv_B, field_B, field_name_B = MS_B_plot.get_mesh_field_pv(
-                    "time",
+                    *time_args,
                     label="B",
                     indices=indices,
                 )
-                nframe = len(field_B)
-                is_time = True
-
-                if is_contour:
-                    mesh_pv_Az, field_A, field_name_A = MS_B_plot.get_mesh_field_pv(
-                        "time",
+                if contour is not None:
+                    contour = MS_B_plot.get_mesh_field_pv(
+                        *time_args,
                         label="A_z",
                         indices=indices,
                     )
+                frames = [(field_B[i, :], 1, i) for i in range(len(field_B))]
             else:
-                nframe = 25
-                mesh_pv_B, field_B, field_name_B = MS_B_plot.get_mesh_field_pv(args)
-                is_time = False
-                t = np.linspace(0.0, 1.0, nframe + 1)[:nframe]
+                mesh_pv_B, field_B, field_name_B = MS_B_plot.get_mesh_field_pv(
+                    *args, label="B", indices=indices
+                )
+                frames = [
+                    (field_B, np.exp(2j * np.pi * k / 25), None) for k in range(25)
+                ]
 
-            for i in range(nframe):
-                # Compute colorbar boundaries
-
-                if is_time:
-                    field = field_B[i, :]
-                    phase = 1
-                    if is_contour:
-                        field_At = field_A[i, :]
-                else:
-                    field = field_B
-                    phase = np.exp(1j * 2 * np.pi * t[i])
-
-                    if is_contour:
-                        field_At = field_A
+            for field, phase, index in frames:
                 # Compute pyvista object
                 pv_plotter_pyleecan.plot_mesh_field(
                     pv_plotter,
@@ -794,7 +792,10 @@ class Output(PyleecanModel):
                     phase=phase,
                 )
 
-                if is_contour:
+                # Draw the field lines of the frame
+                if contour is not None:
+                    mesh_pv_Az, field_A, field_name_A = contour
+                    field_At = field_A if index is None else field_A[index, :]
                     mesh_pv_Az[field_name_A] = np.real(field_At * phase)
                     contours = mesh_pv_Az.contour()
                     pv_plotter.add_mesh(contours, color="black", line_width=5)

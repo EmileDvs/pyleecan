@@ -609,6 +609,12 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `Output.plot_B_mesh` and `MeshSolution.plot_contour` in a plotter given (`pv_plotter`): a `NameError` (the options
+  of the scalar bar not set; `pv_plotter_pyleecan.get_scalar_bar_args`). `plot_B_mesh` animated over the time steps
+  ignored the other axes asked (a slice of a skew: wrong number of values), drew all the time steps in its first
+  view, and the animation of a complex field passed its axes as one argument.
+- `LossModelMagnet` on a rotor without magnet (neither `LamSlotMag` nor `LamHole`): a `TypeError` naming it (was a
+  `NameError`); a mesh solution without the groups of the magnets named too.
 - B(H) curve extrapolated by its model (`MatMagnetics.is_BH_extrapolate`, `ModelBH.fit_model`): its last H was
   repeated and its steps larger than 1 % of the last H.
 - `ForceTensor`: the nodal forces of a mesh of several types of element kept the last type only (reset for each);

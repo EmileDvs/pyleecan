@@ -69,15 +69,18 @@ class pv_plotter_pyleecan:
             plotter.add_axes(
                 color="k", x_color="#da3061", y_color="#0069a1", z_color="#bbcf1c"
             )
-        sargs = dict(
+        return pv_plotter, pv_plotter_pyleecan.get_scalar_bar_args()
+
+    @staticmethod
+    def get_scalar_bar_args() -> dict[str, Any]:
+        """Return the options of the scalar bar of the plots of pyleecan (scalar_bar_args of PyVista)."""
+        return dict(
             interactive=True,
             title_font_size=12,
             label_font_size=10,
             font_family=FONT_FAMILY_PYVISTA,
             color="black",
         )
-
-        return pv_plotter, sargs
 
     @staticmethod
     def plot_glyph_pv(

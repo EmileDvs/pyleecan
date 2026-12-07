@@ -1145,6 +1145,9 @@ class MeshSolution(PyleecanModel):
                 font_size=10,
                 font=self.FONT_FAMILY_PYVISTA,
             )
+        else:
+            # Plot in the plotter given, with the scalar bar of pyleecan
+            sargs = pv_plotter_pyleecan.get_scalar_bar_args()
 
         # Get the mesh_pv and field
         mesh_pv, field, field_name = self.get_mesh_field_pv(

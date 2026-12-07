@@ -19,6 +19,7 @@ from pyleecan.slot.hole_mag import HoleMag
 
 if TYPE_CHECKING:
     from pyleecan.machine.machine import Machine
+    from pyleecan.machine.magnet import Magnet
     from pyleecan.output.output import Output
     from pyleecan.scidatatool.data import Data
 
@@ -133,15 +134,7 @@ class LossModelMagnet(LossModel):
             )
         machine = output.simu.machine
 
-        if isinstance(machine.rotor, LamSlotMag):
-            magnet = machine.rotor.magnet
-        elif isinstance(machine.rotor, LamHole):
-            hole0 = machine.rotor.hole[0]
-            magnet = hole0.get_magnet_dict()["magnet_0"]
-            if magnet is None:
-                raise FieldMissingError(
-                    "The first hole of the rotor has no magnet (magnet_0): no magnet losses"
-                )
+        magnet = self._get_magnet(machine)
 
         # Get rotor length
         Lst = machine.rotor.L1
@@ -184,29 +177,26 @@ class LossModelMagnet(LossModel):
                 ind_list.append(ind)
                 list_Imag.append(meshsol.group[key])
         ind_all = meshsol.group[self.group]
+        if not list_Imag:
+            raise ValueError(
+                f"No group of a magnet ('{self.group}_<index>') in the mesh solution: no magnet losses"
+            )
 
         # Calculate induced current density and loss density, averaged over the slices
         axis_z = get_slice_axis(Az_dt)
+        freqs = Az_dt.get_along(
+            "freqs", "indice=" + str(list_Imag[0]), get_slice_request(axis_z)
+        )["freqs"]
+        w = 2 * np.pi * freqs[:, None]
+        Pmagnet_density = np.zeros((freqs.size, len(ind_all)))
         jj = 0
-        for ii, kmag in enumerate(list_Imag):
+        for kmag in list_Imag:
             Se_mag = Se[kmag]
 
             # derivation in frequency domain
             Az_df = Az_dt.get_along(
                 "freqs", "indice=" + str(kmag), get_slice_request(axis_z)
             )
-            if ii == 0:
-                freqs = Az_df["freqs"]
-                w = 2 * np.pi * freqs[:, None]
-                # if self.type_skin_effect:
-                #     # Get magnet conductivity including skin effect
-                #     magnet_cond = CondType21(Hbar=Hmag, Wbar=1, cond_mat=magnet.mat_type)
-                #     kr_skin = magnet_cond.comp_skin_effect_resistance(
-                #         freqs, T_op=self.parent.Trot, b=1, zt=1
-                #     )
-                #     kr_skin[np.isnan(kr_skin)] = 1
-                #     sigma_m = sigma_m / kr_skin[:, None]
-                Pmagnet_density = np.zeros((freqs.size, len(ind_all)))
             for weight, Az in iter_slices(Az_df, ("A_z^{element}",), axis_z):
                 Az_fft = Az["A_z^{element}"]
                 Az_mean = np.matmul(Az_fft, Se_mag)[:, None] / np.sum(Se_mag)
@@ -275,15 +265,7 @@ class LossModelMagnet(LossModel):
             )
         machine = output.simu.machine
 
-        if isinstance(machine.rotor, LamSlotMag):
-            magnet = machine.rotor.magnet
-        elif isinstance(machine.rotor, LamHole):
-            hole0 = machine.rotor.hole[0]
-            magnet = hole0.get_magnet_dict()["magnet_0"]
-            if magnet is None:
-                raise FieldMissingError(
-                    "The first hole of the rotor has no magnet (magnet_0): no magnet losses"
-                )
+        magnet = self._get_magnet(machine)
 
         # Get rotor length
         Lst = machine.rotor.L1
@@ -370,3 +352,19 @@ class LossModelMagnet(LossModel):
         self.coeff_dict = {"2": A}
 
         return Pmagnet_density, Pmagnet_dict
+
+    def _get_magnet(self, machine: Machine) -> Magnet:
+        """Return the magnet of the rotor: of its slot, or the first magnet of its first hole."""
+        rotor = machine.rotor
+        if isinstance(rotor, LamSlotMag):
+            return rotor.magnet
+        if isinstance(rotor, LamHole):
+            magnet = rotor.hole[0].get_magnet_dict()["magnet_0"]
+            if magnet is None:
+                raise FieldMissingError(
+                    "The first hole of the rotor has no magnet (magnet_0): no magnet losses"
+                )
+            return magnet
+        raise TypeError(
+            f"{type(self).__name__}: a rotor with magnets (LamSlotMag or LamHole) is needed, not {type(rotor).__name__}"
+        )
