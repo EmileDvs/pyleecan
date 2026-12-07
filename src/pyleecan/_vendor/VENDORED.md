@@ -15,7 +15,8 @@ modules (relative imports) and external packages.
 | Used by | `OptiBayesAlgSmoot` |
 | Needs | `smt`, `pymoo` (dependency group `optimization`) |
 
-Local changes: `utils.py` uses the pymoo indicators; modules formatted with
+Local changes: `utils.py` uses the pymoo indicators; the seed of the LHS of smt given as `seed` (`random_state`
+before smt 2.15); modules formatted with
 `ruff`; imports made relative.
 
 ## swat_em

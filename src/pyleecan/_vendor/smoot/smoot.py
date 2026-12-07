@@ -223,7 +223,7 @@ class MOO(SurrogateBasedApplication):
         if xt is None:
             sampling = LHS(
                 xlimits=self.options["xlimits"],
-                random_state=self.options["random_state"],
+                seed=self.options["random_state"],  # Named seed in smt 2.15 (random_state before)
             )
             xt = sampling(self.options["n_start"])
         if yt is None:

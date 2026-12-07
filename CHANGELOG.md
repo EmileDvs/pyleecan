@@ -716,6 +716,8 @@ Machine, slots and windings:
   ("Stator Phase A +", "Stator Phase A -"), in the color of the phase with the motif of the direction, as the
   coils; it was a color by phase and two white "Phase +", "Phase -" entries (`machine/utils/phase_legend.py`).
 - `Lamination.comp_surfaces`: `Syoke` subtracts the ventilations and notches (it was the whole lamination).
+- Bayesian optimization (`OptiBayesAlgSmoot`): failed at its start with smt 2.15 ("Option random_state has not
+  been declared"): the seed is given to the sampling of smt under its new name (`seed`).
 - `SlotW16`: the corners at the top of the slot (`Z3`, `Z4`) were placed on the far side of the next tooth (the
   half width of the tooth on the wrong side of its axis): the slot overlapped its neighbours (rotor of `TESLA_S`:
   7.7 deg for a slot pitch of 4.9 deg) and its surface was too large (a 3.5 mm tooth everywhere now).
