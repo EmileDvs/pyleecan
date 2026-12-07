@@ -10,6 +10,7 @@ from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.mesh.mesh_solution import MeshSolution
 from pyleecan.mesh.solution_data import SolutionData
 from pyleecan.output.out_loss_model import OutLossModel
+from pyleecan.output.utils.efficiency import comp_efficiency
 from pyleecan.scidatatool.data import Data
 from pyleecan.scidatatool.plot.plot_2d import plot_2D
 
@@ -51,7 +52,7 @@ class OutLoss(PyleecanModel):
     P_out : float or None, default None
         Output mechanical power used to calculate efficiency [W]
     efficiency : float or None, default None
-        Efficiency (p.u)
+        Efficiency: P_out / P_in for a motor, P_in / P_out for a generator (negative powers) [-]
     Tmech_av : float or None, default None
         Average mechanical torque [Nm]
     """
@@ -123,7 +124,9 @@ class OutLoss(PyleecanModel):
             and all(loss.loss_density is not None for loss in losses.values())
         ):
             self.meshsolution = None  # Built again with these losses
-            overall.loss_density = self.get_meshsolution(output=output)["L"].field.values
+            overall.loss_density = self.get_meshsolution(output=output)[
+                "L"
+            ].field.values
             self.meshsolution = None
 
         # Calculate the power balance: the input power is the electromagnetic power plus the Joule losses
@@ -137,7 +140,7 @@ class OutLoss(PyleecanModel):
         assert loss_overall is not None  # Given by coeff_dict
         self.P_in = Pem_av + P_joule
         self.P_out = self.P_in - loss_overall
-        self.efficiency = self.P_out / self.P_in
+        self.efficiency = float(comp_efficiency(self.P_in, self.P_out))
         self.Tmech_av = self.P_out / (2 * np.pi * OP.get_N0() / 60)
 
     def get_loss_density_ag(self, *, output: Output) -> float:

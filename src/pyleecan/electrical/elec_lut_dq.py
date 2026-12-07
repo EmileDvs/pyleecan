@@ -13,6 +13,7 @@ from pyleecan.electrical.electrical import Electrical
 from pyleecan.magnetics.mag_lut_dq import MagLUTdq
 from pyleecan.magnetics.magnetics import Magnetics
 from pyleecan.output.lut_dq import LUTdq
+from pyleecan.output.utils.efficiency import comp_efficiency
 from pyleecan.simulation.op_dq import OPdq
 
 if TYPE_CHECKING:
@@ -102,7 +103,7 @@ class ElecLUTdq(Electrical):
         values : dict
             Arrays of the shape of Id (NaN out of the grid of the table): "Id", "Iq", "Ud", "Uq", "U", "I" [Arms,
             Vrms], "Phid", "Phiq" [Wbrms], "Tem" [N.m], "Pem" (Tem times the speed), "Pj", "Pmag", "Ploss" (Joule
-            and magnetic losses), "P_in" [W], "efficiency" (Pem / P_in, 0 without input power), "is_feasible"
+            and magnetic losses), "P_in" [W], "efficiency" (``comp_efficiency``: Pem / P_in for a motor, P_in / Pem for a generator), "is_feasible"
             (within Urms_max and Irms_max); "Pmag_dict": the magnetic losses by name
         """
         Id, Iq = np.broadcast_arrays(np.asarray(Id, float), np.asarray(Iq, float))
@@ -112,12 +113,10 @@ class ElecLUTdq(Electrical):
         model = self._get_dq_model(N0, machine=machine, mag=mag)
         values = model.values(Id.ravel(), Iq.ravel(), is_strict=False)
 
-        # Output power and efficiency (0 without input power)
+        # Output power and efficiency (of a motor or a generator)
         Pem = values["Tem"] * model.Omega
         P_in = values["P_in"]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            efficiency = np.where(P_in > 0, np.maximum(Pem / P_in, 0), 0.0)
-        efficiency[np.isnan(P_in)] = np.nan
+        efficiency = comp_efficiency(P_in, Pem)
 
         # Points within the voltage and current limits
         is_feasible = ~np.isnan(P_in)
@@ -182,7 +181,8 @@ class ElecLUTdq(Electrical):
         point : dict
             "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "Phid", "Phiq" [Wbrms], "Tem_av" [N.m], "Pem_av" (Tem_av times
             the speed), "P_in" (electrical power and magnetic losses), "Pj_losses", "Pmag_losses" [W],
-            "Pmag_losses_dict" (magnetic losses by name) and "efficiency" (Pem_av / P_in)
+            "Pmag_losses_dict" (magnetic losses by name) and "efficiency" (Pem_av / P_in for a motor, P_in / Pem_av
+            for a generator)
         """
         logger = get_logger(self)
 
@@ -257,6 +257,14 @@ class ElecLUTdq(Electrical):
         else:
             sign = 1
 
+        # Check that the table gives the sign asked (a generator needs negative q-axis currents)
+        largest_grid = np.max(np.abs(grid[quantity]), initial=0.0)
+        if sign < 0 and not np.any(grid[quantity] < -_TOLERANCE * largest_grid):
+            raise InputError(
+                f"{quantity} = {target:g} asked (generator): the look-up table gives no negative {quantity}, compute"
+                " it with negative q-axis currents (UseCaseLUTdq: Iq_min < 0)"
+            )
+
         # Largest torque (or input power) within the limits
         x = _optimize(
             lambda x: -sign * value(quantity)(x),
@@ -320,11 +328,8 @@ class ElecLUTdq(Electrical):
         Pem_av = float(point["Tem"][0]) * Omega
         P_in = float(point["P_in"][0])
 
-        # Efficiency (0 for a zero input power)
-        if P_in != 0:
-            efficiency = max(0.0, Pem_av / P_in)
-        else:
-            efficiency = 0.0
+        # Efficiency of a motor or a generator
+        efficiency = float(comp_efficiency(P_in, Pem_av))
 
         return {
             **{
@@ -712,7 +717,9 @@ _CHECK_TOLERANCE = 1e-3
 """Relative change of the currents ending the checks of the losses of the search"""
 
 
-def _get_loss_names(LUT: LUTdq, mag: Magnetics | None, logger: Logger) -> list[LossName]:
+def _get_loss_names(
+    LUT: LUTdq, mag: Magnetics | None, logger: Logger
+) -> list[LossName]:
     """Magnetic losses of the search: the ones of the magnetic model which the table has (a warning for the
     others).
     """

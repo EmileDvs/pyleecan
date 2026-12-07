@@ -122,7 +122,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   the torque of the table) correct the losses of the search, until the currents change by less than 0.1 % (3 at
   most): on the Prius table, the stator core losses of the interpolated mesh solution are 40 % below the
   interpolated losses. `UseCaseMTPA` asks a fraction of the largest torque at each speed (`load_rate`) and lets
-  `ElecLUTdq` solve the points.
+  `ElecLUTdq` solve the points. A generator: a negative torque or power asked, the largest negative torque when more is asked
+  (the table computed with negative q-axis currents, `UseCaseLUTdq(Iq_min=...)`; without: an error).
 - **Use cases** (`pyleecan.use_case`): a study defined once and called, `use_case(fidelity="fast")`. A kind of
   study is a class which builds its simulation from a few choices (`UseCaseLUTdq`: the currents of the grid, by
   their values or their bounds and number, the speed, the steps, the magnetic models; `UseCaseMTPA`: the
@@ -588,6 +589,9 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- Efficiency of a generator (negative powers: `OutLoss.comp_power`, `ElecLUTdq.comp_OP` and `comp_dq_values`,
+  `UseCaseEfficiencyMap`): the electrical power given over the mechanical power taken
+  (`pyleecan.output.utils.efficiency.comp_efficiency`), instead of P_out / P_in, above 1 (`OutLoss`) or 0 (the others).
 - Magnetic losses of a skewed machine (`LossModelSteinmetz`, `LossModelBertotti`, `LossModelProximity`,
   `LossModelMagnet`): the losses of the flux density (or vector potential) averaged along z, the slices then
   cancelling each other, now the mean along z of the losses of each slice (`pyleecan.loss.utils.slices`). Prius,

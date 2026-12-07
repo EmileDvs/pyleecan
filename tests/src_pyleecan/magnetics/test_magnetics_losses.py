@@ -209,3 +209,14 @@ def test_femm_losses_of_models():
             loss.scalar_value, rel=1e-9
         ), name
     assert out_mesh.loss.overall.loss_density is not None
+
+
+def test_comp_power_generator():
+    """Generator (negative electromagnetic power): the electrical power given over the mechanical power taken."""
+    out = output({"stator core": LossModelFixed(group="stator core")})
+    out.mag.Pem_av = -1000.0
+    out.simu.mag.comp_losses(output=out)
+    out.loss.comp_power(output=out)
+    assert out.loss.P_in == -1000
+    assert out.loss.P_out == pytest.approx(-1040)
+    assert out.loss.efficiency == pytest.approx(1000 / 1040)

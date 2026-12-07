@@ -179,6 +179,45 @@ def test_magnetic_losses(linear_lut, caplog):
     assert point["Pmag_losses"] == pytest.approx(mtpa["Pmag_losses"])
 
 
+@pytest.fixture
+def generator_lut():
+    """Table of the linear machine with negative q-axis currents (generator)."""
+    Id, Iq = np.meshgrid(ID, [-200.0, -100.0, *IQ], indexing="ij")
+    lut = linear_LUTdq(Id.ravel(), Iq.ravel())
+    lut.simu.machine = load_machine("Toyota_Prius")
+    return lut
+
+
+def test_generator(generator_lut, linear_lut, caplog):
+    """A negative torque or power (generator): the motor point mirrored (Iq opposite: the torque opposite, the Joule
+    losses the same), the efficiency the electrical power given over the mechanical one taken; the largest negative
+    torque; a table without negative q-axis currents: an error.
+    """
+    motor = comp_OP(generator_lut, OPdq(N0=N0, Tem_av_ref=50))
+    point = comp_OP(generator_lut, OPdq(N0=N0, Tem_av_ref=-50))
+    assert point["Tem_av"] == pytest.approx(-50, rel=1e-6)
+    assert point["Id"] == pytest.approx(motor["Id"], abs=1e-3)
+    assert point["Iq"] == pytest.approx(-motor["Iq"], abs=1e-3)
+    assert point["Pj_losses"] == pytest.approx(motor["Pj_losses"], rel=1e-4)
+    assert point["P_in"] == pytest.approx(point["Pem_av"] + point["Pj_losses"])
+    assert point["efficiency"] == pytest.approx(point["P_in"] / point["Pem_av"])
+    assert 0 < point["efficiency"] < 1
+    # Output and input powers asked
+    point = comp_OP(generator_lut, OPdq(N0=N0, Pem_av_ref=-5000))
+    assert point["Pem_av"] == pytest.approx(-5000, rel=1e-6)
+    point = comp_OP(generator_lut, OPdq(N0=N0, Pem_av_in=-5000))
+    assert point["P_in"] == pytest.approx(-5000, rel=1e-6)
+    # Largest negative torque: the largest motor torque mirrored
+    full = comp_OP(generator_lut)
+    with caplog.at_level(logging.WARNING):
+        point = comp_OP(generator_lut, OPdq(N0=N0, Tem_av_ref=-1e4))
+    assert point["Tem_av"] == pytest.approx(-full["Tem_av"], rel=1e-6)
+    assert "cannot be reached within the limits" in caplog.text
+    # A table without negative q-axis currents
+    with pytest.raises(InputError, match="negative q-axis currents"):
+        comp_OP(linear_lut, OPdq(N0=N0, Tem_av_ref=-50))
+
+
 def simulation(lut, OP, elec_model):
     """Simulation of the electrical model at an operating point."""
     simu = Simu1(name="elec_lut_solve", machine=lut.simu.machine)

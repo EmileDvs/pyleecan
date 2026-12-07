@@ -11,6 +11,7 @@ from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.elec_lut_dq import ElecLUTdq
 from pyleecan.magnetics.mag_lut_dq import MagLUTdq
 from pyleecan.output.lut_dq import LUTdq
+from pyleecan.output.utils.efficiency import comp_efficiency
 from pyleecan.output.xoutput import XOutput
 from pyleecan.scidatatool.plot.figure import show_fig
 from pyleecan.scidatatool.plot.plot_3d import plot_3D
@@ -259,8 +260,8 @@ class UseCaseEfficiencyMap(UseCase):
         """Values of the map by load and speed (n_load, n_N0): "N0", "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "I0", "U0"
         (RMS magnitudes), "Tem_av" [N.m], "Pem_av", "Pj_losses" [W], "losses" (by name: "stator joule" and the
         magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss" (Joule and magnetic), "P_out" (torque times
-        speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in, 0 without input power); "dq_maps": by
-        speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``, with "N0", "Urms_max" and
+        speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in for a motor, P_in / P_out for a
+        generator); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``, with "N0", "Urms_max" and
         "Irms_max"); and the values asked (``results``).
 
         Parameters
@@ -342,11 +343,8 @@ class UseCaseEfficiencyMap(UseCase):
         values["P_out"] = values["Tem_av"] * omega
         values["P_in"] = values["P_out"] + values["P_loss"]
 
-        # Efficiency (0 without input power)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            values["efficiency"] = np.where(
-                values["P_in"] > 0, np.maximum(values["P_out"] / values["P_in"], 0), 0.0
-            )
+        # Efficiency (of a motor or a generator)
+        values["efficiency"] = comp_efficiency(values["P_in"], values["P_out"])
 
         # Maps in the dq plane at the speeds asked
         values["dq_maps"] = [
