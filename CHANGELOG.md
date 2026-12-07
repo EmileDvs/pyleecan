@@ -559,8 +559,8 @@ v2 is faster.
   slices, workers, torque types, solutions of the mesh and their plots); a reader of the FEMM model files
   with its checks and a troubleshooting guide (`tools/femm/fem_file.py`, `tools/femm/troubleshooting.md`); layout,
   imports, containers, names and content of the wheel are tested. No window, no dependence
-  on the files of the user, same random values in every run (fixed values in the GUI tests); the tests write in a temporary folder, so two
-  runs at the same time are possible. The tests are run by pytest only (no `__main__` blocks, no returned values).
+  on the files of the user, same random values in every run (fixed values in the GUI tests); the tests write in a
+  temporary folder, so two runs at the same time are possible. The tests are run by pytest only (no `__main__` blocks, no returned values).
 - **No `eval` of data**: the header of a winding file (`WindingUD.import_from_csv`) and the indices of an axis
   (`SolutionData.get_axes_list`) are read as values (`ast.literal_eval`): code in a file is refused, not run.
   The functions given by their source (`lambda`, `.py` file) still run when a file is loaded, on purpose
