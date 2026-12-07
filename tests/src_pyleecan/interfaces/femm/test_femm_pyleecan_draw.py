@@ -38,6 +38,8 @@ from pyleecan.slot.slot_w22 import SlotW22
 from pyleecan.slot.slot_w23 import SlotW23
 from pyleecan.slot.slot_w25 import SlotW25
 from pyleecan.slot.slot_w29 import SlotW29
+from pyleecan.slot.ventilation_circ import VentilationCirc
+from pyleecan.slot.ventilation_polar import VentilationPolar
 from pyleecan.use_case import UseCaseSimu
 from pyleecan.use_case.reference import relative_error
 from tests.data import TEST_DATA_DIR
@@ -246,6 +248,42 @@ def bore(is_notch_on_axis=False) -> Machine:
     return machine
 
 
+def vents_and_notches() -> Machine:
+    """SPMSM_015 (9 symmetries) with ventilation ducts and notches on the symmetry lines of its laminations."""
+    machine = load_machine("SPMSM_015")
+    stator, rotor = machine.stator, machine.rotor
+
+    # Ducts of each lamination: one row on the symmetry lines, one just before them
+    for lam, cls, diameter in (
+        (stator, VentilationCirc, 4),
+        (rotor, VentilationPolar, 6),
+    ):
+        Hy, Rmid = lam.comp_height_yoke(), lam.comp_radius_mid_yoke()
+        Zh = lam.slot.Zs * 2
+        width = {"W1": np.pi / Zh * 0.5} if cls is VentilationPolar else {}
+        lam.axial_vent = [
+            cls(Zh=Zh, Alpha0=0, D0=Hy / diameter, H0=Rmid - Hy / 4, **width),
+            cls(
+                Zh=Zh,
+                Alpha0=2 * np.pi / Zh * 0.9,
+                D0=Hy / diameter,
+                H0=Rmid + Hy / 4,
+                **width,
+            ),
+        ]
+
+    # Notches of the bores: on the symmetry line (stator), just after it (rotor)
+    W0, H0 = stator.slot.W0, stator.slot.H0
+    stator.notch = [
+        NotchEvenDist(
+            alpha=0, notch_shape=SlotCirc(Zs=stator.slot.Zs, W0=W0 * 0.7, H0=H0 * 0.8)
+        )
+    ]
+    notch = SlotCirc(Zs=rotor.slot.Zs, W0=W0 * 0.1, H0=rotor.comp_height_yoke() * 0.05)
+    rotor.notch = [NotchEvenDist(alpha=0.001, notch_shape=notch)]
+    return machine
+
+
 def ring_magnet() -> Machine:
     """SPMSM_001 with a ring magnet (SlotM18)."""
     machine = load_machine("SPMSM_001")
@@ -315,6 +353,11 @@ TOPOLOGIES = {
     "bores, notch on the symmetry line": (
         lambda: bore(is_notch_on_axis=True),
         None,
+        {},
+    ),
+    "vents and notches on the symmetry lines": (
+        vents_and_notches,
+        OPdq(N0=1000, Id_ref=-135, Iq_ref=114),
         {},
     ),
     "ring magnet": (ring_magnet, OPdq(N0=1000, Id_ref=-135, Iq_ref=114), {}),

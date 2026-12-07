@@ -61,14 +61,9 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
       `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
       `elmer`, `gmsh`, `pyvista` (no test of its own).
-- [ ] The tests of MagFEMM as a magnetic model in one module (`magnetics/test_mag_femm.py`, with the use cases and
-      `UseCaseResult.check_variants`, as the FEMM interface tests): time and angle periodicity (the mesh solution
-      of the stator and rotor frames: `test_mag_femm_periodicity`, 3 tests left), skew, parallelization
-      (`test_mag_femm_parallelization` covered by `test_mag_femm_parallel`), the torque types, `solution_list`, the
-      plots of the mesh solution (`test_mag_femm_plot_contour`, `_meshsolution_plots`); then
-      `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
+- [ ] `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
       delete or apply. `magnetics/test_mag_femm_lsrpm` (skipped, unfinished in v1) and `slot/test_hole_ud_meth`
-      (FEMM run) to the drawing module when finished.
+      (a FEMM run) to `interfaces/femm/test_femm_pyleecan_draw` when finished.
 - [ ] Redundant or outdated tests (audit of 2026-12-02, `tests/` without `validation` and `to_check`), to delete,
       merge or give a check:
   - **Tests with nothing checked** (88, figures or a run only; GUI apart): the plots of `machine`
@@ -84,10 +79,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
   - **Same bodies** (101 groups): the `test_*_meth.py` of `slot` repeat the same tests (`comp_surface`,
     `comp_height`, `comp_angle_opening`, `build_geometry_active`...) on a `test_dict` per slot: one test per
     method parametrized on the slots (`slot/conftest.py` or a table of cases), the values kept.
-    `test_hole_m52r_meth` repeats `test_hole_m52_meth` (and `test_comp_surface_r`).   - **Overlapping files**: `magnetics/test_mag_femm_parallelization` (1 vs 2 workers: B, Tem; meshsolution 1 vs 3) is
-    covered by `magnetics/test_mag_femm_parallel` (`test_same_results`, `test_steps`, slices): merge it there;
-    `interfaces/gmsh/test_gmsh_pyleecan_3d` and
-    `_2d` (no check, 4 machines); `magnetics/test_mag_femm_plot_contour` and `mesh/test_mesh_solution_plot_contour`;
+    `test_hole_m52r_meth` repeats `test_hole_m52_meth` (and `test_comp_surface_r`).
+  - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
     `test_save_load` and `test_every_class`; the `*_review.py` files (written during the switch, one per package):
     their tests to the file of the module they test.

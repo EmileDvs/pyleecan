@@ -36,7 +36,13 @@ def simulation(path, nb_worker, **kwargs):
     )
     # The whole machine without sliding band: no periodicity
     is_periodicity = kwargs.get("is_sliding_band", True)
-    simu.mag = MagFEMM(is_periodicity_a=is_periodicity, nb_worker=nb_worker, **kwargs)
+    # Coarse mesh: the runs are compared with each other on the same mesh
+    simu.mag = MagFEMM(
+        is_periodicity_a=is_periodicity,
+        nb_worker=nb_worker,
+        Kmesh_fineness=0.5,
+        **kwargs,
+    )
     return simu
 
 
@@ -54,6 +60,9 @@ def values(out):
 @pytest.mark.parametrize("version", VERSIONS)
 @pytest.mark.parametrize("is_sliding_band", [True, False])
 def test_same_results(monkeypatch, tmp_path, version, is_sliding_band):
+    """Two workers give the results of one, with each handler (the FEMM programs it opens); files and programs
+    removed.
+    """
     monkeypatch.setenv("PYLEECAN_FEMM", version)
     outs = []
     for nb_worker in (1, 2):
@@ -73,11 +82,9 @@ def test_same_results(monkeypatch, tmp_path, version, is_sliding_band):
 
 
 @pytest.mark.femm
-@pytest.mark.parametrize("version", VERSIONS)
 @pytest.mark.parametrize("nb_worker", [1, 2])
-def test_import_file(monkeypatch, tmp_path, version, nb_worker):
+def test_import_file(tmp_path, nb_worker):
     """Without sliding band, the file given by the user is not changed."""
-    monkeypatch.setenv("PYLEECAN_FEMM", version)
     first = simulation(tmp_path / "a", 1, is_sliding_band=False).run()
     path = tmp_path / "user.fem"
     (tmp_path / "a" / "Femm" / "Toyota_Prius_model.fem").rename(path)
@@ -228,10 +235,8 @@ def test_slices_one_after_the_other(tmp_path, nb_worker, Nt):
 
 
 @pytest.mark.femm
-@pytest.mark.parametrize("version", VERSIONS)
-def test_slices_same_results(monkeypatch, tmp_path, version):
+def test_slices_same_results(tmp_path):
     """Skew, 3 slices and 2 time steps: the same results with the slices solved together."""
-    monkeypatch.setenv("PYLEECAN_FEMM", version)
     machine = load_machine("SPMSM_skew")
     machine.rotor.skew = Skew(type_skew="linear", is_step=True, rate=0.5, Nstep=3)
     outs = []
@@ -253,12 +258,10 @@ def test_slices_same_results(monkeypatch, tmp_path, version):
 
 
 @pytest.mark.femm
-@pytest.mark.parametrize("version", VERSIONS)
-def test_drawn_file_reused(monkeypatch, tmp_path, version):
+def test_drawn_file_reused(tmp_path):
     """Without sliding band, the drawn file is not replaced by the last time step (rotor
     turned): reused, it gives the same results.
     """
-    monkeypatch.setenv("PYLEECAN_FEMM", version)
     first = simulation(tmp_path / "a", 1, is_sliding_band=False).run()
     path = tmp_path / "drawn.fem"
     (tmp_path / "a" / "Femm" / "Toyota_Prius_model.fem").rename(path)

@@ -4088,8 +4088,8 @@ class DataND(Data):
                     "derivate",
                     "antiderivate",
                 ]
+                # Indices of the whole axis (as its values), not of the pattern stored
                 or axis_requested.indices not in [None, []]
-                and max(axis_requested.indices) >= values.shape[axis_requested.index]
             ):
                 # DataPattern case where all values are requested
                 values = np.take(

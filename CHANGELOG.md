@@ -551,7 +551,9 @@ v2 is faster.
   `docs/v2/coverage.md`). Every class is checked with the same contract (creation, copy, save, load,
   limits), every converted GUI page too (empty, refused and valid value of each field); the FEMM interface with
   FEMM (`tests/src_pyleecan/interfaces/femm`: the topologies drawn on their symmetry and whole, the materials and
-  sources, the mesh and solver settings, as variants of use cases); layout,
+  sources, the mesh and solver settings, as variants of use cases) and MagFEMM as a magnetic model
+  (`magnetics/test_mag_femm.py`: periodicities with the losses of the stator and rotor frames, skew against its
+  slices, workers, torque types, solutions of the mesh and their plots); layout,
   imports, containers, names and content of the wheel are tested. No window, no dependence
   on the files of the user, same random values in every run; the tests write in a temporary folder, so two
   runs at the same time are possible.
@@ -716,7 +718,10 @@ Machine, slots and windings:
 - SciDataTool: gif animations, an error with matplotlib 3.10 or above (`tostring_rgb`), and the one
   of a `VectorField` by component, which took its first axis for the title; `None` as
   `normalizations` is stored as `{}`; a `DataPattern` without `rebuild_indices` had values in two
-  dimensions; "You must set axes" instead of an error on `None`.
+  dimensions; "You must set axes" instead of an error on `None`. An index of a `DataPattern` axis
+  (`get_along("z[2]")`) was the one of the pattern stored when smaller than its length, of the whole axis
+  otherwise: the air gap flux density of a step skew of two slices along z ([-L/2, 0, 0, L/2]) gave the slices
+  [2, 1, 2, 2], now [1, 1, 2, 2], as the values of the axis.
 - Conversion to Motor-CAD: error for the ventilation ducts, `HoleM62` and notches of the rotor; the
   rule of the winding layers lost the result of the other rules.
 - `ElecLUTdq`: a given `Irms_max` was an error (read from the input, which does not have it);
