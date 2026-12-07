@@ -48,6 +48,9 @@ class BoreSinePole(Bore):
     MAGNET_COLOR: ClassVar = PlotValue("COLOR_DICT", "MAGNET_COLOR")
     """Color of the magnets in the plots"""
 
+    NN: ClassVar[int] = 30
+    """Number of points of the bore line on half a pole"""
+
     N: int = Field(default=8, ge=0)
     k: float = Field(default=1, ge=0)
     delta_d: float = Field(default=0.001, ge=0)
@@ -67,9 +70,7 @@ class BoreSinePole(Bore):
 
         return self.N, False
 
-    def get_bore_line(
-        self, prop_dict: dict | None = None, *, lam: Lamination, NN=30
-    ) -> list:
+    def get_bore_line(self, prop_dict: dict | None = None, *, lam: Lamination) -> list:
         """Return the bore line description
         adapted sine field pole geometry from the text book:
         "Müller, Germar, et al. Berechnung Elektrischer Maschinen. Hoboken, NJ, United States, Wiley, 2008."
@@ -81,8 +82,6 @@ class BoreSinePole(Bore):
             Property dictionary to apply on the lines
         lam : Lamination
             Lamination holding the bore
-        NN : int
-            Number of points of half a pole
 
         Returns
         -------
@@ -105,7 +104,7 @@ class BoreSinePole(Bore):
             logger.warning("Enforcing permissible pole width (W0).")
 
         phi_max = self._get_phi(self, w_max, lam=lam)
-        phi = np.linspace(-phi_max, phi_max, 2 * NN + 1)
+        phi = np.linspace(-phi_max, phi_max, 2 * self.NN + 1)
 
         Zedge = self.get_pole_shape(-phi_max, lam=lam)
         xedge = (Zedge * np.exp(1j * alpha1)).real

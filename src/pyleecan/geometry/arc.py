@@ -33,6 +33,12 @@ class Arc(Line):
     ARC_NPOINT_D: ClassVar = 99
     """Default number of points of an arc in discretize"""
 
+    MAXSEG_DEFAULT: ClassVar[float] = 5
+    """Segments per degree of an arc in FEMM without element size, and their maximum"""
+
+    SPLIT_TOL: ClassVar[float] = 1e-07
+    """Absolute tolerance on the coordinates in split_line [m]"""
+
     if TYPE_CHECKING:
         # Members of the daughter classes, for the type checkers
         # (not defined at runtime: no field, no method)
@@ -71,9 +77,7 @@ class Arc(Line):
             D4 = abs(Z - self.get_middle())
             return min([D2, D3, D4])
 
-    def comp_maxseg(
-        self, elementsize: float, maxseg_amp: float, *, MAXSEG_default=5
-    ) -> float:
+    def comp_maxseg(self, elementsize: float, maxseg_amp: float) -> float:
         """
         Computes the number of segments per arc degrees in
         function of the elementsize of the region.
@@ -84,8 +88,6 @@ class Arc(Line):
             max element size parameter
         maxseg_amp : float
             amplifying factor
-        MAXSEG_default : float
-            Number of segments without element size, and maximum value
 
         Returns
         -------
@@ -95,7 +97,7 @@ class Arc(Line):
 
         if elementsize == 0:
             # taking default maximum segment value
-            maxseg = MAXSEG_default
+            maxseg = self.MAXSEG_DEFAULT
 
         else:
             angle = self.get_angle(is_deg=True)
@@ -113,7 +115,9 @@ class Arc(Line):
 
             n_seg = l_arc / elementsize
 
-            maxseg = np.abs(min(MAXSEG_default, np.abs(angle / n_seg * maxseg_amp)))
+            maxseg = np.abs(
+                min(self.MAXSEG_DEFAULT, np.abs(angle / n_seg * maxseg_amp))
+            )
 
         return maxseg
 
@@ -459,8 +463,6 @@ class Arc(Line):
         Z2: complex,
         is_join: bool = False,
         prop_dict_join: dict | None = None,
-        *,
-        DELTA=1e-07,
     ):
         """Cut the Arc according to a line defined by two complex
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.
@@ -475,8 +477,6 @@ class Arc(Line):
             True to join the split_list with Segment if there is more that one remaining parts
         prop_dict_join : dict
             Property dict to set on the join line
-        DELTA : float
-            Absolute tolerance on the coordinates [m]
 
         Returns
         -------
@@ -539,30 +539,34 @@ class Arc(Line):
             line3 = self.model_copy(deep=True)
 
             # If the line is tangent, begin and end are on the same side of the line
-            if (Zb.imag > DELTA and Ze.imag > DELTA) or (
-                Zb.imag < -DELTA and Ze.imag < -DELTA
+            if (Zb.imag > self.SPLIT_TOL and Ze.imag > self.SPLIT_TOL) or (
+                Zb.imag < -self.SPLIT_TOL and Ze.imag < -self.SPLIT_TOL
             ):
                 # Begin (and end) on top
-                if Zb.imag > DELTA:
+                if Zb.imag > self.SPLIT_TOL:
                     return [line3], []
                 # Begin (and end) on bot
-                elif Zb.imag < -DELTA:
+                elif Zb.imag < -self.SPLIT_TOL:
                     return [], [line3]
                 else:
                     raise RuntimeError("Split Arc error (case 1 int-Tangent)")
             # Return the correct line according to the points position
-            elif Zb.imag > DELTA and abs(Ze.imag) > DELTA:  # Begin on top; End!=Int
+            elif (
+                Zb.imag > self.SPLIT_TOL and abs(Ze.imag) > self.SPLIT_TOL
+            ):  # Begin on top; End!=Int
                 return [line1], [line2]
-            elif Zb.imag > DELTA:  # Begin on top; End==Int
+            elif Zb.imag > self.SPLIT_TOL:  # Begin on top; End==Int
                 return [line3], []
-            elif Zb.imag < -DELTA and abs(Ze.imag) > DELTA:  # Begin on bot; End!=Int
+            elif (
+                Zb.imag < -self.SPLIT_TOL and abs(Ze.imag) > self.SPLIT_TOL
+            ):  # Begin on bot; End!=Int
                 return [line2], [line1]
-            elif Zb.imag < -DELTA:  # Begin on bot; End==Int
+            elif Zb.imag < -self.SPLIT_TOL:  # Begin on bot; End==Int
                 return [], [line3]
             # Zb.imag == 0 => begin on cutting line
-            elif Ze.imag > DELTA:  # Begin==Int, End on Top
+            elif Ze.imag > self.SPLIT_TOL:  # Begin==Int, End on Top
                 return [line3], []
-            elif Ze.imag < -DELTA:  # Begin==Int, End on Bot
+            elif Ze.imag < -self.SPLIT_TOL:  # Begin==Int, End on Bot
                 return [], [line3]
             else:
                 raise RuntimeError("Split Arc error (case 1 int-Non Tangent)")
@@ -615,15 +619,15 @@ class Arc(Line):
                 line_list = [line1, seg_join, line3]
             else:
                 line_list = [line1, line3]
-            if np.abs(Z_int[0] - self.get_begin()) < DELTA:  # Begin==Int1
+            if np.abs(Z_int[0] - self.get_begin()) < self.SPLIT_TOL:  # Begin==Int1
                 line_list.pop(0)
-            if np.abs(Z_int[1] - self.get_end()) < DELTA:
+            if np.abs(Z_int[1] - self.get_end()) < self.SPLIT_TOL:
                 line_list.pop(-1)
 
             # If the intersetion points are begin and end
             if (
-                np.abs(Z_int[0] - self.get_begin()) < DELTA
-                and np.abs(Z_int[1] - self.get_end()) < DELTA
+                np.abs(Z_int[0] - self.get_begin()) < self.SPLIT_TOL
+                and np.abs(Z_int[1] - self.get_end()) < self.SPLIT_TOL
             ):
                 Zm = (self.get_middle() - Z1) * np.exp(-1j * np.angle(Z2 - Z1))
                 # begin and end are on the line => Zm.imag != 0
@@ -633,13 +637,13 @@ class Arc(Line):
                     return [], [line4]
                 else:
                     raise RuntimeError("Split Arc error (case 2 int-Both)")
-            elif Zb.imag > DELTA:  # Begin on top
+            elif Zb.imag > self.SPLIT_TOL:  # Begin on top
                 return line_list, [line2]
-            elif Zb.imag < -DELTA:  # Begin on bot
+            elif Zb.imag < -self.SPLIT_TOL:  # Begin on bot
                 return [line2], line_list
-            elif Ze.imag > DELTA:  # Begin== Int1, End on Top
+            elif Ze.imag > self.SPLIT_TOL:  # Begin== Int1, End on Top
                 return line_list, [line2]
-            elif Ze.imag < -DELTA:  # Begin== Int1, End on Bot
+            elif Ze.imag < -self.SPLIT_TOL:  # Begin== Int1, End on Bot
                 return [line2], line_list
             else:
                 raise RuntimeError("Split Arc error (case 2 int)")

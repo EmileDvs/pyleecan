@@ -310,6 +310,11 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   the operating point and the elastic values of the material (`Ex`, `nu_xy`, `rho`).
 - **API**: `model_dump` / `model_validate` for `as_dict` / `from_dict` and `init_dict=`,
   `model_copy(deep=True)` for `copy()`, `==` for `compare()`, `load` for `init_str=`.
+- **Constants of the methods**: the keyword arguments of the generator of v1 which held constants are class constants
+  (`Arc.MAXSEG_DEFAULT`, `Arc.SPLIT_TOL`, `Segment.SPLIT_TOL`, `Lamination.YOKE_SIDE_TOL`, `Machine.COMP_EDGE_COLOR`,
+  `Winding.CSV_SEP` and the headers `CSV_*_NAME` of `export_to_csv`, the columns `WindingUD.CSV_*_COL` of
+  `import_from_csv`, `StressElmer.ID_LAM` / `ID_MAG`, `BoreSinePole.NN`): `MAXSEG_default=`, `DELTA=`, `SEP=`...
+  are no arguments any more.
 - **Functions moved to their classes** (`get_area` -> `MeshSolution.get_area`, the dqh
   transformations of the `Data` classes, the winding matrix transformations...), FEMM, GMSH and
   PyVista functions in one interface object each.

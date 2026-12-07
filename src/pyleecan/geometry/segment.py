@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, ClassVar, cast
 
 import numpy as np
 
@@ -37,6 +37,9 @@ class Segment(Line):
     end : complex, default 0j
         End point of the line
     """
+
+    SPLIT_TOL: ClassVar[float] = 1e-09
+    """Absolute tolerance on the coordinates in split_line [m]"""
 
     begin: Complex = 0j
     end: Complex = 0j
@@ -539,8 +542,6 @@ class Segment(Line):
         Z2: complex,
         is_join: bool = False,
         prop_dict_join: dict | None = None,
-        *,
-        DELTA=1e-09,
     ):
         """Cut the Segment according to a line defined by two complex
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.
@@ -555,8 +556,6 @@ class Segment(Line):
             True to join the split_list with Segment if there is more that one remaining parts
         prop_dict_join : dict
             Property dict to set on the join line
-        DELTA : float
-            Absolute tolerance on the coordinates [m]
 
         Returns
         -------
@@ -592,18 +591,22 @@ class Segment(Line):
             line3 = self.model_copy(deep=True)
 
             # Return the correct line according to the points position
-            if Zb.imag > DELTA and abs(Ze.imag) > DELTA:  # begin on top, end != Int
+            if (
+                Zb.imag > self.SPLIT_TOL and abs(Ze.imag) > self.SPLIT_TOL
+            ):  # begin on top, end != Int
                 return [line1], [line2]
-            elif Zb.imag > DELTA:
+            elif Zb.imag > self.SPLIT_TOL:
                 return [line3], []
-            elif Zb.imag < -DELTA and abs(Ze.imag) > DELTA:  # begin on bot, end != Int
+            elif (
+                Zb.imag < -self.SPLIT_TOL and abs(Ze.imag) > self.SPLIT_TOL
+            ):  # begin on bot, end != Int
                 return [line2], [line1]
-            elif Zb.imag < -DELTA:
+            elif Zb.imag < -self.SPLIT_TOL:
                 return [], [line3]
             # Zb.imag == 0 => begin on cutting line
-            elif Ze.imag > DELTA:  # End on top
+            elif Ze.imag > self.SPLIT_TOL:  # End on top
                 return [line3], []
-            elif Ze.imag < -DELTA:  # End on bot
+            elif Ze.imag < -self.SPLIT_TOL:  # End on bot
                 return [], [line3]
             else:
                 raise RuntimeError("Split Segment error (case 1 int)")

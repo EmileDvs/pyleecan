@@ -80,6 +80,9 @@ class Machine(PyleecanModel):
     PATCH_COLOR_ALPHA: ClassVar = PlotValue("COLOR_DICT", "PATCH_COLOR_ALPHA")
     """Face color with transparency (RGBA) of the patches of the legend"""
 
+    COMP_EDGE_COLOR: ClassVar[str] = "r--"
+    """Line style of the edges of the machine compared with"""
+
     frame: Frame | None = Field(default_factory=lambda: Frame())
     shaft: Shaft | None = Field(default_factory=lambda: Shaft())
     name: str = "default_machine"
@@ -1025,8 +1028,6 @@ class Machine(PyleecanModel):
         is_max_sym: bool = False,
         is_clean_plot: bool = False,
         is_winding_connection: bool = False,
-        *,
-        COMP_EDGE_COLOR="r--",
     ) -> tuple[Figure, Axes]:
         """Plot the Machine in a matplotlib fig.
 
@@ -1066,8 +1067,6 @@ class Machine(PyleecanModel):
             True to remove title, legend, axis (only machine on plot with white background)
         is_winding_connection : bool
             True to display winding connections
-        COMP_EDGE_COLOR : str
-            Style of the edges of the compared machine
 
         Returns
         -------
@@ -1146,7 +1145,7 @@ class Machine(PyleecanModel):
                 alpha=alpha,
                 delta=delta,
                 is_edge_only=True,
-                edgecolor=COMP_EDGE_COLOR,
+                edgecolor=self.COMP_EDGE_COLOR,
                 is_add_arrow=is_add_arrow,
                 is_show_fig=is_show_fig,
                 machine=comp_machine,
@@ -1158,7 +1157,7 @@ class Machine(PyleecanModel):
                 alpha=alpha,
                 delta=delta,
                 is_edge_only=True,
-                edgecolor=COMP_EDGE_COLOR,
+                edgecolor=self.COMP_EDGE_COLOR,
                 is_add_arrow=is_add_arrow,
                 is_show_fig=is_show_fig,
                 machine=comp_machine,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import subprocess
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 from pydantic import Field
@@ -78,6 +78,12 @@ class StressElmer(Stress):
         Switch to include magents in the structural simulation
     """
 
+    ID_LAM: ClassVar[int] = 1
+    """Elmer material number of the lamination"""
+
+    ID_MAG: ClassVar[int] = 2
+    """Elmer material number of the magnets"""
+
     Kmesh_fineness: float = 1
     path_name: str = ""
     FEA_dict_enforced: dict[str, Any] = Field(default_factory=dict)
@@ -86,9 +92,7 @@ class StressElmer(Stress):
     transform_list: list[Any] = Field(default_factory=list)
     include_magnets: bool = True
 
-    def gen_case(
-        self, output, mesh_names, *, simu: Simulation, ID_LAM=1, ID_MAG=2
-    ) -> None:
+    def gen_case(self, output, mesh_names, *, simu: Simulation) -> None:
         """Setup the Elmer Case file (.sif file).
 
         Parameters
@@ -99,10 +103,6 @@ class StressElmer(Stress):
             Names of the groups of the meshes
         simu : Simulation
             Simulation holding the model
-        ID_LAM : int
-            Identifier of the material of the lamination
-        ID_MAG : int
-            Identifier of the material of the magnets
         """
 
         # get the save path
@@ -130,9 +130,9 @@ class StressElmer(Stress):
                 body["name"] = name
                 body["Equation"] = 1
                 if "Magnet" in name:
-                    body["Material"] = ID_MAG
+                    body["Material"] = self.ID_MAG
                 elif "Lamination" in name:
-                    body["Material"] = ID_LAM
+                    body["Material"] = self.ID_LAM
                 body["Body Force"] = 1
 
                 bodies.append(body)
@@ -277,12 +277,12 @@ class StressElmer(Stress):
         # TODO get magnets materials is inconvienent
         materials: dict[int, Material] = {}  # by section ID (ID_xx starts with 1)
 
-        mat_section = [Section(section="Material", id=ID_LAM)]
-        materials[ID_LAM] = output.simu.machine.rotor.mat_type
+        mat_section = [Section(section="Material", id=self.ID_LAM)]
+        materials[self.ID_LAM] = output.simu.machine.rotor.mat_type
 
         if self.include_magnets:
-            mat_section.append(Section(section="Material", id=ID_MAG))
-            materials[ID_MAG] = output.simu.machine.rotor.hole[0].magnet_0.mat_type
+            mat_section.append(Section(section="Material", id=self.ID_MAG))
+            materials[self.ID_MAG] = output.simu.machine.rotor.hole[0].magnet_0.mat_type
 
         # add materials to material sections
         for idx in range(len(mat_section)):
@@ -379,10 +379,10 @@ class StressElmer(Stress):
         bfs = []
 
         ID_list = [
-            ID_LAM,
+            self.ID_LAM,
         ]
         if self.include_magnets:
-            ID_list.append(ID_MAG)
+            ID_list.append(self.ID_MAG)
 
         for ID in ID_list:
             matc = MATC(expr=f"{materials[ID].struct.rho}*{omega}^2*tx(0)")

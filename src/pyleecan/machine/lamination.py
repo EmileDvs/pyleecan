@@ -101,6 +101,9 @@ class Lamination(PyleecanModel):
     PATCH_COLOR_ALPHA: ClassVar = PlotValue("COLOR_DICT", "PATCH_COLOR_ALPHA")
     """Face color with transparency (RGBA) of the patch of the notches in the legend"""
 
+    YOKE_SIDE_TOL: ClassVar[float] = 1e-06
+    """Tolerance on the angle of a ventilation line on the symmetry axis in build_yoke_side_line [rad]"""
+
     L1: float = Field(default=0.35, ge=0)
     mat_type: Material = Field(default_factory=lambda: Material())
     Nrvd: int | None = Field(default=0, ge=0)
@@ -617,8 +620,6 @@ class Lamination(PyleecanModel):
         ZBL: complex | None = None,
         ZTL: complex | None = None,
         machine: Machine | None = None,
-        *,
-        DELTA=1e-06,
     ):
         """Define the Yoke Side lines of a Lamination by taking into account sym and vent.
 
@@ -638,8 +639,6 @@ class Lamination(PyleecanModel):
             Yoke Side Limit point Top Left
         machine : Machine, optional
             Machine holding the lamination
-        DELTA : float
-            Absolute tolerance on the angle of the middle of the lines [rad]
 
         Returns
         -------
@@ -657,7 +656,7 @@ class Lamination(PyleecanModel):
                     and YS_LAB in line.prop_dict[BOUNDARY_PROP_LAB]
                 ):
                     # Find if the line collide on right or left
-                    if abs(np.angle(line.get_middle())) < DELTA:
+                    if abs(np.angle(line.get_middle())) < self.YOKE_SIDE_TOL:
                         inter_line_list_R.append(line)
                     else:
                         inter_line_list_L.append(line)

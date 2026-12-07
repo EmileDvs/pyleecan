@@ -80,6 +80,21 @@ class Winding(PyleecanModel):
     STATOR_COLOR: ClassVar = PlotValue("COLOR_DICT", "STATOR_COLOR")
     """Color of a stator in the plots"""
 
+    CSV_ZS_NAME: ClassVar[str] = "Slot Id"
+    """Header of the column of the slots in export_to_csv"""
+
+    CSV_COIL_NAME: ClassVar[str] = "Ntcoil"
+    """Header of the column of the turns in export_to_csv"""
+
+    CSV_RAD_NAME: ClassVar[str] = "Rad Layer Id"
+    """Header of the column of the radial layers in export_to_csv"""
+
+    CSV_TAN_NAME: ClassVar[str] = "Tan Layer Id"
+    """Header of the column of the tangential layers in export_to_csv"""
+
+    CSV_SEP: ClassVar[str] = ","
+    """Separator of the columns in export_to_csv"""
+
     is_reverse_wind: bool = False
     Nslot_shift_wind: int = 0
     qs: int = Field(default=3, ge=0)
@@ -608,12 +623,6 @@ class Winding(PyleecanModel):
         is_add_header: bool = True,
         is_skip_empty: bool = False,
         lam: Lamination | None = None,
-        *,
-        ZS_NAME="Slot Id",
-        COIL_NAME="Ntcoil",
-        RAD_NAME="Rad Layer Id",
-        TAN_NAME="Tan Layer Id",
-        SEP=",",
     ) -> None:
         """Export the winding matrix to a csv file. One matrix for each phase
         Column Slot id, Ntcoil, Rad id, Tan id.
@@ -628,16 +637,6 @@ class Winding(PyleecanModel):
             True to remove the lines with Ntcoil=0
         lam : Lamination, optional
             Lamination holding the winding
-        ZS_NAME : str
-            Header of the column of the slots
-        COIL_NAME : str
-            Header of the column of the numbers of turns
-        RAD_NAME : str
-            Header of the column of the radial layers
-        TAN_NAME : str
-            Header of the column of the tangential layers
-        SEP : str
-            Separator of the columns
         """
 
         # parse file_path
@@ -658,14 +657,14 @@ class Winding(PyleecanModel):
                 '"'
                 + str(wind_mat.shape)
                 + '"'
-                + SEP
-                + ZS_NAME
-                + SEP
-                + COIL_NAME
-                + SEP
-                + RAD_NAME
-                + SEP
-                + TAN_NAME
+                + self.CSV_SEP
+                + self.CSV_ZS_NAME
+                + self.CSV_SEP
+                + self.CSV_COIL_NAME
+                + self.CSV_SEP
+                + self.CSV_RAD_NAME
+                + self.CSV_SEP
+                + self.CSV_TAN_NAME
                 + "\n"
             )
 
@@ -678,13 +677,13 @@ class Winding(PyleecanModel):
                         value = wind_mat[kk, ll, jj, ii]
                         if not (is_skip_empty and wind_mat[kk, ll, jj, ii] == 0):
                             if is_add_header and Nb_line == 0:
-                                csv_txt += name + " Layout" + SEP
+                                csv_txt += name + " Layout" + self.CSV_SEP
                             elif is_add_header:
-                                csv_txt += SEP
-                            csv_txt += str(jj) + SEP
-                            csv_txt += str(value) + SEP
-                            csv_txt += str(kk) + SEP
-                            csv_txt += str(ll) + SEP + "\n"
+                                csv_txt += self.CSV_SEP
+                            csv_txt += str(jj) + self.CSV_SEP
+                            csv_txt += str(value) + self.CSV_SEP
+                            csv_txt += str(kk) + self.CSV_SEP
+                            csv_txt += str(ll) + self.CSV_SEP + "\n"
                             Nb_line += 1
             # Separate each phase by an empty line
             csv_txt += "\n"

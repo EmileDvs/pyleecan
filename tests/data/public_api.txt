@@ -403,14 +403,14 @@ pyleecan.force.ForceTensor.tensor: dict[str, Any]
 pyleecan.geometry
 pyleecan.geometry.Arc(Line)
 pyleecan.geometry.Arc.comp_distance(self, Z)
-pyleecan.geometry.Arc.comp_maxseg(self, elementsize, maxseg_amp, *, MAXSEG_default=5)
+pyleecan.geometry.Arc.comp_maxseg(self, elementsize, maxseg_amp)
 pyleecan.geometry.Arc.draw_FEMM(self, femm, nodeprop=None, maxseg=None, element_size=None, propname=None, hide=False, group=None, is_draw=True)
 pyleecan.geometry.Arc.intersect_line(self, Z1, Z2)
 pyleecan.geometry.Arc.intersect_obj(self, other, is_on_line=True)
 pyleecan.geometry.Arc.is_arc(self)
 pyleecan.geometry.Arc.is_on_line(self, Z)
 pyleecan.geometry.Arc.plot(self, fig=None, ax=None, linestyle='solid', linewidth=1, color='black', label=None, offset_label=0, fontsize=12)
-pyleecan.geometry.Arc.split_line(self, Z1, Z2, is_join=False, prop_dict_join=None, *, DELTA=1e-07)
+pyleecan.geometry.Arc.split_line(self, Z1, Z2, is_join=False, prop_dict_join=None)
 pyleecan.geometry.Arc1(Arc)
 pyleecan.geometry.Arc1.begin: complex
 pyleecan.geometry.Arc1.check(self)
@@ -518,7 +518,7 @@ pyleecan.geometry.Segment.reverse(self)
 pyleecan.geometry.Segment.rotate(self, angle)
 pyleecan.geometry.Segment.scale(self, scale_factor)
 pyleecan.geometry.Segment.split_half(self, is_begin=True)
-pyleecan.geometry.Segment.split_line(self, Z1, Z2, is_join=False, prop_dict_join=None, *, DELTA=1e-09)
+pyleecan.geometry.Segment.split_line(self, Z1, Z2, is_join=False, prop_dict_join=None)
 pyleecan.geometry.Segment.split_point(self, Z1, is_begin=True)
 pyleecan.geometry.Segment.translate(self, Zt)
 pyleecan.geometry.SurfLine(Surface)
@@ -753,7 +753,7 @@ pyleecan.machine.BoreSinePole.W0: float | None
 pyleecan.machine.BoreSinePole.comp_periodicity_spatial(self)
 pyleecan.machine.BoreSinePole.delta_d: float
 pyleecan.machine.BoreSinePole.delta_q: float
-pyleecan.machine.BoreSinePole.get_bore_line(self, prop_dict=None, *, lam, NN=30)
+pyleecan.machine.BoreSinePole.get_bore_line(self, prop_dict=None, *, lam)
 pyleecan.machine.BoreSinePole.get_pole_shape(self, phi, *, lam)
 pyleecan.machine.BoreSinePole.k: float
 pyleecan.machine.BoreSinePole.plot_schematics(self, is_default=False, is_add_schematics=True, is_add_main_line=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
@@ -1052,7 +1052,7 @@ pyleecan.machine.Lamination.bore: Bore | None
 pyleecan.machine.Lamination.build_geometry(self, sym=1, alpha=0, delta=0, is_circular_radius=False, machine=None)
 pyleecan.machine.Lamination.build_radius_desc(self, is_bore, sym=1)
 pyleecan.machine.Lamination.build_radius_lines(self, is_bore, sym=1, is_reversed=False, prop_dict=None)
-pyleecan.machine.Lamination.build_yoke_side_line(self, sym, vent_surf_list, ZBR=None, ZTR=None, ZBL=None, ZTL=None, machine=None, *, DELTA=1e-06)
+pyleecan.machine.Lamination.build_yoke_side_line(self, sym, vent_surf_list, ZBR=None, ZTR=None, ZBL=None, ZTL=None, machine=None)
 pyleecan.machine.Lamination.check(self)
 pyleecan.machine.Lamination.comp_angle_q_axis(self, *, machine)
 pyleecan.machine.Lamination.comp_height_yoke(self)
@@ -1115,7 +1115,7 @@ pyleecan.machine.Machine.get_polar_eq(self)
 pyleecan.machine.Machine.get_pole_pair_number(self)
 pyleecan.machine.Machine.logger_name: str
 pyleecan.machine.Machine.name: str
-pyleecan.machine.Machine.plot(self, fig=None, ax=None, sym=1, alpha=0, delta=0, is_edge_only=False, edgecolor=None, is_add_arrow=False, comp_machine=None, comp_legend=None, is_show_fig=True, save_path=None, win_title=None, fig_title=None, is_max_sym=False, is_clean_plot=False, is_winding_connection=False, *, COMP_EDGE_COLOR='r--')
+pyleecan.machine.Machine.plot(self, fig=None, ax=None, sym=1, alpha=0, delta=0, is_edge_only=False, edgecolor=None, is_add_arrow=False, comp_machine=None, comp_legend=None, is_show_fig=True, save_path=None, win_title=None, fig_title=None, is_max_sym=False, is_clean_plot=False, is_winding_connection=False)
 pyleecan.machine.Machine.plot_anim_rotor(self, Nframe, Tanim, Nrot=1, is_loop=True)
 pyleecan.machine.Machine.set_pole_pair_number(self, p)
 pyleecan.machine.Machine.shaft: Shaft | None
@@ -1227,7 +1227,7 @@ pyleecan.machine.Winding.comp_winding_factor(self, Harmonics=None, *, lam)
 pyleecan.machine.Winding.conductor: Conductor
 pyleecan.machine.Winding.dual_tri_phase_shift: float | None
 pyleecan.machine.Winding.end_winding: EndWinding | None
-pyleecan.machine.Winding.export_to_csv(self, file_path, is_add_header=True, is_skip_empty=False, lam=None, *, ZS_NAME='Slot Id', COIL_NAME='Ntcoil', RAD_NAME='Rad Layer Id', TAN_NAME='Tan Layer Id', SEP=',')
+pyleecan.machine.Winding.export_to_csv(self, file_path, is_add_header=True, is_skip_empty=False, lam=None)
 pyleecan.machine.Winding.find_wind_phase_color(self, label, wind_mat=None, lam=None)
 pyleecan.machine.Winding.get_connection_mat(self, Zs=None, p=None, lam=None)
 pyleecan.machine.Winding.get_dim_wind(self, lam=None)
@@ -1255,7 +1255,7 @@ pyleecan.machine.WindingSC.comp_connection_mat(self, Zs=None, p=None, lam=None)
 pyleecan.machine.WindingSC.comp_periodicity(self, lam=None)
 pyleecan.machine.WindingSC.get_dim_wind(self, lam=None)
 pyleecan.machine.WindingUD(Winding)
-pyleecan.machine.WindingUD.import_from_csv(self, file_path, lam=None, *, ZS_COL=0, COIL_COL=1, RAD_COL=2, TAN_COL=3)
+pyleecan.machine.WindingUD.import_from_csv(self, file_path, lam=None)
 pyleecan.machine.WindingUD.init_as_CW1L(self, Zs=None, lam=None)
 pyleecan.machine.WindingUD.init_as_CW2LR(self, Zs=None, lam=None)
 pyleecan.machine.WindingUD.init_as_CW2LT(self, Zs=None, lam=None)
@@ -1460,7 +1460,7 @@ pyleecan.mechanics.Stress.run(self, *, output)
 pyleecan.mechanics.StressElmer(Stress)
 pyleecan.mechanics.StressElmer.FEA_dict_enforced: dict[str, Any]
 pyleecan.mechanics.StressElmer.Kmesh_fineness: float
-pyleecan.mechanics.StressElmer.gen_case(self, output, mesh_names, *, simu, ID_LAM=1, ID_MAG=2)
+pyleecan.mechanics.StressElmer.gen_case(self, output, mesh_names, *, simu)
 pyleecan.mechanics.StressElmer.gen_mesh(self, output)
 pyleecan.mechanics.StressElmer.get_meshsolution(self, output)
 pyleecan.mechanics.StressElmer.get_path_save_fea(self, output)

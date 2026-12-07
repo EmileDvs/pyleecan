@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from ast import literal_eval
 from csv import reader
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 
@@ -23,16 +23,19 @@ if TYPE_CHECKING:
 class WindingUD(Winding):
     """User defined winding."""
 
-    def import_from_csv(
-        self,
-        file_path: str,
-        lam: Lamination | None = None,
-        *,
-        ZS_COL=0,
-        COIL_COL=1,
-        RAD_COL=2,
-        TAN_COL=3,
-    ) -> None:
+    CSV_ZS_COL: ClassVar[int] = 0
+    """Column of the slots in import_from_csv"""
+
+    CSV_COIL_COL: ClassVar[int] = 1
+    """Column of the turns in import_from_csv"""
+
+    CSV_RAD_COL: ClassVar[int] = 2
+    """Column of the radial layers in import_from_csv"""
+
+    CSV_TAN_COL: ClassVar[int] = 3
+    """Column of the tangential layers in import_from_csv"""
+
+    def import_from_csv(self, file_path: str, lam: Lamination | None = None) -> None:
         """Import the winding matrix from a csv file.
         One matrix for each phase
         Column Slot id, Ntcoil, Rad id, Tan id.
@@ -43,14 +46,6 @@ class WindingUD(Winding):
             Path to the file to load
         lam : Lamination, optional
             Lamination holding the winding
-        ZS_COL : int
-            Index of the column of the slots
-        COIL_COL : int
-            Index of the column of the numbers of turns
-        RAD_COL : int
-            Index of the column of the radial layers
-        TAN_COL : int
-            Index of the column of the tangential layers
         """
 
         # parse file_path
@@ -73,9 +68,9 @@ class WindingUD(Winding):
                     if len(line) == 0:
                         qs += 1
                     else:
-                        Nrad = max(Nrad, int(line[RAD_COL]))
-                        Ntan = max(Ntan, int(line[TAN_COL]))
-                        Zs = max(Zs, int(line[ZS_COL]))
+                        Nrad = max(Nrad, int(line[self.CSV_RAD_COL]))
+                        Ntan = max(Ntan, int(line[self.CSV_TAN_COL]))
+                        Zs = max(Zs, int(line[self.CSV_ZS_COL]))
                 wind_shape = (Nrad + 1, Ntan + 1, Zs + 1, qs)
 
             if lam is not None and lam.slot is not None:
@@ -93,13 +88,15 @@ class WindingUD(Winding):
             if is_header:  # Remove first line
                 line_list.pop(0)
             for line in line_list:
-                if len(line) == 0 or line[ZS_COL + offset] == "":
+                if len(line) == 0 or line[self.CSV_ZS_COL + offset] == "":
                     qs_id += 1
                 else:
-                    Rad_id = int(float(line[RAD_COL + offset]))
-                    Tan_id = int(float(line[TAN_COL + offset]))
-                    Zs_id = int(float(line[ZS_COL + offset]))
-                    wind_mat[Rad_id, Tan_id, Zs_id, qs_id] = line[COIL_COL + offset]
+                    Rad_id = int(float(line[self.CSV_RAD_COL + offset]))
+                    Tan_id = int(float(line[self.CSV_TAN_COL + offset]))
+                    Zs_id = int(float(line[self.CSV_ZS_COL + offset]))
+                    wind_mat[Rad_id, Tan_id, Zs_id, qs_id] = line[
+                        self.CSV_COIL_COL + offset
+                    ]
 
         # complete partial winding matrix
         if lam is not None and lam.slot is not None:

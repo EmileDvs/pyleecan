@@ -212,8 +212,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] GUI: `WGuiOption.change_matlib_dir` calls `DMatLib.load_mat_ref` and `add_machine_mat`, which do not exist (v1
       too).
 - [ ] GUI: `PWSlotUD` and `PHoleMUD` (shape from a file, no field) edit the object of the machine, not a draft.
-- [ ] Constants given as keyword-only defaults by the old generator (`Arc.discretize(MAXSEG_default=5)`...): class
-      or module constants.
 - [ ] pyleecan -> Motor-CAD conversion (left for later, 2026-12-01): error without frame or shaft, empty dimensions
       (`SPMSM_020`, `SPMSM_skew`), materials not converted (`Convert.select_material_rules` skips them).
 
