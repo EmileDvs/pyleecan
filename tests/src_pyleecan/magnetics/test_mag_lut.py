@@ -7,6 +7,7 @@ from pyleecan import load_machine
 from pyleecan.errors import InputError
 from pyleecan.loss import LossModelMagnet, LossModelSteinmetz
 from pyleecan.magnetics import MagFEMM, MagLUT
+from pyleecan.mesh import SolutionVector
 from pyleecan.output import LUTdq
 from pyleecan.simulation import InputCurrent, OPdq, Simu1, VarLoadCurrent
 
@@ -33,6 +34,15 @@ def simulation(N0, Id, Iq, mag):
     return simu
 
 
+def solution_values(solution):
+    """Values of a solution of the mesh, by component (one, "values", for a SolutionData)."""
+    if isinstance(solution, SolutionVector):
+        return {
+            name: data.values for name, data in solution.field.components.items()
+        }
+    return {"values": solution.field.values}
+
+
 @pytest.fixture(scope="module")
 def LUT():
     """Table at 1000 rpm, with the outputs of its simulations, their mesh solutions and losses."""
@@ -42,6 +52,7 @@ def LUT():
         nb_worker=4,
         Kmesh_fineness=0.5,
         is_get_meshsolution=True,
+        solution_list=list(MagFEMM.SOLUTIONS),  # Every kind of solution, interpolated by MagLUT
         loss_dict=loss_dict(),
     )
     simu = simulation(1000, 0, 0, mag)
@@ -77,9 +88,17 @@ def test_other_speed(LUT):
     assert output.mag.Rag == ref.mag.Rag  # The radius of the torque of the table
     B, B_ref = output.mag.B.components["radial"], ref.mag.B.components["radial"]
     np.testing.assert_array_equal(B.values, B_ref.values)
-    assert set(output.mag.meshsolution.solution_dict) == set(
-        ref.mag.meshsolution.solution_dict
-    )
+    # Every solution of the table (vectors and values of the elements, values of the nodes), the same values
+    meshsolution, meshsolution_ref = output.mag.meshsolution, ref.mag.meshsolution
+    assert set(meshsolution.solution_dict) == set(meshsolution_ref.solution_dict)
+    assert {label[:-2] for label in meshsolution.solution_dict} == set(MagFEMM.SOLUTIONS)
+    for label in meshsolution.solution_dict:
+        values, values_ref = (
+            solution_values(ms[label]) for ms in (meshsolution, meshsolution_ref)
+        )
+        assert values.keys() == values_ref.keys(), label
+        for name in values:
+            np.testing.assert_allclose(values[name], values_ref[name], err_msg=label)
 
 
 @pytest.mark.femm

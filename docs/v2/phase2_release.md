@@ -532,7 +532,7 @@ by the types only.
       `angle_elec`. To do: tests (a synthetic table without FEMM: exact at the nodes and linear between them, torque
       by MT, mesh; FEMM: between the nodes against `MagFEMM`, gap of the MT torque to the FEMM torque at a node),
       `test_mag_lut` updated, a convention run (layout, docstrings, ty).
-- [x] (2026-12-04, written, not tested yet) Torque of the magnetic models (maintainer): `Magnetics.type_torque`
+- [x] (2026-12-04, tested 2026-12-07) Torque of the magnetic models (maintainer): `Magnetics.type_torque`
       (`"MST"` default: Maxwell stress tensor in the air gap, `OutMag.comp_torque_MT`; `"model"`: the torque of the
       solver, FEMM block integral 22, the weighted stress tensor on the rotor, misnamed "energy" in v1; Elmer
       group torque) replaces `MagFEMM.is_calc_torque_energy` (`Magnetics.run` drops the torque of the solver with
@@ -540,11 +540,13 @@ by the types only.
       the torque from the interpolated flux density, also at a point of the table (no copy of its torque; error
       with `type_torque="model"`), so the torque is continuous between the points of the grid. Migration: field
       removed, behaviour note (True -> `"model"`, False -> `"MST"`); v1 files load without it. The validation tests
-      and tutorials which set it to False lose it; `02_tuto_simulation_femm` sets `type_torque="model"`. To do when
-      the FEMM tests run: the tests with absolute FEMM torques computed with the default of before (magnetics,
-      `test_var_load_current*`, `test_use_case_lut_dq` reference 230.7 N.m...) get `type_torque="model"` or
-      new values (the tests comparing two runs are unchanged); a test of `type_torque`.
-- [x] (2026-12-04, written, not tested yet) Solutions of the mesh (maintainer): `solution_list`
+      and tutorials which set it to False lose it; `02_tuto_simulation_femm` sets `type_torque="model"`. Tested
+      (2026-12-07, `test_magnetics_type_torque.py`): the values checked; FEMM, Toyota Prius at Id = -50 A, Iq = 100 A:
+      the torque of FEMM 0.02 % from the Maxwell stress tensor (230.75 against 230.79 N.m), the same ripple. The
+      tests with absolute FEMM torques (`test_mag_lut`, `test_use_case_lut_dq` 230.7 N.m, `test_var_load_current*`,
+      the other magnetics tests) pass with the default "MST": no new values, no `type_torque="model"`. (MagLUT
+      since accepts "model": the torque of the table, `test_mag_lut.py::test_torque_of_table`.)
+- [x] (2026-12-04, tested 2026-12-07) Solutions of the mesh (maintainer): `solution_list`
       (labels kept in the mesh solution, default `["B", "A_z^{element}"]`, the ones of the loss models) replaces
       `type_meshsolution` (new in v2: not in the migration map). MagFEMM: `SOLUTIONS` (label: name, unit), every
       quantity FEMM gives at the center of an element (`mo_getelement`, then `mo_getpointvalues`): B, H, `\mu`
@@ -565,8 +567,13 @@ by the types only.
       `test_mag_femm_parallel` mocks the new returns. `MagElmer` (maintainer): `SOLUTIONS` with its labels "B", "A",
       "H", "J" (values of the elements, Elmer key in the tuple), `solution_list` default all four (as before), a label
       missing from the Elmer results: error naming the file. Open:
-      `OutMag.get_demag` needs "H" (not in the default of MagFEMM). To do: tests (a label
-      of each kind, the energy density, an unknown label).
+      `OutMag.get_demag` needs "H" (not in the default of MagFEMM). Tested (2026-12-07,
+      `test_mag_femm_solution_list.py`): the labels refused at construction and on assignment (`CheckTypeError`),
+      the defaults, each kind of FEMM label in both frames (vectors B, H, `\mu`; `w_{mag}` and `A_z^{element}` of the
+      elements; `A_z` of the nodes), the energy density and mu_y finite with FEMM 5.0, only the labels asked with 1
+      and 2 workers, the ForceTensor message; `test_mag_lut.py`: the table keeps the six solutions, `MagLUT` gives
+      them all back at a point of the table, same values. The plot tests ask for the solutions they plot (`\mu`, H;
+      `A_z` of the nodes for the field lines of `plot_B_mesh`, also asked by the simulation of the GUI).
 - [ ] MTPA and power: the efficiency maps (a use case on `ElecLUTdq.solve`, by speed and torque); done: the MTPA use
       case, the settings (`Irms_max`, no `Jrms_max`), the losses of the table (`UseCaseLUTdq.is_loss`, the names of
       `Magnetics.loss_dict`).
