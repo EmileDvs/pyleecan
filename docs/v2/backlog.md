@@ -212,10 +212,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] GUI: `WGuiOption.change_matlib_dir` calls `DMatLib.load_mat_ref` and `add_machine_mat`, which do not exist (v1
       too).
 - [ ] GUI: `PWSlotUD` and `PHoleMUD` (shape from a file, no field) edit the object of the machine, not a draft.
-- [ ] Values of the configuration file of the user (`config.json`) checked when read: a wrong type or an unknown key
-      is used without check and fails later (small pydantic model or type checks in `_core/config/config.py`, a
-      warning and the default value). The defaults, the style of the schematics and the labels stay Python
-      constants (decided 2026-12-02).
 - [ ] Constants given as keyword-only defaults by the old generator (`Arc.discretize(MAXSEG_default=5)`...): class
       or module constants.
 - [ ] pyleecan -> Motor-CAD conversion (left for later, 2026-12-01): error without frame or shaft, empty dimensions

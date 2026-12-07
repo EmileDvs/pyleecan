@@ -682,6 +682,9 @@ Files and configuration:
   rotor (skin effect) failed.
 - The configuration file was written at each import: two processes importing pyleecan at the
   same time could read a truncated file.
+- The values of the configuration file (`config.json`) were used without check: a wrong type (`"UNIT_M2": "mm"`, a
+  font size `true`) failed later, far from the file. A wrong value is now replaced by the default one and an
+  unknown key dropped, each with a warning (keys of v1 dropped silently).
 - The log file grew without limit (84 MB seen): `pyleecan.log` is limited to 10 MiB, the previous one kept as
   `pyleecan.log.1`.
 - Logging of the application: importing pyleecan removed the handlers of the root logger (`logging.basicConfig`

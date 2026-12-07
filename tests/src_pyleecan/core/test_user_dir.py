@@ -1,6 +1,7 @@
 """Folder of the user: its files are never deleted nor replaced by the library."""
 
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -12,6 +13,7 @@ import pytest
 import pyleecan.definitions as definitions
 from pyleecan._core.config import paths
 from pyleecan._core.config.config import get_config_dict, save_config_dict
+from pyleecan._core.config.loggers import GUI_LOG_NAME
 from pyleecan._core.config.user_files import (
     _digest,
     _v1_library,
@@ -124,6 +126,58 @@ def test_upgrade_from_v1(v1_dir):
     assert {name for name in after if name.startswith("materials/")} == {
         "materials/Copper1.json"
     }
+
+
+@pytest.fixture
+def config_warnings():
+    """Messages of the logger of the configuration (it does not propagate to caplog)."""
+    messages = []
+    handler = logging.Handler(level=logging.WARNING)
+    handler.emit = lambda record: messages.append(record.getMessage())
+    logger = logging.getLogger(GUI_LOG_NAME)
+    logger.addHandler(handler)
+    yield messages
+    logger.removeHandler(handler)
+
+
+def test_config_values_checked(user_dir, config_warnings):
+    """A wrong value of the user is replaced by the default one, an unknown key dropped, each with a warning."""
+    user_dir.mkdir()
+    values = {
+        "GUI": {"UNIT_M": 0, "UNIT_M2": "mm", "COLOR": 1},
+        "PLOT": {"FONT_SIZE_TITLE": 14.5, "FONT_SIZE_LABEL": True, "FONT_NAME": 3},
+        "MAIN": {"FEMM_VERSION": 5.0},
+        "OTHER": {},
+    }
+    (user_dir / "config.json").write_text(json.dumps(values))
+    config = get_config_dict()
+
+    # Valid values kept
+    assert config["GUI"]["UNIT_M"] == 0
+    assert config["PLOT"]["FONT_SIZE_TITLE"] == 14.5
+
+    # Wrong values: the default ones
+    assert config["GUI"]["UNIT_M2"] == 1
+    assert config["PLOT"]["FONT_SIZE_LABEL"] == 10
+    assert config["PLOT"]["FONT_NAME"] == "sans-serif"
+    assert config["MAIN"]["FEMM_VERSION"] == ""
+
+    # Unknown keys dropped
+    assert "COLOR" not in config["GUI"] and "OTHER" not in config
+    assert len(config_warnings) == 6
+    assert any(
+        "GUI.UNIT_M2 = 'mm' ignored (wrong value)" in text for text in config_warnings
+    )
+    assert any("GUI.COLOR ignored (unknown key)" in text for text in config_warnings)
+
+
+def test_v1_unknown_keys_silent(v1_dir, config_warnings):
+    """The configuration of v1 had other keys: dropped without warning."""
+    config = json.loads((v1_dir / "main_config_dict.json").read_text())
+    config["GUI"]["V1_ONLY"] = 1
+    (v1_dir / "main_config_dict.json").write_text(json.dumps(config))
+    assert "V1_ONLY" not in get_config_dict()["GUI"]
+    assert config_warnings == []
 
 
 def test_new_version_keeps_the_files(v1_dir, monkeypatch):

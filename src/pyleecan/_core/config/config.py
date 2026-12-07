@@ -113,6 +113,49 @@ def save_config_dict(config_dict: dict) -> None:
             remove(temp_path)
 
 
+def _checked_values(values: dict, path: str, is_v1: bool = False) -> dict:
+    """Values of the user whose key and type are the ones of the default values.
+
+    A wrong value is replaced by the default one with a warning; an unknown key is dropped with a warning (silently
+    in the file of v1, which had other keys).
+    """
+    logger = getLogger(GUI_LOG_NAME)
+    checked = {}
+    for group, group_values in values.items():
+        # Unknown group, or not a group
+        if group not in DEFAULT_CONFIG or not isinstance(group_values, dict):
+            if not is_v1:
+                logger.warning(
+                    "Configuration %s: %s ignored (unknown group)", path, group
+                )
+            continue
+
+        checked[group] = {}
+        for key, value in group_values.items():
+            if key == "COLOR_DICT":
+                continue  # Read from the color files
+            if key not in DEFAULT_CONFIG[group]:
+                if not is_v1:
+                    logger.warning(
+                        "Configuration %s: %s.%s ignored (unknown key)",
+                        path,
+                        group,
+                        key,
+                    )
+                continue
+            if not _is_valid(value, DEFAULT_CONFIG[group][key], key):
+                logger.warning(
+                    "Configuration %s: %s.%s = %r ignored (wrong value), default value used",
+                    path,
+                    group,
+                    key,
+                    value,
+                )
+                continue
+            checked[group][key] = value
+    return checked
+
+
 def _changed_values(config, default):
     """Values of config which differ from the default ones."""
     values = {}
@@ -172,10 +215,15 @@ def get_config_dict() -> dict:
     """
     default = default_config()
     config_dict = deepcopy(default)
+
+    # Update with the values of the user (file of v2, else of v1), checked
     if isfile(paths.CONF_PATH):
-        update_dict(source=config_dict, update=_read_config(paths.CONF_PATH))
+        values = _checked_values(_read_config(paths.CONF_PATH), paths.CONF_PATH)
     else:
-        update_dict(source=config_dict, update=_v1_config())
+        values = _checked_values(
+            _v1_config(), join(paths.USER_DIR, V1_CONF_NAME), is_v1=True
+        )
+    update_dict(source=config_dict, update=values)
 
     for key in ("MACHINE_DIR", "MATLIB_DIR"):
         if not isdir(config_dict["MAIN"][key]):
@@ -226,6 +274,19 @@ def _find_file(folders, name, library=""):
         if isfile(path):
             return path.replace("\\", "/")
     return library.replace("\\", "/")
+
+
+def _is_valid(value, default, key: str) -> bool:
+    """True if a value of the user has the type of the default value (and is a unit for the units)."""
+    # Units: 0 for m (m^2), 1 for mm (mm^2)
+    if key in ("UNIT_M", "UNIT_M2"):
+        return value in (0, 1) and not isinstance(value, bool)
+    # Number: int or float (not a bool)
+    if isinstance(default, int | float):
+        return (
+            isinstance(value, int | float) and not isinstance(value, bool) and value > 0
+        )
+    return isinstance(value, type(default))
 
 
 def update_dict(source, update):
