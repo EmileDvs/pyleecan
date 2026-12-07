@@ -11,9 +11,13 @@ from pyleecan._core.config.loggers import GUI_LOG_NAME
 from pyleecan.gui.dialog.d_machine_setup.d_bore.p_bore_flower.p_bore_flower import (
     PBoreFlower,
 )
+from pyleecan.gui.dialog.d_machine_setup.d_bore.p_bore_lsrpm.p_bore_lsrpm import (
+    PBoreLSRPM,
+)
 from pyleecan.gui.dialog.d_machine_setup.d_bore.p_bore_sine_pole.p_bore_sine_pole import (
     PBoreSinePole,
 )
+from pyleecan.gui.dialog.d_machine_setup.d_bore.p_bore_ud.p_bore_ud import PBoreUD
 from pyleecan.gui.dialog.d_machine_setup.d_bore.ui_d_bore import Ui_DBore
 from pyleecan.gui.utils.draft import empty_object
 from pyleecan.gui.utils.log_error import log_error
@@ -26,12 +30,9 @@ from pyleecan.machine.bore_flower import BoreFlower
 WIDGET_LIST = [
     PBoreFlower,
     PBoreSinePole,
+    PBoreLSRPM,
 ]
-"""Pages of the bore shapes, in the order of the combobox"""
-INIT_INDEX: list[Any] = [wid.bore_type for wid in WIDGET_LIST]
-"""Bore classes, in the order of the combobox"""
-BORE_NAME = [wid.bore_name for wid in WIDGET_LIST]
-"""Names of the bore shapes shown in the combobox"""
+"""Pages of the bore shapes which can be created, in the order of the combobox"""
 
 
 class DBore(Ui_DBore, QDialog):
@@ -67,13 +68,17 @@ class DBore(Ui_DBore, QDialog):
 
         self.b_help.hide()
 
-        # Fill the combobox with the available bore
+        # Pages of the combobox: a bore defined by its lines (BoreUD) only if the lamination has one
+        self.pages: list[Any] = list(WIDGET_LIST)
+        if isinstance(self.lam.bore, PBoreUD.bore_type):
+            self.pages.append(PBoreUD)
+        self.bore_types = [page.bore_type for page in self.pages]
         self.c_bore_type.clear()
-        for bore in BORE_NAME:
-            self.c_bore_type.addItem(bore)
+        for page in self.pages:
+            self.c_bore_type.addItem(page.bore_name)
         # Avoid erase all the parameters when navigating though the bores
         self.previous_bore: dict[Any, Any] = dict()
-        for bore_type in INIT_INDEX:
+        for bore_type in self.bore_types:
             self.previous_bore[bore_type] = None
 
         # If the bore is not set, initialize it with a 1_0
@@ -88,7 +93,7 @@ class DBore(Ui_DBore, QDialog):
         set_help(Bore, "alpha", self.in_alpha, self.lf_alpha)
 
         # Set the correct index for the type checkbox and display the object
-        index = INIT_INDEX.index(type(self.lam.bore))
+        index = self.bore_types.index(type(self.lam.bore))
         self.c_bore_type.setCurrentIndex(index)
 
         # Update the bore widget
@@ -157,7 +162,7 @@ class DBore(Ui_DBore, QDialog):
         # Regenerate the pages with the new values
         self.w_bore.hide()  # Deleted by Qt (no garbage collection crash)
         self.w_bore.deleteLater()
-        self.w_bore = WIDGET_LIST[self.c_bore_type.currentIndex()](self.lam)
+        self.w_bore = self.pages[self.c_bore_type.currentIndex()](self.lam)
         self.w_bore.saveNeeded.connect(self.emit_save)
         # Refresh the GUI
         self.main_layout.removeWidget(self.w_bore)
@@ -188,13 +193,13 @@ class DBore(Ui_DBore, QDialog):
         self.previous_bore[type_before] = self.lam.bore
 
         # Call the corresponding constructor
-        if self.previous_bore[INIT_INDEX[index]] is None:
+        if self.previous_bore[self.bore_types[index]] is None:
             # No previous bore of this type
-            page = WIDGET_LIST[index]  # No default value
+            page = self.pages[index]  # No default value
             self.lam.bore = empty_object(page.bore_type, (*page.fields, "N"))
             self.lam.bore.alpha = self.previous_bore[type_before].alpha
         else:  # Load the previous bore of this type
-            self.lam.bore = self.previous_bore[INIT_INDEX[index]]
+            self.lam.bore = self.previous_bore[self.bore_types[index]]
 
         # Notify the machine GUI that the machine has changed
         self.saveNeeded.emit()

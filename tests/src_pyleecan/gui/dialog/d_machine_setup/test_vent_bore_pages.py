@@ -9,10 +9,13 @@ from pyleecan import load_machine
 from pyleecan._core.io.load import load_matlib
 from pyleecan.definitions import DATA_DIR
 from pyleecan.gui.dialog.d_machine_setup.d_bore.d_bore import DBore
+from pyleecan.gui.dialog.d_machine_setup.d_bore.p_bore_ud.p_bore_ud import PBoreUD
 from pyleecan.gui.dialog.d_machine_setup.dav_duct.dav_duct import DAVDuct
 from pyleecan.gui.dialog.d_machine_setup.s_lam_shape.s_lam_shape import SLamShape
 from pyleecan.machine.bore_flower import BoreFlower
+from pyleecan.machine.bore_lsrpm import BoreLSRPM
 from pyleecan.machine.bore_sine_pole import BoreSinePole
+from pyleecan.machine.bore_ud import BoreUD
 from pyleecan.machine.lam_hole import LamHole
 from pyleecan.machine.lamination import Lamination
 from pyleecan.slot.hole_m50 import HoleM50
@@ -150,3 +153,38 @@ def test_remove_bore(qapp):
     step.g_notches.setChecked(True)
     step.g_bore.setChecked(False)
     assert machine.rotor.bore is None
+
+
+def test_bore_lsrpm(qapp):
+    """The bore of the LSRPM is edited on its page (it raised a ValueError)."""
+    lam = load_machine("LSRPM_001").rotor
+    dialog = DBore(lam)
+    assert dialog.c_bore_type.currentText() == "Bore LSRPM"
+    assert dialog.check() is None
+    assert dialog.w_bore.lf_W1.value() == 0.0035
+    type_text(dialog.w_bore, "W1", "0.003")
+    assert dialog.check() is None and dialog.lam.bore.W1 == 0.003
+    type_text(dialog.w_bore, "W1", "")
+    assert dialog.check() == "You must set W1 !"
+    # A new bore of this type from another one
+    dialog = DBore(load_machine("LSRPM_001").rotor.model_copy(update={"bore": None}))
+    dialog.c_bore_type.setCurrentIndex(2)
+    assert isinstance(dialog.lam.bore, BoreLSRPM)
+    assert dialog.check() == "You must set Rarc, W1 !"
+
+
+def test_bore_ud(qapp, bore_lam):
+    """A bore given by its lines is shown, not edited (it raised a ValueError); only its type."""
+    lines = bore_lam.bore.get_bore_line(lam=bore_lam)
+    bore_lam.bore = BoreUD(line_list=lines, sym=8, name="flower")
+    dialog = DBore(bore_lam)
+    assert dialog.c_bore_type.currentText() == "Bore UD (lines, read only)"
+    assert isinstance(dialog.w_bore, PBoreUD)
+    assert dialog.check() is None
+    dialog.b_ok.clicked.emit()
+    assert bore_lam.bore.line_list == lines
+
+    # Not offered for another bore
+    dialog = DBore(bore_lam.model_copy(update={"bore": BoreFlower(N=8, Rarc=0.06)}))
+    names = [dialog.c_bore_type.itemText(index) for index in range(dialog.c_bore_type.count())]
+    assert names == ["Bore Flower", "Bore Sine Pole", "Bore LSRPM"]

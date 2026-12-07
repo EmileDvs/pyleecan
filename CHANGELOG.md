@@ -891,6 +891,9 @@ GUI:
 - Ventilations: values lost when another one is removed, angle lost with a new type.
 - Bore shape: removed (or not) by the checkbox of the notches; error with an empty angle in
   degrees; a shape without geometry (NaN) was accepted.
+- Bore shape: the dialog did not open on a `BoreLSRPM` (the rotor of `LSRPM_001`) or a `BoreUD` (`ValueError`, as
+  in v1). The LSRPM bore has its page (`Rarc`, `W1`); a bore given by its lines is shown, not edited (only its
+  angle).
 
 ### Known issues
 

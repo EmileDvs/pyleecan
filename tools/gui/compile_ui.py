@@ -41,6 +41,9 @@ def compile_ui(path):
     source = subprocess.run(command, capture_output=True, check=True).stdout
     text = source.decode("utf-8").replace("\r\n", "\n")
     output.write_text(clean(text, path.name), encoding="utf-8", newline="\n")
+    # Unused imports of pyside6-uic removed (ruff F401), then formatted
+    fix = ["ruff", "check", "-q", "--fix", "--select", "F401", str(output)]
+    subprocess.run(fix, check=True)
     subprocess.run(["ruff", "format", "-q", str(output)], check=True)
     return output
 
