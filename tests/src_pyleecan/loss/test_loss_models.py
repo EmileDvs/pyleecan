@@ -4,6 +4,7 @@ import pytest
 from pyleecan.import_data.import_matrix_val import ImportMatrixVal
 from pyleecan.loss.loss_model_bertotti import LossModelBertotti
 from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
+from pyleecan.loss.utils import fitting
 from pyleecan.material.mat_magnetics import MatMagnetics
 from pyleecan.material.material import Material
 from pyleecan.scidatatool.data_1d import Data1D
@@ -68,6 +69,23 @@ def test_comp_coeff_fits_all_parameters():
 
     for parameter, expected in PARAMETERS.items():
         assert getattr(model, parameter) == pytest.approx(expected, rel=1e-4)
+
+
+def test_comp_coeff_fitted_once(monkeypatch):
+    """The copies of a model (the simulations of a multi-simulation) reuse the fit of the same loss data."""
+    material = make_material()
+    LossModelSteinmetz().comp_coeff(material)
+
+    # Fit again: an error
+    monkeypatch.setattr(fitting, "_fit", None)
+    model = LossModelSteinmetz()
+    model.comp_coeff(material)
+    for parameter, expected in PARAMETERS.items():
+        assert getattr(model, parameter) == pytest.approx(expected, rel=1e-4)
+
+    # Other enforced coefficients: another fit
+    with pytest.raises(TypeError):
+        LossModelSteinmetz(alpha_f=1.2).comp_coeff(material)
 
 
 @pytest.mark.parametrize("fixed_parameter", PARAMETERS)

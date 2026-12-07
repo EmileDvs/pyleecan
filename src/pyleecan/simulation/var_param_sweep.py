@@ -108,7 +108,7 @@ class VarParamSweep(VarParam):
         # Cartesian product to generate every simulation
         for simu_param_values in itertools.product(*params_value_list):
             # Generate the simulation
-            new_simu = ref_simu.model_copy(deep=True)
+            new_simu = self.copy_simu(ref_simu)
 
             # Edit it using setter
             for setter, value, symbol in zip(

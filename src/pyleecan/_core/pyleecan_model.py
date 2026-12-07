@@ -123,7 +123,11 @@ class PyleecanModel(BaseModel, PyleecanBase):
         cls = type(self)
         if cls.__private_attributes__:  # User class
             return super().__deepcopy__(memo)
+        # One memo for the whole copy (model_copy gives none): an object shared by two fields stays shared
+        if memo is None:
+            memo = {}
         obj = cls.__new__(cls)  # Already valid values
+        memo[id(self)] = obj
         values = {
             name: value if type(value) in SCALARS else deepcopy(value, memo)
             for name, value in self.__dict__.items()

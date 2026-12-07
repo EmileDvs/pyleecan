@@ -40,6 +40,15 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Multi-simulations in processes** (`VarSimu.nb_worker`, 1 by default: one after the other as in v1): the
+  simulations of a `VarLoadCurrent`, `VarLoadVoltage` or `VarParamSweep` run in `nb_worker` processes, sent once to
+  each with the look-up table they share written once; each process sends back the values of the DataKeepers (and
+  the output with `is_keep_all_output`), the table as a reference to the one of the main process. A script without
+  `if __name__ == "__main__":` is not run again by the processes; nested multi-simulations run one after the other
+  in their process. Not with MagFEMM or MagElmer (their own workers, `nb_worker` of the model): one after the
+  other, as with objects which can not be sent to a process (logged). In a use case:
+  `simu_changes={"var_simu": {"nb_worker": 6}}`. MTPA of the Toyota Prius with all its losses on the table of the
+  tutorial (350 points, 6 physical cores): 15.5 s one after the other, 7.0 s with 4 processes, 6.6 s with 8.
 - **VS Code workspace**: `pyleecan workspace` writes `<folder name>.code-workspace`, the folder (a project or the
   clone) and the folder of the user of pyleecan, whose path depends on the system (VS Code expands no variable
   in the folders of a workspace: written on each computer, not committed).
@@ -469,6 +478,13 @@ v2 is faster.
   Linux: `tools/femm/build_femm5_linux.sh` builds FEMM 5.0 from its sources into `~/.local/opt/femm-qt`, where pyleecan
   finds it (no package of FEMM 5.0 for Linux yet).
 - FEMM, skewed machine with more workers than time steps: the slices are solved together.
+- Simulations on a look-up table with the losses on its mesh solutions (MTPA, efficiency map): 79.5 s -> 15.5 s for
+  350 points one after the other (6.6 s in 8 processes, `VarSimu.nb_worker`): the copies of the simulation of a
+  multi-simulation share the table instead of copying it each (`VarSimu.copy_simu`), the coordinates of the nodes of
+  a mesh taken at once (`NodeMat.get_coord`, `MeshMat.get_element_coordinate`), the coefficients of the Steinmetz and
+  Bertotti models fitted once per process for the same loss data (`loss/utils/fitting.py`), a list of indices of an
+  axis read as numbers (SciDataTool `get_along`), the mesh solution interpolated for the losses not kept in the
+  outputs of the use cases (1 MB a point).
 
 ### Robustness
 
@@ -545,6 +561,12 @@ v2 is faster.
 ### Bug fixes
 
 Bugs of v1 fixed in v2.
+
+Simulations:
+
+- `model_copy(deep=True)` copied an object held twice in an object as two objects (the look-up table of
+  `mag.LUT_enforced` and `elec.LUT_enforced`, copied twice for each simulation of a multi-simulation): one copy,
+  shared, as `copy.deepcopy`.
 
 Files and configuration:
 

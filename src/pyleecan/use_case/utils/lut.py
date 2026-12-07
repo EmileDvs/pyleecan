@@ -165,9 +165,9 @@ def get_loss_mag(
     """
     # The periodicities of the simulations of the table (their mesh solutions)
     mag_table = lut.simu.mag
+    # The mesh solution interpolated for the losses, not kept in the outputs (1 MB a point)
     mag = MagLUTdq(
         LUT_enforced=lut,
-        is_get_meshsolution=True,
         type_loss_interp="mesh",
         is_periodicity_a=getattr(mag_table, "is_periodicity_a", True),
         is_periodicity_t=getattr(mag_table, "is_periodicity_t", True),

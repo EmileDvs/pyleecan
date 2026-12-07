@@ -2317,6 +2317,7 @@ pyleecan.simulation.VarParamSweep.generate_simulation_list(self, ref_simu)
 pyleecan.simulation.VarParamSweep.get_simu_number(self)
 pyleecan.simulation.VarSimu(PyleecanModel)
 pyleecan.simulation.VarSimu.check_param(self, *, simu)
+pyleecan.simulation.VarSimu.copy_simu(self, simu)
 pyleecan.simulation.VarSimu.datakeeper_list: list[DataKeeper]
 pyleecan.simulation.VarSimu.desc: str
 pyleecan.simulation.VarSimu.gen_datakeeper_list(self, ref_simu)
@@ -2334,6 +2335,7 @@ pyleecan.simulation.VarSimu.log_datakeeper_step_result(simulation, datakeeper_li
 pyleecan.simulation.VarSimu.log_step_simu(index, nb_simu, paramexplorer_list, logger, layer) [staticmethod]
 pyleecan.simulation.VarSimu.name: str
 pyleecan.simulation.VarSimu.nb_simu: int
+pyleecan.simulation.VarSimu.nb_worker: int
 pyleecan.simulation.VarSimu.post_keeper_postproc_list: list[Post] | None
 pyleecan.simulation.VarSimu.postproc_list: list[Post]
 pyleecan.simulation.VarSimu.pre_keeper_postproc_list: list[Post] | None

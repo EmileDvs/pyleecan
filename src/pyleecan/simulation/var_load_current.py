@@ -52,7 +52,7 @@ class VarLoadCurrent(VarLoad):
         # Create Simulations 1 per load
         for input_obj in list_input:
             # Generate the simulation
-            new_simu = ref_simu.model_copy(deep=True)
+            new_simu = self.copy_simu(ref_simu)
 
             # Edit simulation
             new_simu.input = input_obj

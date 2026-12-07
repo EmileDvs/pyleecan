@@ -149,7 +149,7 @@ def read_input_strings(args: list | tuple, axis_data: dict | None):
             if len(elems2) > 2:
                 extension = "list"
                 name = elems[0]
-                input_data = [eval(elem.strip("]")) for elem in elems2]
+                input_data = [_read_value(elem.strip("]")) for elem in elems2]
             else:
                 init_str = elems2[0]
                 interval_init = eval(init_str)
@@ -212,3 +212,17 @@ def read_input_strings(args: list | tuple, axis_data: dict | None):
         )
         axes_list.append(axis)
     return axes_list
+
+
+def _read_value(text: str):
+    """Value of a list of values of an axis: a number read directly (fast for the long lists of indices), else
+    evaluated (``pi``, expressions).
+    """
+    try:
+        return int(text)
+    except ValueError:
+        pass
+    try:
+        return float(text)
+    except ValueError:
+        return eval(text)

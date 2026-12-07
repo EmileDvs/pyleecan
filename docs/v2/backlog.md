@@ -131,6 +131,21 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   needs a table with negative Iq (not tested); the torque ripple is not an objective or a limit of the search (the
   magnetic model gives it after); the check simulations copy the input (PWM included: slow with PWM).
 - **Skewed machine with `MagLUTdq` and `ElecLUTdq`** (done 2026-12-06: slice by slice from a table without skew, currents turned by p delta, times shifted by delta / rotor speed, Fourier interpolation in time; `ElecLUTdq` on the grid of the skewed machine, `MagLUTdq.get_skew_grid`; `LUTdq.angle_skew_max` and the grid of `UseCaseLUTdq` widened for it, the table computed without skew). Left: the mesh solution of a skewed slice (rotated mesh, and `type_loss_interp="mesh"`: an error today, "coeff" works); `UseCaseLUTdq` widens the grid for the skew: the outer points of the grid of the skewed machine (`get_skew_grid`) are extrapolated, out of the currents asked; the search of `ElecLUTdq` spans the widened grid (limited by `Irms_max`); `ElecLUTdq` interpolates the grid of the skewed machine (the table resampled at its dq currents), `MagLUTdq` the table at the currents of each slice: 3 % apart between the points of the 3 x 3 Prius table, equal at them; `ElecLUTdq` takes the slices of `Magnetics` by default (not `Nslices_enforced` of the magnetic model of the simulation); the accuracy is the one of the grid in Id, Iq (Prius 3 x 3 table at 50/100 A steps: 3.5 % on the torque).
+- **Multi-simulations in processes** (done 2026-12-07: `VarSimu.nb_worker`, `simulation/utils/parallel.py`; spawn
+  processes, the simulations sent once to each with the table written once, the `__main__` of the user not
+  imported, the outputs sent back with the table as a reference; one after the other with MagFEMM and MagElmer, or
+  objects which can not be sent). MTPA with all the losses, 350 points, 6 physical cores: 15.5 s, 7.0 s with 4
+  processes, 6.6 s with 8 (79.5 s before the copies sharing the table, the vectorized node coordinates, the fit cache
+  of the core loss models and the parser of the indices). Left:
+  - The speed-up stops at about 6 processes (memory bound: a step takes 42 ms alone, 75 ms with 6 processes), and
+    each process takes 1.3 s to start (imports, the 34.5 MB of the simulations): worth it above about 50 points.
+  - `VarOpti` (NSGA-II of `optimization/`): the individuals of a generation are evaluated one after the other. A pool
+    kept for the whole optimization would fit, but the objective, constraint and preprocessing functions are the
+    user's (`eval_func`, functions of `__main__`), sent by reference to their module: with processes, the
+    script needs `if __name__ == "__main__":` (its module imported by the processes) or the functions given by their
+    source (`SourceFunction`). To decide with the maintainer (2.1).
+  - `nb_worker` as a field of the use cases (today `simu_changes={"var_simu": {"nb_worker": 6}}`), and a default
+    from the number of cores (`config_dict`)?
 - **Temperatures of the magnetic losses** (2026-12-04, to confirm with the maintainer): `Magnetics.comp_losses`
   gives the loss models the temperature of the magnets (`T_mag`) for the rotor, and the one of the windings of the
   electrical model (`simu.elec.Tsta`, 20 degrees Celsius without it) for the stator (proximity losses). The loss

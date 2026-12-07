@@ -1,5 +1,6 @@
 """Pydantic base of the classes (PyleecanModel)."""
 
+from copy import deepcopy
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -62,6 +63,19 @@ def test_round_trip_through_a_container():
     loaded = load(data)
     assert [type(line) for line in loaded.line_list] == [Segment, Arc1]
     assert loaded == slot
+
+
+def test_deep_copy_keeps_shared_objects():
+    """An object held twice is copied once (model_copy, deepcopy): the copies share it; a memo given keeps it."""
+    segment = Segment(begin=0, end=1j)
+    slot = SlotUD(line_list=[segment, segment])
+    for copy in (slot.model_copy(deep=True), deepcopy(slot)):
+        assert copy.line_list[0] is copy.line_list[1]
+        assert copy.line_list[0] is not segment and copy.line_list[0] == segment
+
+    # The objects of the memo are kept (VarSimu.copy_simu: the look-up tables)
+    copy = deepcopy(slot, {id(segment): segment})
+    assert copy.line_list[0] is segment and copy.line_list[1] is segment
 
 
 def test_load_ignores_unknown_keys_like_init_dict():

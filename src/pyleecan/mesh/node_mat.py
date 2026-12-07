@@ -78,13 +78,23 @@ class NodeMat(PyleecanModel):
             Array of node coordinates
         """
 
-        # Extract position of the given node indices in the index vector
         indice = np.asarray(self.indice)
-        coord_indices = [
-            (indice == index).nonzero()[0][0] for index in np.asarray(node_indices)
-        ]
+        nodes = np.asarray(node_indices)
 
-        return self.coordinate[coord_indices]
+        # Position of each node index in the index vector: the index itself when the nodes are numbered 0..N-1,
+        # else found in the sorted indices (the first node of an index; IndexError for an index not found)
+        if np.array_equal(indice, np.arange(indice.size)):
+            positions = nodes.astype(np.intp)  # Indices also stored as floats
+        else:
+            order = np.argsort(indice, kind="stable")
+            found = np.searchsorted(indice[order], nodes)
+            if np.any(found >= indice.size) or np.any(
+                indice[order][np.minimum(found, indice.size - 1)] != nodes
+            ):
+                raise IndexError(f"Node indices not found: {nodes}")
+            positions = order[found]
+
+        return self.coordinate[positions]
 
     def get_indice(self, coordinate: np.ndarray | None = None) -> np.ndarray | int:
         """Return the coordinates of node(s).

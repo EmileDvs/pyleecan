@@ -457,8 +457,10 @@ class MeshMat(Mesh):
         node_coordinates = {}
         for key, connectivity in element_connectivity_dict.items():
             if connectivity.ndim > 1:
-                node_coordinates[key] = np.array(
-                    [self.get_node_coordinate(nodes) for nodes in connectivity]
+                # Coordinates of the nodes of all the elements at once (n_element, n_node, dimension)
+                coordinates = self.get_node_coordinate(connectivity.ravel())
+                node_coordinates[key] = coordinates.reshape(
+                    *connectivity.shape, coordinates.shape[-1]
                 )
             else:
                 node_coordinates[key] = self.get_node_coordinate(connectivity)

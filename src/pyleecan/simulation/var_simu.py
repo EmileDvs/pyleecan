@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pickle
 from copy import deepcopy
 from logging import WARNING, getLogger
 from typing import TYPE_CHECKING, ClassVar
@@ -18,6 +19,12 @@ from pyleecan.post.post import Post
 from pyleecan.scidatatool.data import Data
 from pyleecan.scidatatool.vector_field import VectorField
 from pyleecan.simulation.data_keeper import DataKeeper
+from pyleecan.simulation.utils.parallel import (
+    find_shared,
+    is_in_worker,
+    pack_steps,
+    run_in_processes,
+)
 
 if TYPE_CHECKING:
     from logging import Logger
@@ -56,6 +63,8 @@ class VarSimu(PyleecanModel):
         List of post-processing to run on output after each simulation (except reference one) after the datakeeper
     is_reuse_LUT : bool, default True
         True to reuse the look up table
+    nb_worker : int, default 1, minimum 1
+        Number of processes running the simulations of the list (1: one after the other); one after the other with a model having its own workers (MagFEMM, MagElmer)
     """
 
     name: str = ""
@@ -70,6 +79,7 @@ class VarSimu(PyleecanModel):
     pre_keeper_postproc_list: list[Post] | None = None
     post_keeper_postproc_list: list[Post] | None = None
     is_reuse_LUT: bool = True
+    nb_worker: int = Field(default=1, ge=1)
 
     if TYPE_CHECKING:
         # Members of the daughter classes, for the type checkers
@@ -97,6 +107,25 @@ class VarSimu(PyleecanModel):
         # Check for simulation or VarSimu
         if simu is None or not isinstance(simu, Simulation):
             raise VarSimuError("VarSimu object must be inside a Simulation object")
+
+    def copy_simu(self, simu: Simulation) -> Simulation:
+        """Copy of a simulation for the multi-simulation: a deep copy, the look-up tables it holds shared when they
+        are reused (``is_reuse_LUT``: one table in memory, not a copy by simulation).
+
+        Parameters
+        ----------
+        simu : Simulation
+            Simulation to copy
+
+        Returns
+        -------
+        copy : Simulation
+            Copy of the simulation
+        """
+        memo = (
+            {id(lut): lut for lut in find_shared([simu])} if self.is_reuse_LUT else {}
+        )
+        return deepcopy(simu, memo)
 
     def gen_datakeeper_list(self, ref_simu) -> None:
         """Generate default DataKeepers according the reference simulation type."""
@@ -704,7 +733,7 @@ class VarSimu(PyleecanModel):
         self.check_param(simu=simu)  # Check isinstance(simu, Simulation)
 
         # Create reference simulation
-        ref_simu = simu.model_copy(deep=True)
+        ref_simu = self.copy_simu(simu)
         ref_simu.var_simu = self.var_simu  # var_simu default is None
         ref_simu.index = None
         ref_simu.layer = simu.layer + 1
@@ -787,8 +816,21 @@ class VarSimu(PyleecanModel):
             for simu in simulation_list:
                 simu.postproc_list = self.pre_keeper_postproc_list
 
-        # Execute the simulation list
+        # Execute the simulation list: in processes (nb_worker), else one after the other
+        indices = [idx for idx in range(len(simulation_list)) if idx != ref_simu_index]
+        is_parallel, progress = self._run_in_processes(
+            simulation_list,
+            indices,
+            keeper_list,
+            xoutput=xoutput,
+            ref_simu=ref_simu,
+            progress=progress,
+            nb_simu=nb_simu,
+        )
         for idx, simu_step in enumerate(simulation_list):
+            if is_parallel and idx != ref_simu_index:
+                continue  # Run in the processes
+
             # Display simulation progress
             self.log_step_simu(
                 idx, self.nb_simu, xoutput.paramexplorer_list, logger, simu_step.layer
@@ -988,3 +1030,75 @@ class VarSimu(PyleecanModel):
                 simu.elec.LUT_enforced = ref_elec.LUT_enforced  # ty: ignore[invalid-assignment]
             if is_mag_LUT:
                 simu.mag.LUT_enforced = ref_mag.LUT_enforced
+
+    def _run_in_processes(
+        self,
+        simulation_list: list[Simulation],
+        indices: list[int],
+        keeper_list: list[DataKeeper],
+        *,
+        xoutput: XOutput,
+        ref_simu: Simulation,
+        progress: int,
+        nb_simu: int,
+    ) -> tuple[bool, int]:
+        """Run the simulations of the list in processes (``nb_worker``), their DataKeepers and outputs stored as
+        they end; not with one process, in a process of a multi-simulation, with a model having its own workers or
+        with objects which can not be sent to a process.
+
+        Returns
+        -------
+        is_parallel : bool
+            True if the simulations ran in processes (else: to run one after the other)
+        progress : int
+            Number of simulations done
+        """
+        # Import cycle: the magnetic models import the multi-simulations
+        from pyleecan.magnetics.mag_elmer import MagElmer
+
+        # Number of processes: one after the other in a process, or with one process
+        logger = get_logger(self)
+        nb_worker = min(self.nb_worker, len(indices))
+        if nb_worker < 2 or is_in_worker():
+            return False, progress
+
+        # Models with their own workers: one after the other
+        if isinstance(ref_simu.mag, (MagFEMM, MagElmer)):
+            logger.info(
+                f"{self.NAME}: simulations run one after the other ({type(ref_simu.mag).__name__} has its own"
+                " workers, nb_worker)"
+            )
+            return False, progress
+
+        # Data of the processes: the simulations with their index, the DataKeepers
+        for idx in indices:
+            simulation_list[idx].index = idx
+        try:
+            payload = pack_steps(
+                simulation_list,
+                indices,
+                keeper_list,
+                stop_if_error=self.stop_if_error,
+                post_keeper_postproc_list=self.post_keeper_postproc_list,
+                simu_type=self.NAME,
+                is_keep_output=self.is_keep_all_output,
+            )
+        except (pickle.PicklingError, TypeError, AttributeError) as error:
+            logger.warning(
+                f"{self.NAME}: the simulations can not be sent to processes ({error}): run one after the other"
+            )
+            return False, progress
+
+        # Run the simulations, their results stored as they end
+        logger.info(f"{self.NAME}: {len(indices)} simulations on {nb_worker} processes")
+        for step in run_in_processes(payload, indices, nb_worker=nb_worker):
+            for keeper, value in zip(keeper_list, step.values, strict=True):
+                keeper.result[step.index] = value
+            if self.is_keep_all_output:
+                xoutput.output_list[step.index] = step.output
+            self.log_datakeeper_step_result(
+                simulation_list[step.index], keeper_list, step.index, self.NAME
+            )
+            progress += 1
+            self.print_progress_bar(nb_simu, progress, ref_simu.layer)
+        return True, progress

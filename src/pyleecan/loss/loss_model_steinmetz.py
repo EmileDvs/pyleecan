@@ -5,8 +5,9 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pyleecan._core.errors import FieldMissingError
-from pyleecan._core.lazy_modules import plt, scipy_optimize
+from pyleecan._core.lazy_modules import plt
 from pyleecan.loss.loss_model import LossModel
+from pyleecan.loss.utils.fitting import fit_loss_coefficients
 from pyleecan.scidatatool.plot.figure import show_fig
 
 if TYPE_CHECKING:
@@ -56,55 +57,17 @@ class LossModelSteinmetz(LossModel):
             k_hy, k_ed, alpha_f, alpha_B: the ones given, the others fitted
         """
 
+        # Fit the coefficients not given on the loss data of the material (once per process)
         parameter_names = ["k_hy", "k_ed", "alpha_f", "alpha_B"]
         parameters = [getattr(self, name) for name in parameter_names]
-        free_indices = [
-            index for index, value in enumerate(parameters) if value is None
-        ]
-
-        def comp_loss(xdata, *free_parameters):
-            """A function that compute the loss with respect to the maximum value and the frequency of the magnetic flux density.
-
-            Parameters
-            ----------
-            xdata : ndarray
-                input matrix with f in the first line and B in the second line
-            *free_parameters : float
-                Values of the coefficients that are not fixed on the loss model
-
-            Returns
-            -------
-            loss : ndarray
-                loss for each value of f and B in the input array
-            """
-
-            fitted_parameters = parameters.copy()
-            for index, value in zip(free_indices, free_parameters, strict=True):
-                fitted_parameters[index] = value
-
-            return self.comp_loss_val(xdata, *fitted_parameters)
-
-        if free_indices:
-            loss_data = material.mag.LossData.get_data()
-            xdata = np.array([loss_data[0], loss_data[1]])
-            ydata = np.array(loss_data[2])
-            popt, _ = scipy_optimize.curve_fit(
-                comp_loss,
-                xdata,
-                ydata,
-                p0=np.ones(len(free_indices)),
-                bounds=(
-                    np.zeros(len(free_indices)),
-                    np.full(len(free_indices), np.inf),
-                ),
+        if None in parameters:
+            parameters = fit_loss_coefficients(
+                self.comp_loss_val, parameters, material.mag.LossData.get_data()
             )
+            for name, value in zip(parameter_names, parameters, strict=True):
+                setattr(self, name, value)
 
-            for index, value in zip(free_indices, popt, strict=True):
-                setattr(self, parameter_names[index], value)
-
-        k_hy, k_ed, alpha_f, alpha_B = (
-            float(getattr(self, name)) for name in parameter_names
-        )
+        k_hy, k_ed, alpha_f, alpha_B = (float(value) for value in parameters)
         return k_hy, k_ed, alpha_f, alpha_B
 
     def comp_loss(
