@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
@@ -103,7 +102,7 @@ class TestSWindCond:
         """Check that the Widget allow to update si_Nwpc1_rad."""
         # Clear the field before writing the new value
         self.widget.w_cond.si_Nwpc1_rad.clear()
-        value = int(uniform(5, 100))
+        value = 34
         self.widget.w_cond.si_Nwpc1_rad.setValue(value)
         self.widget.w_cond.si_Nwpc1_rad.editingFinished.emit()
 
@@ -115,7 +114,7 @@ class TestSWindCond:
         """Check that the Widget allow to update si_Nwpc1_tan."""
         # Clear the field before writing the new value
         self.widget.w_cond.si_Nwpc1_tan.clear()
-        value = int(uniform(5, 100))
+        value = 35
         self.widget.w_cond.si_Nwpc1_tan.setValue(value)
         self.widget.w_cond.si_Nwpc1_tan.editingFinished.emit()
 
@@ -127,7 +126,7 @@ class TestSWindCond:
         """Check that the Widget allow to update si_Nwpc1."""
         # Clear the field before writing the new value
         self.widget2.w_cond.si_Nwpc1.clear()
-        value = int(uniform(5, 100))
+        value = 36
         self.widget2.w_cond.si_Nwpc1.setValue(value)
         self.widget2.w_cond.si_Nwpc1.editingFinished.emit()
 
@@ -140,7 +139,7 @@ class TestSWindCond:
         """Check that the Widget allow to update Wins_wire."""
         # Clear the field before writing the new value
         self.widget.w_cond.lf_Wins_wire.clear()
-        value = uniform(5, 100)
+        value = 37.5
         QTest.keyClicks(self.widget.w_cond.lf_Wins_wire, str(value))
         self.widget.w_cond.lf_Wins_wire.editingFinished.emit()  # To trigger the slot
 
@@ -148,7 +147,7 @@ class TestSWindCond:
 
         # Clear the field before writing the new value
         self.widget2.w_cond.lf_Wins_wire.clear()
-        value = uniform(5, 100)
+        value = 38.5
         QTest.keyClicks(self.widget2.w_cond.lf_Wins_wire, str(value))
         self.widget2.w_cond.lf_Wins_wire.editingFinished.emit()  # To trigger the slot
 
@@ -158,7 +157,7 @@ class TestSWindCond:
         """Check that the Widget allow to update Wins_wire."""
         # Clear the field before writing the new value
         self.widget.w_cond.lf_Wwire.clear()
-        value = uniform(5, 100)
+        value = 39.5
         QTest.keyClicks(self.widget.w_cond.lf_Wwire, str(value))
         self.widget.w_cond.lf_Wwire.editingFinished.emit()  # To trigger the slot
 
@@ -166,7 +165,7 @@ class TestSWindCond:
 
         # Clear the field before writing the new value
         self.widget2.w_cond.lf_Wwire.clear()
-        value = uniform(5, 100)
+        value = 40.5
         QTest.keyClicks(self.widget2.w_cond.lf_Wwire, str(value))
         self.widget2.w_cond.lf_Wwire.editingFinished.emit()  # To trigger the slot
 
@@ -177,7 +176,7 @@ class TestSWindCond:
         """Check that the Widget allow to update Lewout."""
         # Clear the field before writing the new value
         self.widget.w_cond.lf_Lewout.clear()
-        value = uniform(5, 100)
+        value = 41.5
         QTest.keyClicks(self.widget.w_cond.lf_Lewout, str(value))
         self.widget.w_cond.lf_Lewout.editingFinished.emit()  # To trigger the slot
 
@@ -185,7 +184,7 @@ class TestSWindCond:
 
         # Clear the field before writing the new value
         self.widget2.w_cond.lf_Lewout.clear()
-        value = uniform(5, 100)
+        value = 42.5
         QTest.keyClicks(self.widget2.w_cond.lf_Lewout, str(value))
         self.widget2.w_cond.lf_Lewout.editingFinished.emit()  # To trigger the slot
 
@@ -195,7 +194,7 @@ class TestSWindCond:
         """Check that the Widget allow to update Wins_cond."""
         # Clear the field before writing the new value
         self.widget2.w_cond.lf_Wins_cond.clear()
-        value = uniform(0.1, 100)
+        value = 40.07
         QTest.keyClicks(self.widget2.w_cond.lf_Wins_cond, str(value))
         # To trigger the slot
         self.widget2.w_cond.lf_Wins_cond.editingFinished.emit()

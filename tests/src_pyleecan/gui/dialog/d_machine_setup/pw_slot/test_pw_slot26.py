@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
@@ -61,7 +60,7 @@ class TestPWSlot26:
     def test_set_H0(self):
         """Check that the Widget allow to update H0."""
         self.widget.lf_H0.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.lf_H0, str(value))
         self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
 
@@ -70,7 +69,7 @@ class TestPWSlot26:
     def test_set_H1(self):
         """Check that the Widget allow to update H1."""
         self.widget.lf_H1.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(self.widget.lf_H1, str(value))
         self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
 
@@ -79,7 +78,7 @@ class TestPWSlot26:
     def test_set_W0(self):
         """Check that the Widget allow to update W0."""
         self.widget.lf_W0.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0414
         QTest.keyClicks(self.widget.lf_W0, str(value))
         self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
 
@@ -88,7 +87,7 @@ class TestPWSlot26:
     def test_set_R1(self):
         """Check that the Widget allow to update R1."""
         self.widget.lf_R1.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0517
         QTest.keyClicks(self.widget.lf_R1, str(value))
         self.widget.lf_R1.editingFinished.emit()  # To trigger the slot
 
@@ -97,7 +96,7 @@ class TestPWSlot26:
     def test_set_R2(self):
         """Check that the Widget allow to update R2."""
         self.widget.lf_R2.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0620
         QTest.keyClicks(self.widget.lf_R2, str(value))
         self.widget.lf_R2.editingFinished.emit()  # To trigger the slot
 

@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 
@@ -101,7 +100,7 @@ class TestSWSlot:
 
     def test_set_slot_11(self):
         """Check that you can edit a Slot 11."""
-        Zs = int(uniform(1, 100))
+        Zs = 31
         self.test_obj.stator.slot = incomplete_object(SlotW11, Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -112,7 +111,7 @@ class TestSWSlot:
 
     def test_set_slot_12(self):
         """Check that you can edit a Slot 12."""
-        Zs = int(uniform(1, 100))
+        Zs = 32
         self.test_obj.stator.slot = SlotW12(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -123,7 +122,7 @@ class TestSWSlot:
 
     def test_set_slot_13(self):
         """Check that you can edit a Slot 13."""
-        Zs = int(uniform(1, 100))
+        Zs = 33
         self.test_obj.stator.slot = SlotW13(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -134,7 +133,7 @@ class TestSWSlot:
 
     def test_set_slot_14(self):
         """Check that you can edit a Slot 14."""
-        Zs = int(uniform(1, 100))
+        Zs = 34
         self.test_obj.stator.slot = SlotW14(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -145,7 +144,7 @@ class TestSWSlot:
 
     def test_set_slot_15(self):
         """Check that you can edit a Slot 15."""
-        Zs = int(uniform(1, 100))
+        Zs = 35
         self.test_obj.stator.slot = SlotW15(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -156,7 +155,7 @@ class TestSWSlot:
 
     def test_set_slot_16(self):
         """Check that you can edit a Slot 16."""
-        Zs = int(uniform(1, 100))
+        Zs = 36
         self.test_obj.stator.slot = SlotW16(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -167,7 +166,7 @@ class TestSWSlot:
 
     def test_set_slot_21(self):
         """Check that you can edit a Slot 21."""
-        Zs = int(uniform(1, 100))
+        Zs = 37
         self.test_obj.stator.slot = SlotW21(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -178,7 +177,7 @@ class TestSWSlot:
 
     def test_set_slot_22(self):
         """Check that you can edit a Slot 22."""
-        Zs = int(uniform(1, 100))
+        Zs = 38
         self.test_obj.stator.slot = SlotW22(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -189,7 +188,7 @@ class TestSWSlot:
 
     def test_set_slot_23(self):
         """Check that you can edit a Slot 23."""
-        Zs = int(uniform(1, 100))
+        Zs = 39
         self.test_obj.stator.slot = incomplete_object(SlotW23, Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -200,7 +199,7 @@ class TestSWSlot:
 
     def test_set_slot_24(self):
         """Check that you can edit a Slot 24."""
-        Zs = int(uniform(1, 100))
+        Zs = 40
         self.test_obj.stator.slot = SlotW24(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -211,7 +210,7 @@ class TestSWSlot:
 
     def test_set_slot_25(self):
         """Check that you can edit a Slot 25."""
-        Zs = int(uniform(1, 100))
+        Zs = 41
         self.test_obj.stator.slot = SlotW25(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -222,7 +221,7 @@ class TestSWSlot:
 
     def test_set_slot_26(self):
         """Check that you can edit a Slot 26."""
-        Zs = int(uniform(1, 100))
+        Zs = 42
         self.test_obj.stator.slot = SlotW26(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -233,7 +232,7 @@ class TestSWSlot:
 
     def test_set_slot_27(self):
         """Check that you can edit a Slot 27."""
-        Zs = int(uniform(1, 100))
+        Zs = 43
         self.test_obj.stator.slot = SlotW27(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -244,7 +243,7 @@ class TestSWSlot:
 
     def test_set_slot_28(self):
         """Check that you can edit a Slot 28."""
-        Zs = int(uniform(1, 100))
+        Zs = 44
         self.test_obj.stator.slot = SlotW28(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -255,7 +254,7 @@ class TestSWSlot:
 
     def test_set_slot_29(self):
         """Check that you can edit a Slot 29."""
-        Zs = int(uniform(1, 100))
+        Zs = 45
         self.test_obj.stator.slot = SlotW29(Zs=Zs)
         self.widget = SWSlot(self.test_obj, material_dict=dict(), is_stator=True)
 
@@ -268,7 +267,7 @@ class TestSWSlot:
         """Check that the Widget allow to update Zs."""
         # Clear the field before writing the new value
         self.widget.si_Zs.clear()
-        value = int(uniform(1, 100))
+        value = 46
         self.widget.si_Zs.setValue(value)
 
         assert self.test_obj.stator.slot.Zs == value

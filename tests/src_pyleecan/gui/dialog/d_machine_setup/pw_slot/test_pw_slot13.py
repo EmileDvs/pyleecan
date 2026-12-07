@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from numpy import pi
 from PySide6 import QtWidgets
@@ -100,7 +99,7 @@ class TestPWSlot13:
     def test_set_H0(self):
         """Check that the Widget allow to update H0."""
         self.widget.lf_H0.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.lf_H0, str(value))
         self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
 
@@ -109,7 +108,7 @@ class TestPWSlot13:
     def test_set_H1(self):
         """Check that the Widget allow to update H1."""
         self.widget.lf_H1.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(self.widget.lf_H1, str(value))
         self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
 
@@ -117,7 +116,7 @@ class TestPWSlot13:
 
         self.widget.c_H1_unit.setCurrentIndex(3)
         self.widget.lf_H1.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0414
         QTest.keyClicks(self.widget.lf_H1, str(value))
         self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
 
@@ -126,7 +125,7 @@ class TestPWSlot13:
     def test_set_H2(self):
         """Check that the Widget allow to update H2."""
         self.widget.lf_H2.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0517
         QTest.keyClicks(self.widget.lf_H2, str(value))
         self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
 
@@ -135,7 +134,7 @@ class TestPWSlot13:
     def test_set_W0(self):
         """Check that the Widget allow to update W0."""
         self.widget.lf_W0.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0620
         QTest.keyClicks(self.widget.lf_W0, str(value))
         self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
 
@@ -144,7 +143,7 @@ class TestPWSlot13:
     def test_set_W1(self):
         """Check that the Widget allow to update W1."""
         self.widget.lf_W1.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0723
         QTest.keyClicks(self.widget.lf_W1, str(value))
         self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
 
@@ -153,7 +152,7 @@ class TestPWSlot13:
     def test_set_W2(self):
         """Check that the Widget allow to update W2."""
         self.widget.lf_W2.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0826
         QTest.keyClicks(self.widget.lf_W2, str(value))
         self.widget.lf_W2.editingFinished.emit()  # To trigger the slot
 
@@ -162,7 +161,7 @@ class TestPWSlot13:
     def test_set_W3(self):
         """Check that the Widget allow to update W3."""
         self.widget.lf_W3.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0929
         QTest.keyClicks(self.widget.lf_W3, str(value))
         self.widget.lf_W3.editingFinished.emit()  # To trigger the slot
 

@@ -1,7 +1,6 @@
 import sys
 from os import mkdir
 from os.path import isfile, join
-from random import uniform
 from shutil import copyfile
 from unittest import mock
 
@@ -222,7 +221,7 @@ class TestDMatSetup:
     def test_set_rho_elec(self):
         """Check that the Widget allow to update rho_elec."""
         self.widget.w_setup.lf_rho_elec.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.w_setup.lf_rho_elec, str(value))
         self.widget.w_setup.lf_rho_elec.editingFinished.emit()  # To trigger the slot
 
@@ -231,7 +230,7 @@ class TestDMatSetup:
     def test_set_alpha_elec(self):
         """Check that the Widget allow to update alpha_elec."""
         self.widget.w_setup.lf_alpha_elec.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(self.widget.w_setup.lf_alpha_elec, str(value))
         self.widget.w_setup.lf_alpha_elec.editingFinished.emit()  # To trigger the slot
 
@@ -240,7 +239,7 @@ class TestDMatSetup:
     def test_set_mur_lin(self):
         """Check that the Widget allow to update mur_lin."""
         self.widget.w_setup.lf_mur_lin.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0414
         QTest.keyClicks(self.widget.w_setup.lf_mur_lin, str(value))
         self.widget.w_setup.lf_mur_lin.editingFinished.emit()  # To trigger the slot
 
@@ -248,7 +247,7 @@ class TestDMatSetup:
         self.material_dict[LIB_KEY][0].mag = MatMagnetics()
         self.widget = DMatLib(material_dict=self.material_dict)
         self.widget.w_setup.lf_mur_lin.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0517
         QTest.keyClicks(self.widget.w_setup.lf_mur_lin, str(value))
         self.widget.w_setup.lf_mur_lin.editingFinished.emit()  # To trigger the slot
 
@@ -257,7 +256,7 @@ class TestDMatSetup:
     def test_set_Wlam(self):
         """Check that the Widget allow to update Wlam."""
         self.widget.w_setup.lf_Wlam.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0620
         QTest.keyClicks(self.widget.w_setup.lf_Wlam, str(value))
         self.widget.w_setup.lf_Wlam.editingFinished.emit()  # To trigger the slot
 
@@ -268,7 +267,7 @@ class TestDMatSetup:
         self.material_dict[LIB_KEY][0].mag = MatMagnetics()
         self.widget = DMatLib(material_dict=self.material_dict)
         self.widget.w_setup.lf_Brm20.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0723
         QTest.keyClicks(self.widget.w_setup.lf_Brm20, str(value))
         self.widget.w_setup.lf_Brm20.editingFinished.emit()  # To trigger the slot
 
@@ -280,7 +279,7 @@ class TestDMatSetup:
         self.material_dict[LIB_KEY][0].mag = MatMagnetics()
         self.widget = DMatLib(material_dict=self.material_dict)
         self.widget.w_setup.lf_alpha_Br.clear()  # Clear the field before writing
-        value = -round(uniform(0, 1), 4)
+        value = -0.0826
         QTest.keyClicks(self.widget.w_setup.lf_alpha_Br, str(value))
         self.widget.w_setup.lf_alpha_Br.editingFinished.emit()  # To trigger the slot
 
@@ -289,7 +288,7 @@ class TestDMatSetup:
     def test_set_rho_meca(self):
         """Check that the Widget allow to update rho_meca."""
         self.widget.w_setup.lf_rho_meca.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.0929
         QTest.keyClicks(self.widget.w_setup.lf_rho_meca, str(value))
         self.widget.w_setup.lf_rho_meca.editingFinished.emit()  # To trigger the slot
 
@@ -298,7 +297,7 @@ class TestDMatSetup:
     def test_set_E(self):
         """Check that the Widget allow to update E."""
         self.widget.w_setup.lf_E.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1032
         QTest.keyClicks(self.widget.w_setup.lf_E, str(value))
         self.widget.w_setup.lf_E.editingFinished.emit()  # To trigger the slot
 
@@ -309,7 +308,7 @@ class TestDMatSetup:
     def test_set_Ex(self):
         """Check that the Widget allow to update Ex."""
         self.widget.w_setup.lf_Ex.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1135
         QTest.keyClicks(self.widget.w_setup.lf_Ex, str(value))
         self.widget.w_setup.lf_Ex.editingFinished.emit()  # To trigger the slot
 
@@ -318,7 +317,7 @@ class TestDMatSetup:
     def test_set_Ey(self):
         """Check that the Widget allow to update Ey."""
         self.widget.w_setup.lf_Ey.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1238
         QTest.keyClicks(self.widget.w_setup.lf_Ey, str(value))
         self.widget.w_setup.lf_Ey.editingFinished.emit()  # To trigger the slot
 
@@ -327,7 +326,7 @@ class TestDMatSetup:
     def test_set_Ez(self):
         """Check that the Widget allow to update Ez."""
         self.widget.w_setup.lf_Ez.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1341
         QTest.keyClicks(self.widget.w_setup.lf_Ez, str(value))
         self.widget.w_setup.lf_Ez.editingFinished.emit()  # To trigger the slot
 
@@ -336,7 +335,7 @@ class TestDMatSetup:
     def test_set_nu(self):
         """Check that the Widget allow to update nu."""
         self.widget.w_setup.lf_nu.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1444
         QTest.keyClicks(self.widget.w_setup.lf_nu, str(value))
         self.widget.w_setup.lf_nu.editingFinished.emit()  # To trigger the slot
 
@@ -347,7 +346,7 @@ class TestDMatSetup:
     def test_set_nu_xy(self):
         """Check that the Widget allow to update nu_xy."""
         self.widget.w_setup.lf_nu_xy.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1547
         QTest.keyClicks(self.widget.w_setup.lf_nu_xy, str(value))
         self.widget.w_setup.lf_nu_xy.editingFinished.emit()  # To trigger the slot
 
@@ -356,7 +355,7 @@ class TestDMatSetup:
     def test_set_nu_xz(self):
         """Check that the Widget allow to update nu_xz."""
         self.widget.w_setup.lf_nu_xz.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1650
         QTest.keyClicks(self.widget.w_setup.lf_nu_xz, str(value))
         self.widget.w_setup.lf_nu_xz.editingFinished.emit()  # To trigger the slot
 
@@ -365,7 +364,7 @@ class TestDMatSetup:
     def test_set_nu_yz(self):
         """Check that the Widget allow to update nu_yz."""
         self.widget.w_setup.lf_nu_yz.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1753
         QTest.keyClicks(self.widget.w_setup.lf_nu_yz, str(value))
         self.widget.w_setup.lf_nu_yz.editingFinished.emit()  # To trigger the slot
 
@@ -374,7 +373,7 @@ class TestDMatSetup:
     def test_set_G(self):
         """Check that the Widget allow to update G."""
         self.widget.w_setup.lf_G.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1856
         QTest.keyClicks(self.widget.w_setup.lf_G, str(value))
         self.widget.w_setup.lf_G.editingFinished.emit()  # To trigger the slot
 
@@ -385,7 +384,7 @@ class TestDMatSetup:
     def test_set_Gxy(self):
         """Check that the Widget allow to update Gxy."""
         self.widget.w_setup.lf_Gxy.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.1959
         QTest.keyClicks(self.widget.w_setup.lf_Gxy, str(value))
         self.widget.w_setup.lf_Gxy.editingFinished.emit()  # To trigger the slot
 
@@ -394,7 +393,7 @@ class TestDMatSetup:
     def test_set_Gyz(self):
         """Check that the Widget allow to update Gyz."""
         self.widget.w_setup.lf_Gyz.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.2062
         QTest.keyClicks(self.widget.w_setup.lf_Gyz, str(value))
         self.widget.w_setup.lf_Gyz.editingFinished.emit()  # To trigger the slot
 
@@ -403,7 +402,7 @@ class TestDMatSetup:
     def test_set_Gxz(self):
         """Check that the Widget allow to update Gxz."""
         self.widget.w_setup.lf_Gxz.clear()  # Clear the field before writing
-        value = round(uniform(0, 1), 4)
+        value = 0.2165
         QTest.keyClicks(self.widget.w_setup.lf_Gxz, str(value))
         self.widget.w_setup.lf_Gxz.editingFinished.emit()  # To trigger the slot
 

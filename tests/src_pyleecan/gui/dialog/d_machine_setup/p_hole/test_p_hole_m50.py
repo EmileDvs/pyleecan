@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
@@ -205,7 +204,7 @@ class TestPHoleM50:
     def test_set_H4(self):
         """Check that the Widget allow to update H4."""
         self.widget.lf_H4.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.lf_H4, str(value))
         self.widget.lf_H4.editingFinished.emit()  # To trigger the slot
 

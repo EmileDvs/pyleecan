@@ -212,8 +212,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] GUI: `WGuiOption.change_matlib_dir` calls `DMatLib.load_mat_ref` and `add_machine_mat`, which do not exist (v1
       too).
 - [ ] GUI: `PWSlotUD` and `PHoleMUD` (shape from a file, no field) edit the object of the machine, not a draft.
-- [ ] GUI tests with random values (`uniform`): an impossible geometry now and then (`test_pw_slot16`, `IndexError`
-      of `SlotW16._comp_point_coordinate`): fixed values.
 - [ ] Values of the configuration file of the user (`config.json`) checked when read: a wrong type or an unknown key
       is used without check and fails later (small pydantic model or type checks in `_core/config/config.py`, a
       warning and the default value). The defaults, the style of the schematics and the labels stay Python

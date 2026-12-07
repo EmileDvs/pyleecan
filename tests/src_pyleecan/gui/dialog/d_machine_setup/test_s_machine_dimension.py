@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 import pytest
 from PySide6 import QtWidgets
@@ -98,7 +97,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update SRint."""
         # Clear the field before writing the new value
         setup["widget"].lf_SRint.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(setup["widget"].lf_SRint, str(value))
         setup["widget"].lf_SRint.editingFinished.emit()  # To trigger the slot
 
@@ -109,7 +108,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update SRext."""
         # Clear the field before writing the new value
         setup["widget"].lf_SRext.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(setup["widget"].lf_SRext, str(value))
         setup["widget"].lf_SRext.editingFinished.emit()  # To trigger the slot
 
@@ -120,7 +119,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update RRint."""
         # Clear the field before writing the new value
         setup["widget"].lf_RRint.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0414
         QTest.keyClicks(setup["widget"].lf_RRint, str(value))
         setup["widget"].lf_RRint.editingFinished.emit()  # To trigger the slot
 
@@ -131,7 +130,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update RRext."""
         # Clear the field before writing the new value
         setup["widget"].lf_RRext.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0517
         QTest.keyClicks(setup["widget"].lf_RRext, str(value))
         setup["widget"].lf_RRext.editingFinished.emit()  # To trigger the slot
 
@@ -142,7 +141,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update Wfra."""
         # Clear the field before writing the new value
         setup["widget"].lf_Wfra.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0620
         QTest.keyClicks(setup["widget"].lf_Wfra, str(value))
         setup["widget"].lf_Wfra.editingFinished.emit()  # To trigger the slot
 
@@ -153,7 +152,7 @@ class TestSMachineDimension:
         """Check that the Widget allow to update Lfra."""
         # Clear the field before writing the new value
         setup["widget"].lf_Lfra.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0723
         QTest.keyClicks(setup["widget"].lf_Lfra, str(value))
         setup["widget"].lf_Lfra.editingFinished.emit()  # To trigger the slot
 

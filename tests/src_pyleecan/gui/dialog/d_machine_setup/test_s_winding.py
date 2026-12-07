@@ -1,6 +1,5 @@
 import sys
 from os.path import isfile, join
-from random import uniform
 from unittest import mock
 
 from PySide6 import QtWidgets
@@ -205,7 +204,7 @@ class TestSWinding:
     def test_set_Nslot(self):
         """Check that the Widget allow to update Nslot."""
         self.widget.si_Nslot.clear()  # Clear the field before writing
-        value = int(uniform(0, 100))
+        value = 31
         self.widget.si_Nslot.setValue(value)
 
         assert self.widget.obj.winding.Nslot_shift_wind == value
@@ -213,7 +212,7 @@ class TestSWinding:
     def test_set_Npcp(self):
         """Check that the Widget allow to update Npcp."""
         self.widget.si_Npcp.clear()  # Clear the field before writing
-        value = int(uniform(1, 3))
+        value = 2
         self.widget.si_Npcp.setValue(value)
 
         assert self.widget.obj.winding.Npcp == value

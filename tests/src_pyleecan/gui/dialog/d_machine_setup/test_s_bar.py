@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
@@ -132,7 +131,7 @@ class TestSBar:
         """Check that the Widget allow to update Hscr."""
         # Clear the field before writing the new value
         self.widget.lf_Hscr.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.lf_Hscr, str(value))
         self.widget.lf_Hscr.editingFinished.emit()  # To trigger the slot
 
@@ -142,7 +141,7 @@ class TestSBar:
         """Check that the Widget allow to update Lscr."""
         # Clear the field before writing the new value
         self.widget.lf_Lscr.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(self.widget.lf_Lscr, str(value))
         self.widget.lf_Lscr.editingFinished.emit()  # To trigger the slot
 
@@ -152,7 +151,7 @@ class TestSBar:
         """Check that the Widget allow to update Hbar."""
         # Clear the field before writing the new value
         self.widget.w_bar.lf_Hbar.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0414
         QTest.keyClicks(self.widget.w_bar.lf_Hbar, str(value))
         self.widget.w_bar.lf_Hbar.editingFinished.emit()  # To trigger the slot
 
@@ -162,7 +161,7 @@ class TestSBar:
         """Check that the Widget allow to update Wbar."""
         # Clear the field before writing the new value
         self.widget.w_bar.lf_Wbar.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0517
         QTest.keyClicks(self.widget.w_bar.lf_Wbar, str(value))
         self.widget.w_bar.lf_Wbar.editingFinished.emit()  # To trigger the slot
 
@@ -172,7 +171,7 @@ class TestSBar:
         """Check that the Widget allow to update Lewout."""
         # Clear the field before writing the new value
         self.widget.lf_Lewout.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0620
         QTest.keyClicks(self.widget.lf_Lewout, str(value))
         self.widget.lf_Lewout.editingFinished.emit()  # To trigger the slot
 

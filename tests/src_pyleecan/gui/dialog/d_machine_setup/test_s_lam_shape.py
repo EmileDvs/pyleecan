@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 import pytest
 from PySide6 import QtWidgets
@@ -92,13 +91,13 @@ class TestSLamShape:
         """Check that the Widget allow to update L1."""
         # Clear the field before writing the new value
         setup["widget"].lf_L1.clear()
-        value_1 = round(uniform(0, 1), 4)
+        value_1 = 0.0208
         QTest.keyClicks(setup["widget"].lf_L1, str(value_1))
         setup["widget"].lf_L1.editingFinished.emit()  # To trigger the slot
 
         # Clear the field before writing the new value
         setup["widget2"].lf_L1.clear()
-        value_2 = round(uniform(0, 1), 4)
+        value_2 = 0.0311
         QTest.keyClicks(setup["widget2"].lf_L1, str(value_2))
         setup["widget2"].lf_L1.editingFinished.emit()  # To trigger the slot
 
@@ -109,13 +108,13 @@ class TestSLamShape:
         """Check that the Widget allow to update Kf1."""
         # Clear the field before writing the new value
         setup["widget"].lf_Kf1.clear()
-        value_1 = round(uniform(0, 1), 4)
+        value_1 = 0.0414
         QTest.keyClicks(setup["widget"].lf_Kf1, str(value_1))
         setup["widget"].lf_Kf1.editingFinished.emit()  # To trigger the slot
 
         # Clear the field before writing the new value
         setup["widget2"].lf_Kf1.clear()
-        value_2 = round(uniform(0, 1), 4)
+        value_2 = 0.0517
         QTest.keyClicks(setup["widget2"].lf_Kf1, str(value_2))
         setup["widget2"].lf_Kf1.editingFinished.emit()  # To trigger the slot
 
@@ -126,13 +125,13 @@ class TestSLamShape:
         """Check that the Widget allow to update Wrvd."""
         # Clear the field before writing the new value
         setup["widget"].lf_Wrvd.clear()
-        value_1 = round(uniform(0, 1), 4)
+        value_1 = 0.0620
         QTest.keyClicks(setup["widget"].lf_Wrvd, str(value_1))
         setup["widget"].lf_Wrvd.editingFinished.emit()  # To trigger the slot
 
         # Clear the field before writing the new value
         setup["widget2"].lf_Wrvd.clear()
-        value_2 = round(uniform(0, 1), 4)
+        value_2 = 0.0723
         QTest.keyClicks(setup["widget2"].lf_Wrvd, str(value_2))
         setup["widget2"].lf_Wrvd.editingFinished.emit()  # To trigger the slot
 
@@ -143,12 +142,12 @@ class TestSLamShape:
         """Check that the Widget allow to update Nrvd."""
         # Clear the field before writing the new value
         setup["widget"].si_Nrvd.clear()
-        value_1 = int(uniform(1, 10))
+        value_1 = 10
         setup["widget"].si_Nrvd.setValue(value_1)
 
         # Clear the field before writing the new value
         setup["widget2"].si_Nrvd.clear()
-        value_2 = int(uniform(1, 10))
+        value_2 = 11
         setup["widget2"].si_Nrvd.setValue(value_2)
 
         assert setup["test_obj"].stator.Nrvd == value_1

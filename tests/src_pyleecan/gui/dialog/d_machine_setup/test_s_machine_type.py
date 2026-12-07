@@ -1,5 +1,4 @@
 import sys
-from random import uniform
 
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
@@ -188,7 +187,7 @@ class TestSMachineType:
         """Check that the Widget allow to update name."""
         # Clear the field before writing the new value
         self.widget.le_name.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0208
         QTest.keyClicks(self.widget.le_name, "test_" + str(value))
         self.widget.le_name.editingFinished.emit()  # To trigger the slot
 
@@ -197,7 +196,7 @@ class TestSMachineType:
     def test_set_desc(self):
         """Check if the machine description changes are updated into machine object."""
         self.widget.in_machine_desc.clear()
-        value = round(uniform(0, 1), 4)
+        value = 0.0311
         QTest.keyClicks(self.widget.in_machine_desc, "My machine_" + str(value))
         self.widget.in_machine_desc.textChanged.emit()  # To trigger the slot
 
@@ -214,7 +213,7 @@ class TestSMachineType:
         """Check that the Widget allow to update p."""
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 35
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
@@ -237,7 +236,7 @@ class TestSMachineType:
 
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 36
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
@@ -260,7 +259,7 @@ class TestSMachineType:
 
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 37
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
@@ -285,7 +284,7 @@ class TestSMachineType:
 
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 38
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
@@ -309,7 +308,7 @@ class TestSMachineType:
 
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 39
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
@@ -335,7 +334,7 @@ class TestSMachineType:
 
         # Clear the field before writing the new value
         self.widget.si_p.clear()
-        value = int(uniform(3, 100))
+        value = 40
         if value == self.widget.si_p.value():  # valueChanged on change only
             value += 1
         self.widget.si_p.setValue(value)
