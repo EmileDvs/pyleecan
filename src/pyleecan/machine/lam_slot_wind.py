@@ -1462,6 +1462,7 @@ class LamSlotWind(LamSlot):
 
         # Number of Slot to plot
         if all_slot:  # Every Slot
+            Nperw = 1
             Nplot = Zs
         else:  # Only the needed one (sym)
             Nperw, _ = self.winding.get_periodicity(lam=self)  # Symmetry of the winding

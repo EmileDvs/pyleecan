@@ -177,10 +177,13 @@ class ImportGenPWM(ImportMatrix):
         Phi0 = self.Phi0
 
         # Check inputs
+        # Check the modes: a discontinuous PWM at a fixed switching frequency and speed only
+        if fmode not in (0, 1):
+            raise ValueError(f"fmode {fmode}: 0 (fixed speed) or 1 (variable speed)")
         if type_DPWM != 8:
-            if fswimode in [1, 4]:
+            if fswimode != 0:
                 raise ValueError(
-                    "Only Sine PWM supports the variable fundamental frequency"
+                    "Only Sine PWM supports a variable switching frequency (fswimode 0 needed)"
                 )
             if fmode == 1:
                 raise ValueError(
@@ -193,17 +196,18 @@ class ImportGenPWM(ImportMatrix):
         if fmode == 0:  # Fixed speed:
             ws = current_dir * 2 * np.pi * freq0
 
-        elif fmode == 1:  # Variable speed:
+        else:  # Variable speed:
             freq0_array = (freq0_max - freq0) / Tpwmu[-1] * Tpwmu + freq0 * np.ones(
                 Npsim
             )
             ws = current_dir * np.pi * freq0_array
 
+        # Switching period (the discontinuous PWM: fixed switching frequency)
+        Th = 1 / fswi
+
         if fswimode == 0:  # Fixed fswi:
             if type_DPWM == 8:
                 carrier = Vdc1 / 2 * self.comp_carrier(Tpwmu)
-            else:
-                Th = 1 / fswi
 
         elif fswimode == 1:  # Variable fswi (ramp):
             wswiT = current_dir * (
@@ -461,6 +465,7 @@ class ImportGenPWM(ImportMatrix):
             PWM2 = v_pwm[1]
             PWM3 = v_pwm[2]
         Vpwm = np.column_stack([PWM1, PWM2, PWM3])
+        Vpwm_raw = Vpwm
 
         if self.is_star:  # star coupling
             mean = Vpwm.mean(axis=1)
@@ -482,8 +487,10 @@ class ImportGenPWM(ImportMatrix):
             plt.plot(Tpwmu[:Nt], Vas[:Nt])
             plt.show()
 
-            plt.figure()
-            plt.plot(Tpwmu[:Nt], mean[:Nt])
+            # Plot the common mode removed by the star coupling
+            if self.is_star:
+                plt.figure()
+                plt.plot(Tpwmu[:Nt], Vpwm_raw[:Nt].mean(axis=1))
 
         return Vpwm, Vas, MI, carrier, Tpwmu
 

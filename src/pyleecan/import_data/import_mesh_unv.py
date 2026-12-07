@@ -34,6 +34,7 @@ class ImportMeshUnv(Import):
         datasets = uff_ascii.read_sets()
 
         # Scan datasets
+        nodes, elements = None, None
         for dataset in datasets:
             # If nodes dataset
             if dataset["type"] == 15:
@@ -88,4 +89,9 @@ class ImportMeshUnv(Import):
                 element_nums = np.arange(len(nodes_nums))
                 elements["quad"] = np.vstack((element_nums, nodes_nums.T)).T
 
+        # Check that the file has a mesh
+        if nodes is None or elements is None:
+            raise ValueError(
+                f"{self.file_path}: no nodes (dataset 15) or no elements (dataset 2412 or 82)"
+            )
         return nodes, elements

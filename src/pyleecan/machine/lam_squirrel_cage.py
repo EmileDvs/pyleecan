@@ -487,6 +487,10 @@ class LamSquirrelCage(LamSlotWind):
             Lscr = self.Lscr
             Hscr = self.Hscr
 
+            # Ends of the short-circuit ring (schematics and main lines)
+            ZL1 = Lt / 2 + Le + 1j * (self.Rext - Hs + Ha / 2 + Hscr / 2)
+            ZL2 = Lt / 2 + Le + Lscr + 1j * (self.Rext - Hs + Ha / 2 + Hscr / 2)
+
             # Adding schematics
             if is_add_schematics:
                 # Rext
@@ -519,8 +523,6 @@ class LamSquirrelCage(LamSlotWind):
                     label="Lewout",
                 )
                 # Lscr
-                ZL1 = Lt / 2 + Le + 1j * (self.Rext - Hs + Ha / 2 + Hscr / 2)
-                ZL2 = Lt / 2 + Le + Lscr + 1j * (self.Rext - Hs + Ha / 2 + Hscr / 2)
                 Zlim1 = ZL1 + 1j * Hs
                 Zlim2 = ZL2 + 1j * Hs
                 plot_quote(

@@ -392,25 +392,20 @@ class Bore(PyleecanModel):
                         desc_dict["begin_angle"] + op / 4,
                     )
                     # Find first line to intersect with cutting line
-                    for jj in range(len(desc_dict["lines"])):
-                        inter_list = desc_dict["lines"][jj].intersect_obj(
-                            rad_line_list[-1], is_on_line=True
-                        )
-                        if len(inter_list) > 0:
-                            break
-                    if jj < len(desc_dict["lines"]) - 1:
+                    jj, point = _find_cut(desc_dict["lines"], rad_line_list[-1])
+                    if jj is not None and jj < len(desc_dict["lines"]) - 1:
                         # Slot/notch was cut => Replace lines by cut ones
                         desc_dict["lines"] = desc_dict["lines"][
                             jj:
                         ]  # Keep all lines after cut
                         # Update lines to start/end at cutting point
-                        desc_dict["lines"][0].split_point(inter_list[0], is_begin=False)
+                        desc_dict["lines"][0].split_point(point, is_begin=False)
                         if len(line_list) == 0:  # Slot/notch on Ox
                             radius_desc_list[-1]["lines"][-1].split_point(
-                                inter_list[0], is_begin=True
+                                point, is_begin=True
                             )
                         else:
-                            line_list[-1].split_point(inter_list[0], is_begin=True)
+                            line_list[-1].split_point(point, is_begin=True)
                     else:  # The slot is above the shape => Use shape lines
                         desc_dict["lines"] = cut_lines_between_angles(
                             radius_lines,
@@ -433,23 +428,23 @@ class Bore(PyleecanModel):
                         desc_dict["end_angle"] - op / 4,
                         desc_dict["end_angle"] + op / 4,
                     )
-                    for jj in range(len(desc_dict["lines"])):
-                        inter_list = desc_dict["lines"][-(jj + 1)].intersect_obj(
-                            rad_line_list[0], is_on_line=True
+                    # Find the last line to intersect with the cutting line
+                    jj, point = _find_cut(desc_dict["lines"][::-1], rad_line_list[0])
+                    if jj is None:
+                        raise ValueError(
+                            f"{type(self).__name__}: the lines of a slot or notch do not cross the bore line at"
+                            f" their end ({desc_dict['label']})"
                         )
-                        if len(inter_list) > 0:
-                            break
-                    if jj < len(desc_dict["lines"]):
-                        # Slot/notch was cut => Replace lines by cut ones
-                        if jj != 0:  # Keep all the lines if last line is cut
-                            desc_dict["lines"] = desc_dict["lines"][
-                                :-jj
-                            ]  # Keep all lines before cut
-                        # Update lines to start/end at cutting point
-                        desc_dict["lines"][-1].split_point(inter_list[0], is_begin=True)
-                        radius_desc_list[ii + 1]["lines"][0].split_point(
-                            inter_list[0], is_begin=False
-                        )
+                    # Slot/notch was cut => Replace lines by cut ones
+                    if jj != 0:  # Keep all the lines if last line is cut
+                        desc_dict["lines"] = desc_dict["lines"][
+                            :-jj
+                        ]  # Keep all lines before cut
+                    # Update lines to start/end at cutting point
+                    desc_dict["lines"][-1].split_point(point, is_begin=True)
+                    radius_desc_list[ii + 1]["lines"][0].split_point(
+                        point, is_begin=False
+                    )
                 # Add slot/notch lines to final list
                 line_list.extend(desc_dict["lines"])
         return line_list
@@ -520,3 +515,14 @@ class Bore(PyleecanModel):
         ax.set_aspect("equal", adjustable="box")
         show_fig(fig)
         return fig, ax
+
+
+def _find_cut(lines: list, cut_line) -> tuple[int | None, complex | None]:
+    """Return the index of the first line crossing the cutting line and the point of the crossing (None, None:
+    no line crosses it).
+    """
+    for index, line in enumerate(lines):
+        inter_list = line.intersect_obj(cut_line, is_on_line=True)
+        if len(inter_list) > 0:
+            return index, inter_list[0]
+    return None, None

@@ -225,9 +225,7 @@ possibly-unresolved-reference = "error"
 # Packages not cleaned yet (Step 17 of docs/v2/phase2_release.md): each one leaves the list when it is clean
 include = [
     "src/pyleecan/gui/**",
-    "src/pyleecan/import_data/**",
     "src/pyleecan/interfaces/**",
-    "src/pyleecan/machine/**",
     "src/pyleecan/mesh/**",
     "src/pyleecan/scidatatool/**",
     "src/pyleecan/simulation/**",

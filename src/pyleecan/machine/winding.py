@@ -1057,6 +1057,7 @@ class Winding(PyleecanModel):
                 idx_point_too_far = [i for i in range(len(x_)) if x_[i] > Zs_per - 0.5]
                 # if the coil is on the left border, not plotting it (overlap with coil splitted on right border)
                 idx_point_too_low = [i for i in range(len(x_)) if x_[i] < -0.5]
+                point_to_add = None  # Points of a coil split, on the left border
                 if (
                     idx_point_too_far != []
                     and len(idx_point_too_far) != len(x_)
@@ -1124,6 +1125,7 @@ class Winding(PyleecanModel):
                 if len(idx_point_too_far) != len(x_) and idx_point_too_low == []:
                     if idx_point_too_far != []:
                         # If the coil is splitted, then the point of the arrow are different compared with other case
+                        assert point_to_add is not None  # Coil split above
                         if direct > 0:
                             # Winding direction from left to right
                             start_point_1 = point_list_updated[-1]

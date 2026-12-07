@@ -2,6 +2,7 @@ from os.path import join
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 
 from pyleecan import load
 from pyleecan.import_data.import_gen_pwm import ImportGenPWM
@@ -107,3 +108,26 @@ def testDPWM(tmp_path, is_save_fig=False):
 def test_Vdc1_default():
     """A None of a file (v1) loads as the default DC bus voltage."""
     assert load({"__class__": "ImportGenPWM", "Vdc1": None}).Vdc1 == 2
+
+
+def test_modes_checked(tmp_path, monkeypatch):
+    """A speed mode unknown, a discontinuous PWM at a random switching frequency (was a NameError: the switching
+    period of a fixed frequency only); the figures of a delta coupling (the common mode: star only).
+    """
+    pwm = {
+        "fs": 960,
+        "duration": 0.5,
+        "f": 1,
+        "fswi": 10,
+        "Vdc1": 2,
+        "U0": 0.7,
+        "qs": 3,
+    }
+    with pytest.raises(ValueError, match=r"fmode 2: 0 \(fixed speed\) or 1"):
+        ImportGenPWM(fmode=2, typePWM=8, **pwm).get_data()
+    with pytest.raises(ValueError, match="fswimode 0 needed"):
+        ImportGenPWM(fmode=0, fswimode=2, typePWM=7, **pwm).get_data()
+    monkeypatch.setattr(plt, "show", lambda: None)
+    Uabc, *_ = ImportGenPWM(typePWM=7, is_star=False, **pwm).get_data(is_plot=True)
+    assert Uabc.shape[1] == 3
+    assert len(plt.get_fignums()) == 2

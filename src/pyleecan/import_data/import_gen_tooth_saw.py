@@ -57,7 +57,7 @@ class ImportGenToothSaw(ImportMatrix):
                 np.where(time <= 0.5 * T, 1, 0) * time
                 + np.where(time > 0.5 * T, 1, 0) * (time - T)
             ) / (0.5 * T)
-        elif self.type_signal == 2:  # symmetrical toothsaw carrier
+        else:  # symmetrical toothsaw carrier (type_signal 2)
             t1 = T / 4
             t2 = T - t1
             Y = (

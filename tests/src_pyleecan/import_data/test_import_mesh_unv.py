@@ -1,4 +1,3 @@
-
 # TODO: debug mesh with mix of elements (not handled in pyuff)
 
 from os.path import basename, join, splitext
@@ -59,3 +58,32 @@ def test_import_mesh_unv(unv_file, tmp_path):
         is_show_axes=True,
         is_show_fig=False,
     )
+
+
+def test_import_mesh_unv_without_elements(monkeypatch):
+    """A file with nodes and no elements: named (was a NameError)."""
+    import numpy as np
+
+    from pyleecan.import_data import import_mesh_unv
+    from pyleecan.import_data.import_mesh_unv import ImportMeshUnv
+
+    nodes = {
+        "type": 15,
+        "node_nums": [1],
+        "x": np.zeros(1),
+        "y": np.zeros(1),
+        "z": np.zeros(1),
+    }
+
+    class UFF:
+        def __init__(self, path):
+            self.path = path
+
+        def read_sets(self):
+            return [nodes]
+
+    monkeypatch.setattr(import_mesh_unv, "pyuff", type("pyuff", (), {"UFF": UFF}))
+    with pytest.raises(
+        ValueError, match=r"mesh.unv: no nodes \(dataset 15\) or no elements"
+    ):
+        ImportMeshUnv(file_path="mesh.unv").get_data()

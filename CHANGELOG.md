@@ -609,6 +609,12 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `ImportGenPWM`: a discontinuous PWM with a random switching frequency (`fswimode` 2 or 3) or an unknown speed
+  mode (`fmode`) raised a `NameError` (refused with the modes accepted); its plot of a delta coupling too.
+- `ImportMeshUnv` of a file without nodes or elements: named (was a `NameError`).
+- `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
+- Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
+  `IndexError`).
 - `Output.plot_B_mesh` and `MeshSolution.plot_contour` in a plotter given (`pv_plotter`): a `NameError` (the options
   of the scalar bar not set; `pv_plotter_pyleecan.get_scalar_bar_args`). `plot_B_mesh` animated over the time steps
   ignored the other axes asked (a slice of a skew: wrong number of values), drew all the time steps in its first

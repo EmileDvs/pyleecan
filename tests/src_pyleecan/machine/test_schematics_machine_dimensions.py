@@ -310,3 +310,8 @@ class Test_plot_dimensions:
         test_obj.plot_schematics_scr(
             is_default=True, is_show_fig=False, save_path=file_path
         )
+        # The main lines without the schematics (a NameError: the ends of the ring set by the schematics)
+        fig, ax = test_obj.plot_schematics_scr(
+            is_default=True, is_add_schematics=False, is_show_fig=False
+        )
+        assert len(ax.lines) > 0

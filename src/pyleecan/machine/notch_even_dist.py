@@ -214,8 +214,8 @@ class NotchEvenDist(Notch):
         # If first notch is on Ox, then sym+1 notch are required (half on both yoke side)
         if notch_list[0]["begin_angle"] < 0 and sym != 1:
             notch_dict: dict[str, Any] = {}
-            notch_dict["begin_angle"] = 2 * np.pi / Zs * (ii + 1) + alpha - op / 2
-            notch_dict["end_angle"] = 2 * np.pi / Zs * (ii + 1) + alpha + op / 2
+            notch_dict["begin_angle"] = 2 * np.pi / Zs * (Zs // sym) + alpha - op / 2
+            notch_dict["end_angle"] = 2 * np.pi / Zs * (Zs // sym) + alpha + op / 2
             notch_dict["obj"] = self.notch_shape
             notch_dict["lines"] = self.notch_shape.build_geometry(lam=lam)
             # Apply rotation
