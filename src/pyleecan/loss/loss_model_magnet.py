@@ -6,6 +6,7 @@ import numpy as np
 
 from pyleecan._core.errors import FieldMissingError
 from pyleecan.loss.loss_model import LossModel
+from pyleecan.loss.utils.slices import get_slice_axis, get_slice_request, iter_slices
 from pyleecan.machine.lam_hole import LamHole
 from pyleecan.machine.lam_slot_mag import LamSlotMag
 from pyleecan.slot.hole_m50 import HoleM50
@@ -184,13 +185,16 @@ class LossModelMagnet(LossModel):
                 list_Imag.append(meshsol.group[key])
         ind_all = meshsol.group[self.group]
 
-        # Calculate induced current density and loss density
+        # Calculate induced current density and loss density, averaged over the slices
+        axis_z = get_slice_axis(Az_dt)
         jj = 0
         for ii, kmag in enumerate(list_Imag):
             Se_mag = Se[kmag]
 
             # derivation in frequency domain
-            Az_df = Az_dt.get_along("freqs", "indice=" + str(kmag), "z=mean")
+            Az_df = Az_dt.get_along(
+                "freqs", "indice=" + str(kmag), get_slice_request(axis_z)
+            )
             if ii == 0:
                 freqs = Az_df["freqs"]
                 w = 2 * np.pi * freqs[:, None]
@@ -203,12 +207,13 @@ class LossModelMagnet(LossModel):
                 #     kr_skin[np.isnan(kr_skin)] = 1
                 #     sigma_m = sigma_m / kr_skin[:, None]
                 Pmagnet_density = np.zeros((freqs.size, len(ind_all)))
-            Az_fft = Az_df["A_z^{element}"]
-            Az_mean = np.matmul(Az_fft, Se_mag)[:, None] / np.sum(Se_mag)
-            Jm_fft = -1j * sigma_m * w * (Az_fft - Az_mean)
-            Pmagnet_density[:, jj : (jj + len(kmag))] = (
-                0.5 * kseg * np.abs(Jm_fft) ** 2 / sigma_m
-            )
+            for weight, Az in iter_slices(Az_df, ("A_z^{element}",), axis_z):
+                Az_fft = Az["A_z^{element}"]
+                Az_mean = np.matmul(Az_fft, Se_mag)[:, None] / np.sum(Se_mag)
+                Jm_fft = -1j * sigma_m * w * (Az_fft - Az_mean)
+                Pmagnet_density[:, jj : (jj + len(kmag))] += (
+                    weight * 0.5 * kseg * np.abs(Jm_fft) ** 2 / sigma_m
+                )
             jj += len(kmag)
 
         # Integrate loss density over group volume

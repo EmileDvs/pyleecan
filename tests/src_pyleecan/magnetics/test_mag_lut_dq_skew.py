@@ -8,6 +8,7 @@ import pytest
 
 from pyleecan import load_machine
 from pyleecan.errors import InputError
+from pyleecan.loss import LossModelMagnet, LossModelSteinmetz
 from pyleecan.machine import Skew
 from pyleecan.magnetics import MagFEMM, MagLUT, MagLUTdq, Magnetics
 from pyleecan.output import LUTdq
@@ -151,7 +152,7 @@ def test_skew_grid(LUT_fine, is_step):
 @pytest.mark.femm
 def test_errors(LUT_fine):
     """MagLUT reads an operating point of the table: not the slices of a skewed machine; a table computed with a
-    skew; the mesh solution of a skewed machine; a skew larger than the table covers (angle_skew_max).
+    skew; a skew larger than the table covers (angle_skew_max).
     """
     shifts = [0, -22.5]
     with pytest.raises(InputError, match="interpolate the table with MagLUTdq"):
@@ -159,10 +160,6 @@ def test_errors(LUT_fine):
             LUT_enforced=LUT_fine, is_periodicity_a=True, is_periodicity_t=True
         )
         simulation(0, 100, mag, shifts=shifts).run()
-    with pytest.raises(InputError, match="mesh solution of a skewed machine"):
-        simulation(
-            0, 100, mag_lut(LUT_fine, is_get_meshsolution=True), shifts=shifts
-        ).run()
     skewed = LUT_fine.model_copy()
     output = skewed.output_list[0].model_copy(deep=True)
     output.mag.Slice.angle_rotor = np.radians([1.0, 1.0])
@@ -172,3 +169,64 @@ def test_errors(LUT_fine):
     small = LUT_fine.model_copy(update={"angle_skew_max": np.radians(10)})
     with pytest.raises(InputError, match="covers a rotor skew up to 10 deg"):
         simulation(0, 100, mag_lut(small), shifts=shifts).run()
+
+
+def loss_dict():
+    """Loss models: core losses of the stator and rotor, magnet losses."""
+    return {
+        "stator core": LossModelSteinmetz(group="stator core"),
+        "rotor core": LossModelSteinmetz(group="rotor core"),
+        "rotor magnets": LossModelMagnet(group="rotor magnets"),
+    }
+
+
+@pytest.fixture(scope="module")
+def LUT_mesh():
+    """Table without skew with its mesh solutions, 2 x 2 currents."""
+    mag = mag_femm()
+    mag.is_get_meshsolution = True
+    simu = simulation(0, 0, mag)
+    Id, Iq = np.meshgrid([-100.0, 0.0], [0.0, 100.0], indexing="ij")
+    OP = np.column_stack([np.full(Id.size, 1000.0), Id.ravel(), Iq.ravel()])
+    simu.var_simu = VarLoadCurrent(is_keep_all_output=True)
+    simu.var_simu.set_OP_array(
+        OP, "N0", "Id", "Iq", is_update_input=True, input_index=0, simu=simu
+    )
+    LUT = LUTdq(simu=simu, angle_skew_max=np.radians(22.5))
+    LUT.simu.run(output=LUT)
+    return LUT
+
+
+@pytest.mark.femm
+def test_losses_of_slices(LUT_mesh):
+    """The losses of a skewed machine are the mean of the losses of its slices (not the losses of the flux density
+    averaged along z): FEMM with two slices, and with each slice alone. MagLUTdq at slices on points of the table (as
+    test_slices_at_table_points): the losses of FEMM, from the mesh solution of each slice.
+    """
+    shifts = [0, -22.5]
+    mag = mag_femm()
+    mag.loss_dict = loss_dict()
+    femm = simulation(0, 100, mag, shifts=shifts).run().loss.loss_dict
+    slices = []
+    for shift in shifts:
+        mag = mag_femm()
+        mag.loss_dict = loss_dict()
+        slices.append(simulation(0, 100, mag, shifts=[shift]).run().loss.loss_dict)
+    lut = simulation(
+        0,
+        100,
+        mag_lut(LUT_mesh, loss_dict=loss_dict(), is_get_meshsolution=True),
+        shifts=shifts,
+    ).run()
+    for name in loss_dict():
+        mean = np.mean([loss[name].scalar_value for loss in slices])
+        assert femm[name].scalar_value == pytest.approx(mean, rel=1e-9), name
+        assert lut.loss.loss_dict[name].scalar_value == pytest.approx(mean, rel=1e-3), (
+            name
+        )
+    # The slices differ: the losses of the mean flux density would be lower
+    rotor = [loss["rotor core"].scalar_value for loss in slices]
+    assert rotor[0] != pytest.approx(rotor[1], rel=1e-2)
+    # The mesh solution of the slices along z
+    B = lut.mag.meshsolution.solution_dict["B_S"].field.components["comp_x"]
+    assert [axis.name for axis in B.axes][-1] == "z"

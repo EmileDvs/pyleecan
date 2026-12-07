@@ -8,6 +8,7 @@ from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.loss.loss_model import LossModel
 from pyleecan.loss.utils.fitting import fit_loss_coefficients
+from pyleecan.loss.utils.slices import get_slice_axis, get_slice_request, iter_slices
 from pyleecan.scidatatool.plot.figure import show_fig
 
 if TYPE_CHECKING:
@@ -147,15 +148,25 @@ class LossModelBertotti(LossModel):
         # Get element surface associated to group
         Se = meshsol.mesh.get_element_area()[Igrp]
 
-        # Compute magnetic flux density FFT
-        Bfft = Bvect.get_xyz_along("freqs", "indice=" + str(Igrp), "z=mean")
+        # Compute magnetic flux density FFT of each slice
+        axis_z = get_slice_axis(Bvect)
+        Bfft = Bvect.get_xyz_along(
+            "freqs", "indice=" + str(Igrp), get_slice_request(axis_z)
+        )
         freqs = Bfft["freqs"]
-        Bfft_square = np.abs(Bfft["comp_x"]) ** 2 + np.abs(Bfft["comp_y"]) ** 2
 
-        # Compute the loss density for each element and each frequency
-        Pcore_density_hys = k_hy / Kf * freqs[:, None] * Bfft_square ** (alpha_B / 2)
-        Pcore_density_edd = k_ed / Kf * freqs[:, None] ** 2 * Bfft_square
-        Pcore_density_exc = k_ex / Kf * freqs[:, None] ** 1.5 * Bfft_square**0.75
+        # Compute the loss density for each element and each frequency, averaged over the slices
+        hys, edd, exc = [], [], []
+        for weight, B in iter_slices(Bfft, ("comp_x", "comp_y"), axis_z):
+            Bfft_square = np.abs(B["comp_x"]) ** 2 + np.abs(B["comp_y"]) ** 2
+            hys.append(
+                weight * k_hy / Kf * freqs[:, None] * Bfft_square ** (alpha_B / 2)
+            )
+            edd.append(weight * k_ed / Kf * freqs[:, None] ** 2 * Bfft_square)
+            exc.append(weight * k_ex / Kf * freqs[:, None] ** 1.5 * Bfft_square**0.75)
+        Pcore_density_hys = np.sum(hys, axis=0)
+        Pcore_density_edd = np.sum(edd, axis=0)
+        Pcore_density_exc = np.sum(exc, axis=0)
 
         # Sum all core losses contribution and sum over frequencies to get average loss density value per element
         Pcore_density = np.sum(

@@ -6,6 +6,7 @@ import numpy as np
 
 from pyleecan._core.errors import FieldMissingError
 from pyleecan.loss.loss_model import LossModel
+from pyleecan.loss.utils.slices import get_slice_axis, get_slice_request, iter_slices
 
 if TYPE_CHECKING:
     from pyleecan.output.output import Output
@@ -121,13 +122,24 @@ class LossModelProximity(LossModel):
         # Get element surface associated to group
         Se = meshsol.mesh.get_element_area()[Igrp]
 
-        # Compute magnetic flux density FFT
-        Bfft = Bvect.get_xyz_along("freqs", "indice=" + str(Igrp), "z=mean")
+        # Compute magnetic flux density FFT of each slice
+        axis_z = get_slice_axis(Bvect)
+        Bfft = Bvect.get_xyz_along(
+            "freqs", "indice=" + str(Igrp), get_slice_request(axis_z)
+        )
         freqs = Bfft["freqs"]
-        Bfft_square = np.abs(Bfft["comp_x"]) ** 2 + np.abs(Bfft["comp_y"]) ** 2
 
-        # Compute the loss density for each frequency and element
-        Pprox_density = k_p * freqs[:, None] ** 2 * Bfft_square
+        # Compute the loss density for each frequency and element, averaged over the slices
+        Pprox_density = np.sum(
+            [
+                weight
+                * k_p
+                * freqs[:, None] ** 2
+                * (np.abs(B["comp_x"]) ** 2 + np.abs(B["comp_y"]) ** 2)
+                for weight, B in iter_slices(Bfft, ("comp_x", "comp_y"), axis_z)
+            ],
+            axis=0,
+        )
 
         # Integrate volumic density over core volume to get loss value
         Pprox = Lst * per_a * np.matmul(Pprox_density, Se)

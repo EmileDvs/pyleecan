@@ -30,8 +30,10 @@ class MagLUTdq(MagLUT):
     is the machine without skew at the time shifted by the time the rotor takes to turn by delta, with the same
     phase currents: the dq currents of the slice are the ones of these phase currents at the electrical angle of the
     shifted time (their angle shifted by p delta, ``get_skew_rotations``); the times of the table are interpolated
-    by their Fourier series. Not the mesh solution of a skewed machine (``type_loss_interp="coeff"`` for its losses:
-    the losses of the table averaged over the slices).
+    by their Fourier series. The mesh solution of a slice: the one of the table at these times and dq currents, on the
+    mesh of the table; the losses of the machine are the mean of the losses of its slices (``type_loss_interp="mesh"``:
+    the loss models on the mesh solution of each slice; "coeff": the losses of the table at the dq currents of each
+    slice).
 
     Constant currents at an operating point of the table: its outputs (``MagLUT``).
 
@@ -263,7 +265,7 @@ class MagLUTdq(MagLUT):
         Ir_val: np.ndarray | None = None,
     ) -> dict:
         """Magnetic quantities of a slice from the outputs of the look-up table (``MagLUT.solve_slice``); a skew
-        covered by the table (``LUTdq.angle_skew_max``), the mesh solution of a machine without skew only.
+        covered by the table (``LUTdq.angle_skew_max``).
 
         Parameters
         ----------
@@ -285,15 +287,6 @@ class MagLUTdq(MagLUT):
         LUT = self.get_LUT()
         if isinstance(LUT, LUTdq):
             _check_skew_covered(LUT, output.mag.Slice)
-
-        # Check that no mesh solution is needed for a skewed machine
-        if self._is_mesh_needed() and any(
-            delta != 0 for delta, _ in _get_slice_fractions(output.mag.Slice)
-        ):
-            raise InputError(
-                "MagLUTdq: the mesh solution of a skewed machine (a slice whose rotor is shifted) is not"
-                ' interpolated: is_get_meshsolution=False, and type_loss_interp="coeff" for the losses'
-            )
 
         # Interpolate the table for the slice (MagLUT.solve_slice)
         return super().solve_slice(output, axes_dict, Is_val=Is_val, Ir_val=Ir_val)

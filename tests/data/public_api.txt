@@ -1283,7 +1283,6 @@ pyleecan.magnetics.MagFEMM.FEMM_dict_enforced: dict[str, Any]
 pyleecan.magnetics.MagFEMM.Kgeo_fineness: float
 pyleecan.magnetics.MagFEMM.Kmesh_fineness: float
 pyleecan.magnetics.MagFEMM.Rag_enforced: float | None
-pyleecan.magnetics.MagFEMM.build_MS_sliced(self, MS_sliced, MS, axes_dict, Nslices, ii)
 pyleecan.magnetics.MagFEMM.build_meshsolution(self, out_dict, axes_dict, values, meshFEMM, groups, *, simu)
 pyleecan.magnetics.MagFEMM.comp_flux_airgap(self, femm, angle, Rag, save_path, id_worker)
 pyleecan.magnetics.MagFEMM.file_name: str
@@ -1333,6 +1332,7 @@ pyleecan.magnetics.Magnetics.Slice_enforced: SliceModel | None
 pyleecan.magnetics.Magnetics.T_mag: float
 pyleecan.magnetics.Magnetics.angle_rotor_shift: float
 pyleecan.magnetics.Magnetics.angle_stator_shift: float
+pyleecan.magnetics.Magnetics.build_MS_sliced(self, MS_sliced, MS, axes_dict, Nslices, ii)
 pyleecan.magnetics.Magnetics.comp_I_mag(self, output, Time)
 pyleecan.magnetics.Magnetics.comp_axes(self, output)
 pyleecan.magnetics.Magnetics.comp_losses(self, *, output)

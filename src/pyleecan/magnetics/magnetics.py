@@ -12,11 +12,15 @@ from pyleecan.loss.loss_model import LossModel
 from pyleecan.loss.utils.axes import comp_loss_axes
 from pyleecan.loss.utils.models import comp_out_losses, get_loss_models_mag
 from pyleecan.mesh.mesh_solution import MeshSolution
+from pyleecan.mesh.solution_data import SolutionData
+from pyleecan.mesh.solution_vector import SolutionVector
 from pyleecan.output.out_loss import LossName
+from pyleecan.scidatatool.data_1d import Data1D
 from pyleecan.simulation.slice_model import SliceModel
 
 if TYPE_CHECKING:
     from pyleecan.machine.machine import Machine
+    from pyleecan.mesh.solution import Solution
     from pyleecan.output.output import Output
     from pyleecan.scidatatool.data import Data
     from pyleecan.scidatatool.data_pattern import DataPattern
@@ -102,7 +106,116 @@ class Magnetics(PyleecanModel):
 
         def solve_slice(self, *args: Any, **kwargs: Any) -> dict: ...
 
-        def build_MS_sliced(self, *args: Any, **kwargs: Any) -> Any: ...
+    def build_MS_sliced(
+        self,
+        MS_sliced: MeshSolution,
+        MS: MeshSolution,
+        axes_dict: dict[str, Data],
+        Nslices: int,
+        ii: int,
+    ) -> MeshSolution:
+        """Mesh solution of the slices solved so far with the one of the next slice added along the slice axis "z"
+        (the mesh of the first slice; the slice axis of the simulation after the last one).
+
+        Parameters
+        ----------
+        MS_sliced : MeshSolution
+            Mesh solution of the previous slices
+        MS : MeshSolution
+            Mesh solution of the slice to add
+        axes_dict : dict
+            Axes of the simulation (its slice axis "z")
+        Nslices : int
+            Number of slices
+        ii : int
+            Number of the slice added, from 2
+
+        Returns
+        -------
+        MS_sliced_new : MeshSolution
+            Mesh solution of the slices, the one added included
+        """
+
+        solution_dict: dict[str, Solution] = {}
+
+        for key, solution in MS_sliced.items():
+            # Define axis
+            name, _ = solution.get_axes_list()
+
+            if hasattr(solution.field, "components"):
+                comp_x = solution.field.components["comp_x"]
+                field_x = comp_x.values
+                comp_y = solution.field.components["comp_y"]
+                field_y = comp_y.values
+                field = np.concatenate(
+                    (field_x[..., None], field_y[..., None]), axis=-1
+                )
+
+                axes_list = comp_x.axes
+                ref = comp_x  # Name and unit of the solution
+
+                new_solution = MS[key]
+                new_comp_x = new_solution.field.components["comp_x"]
+                new_field_x = new_comp_x.values
+                new_comp_y = new_solution.field.components["comp_y"]
+                new_field_y = new_comp_y.values
+                new_field = np.concatenate(
+                    (new_field_x[..., None], new_field_y[..., None]), axis=-1
+                )
+            else:
+                data = solution.field
+                axes_list = data.axes
+                field = data.values
+                ref = data  # Name and unit of the solution
+
+                new_solution = MS[key]
+                new_field = new_solution.field.values
+
+            if "z" in name:
+                axis_slice = axes_list[2].model_copy(deep=True)
+                axis_slice.values = np.append(axis_slice.values, ii)
+                new_field = np.concatenate((field, new_field[:, :, None]), axis=2)
+            else:
+                axis_slice = Data1D(name="z", values=np.array([ii - 1, ii]))
+                new_field = np.concatenate(
+                    (field[:, :, None], new_field[:, :, None]), axis=2
+                )
+
+            if ii == Nslices:
+                axis_slice = axes_dict["z"]
+
+            new_axis_list = [axes_list[0], axes_list[1], axis_slice]
+
+            if hasattr(solution.field, "components"):
+                new_sol = SolutionVector.build_solution_vector(
+                    field=new_field,
+                    axis_list=new_axis_list,
+                    name=ref.name,
+                    symbol=solution.field.symbol,
+                    unit=ref.unit,
+                    type_element=solution.type_element,
+                )
+            else:
+                new_sol = SolutionData.build_solution_data(
+                    field=new_field,
+                    axis_list=new_axis_list,
+                    name=ref.name,
+                    symbol=solution.field.symbol,
+                    unit=ref.unit,
+                    type_element=solution.type_element,
+                )
+
+            solution_dict[key] = new_sol
+
+        MS_sliced_new = MeshSolution(
+            solution_dict=solution_dict,
+            label=MS_sliced.label,
+            mesh=MS_sliced.mesh,
+            group=MS_sliced.group,
+            dimension=2,
+        )
+
+        return MS_sliced_new
 
     def comp_axes(self, output: Output) -> dict[str, Data]:
         """Compute the axes required in any Magnetics module.

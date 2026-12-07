@@ -374,7 +374,9 @@ class MagLUT(Magnetics):
     ) -> MeshSolution:
         """Mesh solution of the table weighted on the time axes of the simulation (stator frame: "_S", rotor
         frame: "_R": their weights computed on their axes); all the solutions of the table (the ``solution_list`` of
-        the magnetic model which computed it).
+        the magnetic model which computed it). The slice of a skewed machine (``MagLUTdq``): the table at its dq
+        currents and shifted times, on the mesh of the table (its rotor not turned by the shift of the slice: the
+        values of each element are the ones of the slice).
         """
         LUT = self.get_LUT()
 
@@ -397,13 +399,14 @@ class MagLUT(Magnetics):
                     " it cannot be interpolated"
                 )
 
-            # Weights on the time axis of the frame (computed once by frame)
+            # Weights of the slice on the time axis of the frame (computed once by frame)
             Time = axes_dict.get("time" + frame, axes_dict["time"])
             if frame not in weights_frame:
-                weights_frame[frame] = self.comp_weights(output, Time=Time)
+                weights_frame[frame] = self._comp_slice_weights(output, Time=Time)
 
-            # Electrical angles of the time axis of the frame (the table taken at them)
-            angle_elec = _get_angle_elec(axes_dict["time"], Time)
+            # Electrical angles of the time axis of the frame, shifted for the slice (the table taken at them)
+            time_shift = self._get_slice_shift(Time)[0]
+            angle_elec = _get_angle_elec(axes_dict["time"], Time, time_shift)
 
             # Fields of the solution in the simulations of the table
             fields = []
@@ -511,7 +514,7 @@ def _check_time_axes(Time: Data, Time_LUT: Data) -> None:
             )
 
     # Check that the currents turn the same way (the electrical angles of the same sign)
-    if norm_LUT.ref / norm.ref <= 0:  # ty: ignore[unresolved-attribute]
+    if norm_LUT.ref / norm.ref <= 0:
         raise ValueError(
             "The currents of the simulation do not turn as the ones of the look-up table (Input.current_dir)"
         )

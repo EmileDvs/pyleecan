@@ -104,12 +104,13 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   where its parameters say 9 A, 24.6 N.m, 50 W (MotorAnalysis): its equivalent circuit (`R2` 1.4 µOhm, `L2` 44 nH,
   `Lm_table` times 10) to set from the machine (with the decision on `OutElec` and the `EEC_SCIM` solve), then the
   parameters as references. v1 printed the losses, asserted nothing.
-- **Losses of the mesh solutions between the points of a coarse table** (2026-12-07): `MagLUTdq` gives the losses
-  of FEMM at the points of the table; between them, on the 5 x 5 table of `tests/validation/test_efficiency_map.py`
-  (Prius, 229 Arms; at -117.7, 18.9 Arms and 6000 rpm, 40 time steps), the stator core losses of FEMM are 1287 W,
-  883 W from the interpolated mesh solution ("mesh", -31 %), 1504 W from the interpolated loss coefficients
-  ("coeff", +17 %). To choose: a finer table, the spline interpolation of the coefficients, or both bounds in the
-  map. The rotor losses depend much on the time steps of the table (rotor core 24 W at 40 steps, 331 W at 120).
+- **Validation case: losses between the points of a coarse table** (2026-12-07; postponed by the maintainer: a
+  validation case in `tests/validation/`, not a fix). `MagLUTdq` gives the losses of FEMM at the points of the
+  table; between them, on the 5 x 5 table of `tests/validation/test_efficiency_map.py` (Prius, 229 Arms; at -117.7,
+  18.9 Arms and 6000 rpm, 40 time steps), the stator core losses of FEMM are 1287 W, 883 W from the interpolated mesh
+  solution ("mesh", -31 %), 1504 W from the interpolated loss coefficients ("coeff", +17 %). The case: the methods
+  ("mesh", "coeff", spline interpolation of the coefficients) against FEMM, by the coarseness of the dq grid and the
+  time steps of the table (rotor core 24 W at 40 steps, 331 W at 120).
 - **`type_torque="model"` and `solution_list` with Elmer** (2026-12-07): tested with FEMM (Step 13 of
   [phase2_release.md](phase2_release.md)); with `MagElmer` (torque of the rotor group, a label missing from the
   Elmer results) to run where Elmer is installed.
@@ -119,7 +120,7 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   fraction of it: 2 searches a point, milliseconds); a generator (`Input.is_generator`, negative torque or power)
   needs a table with negative Iq (not tested); the torque ripple is not an objective or a limit of the search (the
   magnetic model gives it after); the check simulations copy the input (PWM included: slow with PWM).
-- **Skewed machine with `MagLUTdq` and `ElecLUTdq`** (done 2026-12-06: slice by slice from a table without skew, currents turned by p delta, times shifted by delta / rotor speed, Fourier interpolation in time; `ElecLUTdq` on the grid of the skewed machine, `MagLUTdq.get_skew_grid`; `LUTdq.angle_skew_max` and the grid of `UseCaseLUTdq` widened for it, the table computed without skew). Left: the mesh solution of a skewed slice (rotated mesh, and `type_loss_interp="mesh"`: an error today, "coeff" works); `UseCaseLUTdq` widens the grid for the skew: the outer points of the grid of the skewed machine (`get_skew_grid`) are extrapolated, out of the currents asked; the search of `ElecLUTdq` spans the widened grid (limited by `Irms_max`); `ElecLUTdq` interpolates the grid of the skewed machine (the table resampled at its dq currents), `MagLUTdq` the table at the currents of each slice: 3 % apart between the points of the 3 x 3 Prius table, equal at them; `ElecLUTdq` takes the slices of `Magnetics` by default (not `Nslices_enforced` of the magnetic model of the simulation); the accuracy is the one of the grid in Id, Iq (Prius 3 x 3 table at 50/100 A steps: 3.5 % on the torque).
+- **Skewed machine with `MagLUTdq` and `ElecLUTdq`** (done 2026-12-06: slice by slice from a table without skew, currents turned by p delta, times shifted by delta / rotor speed, Fourier interpolation in time; `ElecLUTdq` on the grid of the skewed machine, `MagLUTdq.get_skew_grid`; `LUTdq.angle_skew_max` and the grid of `UseCaseLUTdq` widened for it, the table computed without skew; 2026-12-07: the mesh solution of each slice, the losses the mean of the losses of the slices, `loss/utils/slices.py`). Left: the mesh solution of a slice is on the mesh of the table, its rotor not turned by the shift of the slice (the values of the elements are right, the plots of the rotor of a slice show it at the position of the table); `UseCaseLUTdq` widens the grid for the skew: the outer points of the grid of the skewed machine (`get_skew_grid`) are extrapolated, out of the currents asked; the search of `ElecLUTdq` spans the widened grid (limited by `Irms_max`); `ElecLUTdq` interpolates the grid of the skewed machine (the table resampled at its dq currents), `MagLUTdq` the table at the currents of each slice: 3 % apart between the points of the 3 x 3 Prius table, equal at them; `ElecLUTdq` takes the slices of `Magnetics` by default (not `Nslices_enforced` of the magnetic model of the simulation); the accuracy is the one of the grid in Id, Iq (Prius 3 x 3 table at 50/100 A steps: 3.5 % on the torque); the `comp_loss_time` of the loss models (never called) still average the fields along z.
 - **Multi-simulations in processes** (done 2026-12-07: `VarSimu.nb_worker`, `simulation/utils/parallel.py`; spawn
   processes, the simulations sent once to each with the table written once, the `__main__` of the user not
   imported, the outputs sent back with the table as a reference; one after the other with MagFEMM and MagElmer, or
