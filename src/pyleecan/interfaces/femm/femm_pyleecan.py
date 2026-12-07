@@ -1454,13 +1454,14 @@ class femm_pyleecan:
         # List of the Non lamination related surfaces
         other_surf_list = []
 
-        # Adding no_mesh for shaft if needed
+        # Leave the shaft unmeshed (whole machine): its label only, the circle being the bore of the lamination
+        # (drawn again, its arcs replaced the ones of the lamination and lost their boundary condition)
         if lam_list[0].Rint > 0 and sym == 1:
             label_int = lam_list[0].get_label(machine=machine_edit)
             other_surf_list.append(
-                Circle(
+                SurfLine(
+                    line_list=[],
                     point_ref=0,
-                    radius=lam_list[0].Rint,
                     label=label_int + "_" + NO_MESH_LAB,
                 )
             )

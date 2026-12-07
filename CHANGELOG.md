@@ -553,7 +553,8 @@ v2 is faster.
   FEMM (`tests/src_pyleecan/interfaces/femm`: the topologies drawn on their symmetry and whole, the materials and
   sources, the mesh and solver settings, as variants of use cases) and MagFEMM as a magnetic model
   (`magnetics/test_mag_femm.py`: periodicities with the losses of the stator and rotor frames, skew against its
-  slices, workers, torque types, solutions of the mesh and their plots); layout,
+  slices, workers, torque types, solutions of the mesh and their plots); a reader of the FEMM model files
+  with its checks and a troubleshooting guide (`tools/femm/fem_file.py`, `tools/femm/troubleshooting.md`); layout,
   imports, containers, names and content of the wheel are tested. No window, no dependence
   on the files of the user, same random values in every run; the tests write in a temporary folder, so two
   runs at the same time are possible.
@@ -608,6 +609,10 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `MagFEMM` on the whole machine (`is_periodicity_a=False`): the shaft, not meshed, was drawn as a circle over the
+  bore of the rotor, its arcs replacing some of the lamination without their boundary condition (A = 0): the field
+  of the whole machine not periodic (spoke magnets of `LSRPM_001`: 0.2 T between its quarters, 7 % of torque against
+  its symmetry). The label of the shaft only is placed.
 - `MagFEMM` without sliding band (`is_sliding_band=False`) on a symmetry of the machine: the rotor turned in FEMM
   left the symmetry lines of the stator, a region without material (the solver failed); refused, the whole
   machine needed (`is_periodicity_a=False`).

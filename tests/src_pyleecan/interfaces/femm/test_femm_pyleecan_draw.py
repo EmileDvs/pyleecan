@@ -4,6 +4,7 @@ symmetry and on the whole machine (the same air gap flux density), the laminatio
 whole, a rotor read from a DXF file, a FEMM model imported.
 """
 
+import sys
 from os.path import join
 
 import numpy as np
@@ -42,7 +43,11 @@ from pyleecan.slot.ventilation_circ import VentilationCirc
 from pyleecan.slot.ventilation_polar import VentilationPolar
 from pyleecan.use_case import UseCaseSimu
 from pyleecan.use_case.reference import relative_error
-from tests.data import TEST_DATA_DIR
+from tests.data import REPO_DIR, TEST_DATA_DIR
+
+sys.path.insert(0, str(REPO_DIR / "tools" / "femm"))
+
+from fem_file import read_fem
 
 SYMMETRY = {"full": {"mag": {"is_periodicity_a": False}}, "periodic": {}}
 """Variants of the symmetry: the whole machine (the reference), its angular periodicity"""
@@ -284,6 +289,16 @@ def vents_and_notches() -> Machine:
     return machine
 
 
+def hole_ud() -> Machine:
+    """Toyota Prius with its holes converted to user-defined holes (HoleUD: surfaces and magnetization angles)."""
+    machine = load_machine("Toyota_Prius")
+    rotor = machine.rotor
+    rotor.hole[0] = rotor.hole[0].convert_to_UD(
+        lam=rotor, lam_label=rotor.get_label(machine=machine)
+    )
+    return machine
+
+
 def ring_magnet() -> Machine:
     """SPMSM_001 with a ring magnet (SlotM18)."""
     machine = load_machine("SPMSM_001")
@@ -341,6 +356,7 @@ TOPOLOGIES = {
         {"is_fast_draw": False},
     ),
     "north and south holes": (lam_hole_ns, None, {}),
+    "user-defined holes": (hole_ud, OPdq(N0=2000, Id_ref=-100, Iq_ref=200), {}),
     "wound rotor": (
         lambda: load_machine("Renault_Zoe"),
         OPdqf(N0=3000, Id_ref=0, Iq_ref=70, If_ref=10),
@@ -362,6 +378,7 @@ TOPOLOGIES = {
     ),
     "ring magnet": (ring_magnet, OPdq(N0=1000, Id_ref=-135, Iq_ref=114), {}),
     "two ring magnets": (ring_magnet_2, OPdq(N0=1000, Id_ref=-135, Iq_ref=114), {}),
+    "spoke magnets (LSRPM)": (lambda: load_machine("LSRPM_001"), None, {}),
     "IPMSM_xxx": (
         lambda: load_machine("IPMSM_xxx"),
         OPdq(N0=3000, Id_ref=-100, Iq_ref=150),
@@ -379,6 +396,25 @@ def test_symmetry(topology):
     result = femm_case(topology, build(), {"symmetry": SYMMETRY}, op=op, **mag)()
     result.check_variants({RADIAL: 0.06})
     assert result.get_output("full").mag.B.components["radial"].values.std() > 0.1
+
+
+@pytest.mark.femm
+def test_whole_machine_bore():
+    """The whole machine: the bore of the rotor keeps its boundary condition (A = 0) on all its arcs.
+
+    The shaft (not meshed) was drawn as a circle over the bore of the lamination: two of its eight arcs replaced
+    the ones of the lamination without boundary condition, the field of the spoke magnets of LSRPM_001 then not
+    periodic (0.2 T between its quarters).
+    """
+    case = femm_case("bore", "LSRPM_001", {}, is_periodicity_a=False)
+    output = case().output
+    fem = read_fem(output.simu.mag.get_path_save_fem(output))
+    arcs = fem.lines_on_circle(output.simu.machine.rotor.Rint)
+    assert len(arcs) == 8
+    assert {line.boundary for line in arcs} == {"bc_A0"}
+    # Periodic but the cut of the sliding band (its nodes at 0 and 180 deg)
+    errors = fem.periodicity_errors(4)
+    assert all("r = 50.2" in error or "r = 50.4" in error for error in errors)
 
 
 @pytest.mark.femm
@@ -463,6 +499,36 @@ def test_import_dxf():
         is_fast_draw=False,
     )
     case().check_variants({"mag.Tem_av": 1e-3, RADIAL: 0.12})
+
+
+@pytest.mark.femm
+def test_hole_ud():
+    """The holes of the Toyota Prius converted to user-defined holes give the same field at load (the same lines
+    drawn, so the same mesh); their magnetization turned by 0.3 rad, another one.
+    """
+    machine = hole_ud()
+    hole = machine.rotor.hole[0]
+    assert type(hole).__name__ == "HoleUD"
+    assert hole.Zh == 8 and set(hole.magnet_dict) == {"magnet_0", "magnet_1"}
+    turned = hole.model_copy(deep=True)
+    turned.magnetization_dict_offset = {
+        name: offset + 0.3 for name, offset in hole.magnetization_dict_offset.items()
+    }
+    holes = {
+        "HoleM50": {},
+        "HoleUD": {"machine": {"rotor": {"hole": [hole]}}},
+        "turned": {"machine": {"rotor": {"hole": [turned]}}},
+    }
+    case = femm_case(
+        "HoleUD",
+        "Toyota_Prius",
+        {"hole": holes},
+        op=OPdq(N0=2000, Id_ref=-100, Iq_ref=200),
+    )
+    errors = case().compare_variants(["mag.Tem_av", RADIAL])
+    assert errors["mag.Tem_av"]["HoleUD"] < 1e-9
+    assert errors[RADIAL]["HoleUD"] < 1e-9
+    assert errors[RADIAL]["turned"] > 0.03
 
 
 @pytest.mark.femm

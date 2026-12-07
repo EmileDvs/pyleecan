@@ -62,8 +62,10 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
       `elmer`, `gmsh`, `pyvista` (no test of its own).
 - [ ] `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
-      delete or apply. `magnetics/test_mag_femm_lsrpm` (skipped, unfinished in v1) and `slot/test_hole_ud_meth`
-      (a FEMM run) to `interfaces/femm/test_femm_pyleecan_draw` when finished.
+      delete or apply.
+- [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
+      and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
+      explain (`tools/femm/troubleshooting.md`, "Open").
 - [ ] Redundant or outdated tests (audit of 2026-12-02, `tests/` without `validation` and `to_check`), to delete,
       merge or give a check:
   - **Tests with nothing checked** (88, figures or a run only; GUI apart): the plots of `machine`
@@ -85,7 +87,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     `test_save_load` and `test_every_class`; the `*_review.py` files (written during the switch, one per package):
     their tests to the file of the module they test.
   - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
-    `magnetics/test_mag_femm_lsrpm` (skipped: unfinished in v1) and `mechanics/test_stress_elmer` (3 skipped):
+    `mechanics/test_stress_elmer` (3 skipped):
     finish or delete; 36 tests return a value (pattern of v1 to call them from `__main__`, a
     `PytestReturnNotNoneWarning` each): the `return` and the `if __name__ == "__main__"` blocks deleted;
     `TODO`s left in the tests (`test_get_data_along` 2 discrepancies, `test_slice` `'X<2'` error,
