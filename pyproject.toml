@@ -226,7 +226,6 @@ possibly-unresolved-reference = "error"
 include = [
     "src/pyleecan/gui/**",
     "src/pyleecan/interfaces/**",
-    "src/pyleecan/mesh/**",
     "src/pyleecan/scidatatool/**",
     "src/pyleecan/slot/**",
 ]

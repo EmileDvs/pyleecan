@@ -205,29 +205,26 @@ class MeshSolution(PyleecanModel):
             if is_pol2cart:
                 field = pol2cart(field, points)
 
-            if is_center:
+            if is_center or is_surf:
                 # Add field to mesh
-                if field.dtype == float:
+                is_real = field.dtype == float
+                if is_real:
                     mesh_pv["real"] = field
                 else:
                     mesh_pv["real"] = np.real(field)
                     mesh_pv["imag"] = np.imag(field)
-                if is_center:
-                    # Points to centers
-                    mesh_cell = mesh_pv.point_data_to_cell_data()
-                else:
-                    mesh_cell = mesh_pv
-            if is_surf:
-                # Extract surface
-                surf = mesh_cell.extract_surface(
-                    algorithm="geometry", pass_pointid=False, pass_cellid=False
-                )
-                if field.dtype == float:
-                    field = surf["real"]
-                else:
-                    field = surf["real"] + 1j * surf["imag"]
-            elif is_center:
-                if field.dtype == float:
+
+                # Move the values from the nodes to the centers of the elements
+                mesh_cell = mesh_pv.point_data_to_cell_data() if is_center else mesh_pv
+
+                # Extract the outer surface
+                if is_surf:
+                    mesh_cell = mesh_cell.extract_surface(
+                        algorithm="geometry", pass_pointid=False, pass_cellid=False
+                    )
+
+                # Read the field back
+                if is_real:
                     field = mesh_cell["real"]
                 else:
                     field = mesh_cell["real"] + 1j * mesh_cell["imag"]
@@ -538,47 +535,44 @@ class MeshSolution(PyleecanModel):
         # Check dimensions
 
         ## Check the existing axes and put indice and component in first position to ease transformation.
-        if axes_list[0] is not None:
-            # Swap axis indice position
-            if "indice" in axes_list[0]:
-                ind_indices0 = axes_list[0].index("indice")
-                axes_list[0][0], axes_list[0][ind_indices0] = (
-                    axes_list[0][ind_indices0],
-                    axes_list[0][0],
-                )  # names swap
-                axes_list[1][0], axes_list[1][ind_indices0] = (
-                    axes_list[1][ind_indices0],
-                    axes_list[1][0],
-                )  # length swap
-                field = np.swapaxes(field, 0, ind_indices0)  # field axis swap
-                ind_indices = 0
+        # Swap axis indice position
+        if "indice" not in axes_list[0]:
+            raise ValueError(
+                "ERROR, MeshSolution axes list should contain 'indice' axis"
+            )
+        ind_indices0 = axes_list[0].index("indice")
+        axes_list[0][0], axes_list[0][ind_indices0] = (
+            axes_list[0][ind_indices0],
+            axes_list[0][0],
+        )  # names swap
+        axes_list[1][0], axes_list[1][ind_indices0] = (
+            axes_list[1][ind_indices0],
+            axes_list[1][0],
+        )  # length swap
+        field = np.swapaxes(field, 0, ind_indices0)  # field axis swap
+        ind_indices = 0
 
-            else:
-                raise ValueError(
-                    "ERROR, MeshSolution axes list should contain 'indice' axis"
-                )
+        if "component" in axes_list[0]:
+            # Index of component axis (degree of freedom)
+            ind_component0 = axes_list[0].index("component")
+            axes_list[0][1], axes_list[0][ind_component0] = (
+                axes_list[0][ind_component0],
+                axes_list[0][1],
+            )  # names swap
+            axes_list[1][1], axes_list[1][ind_component0] = (
+                axes_list[1][ind_component0],
+                axes_list[1][1],
+            )  # length swap
+            field = np.swapaxes(field, 1, ind_component0)  # field axis swap
+            ind_component = 1
+        else:
+            ind_component0 = ind_component = None
 
-            if "component" in axes_list[0]:
-                # Index of component axis (degree of freedom)
-                ind_component0 = axes_list[0].index("component")
-                axes_list[0][1], axes_list[0][ind_component0] = (
-                    axes_list[0][ind_component0],
-                    axes_list[0][1],
-                )  # names swap
-                axes_list[1][1], axes_list[1][ind_component0] = (
-                    axes_list[1][ind_component0],
-                    axes_list[1][1],
-                )  # length swap
-                field = np.swapaxes(field, 1, ind_component0)  # field axis swap
-                ind_component = 1
-            else:
-                ind_component = None
-
-            # Init list of indices of axes that are not "component", "indice",
-            ind_otherdim = [i for i in range(len(axes_list[1]))]
-            ind_otherdim.pop(ind_indices)
-            if ind_component is not None:
-                ind_otherdim.pop(ind_component - 1)
+        # Init list of indices of axes that are not "component", "indice",
+        ind_otherdim = [i for i in range(len(axes_list[1]))]
+        ind_otherdim.pop(ind_indices)
+        if ind_component is not None:
+            ind_otherdim.pop(ind_component - 1)
 
         ## Define the type of transformation
         is_recursive = False  # If there is at least one transformation, switch to true.
@@ -673,7 +667,7 @@ class MeshSolution(PyleecanModel):
             result = field  # No transformation
 
         # Reverse axes swaps (to match with get_axes_list)
-        if ind_component is not None:
+        if ind_component0 is not None:
             result = np.swapaxes(result, 1, ind_component0)
         result = np.swapaxes(result, 0, ind_indices0)
 
@@ -790,8 +784,11 @@ class MeshSolution(PyleecanModel):
         sep_list.append(np.sort(group_indices))
 
         # 2) extract the corresponding connectivity and create a new mesh
+        # (sep_list has at least one item: the last one gives the nodes and elements of the group)
         mesh_init = self.mesh
         mesh_list = []
+        node_indice = np.array([], dtype=int)
+        indice_dict = {}
         for sep in sep_list:
             connect_dict, nb_element, indice_dict = mesh_init.get_element(sep)
 
@@ -819,14 +816,16 @@ class MeshSolution(PyleecanModel):
         # 3) if interface, create the corresponding new mesh (e.g. with triangle mesh,
         #    it creates only segment elements)
         if is_interface:
-            mesh_interface = mesh_list[0].interface(mesh_list[1])
-            connect_interface, *_ = mesh_interface.get_element()
+            mesh = mesh_list[0].interface(mesh_list[1])
+            connect_interface, *_ = mesh.get_element()
 
             node_indice_interf = []
             for key in connect_interface:
                 node_indice_interf.extend(np.unique(connect_interface[key]))
 
             node_indice = np.unique(node_indice_interf)
+        else:
+            mesh = mesh_list[-1]
 
         # 4) select the corresponding solutions
         solution_dict = {}
@@ -843,12 +842,7 @@ class MeshSolution(PyleecanModel):
                 solution_dict[key] = new_sol
 
         # 5) Create the corresponding MeshSolution object
-        if is_interface:
-            mesh_interface.clear_node()
-            mesh = mesh_interface
-        else:
-            mesh_new.clear_node()
-            mesh = mesh_new
+        mesh.clear_node()
 
         meshsol_grp = self.model_copy(deep=True)
         meshsol_grp.label = meshsolution_label
@@ -1211,7 +1205,9 @@ class MeshSolution(PyleecanModel):
                 nframe = 25
                 mesh_pv_B, field_B, field_name_B = self.get_mesh_field_pv(args)
                 is_time = False
-                t = np.linspace(0.0, 1.0, nframe + 1)[:nframe]
+
+            # Fractions of the period of the frames (complex field turned by its phase)
+            t = np.linspace(0.0, 1.0, nframe + 1)[:nframe]
 
             for i in range(nframe):
                 # Compute colorbar boundaries

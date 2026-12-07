@@ -355,6 +355,9 @@ class MeshVTK(Mesh):
 
             normals = self.node_normals
 
+        else:
+            raise ValueError(f'loc must be "center" or "point", not "{loc}"')
+
         if indices is None:
             return normals
 

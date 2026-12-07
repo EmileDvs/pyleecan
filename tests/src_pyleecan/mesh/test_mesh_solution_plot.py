@@ -4,6 +4,7 @@ import pytest
 from pyleecan.mesh.element_mat import ElementMat
 from pyleecan.mesh.mesh_mat import MeshMat
 from pyleecan.mesh.mesh_solution import MeshSolution
+from pyleecan.mesh.mesh_vtk import MeshVTK
 from pyleecan.mesh.node_mat import NodeMat
 from pyleecan.mesh.solution_vector import SolutionVector
 from pyleecan.scidatatool.data_freq import DataFreq
@@ -169,3 +170,26 @@ def test_plot_deflection_animated(gen_mesh_solution, tmp_path):
         save_path=tmp_path / "plot_deflection_animated.gif",
         is_animated=True,
     )
+
+
+def test_field_on_surface(gen_mesh_solution):
+    """Field of the outer surface at the nodes (NameError before: the surface was extracted from the centers only)."""
+    mesh, solution = gen_mesh_solution
+    MSol = MeshSolution(
+        mesh=mesh, solution_dict={solution.label: solution}, dimension=3
+    )
+    args = ["indice", "components"]
+    np.testing.assert_allclose(
+        MSol.get_field(*args, label="Field", is_surf=True),
+        MSol.get_field(*args, label="Field"),
+    )
+
+
+def test_normals_location(gen_mesh_solution):
+    """Normals of the cylinder at the centers or the nodes, radial; another location named."""
+    mesh, _ = gen_mesh_solution
+    mesh_vtk = MeshVTK(mesh=mesh.get_mesh_pv(), is_pyvista_mesh=True)
+    assert mesh_vtk.get_normals().shape == (8, 3)
+    np.testing.assert_allclose(mesh_vtk.get_normals(loc="point")[:, 2], 0, atol=1e-12)
+    with pytest.raises(ValueError, match="center"):
+        mesh_vtk.get_normals(loc="cell")

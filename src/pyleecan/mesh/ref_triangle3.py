@@ -25,18 +25,28 @@ class RefTriangle3(RefElement):
         if isinstance(element_coordinate, list):
             element_coordinate = np.array(element_coordinate)
 
-        if element_coordinate.shape[-1] == 2:  # 2D - case
-            if (
-                len(element_coordinate.shape) == 2
-            ):  # only one indice -> adapt array shape
-                element_coordinate = element_coordinate[np.newaxis, :, :]
+        # Adapt the shape of a single element
+        if len(element_coordinate.shape) == 2:
+            element_coordinate = element_coordinate[np.newaxis, :, :]
 
+        # Calculate the area in the plane (shoelace formula)
+        if element_coordinate.shape[-1] == 2:
             a = element_coordinate[:, 0, 0] - element_coordinate[:, 1, 0]  # x1 - x2
             b = element_coordinate[:, 0, 1] - element_coordinate[:, 2, 1]  # y1 - y3
             c = element_coordinate[:, 0, 0] - element_coordinate[:, 2, 0]  # x1 - x3
             d = element_coordinate[:, 0, 1] - element_coordinate[:, 1, 1]  # y1 - y2
+            area = 1 / 2 * np.abs(a * b - c * d)
 
-        area = 1 / 2 * np.abs(a * b - c * d)
+        # Calculate the area in space (half the norm of the cross product of two sides)
+        elif element_coordinate.shape[-1] == 3:
+            side_1 = element_coordinate[:, 1, :] - element_coordinate[:, 0, :]
+            side_2 = element_coordinate[:, 2, :] - element_coordinate[:, 0, :]
+            area = 1 / 2 * np.linalg.norm(np.cross(side_1, side_2), axis=-1)
+
+        else:
+            raise ValueError(
+                f"The coordinates of the nodes have 2 or 3 values, not {element_coordinate.shape[-1]}"
+            )
 
         return area
 

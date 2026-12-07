@@ -614,6 +614,9 @@ Simulations:
 - `ImportGenPWM`: a discontinuous PWM with a random switching frequency (`fswimode` 2 or 3) or an unknown speed
   mode (`fmode`) raised a `NameError` (refused with the modes accepted); its plot of a delta coupling too.
 - `ImportMeshUnv` of a file without nodes or elements: named (was a `NameError`).
+- `MeshSolution.get_field(is_surf=True)` without `is_center`: the field of the outer surface at its nodes (was a
+  `NameError`); `RefTriangle3.get_element_area` of triangles in space (was a `NameError`, now half the norm of the
+  cross product); `MeshVTK.get_normals` with another location than `"center"` or `"point"`: named.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).
