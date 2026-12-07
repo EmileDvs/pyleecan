@@ -120,3 +120,15 @@ def test_mtpa_options():
     )().values
     for key in ("Id", "Iq", "Tem_av"):
         np.testing.assert_allclose(spline[key], linear[key], rtol=1e-4, atol=1e-3)
+
+
+def test_torque_ripple_limit():
+    """The torque ripple limit given to the electrical model: the largest torques at the ripple limit (0.1 Iq N.m
+    in the linear table), below the ones without limit.
+    """
+    case = mtpa_case(lut_dq=linear_lut(), Tem_rip_max=5)
+    assert case.get_simu().elec.Tem_rip_max == 5
+    limited = case().values
+    free = mtpa_case(lut_dq=linear_lut())().values
+    np.testing.assert_allclose(limited["Iq"][1], 50, rtol=1e-4)  # Load rate 1
+    assert np.all(limited["Tem_av"][1] < free["Tem_av"][1])

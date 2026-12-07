@@ -11,6 +11,7 @@ from pyleecan.output.lut_dq import LUTdq
 from pyleecan.scidatatool.data_time import DataTime
 from pyleecan.scidatatool.norm_affine import NormAffine
 from pyleecan.scidatatool.utils.dqh_transformation import dqh2n, n2dqh
+from pyleecan.scidatatool.utils.interpolations import get_interpolation_periodic
 from pyleecan.simulation.op_dq import OPdq
 
 if TYPE_CHECKING:
@@ -123,7 +124,10 @@ class MagLUTdq(MagLUT):
         machine), as the winding flux linkage and the torque of ``MagLUTdq`` integrated along z.
 
         The table is interpolated linearly (extrapolated just out of its grid, the dq currents of the slices of its
-        edges); the torque ripple is not given (the ripples of the slices do not add).
+        edges). The peak-to-peak torque ripple: the one of the sum in time of the torques of the slices (the ripples
+        of the slices do not add), each the torque of the table interpolated at the dq currents of the slice and
+        shifted in time by its Fourier series (``_comp_skew_ripple``); None when the outputs of the table have no
+        torque.
 
         Parameters
         ----------
@@ -164,7 +168,8 @@ class MagLUTdq(MagLUT):
         phidm = 0.0
 
         # Mean over the slices weighted by their fractions of the length of the machine
-        for fraction, M in MagLUTdq.get_skew_rotations(LUT, Slice):
+        rotations = MagLUTdq.get_skew_rotations(LUT, Slice)
+        for fraction, M in rotations:
             # dq currents of the slice: M @ [Id, Iq]
             turned = np.einsum("ij,jkl->ikl", M, currents)
             points = (turned[0], turned[1])
@@ -185,9 +190,19 @@ class MagLUTdq(MagLUT):
             if Tem_av is not None:
                 Tem_av += fraction * interpolants[2](points)
 
+        # Calculate the torque ripple of the skewed machine (the torques of the slices summed in time)
+        shifts = [delta for delta, _ in _get_slice_fractions(Slice)]
+        Tem_rip_pp = _comp_skew_ripple(LUT, grid, currents, rotations, shifts)
+
         # Store the grid of the skewed machine and compute its inductances
         grid.set_grid(
-            grid.Id, grid.Iq, phidm=phidm, phid=phid, phiq=phiq, Tem_av=Tem_av
+            grid.Id,
+            grid.Iq,
+            phidm=phidm,
+            phid=phid,
+            phiq=phiq,
+            Tem_av=Tem_av,
+            Tem_rip_pp=Tem_rip_pp,
         )
         return grid
 
@@ -340,6 +355,60 @@ def _check_skew_covered(LUT: LUTdq, Slice: SliceModel | None) -> None:
             " machine (its grid widened for the skew), or set angle_skew_max if its grid covers the dq currents of"
             " the slices"
         )
+
+
+def _comp_skew_ripple(
+    LUT: LUTdq,
+    grid: LUTdq,
+    currents: np.ndarray,
+    rotations: list[tuple[float, np.ndarray]],
+    shifts: list[float],
+) -> np.ndarray | None:
+    """Peak-to-peak torque ripple of a skewed machine at the dq currents of the grid (2, Nd, Nq) [N.m]: the sum in
+    time of the torques of its slices (fractions of the length), each the torque of the table interpolated linearly
+    at the dq currents of the slice (M @ [Id, Iq]) at the time shifted by the time the rotor takes to turn by its
+    shift; None when the outputs of the table have no torque.
+    """
+    # Torques of the simulations of the table on their time axis (whole), None without
+    outmags = [LUT.get_output(index).mag for index in range(len(LUT.output_list))]
+    if any(mag.Tem is None for mag in outmags):
+        return None
+    Tem_ref = outmags[0].Tem
+    assert Tem_ref is not None  # Checked above
+    Time = next(axis for axis in Tem_ref.axes if axis.name == "time")
+    time = np.asarray(Tem_ref.get_along("time")["time"], dtype=float)
+    waveforms = np.array(
+        [mag.Tem.get_along("time")[mag.Tem.symbol] for mag in outmags]  # ty: ignore[unresolved-attribute]
+    )
+
+    # Linear interpolant of the torques on the grid (extrapolated out of it), time last
+    interpolant = scipy_interpolate.RegularGridInterpolator(
+        (grid.Id, grid.Iq),
+        LUT.get_grid_values(waveforms),
+        bounds_error=False,
+        fill_value=None,
+    )
+
+    # Sum the torques of the slices, weighted by their fractions of the length
+    Tem = np.zeros((*currents.shape[1:], time.size))
+    for (fraction, M), delta in zip(rotations, shifts, strict=True):
+        # Torque of the table at the dq currents of the slice (Nd, Nq, Nt)
+        turned = np.einsum("ij,jkl->ikl", M, currents)
+        Tem_slice = interpolant((turned[0], turned[1]))
+
+        # Shift it in time by the time the rotor takes to turn by delta (Fourier series of the samples)
+        if delta != 0:
+            Tem_slice = get_interpolation_periodic(
+                Tem_slice,
+                time,
+                time + _time_shift(Time, delta),
+                index=2,
+                method="fourier",
+            )
+        Tem += fraction * Tem_slice
+
+    # Peak-to-peak ripple of the torque of the machine
+    return np.ptp(Tem, axis=2)
 
 
 def _get_slice_fractions(Slice: SliceModel | None) -> list[tuple[float, float]]:

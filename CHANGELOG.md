@@ -123,7 +123,13 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   most): on the Prius table, the stator core losses of the interpolated mesh solution are 40 % below the
   interpolated losses. `UseCaseMTPA` asks a fraction of the largest torque at each speed (`load_rate`) and lets
   `ElecLUTdq` solve the points. A generator: a negative torque or power asked, the largest negative torque when more is asked
-  (the table computed with negative q-axis currents, `UseCaseLUTdq(Iq_min=...)`; without: an error).
+  (the table computed with negative q-axis currents, `UseCaseLUTdq(Iq_min=...)`; without: an error). A limit of the
+  peak-to-peak torque ripple (`ElecLUTdq.Tem_rip_max`, also a field of `UseCaseMTPA` and `UseCaseEfficiencyMap`,
+  drawn on the dq maps): the ripple interpolated in the ripples of the points of the table (`LUTdq.Tem_rip_pp`), in
+  the result of `comp_OP` and `comp_dq_values` ("Tem_rip_pp"). For a skewed machine from a table without skew, the
+  grid of the skewed machine (`MagLUTdq.get_skew_grid`) has its ripple: the one of the sum in time of the torques of
+  the slices (the torque of the table interpolated at the dq currents of each slice, shifted in time by its Fourier
+  series), the ripple of `MagLUTdq` with `type_torque="model"` at the points of the table.
 - **Use cases** (`pyleecan.use_case`): a study defined once and called, `use_case(fidelity="fast")`. A kind of
   study is a class which builds its simulation from a few choices (`UseCaseLUTdq`: the currents of the grid, by
   their values or their bounds and number, the speed, the steps, the magnetic models; `UseCaseMTPA`: the

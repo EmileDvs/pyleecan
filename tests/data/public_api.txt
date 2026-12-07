@@ -91,6 +91,7 @@ pyleecan.electrical.EEC_SCIM.update_from_ref(self, LUT_ref, *, machine)
 pyleecan.electrical.ElecLUTdq(Electrical)
 pyleecan.electrical.ElecLUTdq.Irms_max: float | None
 pyleecan.electrical.ElecLUTdq.LUT_enforced: LUTdq | None
+pyleecan.electrical.ElecLUTdq.Tem_rip_max: float | None
 pyleecan.electrical.ElecLUTdq.Urms_max: float | None
 pyleecan.electrical.ElecLUTdq.comp_OP(self, OP, *, machine, mag=None, loss_factors=None)
 pyleecan.electrical.ElecLUTdq.comp_dq_values(self, Id, Iq, *, N0, machine, mag=None)
@@ -3398,6 +3399,7 @@ pyleecan.use_case.UseCaseEfficiencyMap.Irms_max: float | None
 pyleecan.use_case.UseCaseEfficiencyMap.N0: ndarray
 pyleecan.use_case.UseCaseEfficiencyMap.N0_dq: ndarray
 pyleecan.use_case.UseCaseEfficiencyMap.Tem_av_ref: ndarray | None
+pyleecan.use_case.UseCaseEfficiencyMap.Tem_rip_max: float | None
 pyleecan.use_case.UseCaseEfficiencyMap.Tsta: float
 pyleecan.use_case.UseCaseEfficiencyMap.Urms_max: float | None
 pyleecan.use_case.UseCaseEfficiencyMap.alpha_B: float | None
@@ -3460,6 +3462,7 @@ pyleecan.use_case.UseCaseLUTdq.type_loss_model_core: Literal['Bertotti', 'Steinm
 pyleecan.use_case.UseCaseMTPA(UseCase)
 pyleecan.use_case.UseCaseMTPA.Irms_max: float
 pyleecan.use_case.UseCaseMTPA.N0: ndarray
+pyleecan.use_case.UseCaseMTPA.Tem_rip_max: float | None
 pyleecan.use_case.UseCaseMTPA.Tsta: float
 pyleecan.use_case.UseCaseMTPA.Urms_max: float
 pyleecan.use_case.UseCaseMTPA.alpha_B: float | None

@@ -55,6 +55,8 @@ class ElecLUTdq(Electrical):
         Maximum RMS phase current of the search of the operating point (None: the currents of the table) [Arms]
     objective : {'torque', 'efficiency'}, default "torque"
         Operating point of a torque or power asked: "torque" the lowest current (MTPA), "efficiency" the lowest losses (Joule and magnetic losses)
+    Tem_rip_max : float or None, default None, minimum 0
+        Maximum peak-to-peak torque ripple of the search of the operating point, interpolated in the ripples of the table (None: no limit) [N.m]
     n_interp : int, default 100, minimum 2
         Number of points of the grid of currents starting the search of the operating point, shared between d and q in proportion to the table
     """
@@ -64,6 +66,7 @@ class ElecLUTdq(Electrical):
     Urms_max: float | None = Field(default=None, gt=0)
     Irms_max: float | None = Field(default=None, gt=0)
     objective: Literal["torque", "efficiency"] = "torque"
+    Tem_rip_max: float | None = Field(default=None, ge=0)
     n_interp: int = Field(default=100, ge=2)
 
     SOLVES_OP: ClassVar[bool] = True
@@ -102,9 +105,10 @@ class ElecLUTdq(Electrical):
         -------
         values : dict
             Arrays of the shape of Id (NaN out of the grid of the table): "Id", "Iq", "Ud", "Uq", "U", "I" [Arms,
-            Vrms], "Phid", "Phiq" [Wbrms], "Tem" [N.m], "Pem" (Tem times the speed), "Pj", "Pmag", "Ploss" (Joule
-            and magnetic losses), "P_in" [W], "efficiency" (``comp_efficiency``: Pem / P_in for a motor, P_in / Pem for a generator), "is_feasible"
-            (within Urms_max and Irms_max); "Pmag_dict": the magnetic losses by name
+            Vrms], "Phid", "Phiq" [Wbrms], "Tem", "Tem_rip_pp" (NaN when the table has no torque ripple) [N.m],
+            "Pem" (Tem times the speed), "Pj", "Pmag", "Ploss" (Joule and magnetic losses), "P_in" [W], "efficiency"
+            (``comp_efficiency``: Pem / P_in for a motor, P_in / Pem for a generator), "is_feasible" (within
+            Urms_max, Irms_max and Tem_rip_max); "Pmag_dict": the magnetic losses by name
         """
         Id, Iq = np.broadcast_arrays(np.asarray(Id, float), np.asarray(Iq, float))
         shape = Id.shape
@@ -124,6 +128,8 @@ class ElecLUTdq(Electrical):
             is_feasible &= values["U"] <= self.Urms_max
         if self.Irms_max is not None:
             is_feasible &= values["I"] <= self.Irms_max
+        if self.Tem_rip_max is not None:
+            is_feasible &= values["Tem_rip_pp"] <= self.Tem_rip_max
 
         # Arrays of the shape of the currents, the magnetic losses by name
         result: dict[str, Any] = {
@@ -155,7 +161,9 @@ class ElecLUTdq(Electrical):
 
         An optimization (``scipy.optimize.minimize``, SLSQP) started from the best point of a grid of currents
         (``n_interp``), on the quantities of the table interpolated (``interp_method``): the largest torque within
-        the current and voltage limits (``Irms_max``, ``Urms_max``), then, when a torque or a power is asked, the
+        the current, voltage and torque ripple limits (``Irms_max``, ``Urms_max``, ``Tem_rip_max``: the peak-to-peak
+        ripple interpolated in the ripples of the points of the table, the ones of the grid of the skewed machine
+        for a rotor skew), then, when a torque or a power is asked, the
         point giving it at the lowest current or losses (``objective``). Asked (fields of the operating point): an
         input power ``Pem_av_in``, else an output power ``Pem_av_ref`` (the torque of this power at the speed),
         else a torque ``Tem_av_ref``; with a power, a torque given too limits the torque. Nothing asked, or more
@@ -179,10 +187,10 @@ class ElecLUTdq(Electrical):
         Returns
         -------
         point : dict
-            "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "Phid", "Phiq" [Wbrms], "Tem_av" [N.m], "Pem_av" (Tem_av times
-            the speed), "P_in" (electrical power and magnetic losses), "Pj_losses", "Pmag_losses" [W],
-            "Pmag_losses_dict" (magnetic losses by name) and "efficiency" (Pem_av / P_in for a motor, P_in / Pem_av
-            for a generator)
+            "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "Phid", "Phiq" [Wbrms], "Tem_av", "Tem_rip_pp" (NaN when the
+            table has no torque ripple) [N.m], "Pem_av" (Tem_av times the speed), "P_in" (electrical power and
+            magnetic losses), "Pj_losses", "Pmag_losses" [W], "Pmag_losses_dict" (magnetic losses by name) and
+            "efficiency" (Pem_av / P_in for a motor, P_in / Pem_av for a generator)
         """
         logger = get_logger(self)
 
@@ -241,6 +249,17 @@ class ElecLUTdq(Electrical):
                 }
             )
             feasible &= grid["I"] <= Irms_max
+        if self.Tem_rip_max is not None:
+            # Maximum torque ripple condition (scaled by the largest torque of the grid)
+            Tem_rip_max = self.Tem_rip_max
+            scale = max(Tem_rip_max, np.max(np.abs(grid["Tem"]), initial=0.0), 1e-12)
+            constraints.append(
+                {
+                    "type": "ineq",
+                    "fun": lambda x: (Tem_rip_max - value("Tem_rip_pp")(x)) / scale,
+                }
+            )
+            feasible &= grid["Tem_rip_pp"] <= Tem_rip_max
         if Tem_limit is not None and Tem_limit != 0:
             # Torque limit condition (a power asked with a torque given)
             limit = Tem_limit
@@ -324,6 +343,10 @@ class ElecLUTdq(Electrical):
             1 + _TOLERANCE
         ):
             logger.warning("Current constraint cannot be reached")
+        if self.Tem_rip_max is not None and point["Tem_rip_pp"][
+            0
+        ] > self.Tem_rip_max * (1 + _TOLERANCE):
+            logger.warning("Torque ripple constraint cannot be reached")
         # Output power and input power
         Pem_av = float(point["Tem"][0]) * Omega
         P_in = float(point["P_in"][0])
@@ -337,6 +360,7 @@ class ElecLUTdq(Electrical):
                 for name in ("Id", "Iq", "Ud", "Uq", "Phid", "Phiq")
             },
             "Tem_av": float(point["Tem"][0]),
+            "Tem_rip_pp": float(point["Tem_rip_pp"][0]),
             "Pem_av": Pem_av,
             "P_in": P_in,
             "Pj_losses": float(point["Pj"][0]),
@@ -537,6 +561,17 @@ class ElecLUTdq(Electrical):
         flux_d = grid.get_interpolant("phid", self.interp_method)
         flux_q = grid.get_interpolant("phiq", self.interp_method)
 
+        # Interpolant of the peak-to-peak torque ripple (needed by its limit; NaN without ripple in the table)
+        if grid.Tem_rip_pp is not None:
+            ripple = grid.get_interpolant("Tem_rip_pp", self.interp_method)
+        elif self.Tem_rip_max is not None:
+            raise InputError(
+                "ElecLUTdq.Tem_rip_max: the look-up table has no torque ripple (LUTdq.Tem_rip_pp), compute it with"
+                " the torque of its simulations"
+            )
+        else:
+            ripple = None
+
         # Interpolant of the magnetic losses of the table (averaged over the slices for a rotor skew)
         names = _get_loss_names(LUT, mag, logger)
         if names:
@@ -577,6 +612,12 @@ class ElecLUTdq(Electrical):
             # Calculate electromagnetic torque from the flux linkages
             Tem = qs * p * (Phid * Iq - Phiq * Id)
 
+            # Interpolate the peak-to-peak torque ripple of the table
+            if ripple is not None:
+                Tem_rip_pp = np.atleast_1d(ripple(Id, Iq))
+            else:
+                Tem_rip_pp = np.full(Id.shape, np.nan)
+
             # Stator Joule losses
             Pj = qs * Rs * (Id**2 + Iq**2)
 
@@ -600,6 +641,7 @@ class ElecLUTdq(Electrical):
                 "U": np.hypot(Ud, Uq),
                 "I": np.hypot(Id, Iq),
                 "Tem": Tem,
+                "Tem_rip_pp": Tem_rip_pp,
                 "Pj": Pj,
                 "Pmag": Pmag,
                 "Pmag_dict": Pmag_dict,

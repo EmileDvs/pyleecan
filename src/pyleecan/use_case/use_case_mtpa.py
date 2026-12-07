@@ -58,6 +58,8 @@ class UseCaseMTPA(UseCase):
         Maximum RMS phase voltage [Vrms]
     Irms_max : float
         Maximum RMS phase current [Arms]
+    Tem_rip_max : float or None, default None, minimum 0
+        Maximum peak-to-peak torque ripple, interpolated in the ripples of the table (None: no limit) [N.m]
     Tsta : float, default 20
         Average stator temperature, for the resistance of the winding [degC]
     n_interp : int, default 100, minimum 2
@@ -93,6 +95,7 @@ class UseCaseMTPA(UseCase):
     load_rate: NDArray = Field(default_factory=lambda: np.array([1.0]))
     Urms_max: float = Field(gt=0)
     Irms_max: float = Field(gt=0)
+    Tem_rip_max: float | None = Field(default=None, ge=0)
     Tsta: float = 20
     n_interp: int = Field(default=100, ge=2)
     type_loss: LossMode = "all"
@@ -143,6 +146,7 @@ class UseCaseMTPA(UseCase):
             Tsta=self.Tsta,
             Urms_max=self.Urms_max,
             Irms_max=self.Irms_max,
+            Tem_rip_max=self.Tem_rip_max,
             n_interp=self.n_interp,
             interp_method=self.interp_method,
             objective=self.objective,

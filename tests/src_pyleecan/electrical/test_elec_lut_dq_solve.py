@@ -218,6 +218,42 @@ def test_generator(generator_lut, linear_lut, caplog):
         comp_OP(linear_lut, OPdq(N0=N0, Tem_av_ref=-50))
 
 
+def test_torque_ripple_limit(linear_lut, caplog):
+    """A limit of the peak-to-peak torque ripple (0.1 Iq N.m in the linear table, interpolated): the largest torque
+    at the ripple limit (Iq = 50 A), below the one of the current limit; the points of the dq maps beyond it not
+    feasible; more torque asked than the ripple allows: the largest one, with a warning; a table without ripple: an
+    error.
+    """
+    free = comp_OP(linear_lut)
+    assert free["Tem_rip_pp"] == pytest.approx(0.1 * free["Iq"])
+    point = comp_OP(linear_lut, Tem_rip_max=5)
+    assert point["Tem_rip_pp"] == pytest.approx(5, rel=1e-6)
+    assert point["Iq"] == pytest.approx(50, rel=1e-6)
+    assert point["Tem_av"] < free["Tem_av"]
+    # A torque the ripple allows: the MTPA point; more: the largest one at the ripple limit
+    OP = OPdq(N0=N0, Tem_av_ref=0.5 * point["Tem_av"])
+    limited, mtpa = comp_OP(linear_lut, OP, Tem_rip_max=5), comp_OP(linear_lut, OP)
+    assert (limited["Id"], limited["Iq"]) == pytest.approx((mtpa["Id"], mtpa["Iq"]))
+    with caplog.at_level(logging.WARNING):
+        beyond = comp_OP(
+            linear_lut, OPdq(N0=N0, Tem_av_ref=free["Tem_av"]), Tem_rip_max=5
+        )
+    assert beyond["Tem_av"] == pytest.approx(point["Tem_av"], rel=1e-6)
+    assert "cannot be reached within the limits" in caplog.text
+    # Maps in the dq plane
+    Id, Iq = np.meshgrid([-50.0, 0.0], [40.0, 60.0], indexing="ij")
+    values = elec(linear_lut, Tem_rip_max=5).comp_dq_values(
+        Id, Iq, N0=N0, machine=linear_lut.simu.machine
+    )
+    np.testing.assert_allclose(values["Tem_rip_pp"], 0.1 * Iq)
+    assert values["is_feasible"].tolist() == [[True, False], [True, False]]
+    # A table without torque ripple
+    linear_lut.Tem_rip_pp = None
+    with pytest.raises(InputError, match="no torque ripple"):
+        comp_OP(linear_lut, Tem_rip_max=5)
+    assert np.isnan(comp_OP(linear_lut)["Tem_rip_pp"])
+
+
 def simulation(lut, OP, elec_model):
     """Simulation of the electrical model at an operating point."""
     simu = Simu1(name="elec_lut_solve", machine=lut.simu.machine)

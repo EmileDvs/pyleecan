@@ -122,8 +122,8 @@ def test_step_skew(LUT_fine):
 @pytest.mark.parametrize("is_step", [True, False])
 def test_skew_grid(LUT_fine, is_step):
     """The grid of the skewed machine (get_skew_grid) at a dq current of the table: the winding flux linkage of
-    MagLUTdq integrated along z, its dq components averaged over time, and its torque (type_torque="model"); the
-    slices as rotations of the dq currents by p delta (get_skew_rotations).
+    MagLUTdq integrated along z, its dq components averaged over time, its torque and torque ripple
+    (type_torque="model"); the slices as rotations of the dq currents by p delta (get_skew_rotations).
     """
     skew = Skew(type_skew="linear", is_step=is_step, rate=1, Nstep=3)
     out = simulation(-50, 100, mag_lut(LUT_fine, type_torque="model"), skew=skew).run()
@@ -136,6 +136,11 @@ def test_skew_grid(LUT_fine, is_step):
     assert grid.interp("phid", -50, 100) == pytest.approx(expected[0], rel=1e-9)
     assert grid.interp("phiq", -50, 100) == pytest.approx(expected[1], rel=1e-9)
     assert grid.interp("Tem_av", -50, 100) == pytest.approx(out.mag.Tem_av, rel=1e-9)
+    # Torque ripple: the one of the torques of the slices summed in time, lower than without skew
+    assert grid.interp("Tem_rip_pp", -50, 100) == pytest.approx(
+        out.mag.Tem_rip_pp, rel=1e-6
+    )
+    assert grid.interp("Tem_rip_pp", -50, 100) < LUT_fine.interp("Tem_rip_pp", -50, 100)
     rotations = MagLUTdq.get_skew_rotations(LUT_fine, Slice)
     assert sum(fraction for fraction, _ in rotations) == pytest.approx(1)
     angles = sorted(np.degrees(np.arctan2(M[1, 0], M[0, 0])) for _, M in rotations)

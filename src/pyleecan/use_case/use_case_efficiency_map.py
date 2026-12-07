@@ -85,6 +85,8 @@ class UseCaseEfficiencyMap(UseCase):
         Maximum RMS phase voltage of the points of the user (None: no limit) [Vrms]
     Irms_max : float or None, default None
         Maximum RMS phase current of the points of the user (None: no limit) [Arms]
+    Tem_rip_max : float or None, default None, minimum 0
+        Maximum peak-to-peak torque ripple of the points of the user, interpolated in the ripples of the table (None: no limit) [N.m]
     Tsta : float, default 20
         Average stator temperature of the points of the user, for the resistance of the winding [degC]
     n_interp : int, default 100, minimum 2
@@ -127,6 +129,7 @@ class UseCaseEfficiencyMap(UseCase):
     Iq: NDArray | None = None
     Urms_max: float | None = Field(default=None, gt=0)
     Irms_max: float | None = Field(default=None, gt=0)
+    Tem_rip_max: float | None = Field(default=None, ge=0)
     Tsta: float = 20
     n_interp: int = Field(default=100, ge=2)
     interp_method: Literal["linear", "spline"] = "linear"
@@ -215,6 +218,7 @@ class UseCaseEfficiencyMap(UseCase):
                 Tsta=self.Tsta,
                 Urms_max=self.Urms_max,
                 Irms_max=self.Irms_max,
+                Tem_rip_max=self.Tem_rip_max,
                 n_interp=self.n_interp,
                 interp_method=self.interp_method,
                 objective=self.objective,
@@ -261,8 +265,8 @@ class UseCaseEfficiencyMap(UseCase):
         (RMS magnitudes), "Tem_av" [N.m], "Pem_av", "Pj_losses" [W], "losses" (by name: "stator joule" and the
         magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss" (Joule and magnetic), "P_out" (torque times
         speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in for a motor, P_in / P_out for a
-        generator); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``, with "N0", "Urms_max" and
-        "Irms_max"); and the values asked (``results``).
+        generator); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``,
+        with "N0", "Urms_max", "Irms_max" and "Tem_rip_max"); and the values asked (``results``).
 
         Parameters
         ----------
@@ -432,8 +436,12 @@ class UseCaseEfficiencyMap(UseCase):
             **kwargs,
         )
 
-        # Draw the voltage and current limits (dashed)
-        for quantity, limit in (("U", dq_map["Urms_max"]), ("I", dq_map["Irms_max"])):
+        # Draw the voltage, current and torque ripple limits (dashed)
+        for quantity, limit in (
+            ("U", dq_map["Urms_max"]),
+            ("I", dq_map["Irms_max"]),
+            ("Tem_rip_pp", dq_map.get("Tem_rip_max")),
+        ):
             if limit is None:
                 continue
             ax.contour(
@@ -561,6 +569,7 @@ class UseCaseEfficiencyMap(UseCase):
         dq_map["N0"] = speed
         dq_map["Urms_max"] = simu.elec.Urms_max
         dq_map["Irms_max"] = simu.elec.Irms_max
+        dq_map["Tem_rip_max"] = simu.elec.Tem_rip_max
         return dq_map
 
     def _get_mtpa_output(self) -> XOutput | None:
