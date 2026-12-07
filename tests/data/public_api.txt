@@ -3397,7 +3397,6 @@ pyleecan.use_case.UseCaseEfficiencyMap.get_lut(self)
 pyleecan.use_case.UseCaseEfficiencyMap.get_simu(self)
 pyleecan.use_case.UseCaseEfficiencyMap.get_values(self, *, output)
 pyleecan.use_case.UseCaseEfficiencyMap.interp_method: Literal['linear', 'spline']
-pyleecan.use_case.UseCaseEfficiencyMap.is_loss: bool
 pyleecan.use_case.UseCaseEfficiencyMap.is_stacking_factor: bool
 pyleecan.use_case.UseCaseEfficiencyMap.k_ed: float | None
 pyleecan.use_case.UseCaseEfficiencyMap.k_ex: float | None
@@ -3413,6 +3412,7 @@ pyleecan.use_case.UseCaseEfficiencyMap.objective: Literal['torque', 'efficiency'
 pyleecan.use_case.UseCaseEfficiencyMap.plot_dq_map(self, values, name='efficiency', *, index=0, is_feasible_only=True, fig=None, ax=None, is_show_fig=None, **kwargs)
 pyleecan.use_case.UseCaseEfficiencyMap.plot_map(self, values, name='efficiency', *, fig=None, ax=None, is_show_fig=None, **kwargs)
 pyleecan.use_case.UseCaseEfficiencyMap.run_simu(self)
+pyleecan.use_case.UseCaseEfficiencyMap.type_loss: Literal['joule', 'joule+stator core', 'all']
 pyleecan.use_case.UseCaseEfficiencyMap.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseLUTdq(UseCase)
 pyleecan.use_case.UseCaseLUTdq.Id: ndarray | None
@@ -3460,7 +3460,6 @@ pyleecan.use_case.UseCaseMTPA.get_lut(self)
 pyleecan.use_case.UseCaseMTPA.get_simu(self)
 pyleecan.use_case.UseCaseMTPA.get_values(self, *, output)
 pyleecan.use_case.UseCaseMTPA.interp_method: Literal['linear', 'spline']
-pyleecan.use_case.UseCaseMTPA.is_loss: bool
 pyleecan.use_case.UseCaseMTPA.is_stacking_factor: bool
 pyleecan.use_case.UseCaseMTPA.k_ed: float | None
 pyleecan.use_case.UseCaseMTPA.k_ex: float | None
@@ -3472,6 +3471,7 @@ pyleecan.use_case.UseCaseMTPA.lut_dq: LUTdq | None
 pyleecan.use_case.UseCaseMTPA.lut_path: str
 pyleecan.use_case.UseCaseMTPA.n_interp: int
 pyleecan.use_case.UseCaseMTPA.objective: Literal['torque', 'efficiency']
+pyleecan.use_case.UseCaseMTPA.type_loss: Literal['joule', 'joule+stator core', 'all']
 pyleecan.use_case.UseCaseMTPA.type_loss_model_core: Literal['Bertotti', 'Steinmetz']
 pyleecan.use_case.UseCaseResult(PyleecanModel)
 pyleecan.use_case.UseCaseResult.check(self)

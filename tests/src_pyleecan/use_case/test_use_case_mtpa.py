@@ -33,7 +33,7 @@ def mtpa_case(**lut):
         Urms_max=1e4,
         Irms_max=100,
         n_interp=20,
-        is_loss=False,  # The linear table has no mesh solutions
+        type_loss="joule",  # The linear table has no mesh solutions
         **lut,
     )
 
@@ -75,8 +75,9 @@ def test_one_lut():
 
 
 def test_loss_models():
-    """With is_loss, the magnetic model of the table computes the magnetic losses of the machine, at the time and
-    angle steps of the table (its mesh solutions; 8 time steps gave a fraction of the core losses).
+    """The losses asked: the Joule losses only, without magnetic model; with the stator core losses or all the
+    magnetic losses of the machine, the magnetic model of the table computes them at the time and angle steps of the
+    table (its mesh solutions; 8 time steps gave a fraction of the core losses).
     """
     case = mtpa_case(lut_dq=linear_lut())
     simu = case.get_simu()
@@ -85,7 +86,9 @@ def test_loss_models():
         8,
         64,
     )  # The electrical model only
-    case.is_loss = True
+    case.type_loss = "joule+stator core"
+    assert list(case.get_simu().mag.loss_dict) == ["stator core"]
+    case.type_loss = "all"
     simu = case.get_simu()
     assert (simu.input.Nt_tot, simu.input.Na_tot) == (
         2048,

@@ -4,7 +4,7 @@ model of its losses, the steps of the simulations.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from pyleecan._core.io.load import load
 from pyleecan.magnetics.mag_lut_dq import MagLUTdq
@@ -12,7 +12,13 @@ from pyleecan.output.lut_dq import LUTdq
 
 if TYPE_CHECKING:
     from pyleecan.machine.machine import Machine
+    from pyleecan.output.out_loss import LossName
     from pyleecan.use_case.use_case import UseCase
+
+
+LossMode = Literal["joule", "joule+stator core", "all"]
+"""Losses of the operating points of a study on a table: the Joule losses of the equivalent circuit only (no
+magnetic model), with the stator core losses (the main ones after the Joule losses), or with all the magnetic losses"""
 
 
 LOSS_OPTIONS = (
@@ -42,6 +48,33 @@ def get_loss_options(use_case: UseCase) -> dict[str, Any]:
         Keyword arguments of ``Magnetics.get_loss_models``
     """
     return {name: getattr(use_case, name) for name in LOSS_OPTIONS}
+
+
+def get_loss_names(type_loss: LossMode) -> tuple[LossName, ...] | None:
+    """Magnetic losses of a mode of losses.
+
+    Parameters
+    ----------
+    type_loss : {"joule", "joule+stator core", "all"}
+        Losses of the operating points
+
+    Returns
+    -------
+    names : tuple or None
+        Names of the magnetic losses computed (empty: no magnetic model); None: all the ones of the machine
+    """
+    if type_loss == "joule":
+        # Joule losses of the equivalent circuit only
+        return ()
+    if type_loss == "joule+stator core":
+        # The stator core losses, the main ones after the Joule losses
+        return ("stator core",)
+    if type_loss == "all":
+        # Every magnetic loss of the machine (Magnetics.get_loss_models)
+        return None
+    raise ValueError(
+        f'Losses of the operating points: "joule", "joule+stator core" or "all", not {type_loss!r}'
+    )
 
 
 def get_lut(
@@ -104,7 +137,13 @@ def get_lut(
     return lut
 
 
-def get_loss_mag(lut: LUTdq, *, machine: Machine, **options: Any) -> MagLUTdq:
+def get_loss_mag(
+    lut: LUTdq,
+    *,
+    machine: Machine,
+    names: tuple[LossName, ...] | None = None,
+    **options: Any,
+) -> MagLUTdq:
     """Magnetic model of the table computing the magnetic losses on its mesh solutions interpolated
     (``Magnetics.get_loss_models``: cores, proximity, magnets).
 
@@ -114,6 +153,8 @@ def get_loss_mag(lut: LUTdq, *, machine: Machine, **options: Any) -> MagLUTdq:
         Look-up table, with the mesh solutions of its simulations
     machine : Machine
         Machine of the simulation
+    names : tuple or None
+        Names of the magnetic losses computed (``get_loss_names``); None: all the ones of the machine
     **options : Any
         Options of the loss models (``Magnetics.get_loss_models``: ``get_loss_options`` of the use case)
 
@@ -131,7 +172,11 @@ def get_loss_mag(lut: LUTdq, *, machine: Machine, **options: Any) -> MagLUTdq:
         is_periodicity_a=getattr(mag_table, "is_periodicity_a", True),
         is_periodicity_t=getattr(mag_table, "is_periodicity_t", True),
     )
-    mag.loss_dict = mag.get_loss_models(machine=machine, **options)
+    # Loss models of the losses asked
+    loss_dict = mag.get_loss_models(machine=machine, **options)
+    if names is not None:
+        loss_dict = {name: model for name, model in loss_dict.items() if name in names}
+    mag.loss_dict = loss_dict
     return mag
 
 

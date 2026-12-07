@@ -28,7 +28,7 @@ def mtpa(**kwargs):
         load_rate=np.array([0.5, 1.0]),
         Urms_max=URMS_MAX,
         Irms_max=IRMS_MAX,
-        is_loss=False,  # The stored table is reduced to its grid: no losses
+        type_loss="joule",  # The stored table is reduced to its grid: no losses
         **kwargs,
     )()
 

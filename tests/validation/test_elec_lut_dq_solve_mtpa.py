@@ -43,7 +43,7 @@ MTPA_CASE = UseCaseMTPA(
     load_rate=np.linspace(0, 1, 5),
     Urms_max=400,
     Irms_max=IRMS_MAX,
-    is_loss=False,
+    type_loss="joule",
     references=[
         Reference(
             name="Tem_av.4.0",

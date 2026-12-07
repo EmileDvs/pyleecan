@@ -18,7 +18,9 @@ from pyleecan.simulation.var_load_current import VarLoadCurrent
 from pyleecan.use_case.use_case import UseCase
 from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
 from pyleecan.use_case.utils.lut import (
+    LossMode,
     get_loss_mag,
+    get_loss_names,
     get_loss_options,
     get_lut,
     get_steps,
@@ -31,9 +33,10 @@ class UseCaseMTPA(UseCase):
     At each speed and load rate, an operating point without currents asking a fraction of the largest torque within
     the voltage and current limits (``ElecLUTdq.comp_OP``; the largest one at the load rate 1), solved by the
     electrical model of the table (``ElecLUTdq.solve``: the currents of the torque at the lowest current or losses)
-    in one ``VarLoadCurrent``; with ``is_loss``, its magnetic model (``MagLUTdq``) computes the magnetic losses
-    (``Magnetics.get_loss_models``: cores, proximity, magnets) on the mesh solutions of the table interpolated (in
-    the search with the objective "efficiency": the losses of the table, ``UseCaseLUTdq.is_loss``); values: the
+    in one ``VarLoadCurrent``. The losses (``type_loss``): the Joule losses of the equivalent circuit only (no
+    magnetic model), or with the stator core losses or all the magnetic losses, computed by the magnetic model of the
+    table (``MagLUTdq``, ``Magnetics.get_loss_models``: cores, proximity, magnets) on its mesh solutions interpolated
+    (in the search with the objective "efficiency": these losses of the table, ``UseCaseLUTdq.is_loss``); values: the
     currents, voltages, torque, power and Joule losses by load rate and speed, and the ``results``.
 
     The table is given in one of three forms: the use case computing it (``lut_case``, run first at the same
@@ -59,8 +62,8 @@ class UseCaseMTPA(UseCase):
         Average stator temperature, for the resistance of the winding [degC]
     n_interp : int, default 100, minimum 2
         Number of points of the search grid of the MTPA, shared between d and q in proportion to the table
-    is_loss : bool, default True
-        True to compute the magnetic losses (MagLUTdq): the table needs its mesh solutions (UseCaseLUTdq.is_get_meshsolution)
+    type_loss : {'joule', 'joule+stator core', 'all'}, default "all"
+        Losses of the operating points: the Joule losses of the equivalent circuit only (no magnetic model), with the stator core losses, or with all the magnetic losses (MagLUTdq: the table needs its mesh solutions, UseCaseLUTdq.is_get_meshsolution)
     interp_method : {'linear', 'spline'}, default "linear"
         Interpolation on the grid of the table (ElecLUTdq.interp_method)
     objective : {'torque', 'efficiency'}, default "torque"
@@ -92,7 +95,7 @@ class UseCaseMTPA(UseCase):
     Irms_max: float = Field(gt=0)
     Tsta: float = 20
     n_interp: int = Field(default=100, ge=2)
-    is_loss: bool = True
+    type_loss: LossMode = "all"
     interp_method: Literal["linear", "spline"] = "linear"
     objective: Literal["torque", "efficiency"] = "torque"
     type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
@@ -145,10 +148,12 @@ class UseCaseMTPA(UseCase):
             objective=self.objective,
         )
 
-        # Magnetic model of the table for the magnetic losses (on its mesh solutions)
+        # Magnetic model of the table for the magnetic losses asked (on its mesh solutions), none for the Joule
+        # losses only
+        names = get_loss_names(self.type_loss)
         mag = (
-            get_loss_mag(lut, machine=machine, **get_loss_options(self))
-            if self.is_loss
+            get_loss_mag(lut, machine=machine, names=names, **get_loss_options(self))
+            if names != ()
             else None
         )
 
@@ -167,7 +172,7 @@ class UseCaseMTPA(UseCase):
 
         # Simulation of the operating points without currents (solved by ElecLUTdq)
         simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
-        n_time, n_angle = get_steps(lut, is_loss=self.is_loss)
+        n_time, n_angle = get_steps(lut, is_loss=names != ())
         simu.input = InputCurrent(
             OP=OPdq(N0=float(points[0][0])), Nt_tot=n_time, Na_tot=n_angle
         )

@@ -582,7 +582,9 @@ by the types only.
       `Iq` by load and speed on a table; one flat `VarLoadCurrent` reshaped by load and speed (nested ones considered:
       a flat run spreads all the points over the workers). The options of the loss models (`type_loss_model_core`,
       `is_stacking_factor`, the coefficients) are fields of the use cases computing losses (maintainer), the defaults
-      of `Magnetics.get_loss_models`. Helpers shared by the MTPA and the map: `use_case/utils/lut.py`.
+      of `Magnetics.get_loss_models`. Helpers shared by the MTPA and the map: `use_case/utils/lut.py`. The losses of the MTPA
+      and of the map in three modes (maintainer, `type_loss`, replaces `is_loss`): "joule" (no magnetic model, as
+      before), "joule+stator core" (the main contribution after the Joule losses), "all".
 - [ ] Tolerance of `test_LossFEMM_Prius` with FEMM 5.0 (maintainer, 2026-12-02): it fails with the values of
       FEMM 4.2 and a tolerance of 1 % (other meshes; 2.7 % apart with the default mesh, 0.5 % with
       `Kmesh_fineness=4`); proposed: 1 % with FEMM 4.2, 4 % with 5.0.

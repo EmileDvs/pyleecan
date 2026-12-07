@@ -9,6 +9,7 @@ from pyleecan._core.lazy_modules import plt
 from pyleecan._core.pyleecan_model import NDArray
 from pyleecan.electrical.eec_pmsm import EEC_PMSM
 from pyleecan.electrical.elec_lut_dq import ElecLUTdq
+from pyleecan.magnetics.mag_lut_dq import MagLUTdq
 from pyleecan.output.lut_dq import LUTdq
 from pyleecan.output.xoutput import XOutput
 from pyleecan.scidatatool.plot.figure import show_fig
@@ -21,7 +22,9 @@ from pyleecan.use_case.use_case import UseCase
 from pyleecan.use_case.use_case_lut_dq import UseCaseLUTdq
 from pyleecan.use_case.use_case_mtpa import UseCaseMTPA
 from pyleecan.use_case.utils.lut import (
+    LossMode,
     get_loss_mag,
+    get_loss_names,
     get_loss_options,
     get_lut,
     get_steps,
@@ -42,12 +45,13 @@ class UseCaseEfficiencyMap(UseCase):
 
     - the ones of an MTPA (``mtpa_case``, a ``UseCaseMTPA`` run first at the same fidelity): its table, limits and
       temperature; its outputs are the ones of the map when they have the magnetic losses asked (the MTPA with
-      ``is_loss``, or the map without), else the map simulates its currents again with the magnetic losses;
+      ``type_loss``; the other losses of the MTPA not counted), else the map simulates its currents again with the
+      losses asked;
     - points of the user on a table (``lut_case``, ``lut_path`` or ``lut_dq``): the speeds ``N0`` and, by load and
       speed, the torques asked ``Tem_av_ref`` (solved by ``ElecLUTdq`` within the limits, as the MTPA) or the
       currents ``Id`` and ``Iq``.
 
-    One simulation per point (one ``VarLoadCurrent``), the outputs reshaped by load and speed. With ``is_loss``, the
+    One simulation per point (one ``VarLoadCurrent``), the outputs reshaped by load and speed. With ``type_loss``, the
     magnetic model of the table (``MagLUTdq``) computes the magnetic losses of each point on the mesh solutions of
     the table interpolated; the Joule losses are the ones of the equivalent circuit. Values, by load and speed: the
     currents, voltages, torque, the losses by name, the output and input powers and the efficiency (``plot_map``,
@@ -88,8 +92,8 @@ class UseCaseEfficiencyMap(UseCase):
         Interpolation on the grid of the table of the points of the user (ElecLUTdq.interp_method)
     objective : {'torque', 'efficiency'}, default "torque"
         Currents of a torque asked: the lowest current or the lowest losses (ElecLUTdq.objective)
-    is_loss : bool, default True
-        True to compute the magnetic losses (MagLUTdq): the table needs its mesh solutions (UseCaseLUTdq.is_get_meshsolution); with mtpa_case, the losses of the MTPA when it computed them
+    type_loss : {'joule', 'joule+stator core', 'all'}, default "all"
+        Losses of the operating points: the Joule losses of the equivalent circuit only (no magnetic model), with the stator core losses, or with all the magnetic losses (MagLUTdq: the table needs its mesh solutions, UseCaseLUTdq.is_get_meshsolution)
     type_loss_model_core : {'Bertotti', 'Steinmetz'}, default "Steinmetz"
         Loss model of the cores (Magnetics.get_loss_models)
     is_stacking_factor : bool, default True
@@ -126,7 +130,7 @@ class UseCaseEfficiencyMap(UseCase):
     n_interp: int = Field(default=100, ge=2)
     interp_method: Literal["linear", "spline"] = "linear"
     objective: Literal["torque", "efficiency"] = "torque"
-    is_loss: bool = True
+    type_loss: LossMode = "all"
     type_loss_model_core: Literal["Bertotti", "Steinmetz"] = "Steinmetz"
     is_stacking_factor: bool = True
     k_hy: float | None = None
@@ -192,7 +196,7 @@ class UseCaseEfficiencyMap(UseCase):
 
     def get_simu(self) -> Simu1:
         """Simulation of the map: one simulation per operating point, by load then speed (all outputs kept), with
-        the magnetic losses of the table (``is_loss``).
+        the magnetic losses of the table asked (``type_loss``).
 
         Returns
         -------
@@ -228,16 +232,18 @@ class UseCaseEfficiencyMap(UseCase):
             )
             columns = ("N0", "Id", "Iq")
 
-        # Magnetic model of the table for the magnetic losses (on its mesh solutions)
+        # Magnetic model of the table for the magnetic losses asked (on its mesh solutions), none for the Joule
+        # losses only
+        names = get_loss_names(self.type_loss)
         mag = (
-            get_loss_mag(lut, machine=machine, **get_loss_options(self))
-            if self.is_loss
+            get_loss_mag(lut, machine=machine, names=names, **get_loss_options(self))
+            if names != ()
             else None
         )
 
         # Simulation of the operating points
         simu = Simu1(name=self.name, machine=machine, elec=elec, mag=mag)
-        n_time, n_angle = get_steps(lut, is_loss=self.is_loss)
+        n_time, n_angle = get_steps(lut, is_loss=names != ())
         simu.input = InputCurrent(
             OP=OPdq(N0=float(points[0, 0])), Nt_tot=n_time, Na_tot=n_angle
         )
@@ -278,6 +284,7 @@ class UseCaseEfficiencyMap(UseCase):
             for name in ("N0", "Id", "Iq", "Ud", "Uq", "Tem_av", "Pem_av", "Pj_losses")
         }
         magnetic: dict[str, list[float]] = {}
+        names = get_loss_names(self.type_loss)
         for index in range(len(output)):
             out = output.get_output(index)
             elec = out.elec
@@ -298,8 +305,10 @@ class UseCaseEfficiencyMap(UseCase):
             columns["Pem_av"].append(pem_av)
             columns["Pj_losses"].append(pj_losses)
 
-            # Magnetic losses by name (MagLUTdq)
+            # Magnetic losses asked by name (MagLUTdq)
             for name, loss in out.loss.loss_dict.items():
+                if names is not None and name not in names:
+                    continue
                 if loss.scalar_value is None:
                     raise ValueError(
                         f"{self.name}: the {name} losses of the operating point {index} are not computed"
@@ -513,10 +522,17 @@ class UseCaseEfficiencyMap(UseCase):
         """
         mtpa = self._get_mtpa_output()
         if mtpa is not None and not self.get_axes():
-            # The outputs of the MTPA when they have the magnetic losses asked
+            # Magnetic losses asked, and the ones the MTPA computed
             assert mtpa.simu is not None  # Run by the MTPA
             mag = mtpa.simu.mag
-            if not self.is_loss or (mag is not None and mag.loss_dict):
+            computed = set(mag.loss_dict) if mag is not None else set()
+            names = get_loss_names(self.type_loss)
+            if names is None:
+                # All the magnetic losses of the machine
+                names = tuple(MagLUTdq().get_loss_models(machine=mtpa.simu.machine))
+
+            # The outputs of the MTPA when they have them (the others not counted, get_values)
+            if computed.issuperset(names):
                 return mtpa
         return super().run_simu()
 

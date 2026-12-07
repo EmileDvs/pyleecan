@@ -146,8 +146,9 @@ def _(Irms_max, Urms_max, UseCaseMTPA, lut_case, np):
         Irms_max=Irms_max,
         # Stator winding temperature [degC]
         Tsta=120,
-        # Magnetic losses of each point, on the mesh solutions of the table
-        is_loss=True,
+        # Losses of each point: "joule" (the equivalent circuit only), "joule+stator core", or "all" the magnetic
+        # losses too (on the mesh solutions of the table)
+        type_loss="all",
         # Fewer speeds and load rates at the fidelity "fast"
         fast={"N0": np.linspace(500, 6000, 12), "load_rate": np.linspace(0.25, 1, 4)},
     )

@@ -110,10 +110,12 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   their values or their bounds and number, the speed, the steps, the magnetic models; `UseCaseMTPA`: the
   Maximum Torque Per Ampere of a PMSM from its table (`lut_case`: a `UseCaseLUTdq` run first, `lut_path`: the file
   of a table, or `lut_dq`: the table), by load rate and speed within `Urms_max` and `Irms_max`, solved by the
-  electrical model of the table (`ElecLUTdq.solve`), and its magnetic model with the magnetic losses (`is_loss`, the table computed
-  with its mesh solutions, at the time and angle steps of the table); `UseCaseEfficiencyMap`: the efficiency map
+  electrical model of the table (`ElecLUTdq.solve`), the losses chosen by `type_loss`: "joule" (the equivalent
+  circuit only, no magnetic model), "joule+stator core" (the main ones after the Joule losses) or "all" (the magnetic
+  model of the table computes them on its mesh solutions, the table computed with them, at the time and angle steps
+  of the table); `UseCaseEfficiencyMap`: the efficiency map
   of a PMSM on a grid of loads and speeds, the points of its MTPA (`mtpa_case`, a `UseCaseMTPA` run first: its
-  outputs reused when they have the losses asked) or points of the user on a table (the speeds `N0` and, by load
+  outputs reused when they have the losses asked, its `type_loss` too) or points of the user on a table (the speeds `N0` and, by load
   and speed, the torques `Tem_av_ref` or the currents `Id` and `Iq`), one `VarLoadCurrent` reshaped; the losses by
   name (Joule, and the magnetic ones of the mesh solutions of the table), output and input powers, efficiency, and
   at the speeds `N0_dq` the same quantities on a fine grid of dq currents (`ElecLUTdq.comp_dq_values`, no

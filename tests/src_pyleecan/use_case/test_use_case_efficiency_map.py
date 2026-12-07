@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from pyleecan.loss import LossModelBertotti
-from pyleecan.use_case import UseCaseEfficiencyMap, UseCaseLUTdq, UseCaseMTPA
+from pyleecan.use_case import UseCase, UseCaseEfficiencyMap, UseCaseLUTdq, UseCaseMTPA
 from tests.data.lut import prius_lut
 
 N0 = np.array([500.0, 2000, 4000, 6000])
@@ -28,7 +28,7 @@ def mtpa_case(**kwargs):
             "Urms_max": 400,
             "Irms_max": 200,
             "interp_method": "spline",
-            "is_loss": False,  # The stored table has no mesh solutions
+            "type_loss": "joule",  # The stored table has no mesh solutions
         }
         | kwargs
     )
@@ -40,7 +40,7 @@ def map_case(**kwargs):
         **{
             "name": "Map_Prius",
             "mtpa_case": mtpa_case(),
-            "is_loss": False,
+            "type_loss": "joule",
             "N0_dq": np.array([1000.0, 6000.0]),
             "n_dq": 41,
         }
@@ -120,7 +120,7 @@ def test_user_points(case_values):
     values; the same torques at every speed (by load).
     """
     _, values = case_values
-    common = {"name": "Map_user", "lut_dq": prius_lut(), "N0": N0, "is_loss": False}
+    common = {"name": "Map_user", "lut_dq": prius_lut(), "N0": N0, "type_loss": "joule"}
     common |= {"Urms_max": 400, "Irms_max": 200, "interp_method": "spline"}
 
     # Torques asked by load and speed: the currents of the MTPA
@@ -151,7 +151,7 @@ def test_loss_options():
         "is_stacking_factor": False,
         "k_hy": 100.0,
     }
-    simu = mtpa_case(is_loss=True, **options).get_simu()
+    simu = mtpa_case(type_loss="all", **options).get_simu()
     core = simu.mag.loss_dict["stator core"]
     assert isinstance(core, LossModelBertotti) and core.k_hy == 100
     assert not core.is_stacking_factor
@@ -160,6 +160,21 @@ def test_loss_options():
     )
     core = case.model_copy(update=options).get_simu().mag.loss_dict["rotor core"]
     assert isinstance(core, LossModelBertotti) and core.k_hy == 100
+
+
+def test_mtpa_reused(case_values, monkeypatch):
+    """The outputs of the MTPA are the ones of the map when they have the losses asked: the Joule losses only; with
+    the stator core losses, the map simulates the currents of the MTPA again.
+    """
+    _, values = case_values
+    mtpa_output = mtpa_case()(fidelity="fast").output
+    case = map_case(mtpa_case=mtpa_output)
+    assert case.run_simu() is mtpa_output
+
+    # The stator core losses asked: a simulation of the map (its simulation not run here)
+    monkeypatch.setattr(UseCase, "run_simu", lambda self: "simulated")
+    case.type_loss = "joule+stator core"
+    assert case.run_simu() == "simulated"
 
 
 def test_points_errors():
@@ -215,8 +230,9 @@ def test_magnetic_losses():
             lut_case=lut_case,
             N0=np.array([1000.0, 5000.0]),
             load_rate=np.array([0.5, 1.0]),
+            type_loss="joule",
         ),
-        is_loss=True,
+        type_loss="all",
         N0_dq=np.array([5000.0]),
         n_dq=11,
     )

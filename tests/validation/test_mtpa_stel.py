@@ -41,7 +41,7 @@ def mtpa_case(name):
         load_rate=np.array([0, 1.0]),
         Urms_max=URMS_MAX,
         Irms_max=Irms_max,
-        is_loss=False,
+        type_loss="joule",
     )
 
 
