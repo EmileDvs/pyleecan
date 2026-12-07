@@ -72,11 +72,11 @@ class ModelBH(PyleecanModel):
         # x0 = BH[-1, 0]
         # Hmax = root_scalar(Langevin_root, x0=x0, x1=x1)
 
-        # Hmax is defined from Bmax if it exists
+        # Hmax is defined from Bmax if it exists, with the number of points added
+        iteration = 0
         if Bmax is not None:
             delta = H[-1] * 0.01
             Hmax = H[-1]
-            iteration = 0
             new_B = B[-1]
             while new_B < Bmax and iteration < 1000:
                 Hmax += delta
@@ -88,7 +88,8 @@ class ModelBH(PyleecanModel):
             if Bmax is None:
                 # Same step as the extrapolation up to Bmax (1% of the last H)
                 iteration = max(int(np.ceil((Hmax - H[-1]) / (H[-1] * 0.01))), 0)
-            added_H = np.linspace(H[-1], Hmax, iteration)
+            # Add the points after the last H (H[-1] not repeated: steps of 1 % of it up to Hmax)
+            added_H = np.linspace(H[-1], Hmax, iteration + 1)[1:]
             new_H = np.hstack((H, added_H))
             new_B = self.BH_func(new_H, param1, param2)
 

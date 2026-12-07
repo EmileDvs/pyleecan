@@ -307,12 +307,11 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
             f"\tNumber of iterations: {self.nb_iter}\n"
         )
 
+        # Add the reference output to multi_output (returned when the user interrupts the optimization)
+        xoutput = XOutput(simu=self.problem.simu)
+        self.xoutput = xoutput
+
         try:
-            # Add the reference output to multi_output
-            xoutput = XOutput(simu=self.problem.simu)
-
-            self.xoutput = xoutput
-
             # Set-up output data as list to be changed into ndarray at the end of the optimization
             xoutput.xoutput_dict["n_iter"] = DataKeeper(
                 name="Generation number", symbol="n_iter"

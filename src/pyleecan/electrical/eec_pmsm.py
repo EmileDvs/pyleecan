@@ -416,14 +416,10 @@ class EEC_PMSM(EEC):
                 Phiq = self.Lq * Idq_dict["Iq"] + self.Phiq_mag
 
             if Phid is None or Phiq is None:
-                # Calculate Phid and Phiq for the given Id/Iq
+                # Calculate the missing Phid and Phiq for the given Id/Iq
                 Phi_dqh_mean = self.comp_fluxlinkage(OP=OP, machine=machine)[0]
-
-            if Phid is None:
-                Phid = Phi_dqh_mean[0]  # * self.Xke_skinS
-
-            if Phiq is None:
-                Phiq = Phi_dqh_mean[1]  # * self.Xke_skinS
+                Phid = Phi_dqh_mean[0] if Phid is None else Phid
+                Phiq = Phi_dqh_mean[1] if Phiq is None else Phiq
 
         self.Phid = Phid
         self.Phiq = Phiq

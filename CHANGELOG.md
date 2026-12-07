@@ -609,6 +609,12 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- B(H) curve extrapolated by its model (`MatMagnetics.is_BH_extrapolate`, `ModelBH.fit_model`): its last H was
+  repeated and its steps larger than 1 % of the last H.
+- `ForceTensor`: the nodal forces of a mesh of several types of element kept the last type only (reset for each);
+  refused (one type of element: the indices of the elements are the ones of that type).
+- Optimizations interrupted by the user (NSGA2, Bayes) before their first values: a `NameError` instead of the
+  output.
 - `MagFEMM` on the whole machine (`is_periodicity_a=False`): the shaft, not meshed, was drawn as a circle over the
   bore of the rotor, its arcs replacing some of the lamination without their boundary condition (A = 0): the field
   of the whole machine not periodic (spoke magnets of `LSRPM_001`: 0.2 T between its quarters, 7 % of torque against

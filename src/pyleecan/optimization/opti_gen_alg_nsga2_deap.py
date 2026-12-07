@@ -817,10 +817,12 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             f"\tPopulation size: {self.size_pop}\n"
         )
 
-        try:
-            # Keep number of evalutation to create the shape
-            shape = self.size_pop
+        # Keep number of evalutation to create the shape, and the values of the design variables (also when the
+        # user interrupts the optimization)
+        shape = self.size_pop
+        paramexplorer_value = []
 
+        try:
             # Create the toolbox
             self.create_toolbox()
 
@@ -835,8 +837,6 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             # Fitness symbol
             fitness_symbol = [of.symbol for of in self.problem.obj_func]
 
-            # Set-up output data as list to be changed into ndarray at the end of the optimization
-            paramexplorer_value = []
             xoutput.xoutput_dict["ngen"] = DataKeeper(
                 name="Generation number", symbol="ngen"
             )
@@ -867,11 +867,10 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             # Check the constraints violation
             nb_infeasible = 0
             if len(self.problem.constraint) > 0:
-                time = datetime.now().strftime("%H:%M:%S")
                 for indiv in pop:
                     nb_infeasible += not self.check_cstr(indiv)
             get_logger(self).info(
-                f"{time}  gen {0:>5}: Finished, {nb_error:>4} errors,{nb_infeasible:>4} infeasible."
+                f"{datetime.now().strftime('%H:%M:%S')}  gen {0:>5}: Finished, {nb_error:>4} errors,{nb_infeasible:>4} infeasible."
             )
 
             # Add pop to XOutput
@@ -949,11 +948,10 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
                 # Check the constraints violation
                 nb_infeasible = 0
                 if len(self.problem.constraint) > 0:
-                    time = datetime.now().strftime("%H:%M:%S")
                     for indiv in to_eval:
                         nb_infeasible += not self.check_cstr(indiv)
                 get_logger(self).info(
-                    f"{time}  gen {ngen:>5}: Finished, {nb_error:>4} errors,{nb_infeasible:>4} infeasible."
+                    f"{datetime.now().strftime('%H:%M:%S')}  gen {ngen:>5}: Finished, {nb_error:>4} errors,{nb_infeasible:>4} infeasible."
                 )
 
                 # Add pop to XOutput

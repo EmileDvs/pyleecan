@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 
 from pyleecan.force.force_tensor import ForceTensor
 from pyleecan.mesh.element_mat import ElementMat
@@ -66,6 +67,23 @@ def test_element_loop_1element():
     np.testing.assert_allclose(f.sum(axis=0), 0, atol=1e-6)
 
     # print("test_element_loop succeeded")
+
+
+def test_element_loop_one_type():
+    """The nodal forces on a mesh of one type of element: none or two types refused (the indices of the elements
+    are the ones of one type; the forces were reset for each type, an unbound result without element).
+    """
+    tensor = ForceTensor()
+    mesh = MeshMat()
+    mesh.node = NodeMat()
+    B = H = np.zeros((1, 2, 1))
+    mu = np.ones((1, 1))
+    with pytest.raises(NotImplementedError, match=r"one type of element, not \[\]"):
+        tensor.element_loop(mesh, B, H, mu, [0], 2, 1)
+    mesh.element_dict["triangle3"] = ElementMat(nb_node_per_element=3)
+    mesh.element_dict["quad4"] = ElementMat(nb_node_per_element=4)
+    with pytest.raises(NotImplementedError, match="'triangle3', 'quad4'"):
+        tensor.element_loop(mesh, B, H, mu, [0], 2, 1)
 
 
 def test_comp_magnetostrictive_tensor_1element():

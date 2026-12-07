@@ -319,107 +319,112 @@ class ForceTensor(Force):
 
         """
 
-        # For every type of element (now only Triangle3, TO BE extended)
         if polynomial_coeffs is None:
             polynomial_coeffs = [[0.719, -0.078, -0.042], [-0.391, 0.114, 0.004]]
-        for key in mesh.element_dict:
-            # Number of nodes per element
-            nb_node_per_element = mesh.element_dict[key].nb_node_per_element
 
-            mesh_element_key = mesh.element_dict[key]
+        # Take the one type of element (Triangle3): the indices of the elements are the ones of this type
+        if len(mesh.element_dict) != 1:
+            raise NotImplementedError(
+                f"{type(self).__name__}: nodal forces on a mesh of one type of element, not {list(mesh.element_dict)}"
+            )
+        key = next(iter(mesh.element_dict))
+        # Number of nodes per element
+        nb_node_per_element = mesh.element_dict[key].nb_node_per_element
 
-            # Each row of connect is an element
-            connect = mesh.element_dict[key].get_connectivity()
+        mesh_element_key = mesh.element_dict[key]
 
-            # Total nodes number
-            nb_node = mesh.node.nb_node
+        # Each row of connect is an element
+        connect = mesh.element_dict[key].get_connectivity()
 
-            # Nodal forces init
-            f = np.zeros((nb_node, dim, Nt_tot), dtype=float)
+        # Total nodes number
+        nb_node = mesh.node.nb_node
 
-            # ref_element = mesh.element_dict[key].ref_element // pas besoin d'interpoler car tout est cst
+        # Nodal forces init
+        f = np.zeros((nb_node, dim, Nt_tot), dtype=float)
 
-            # Gauss nodes
-            # pts_gauss, poidsGauss, nb_gauss = mesh.element_dict[
-            #     key
-            # ].gauss_point.get_gauss_points()
+        # ref_element = mesh.element_dict[key].ref_element // pas besoin d'interpoler car tout est cst
 
-            # indice_elem = mesh.element_dict[key].indice
+        # Gauss nodes
+        # pts_gauss, poidsGauss, nb_gauss = mesh.element_dict[
+        #     key
+        # ].gauss_point.get_gauss_points()
 
-            # Loop on element (elt)
-            for elt_indice, elt_number in enumerate(indice):
-                # elt nodes numbers, can differ from indices
-                node_number = mesh_element_key.get_connectivity(elt_number)
-                if node_number is None:  # Only without element index
-                    raise ValueError(f"No connectivity for the element {elt_number}")
+        # indice_elem = mesh.element_dict[key].indice
 
-                # elt nodes coordonates
-                element_coordinate = mesh.get_element_coordinate(elt_number)[key]
+        # Loop on element (elt)
+        for elt_indice, elt_number in enumerate(indice):
+            # elt nodes numbers, can differ from indices
+            node_number = mesh_element_key.get_connectivity(elt_number)
+            if node_number is None:  # Only without element index
+                raise ValueError(f"No connectivity for the element {elt_number}")
 
-                # elt physical fields values
-                Be = B[elt_indice, :, :]
-                He = H[elt_indice, :, :]
-                mu_0 = 4 * np.pi * 1e-7
+            # elt nodes coordonates
+            element_coordinate = mesh.get_element_coordinate(elt_number)[key]
 
-                # reshaped for matrix product purpose
-                Me = np.reshape(Be / mu_0 - He, (dim, 1, Nt_tot))
+            # elt physical fields values
+            Be = B[elt_indice, :, :]
+            He = H[elt_indice, :, :]
+            mu_0 = 4 * np.pi * 1e-7
 
-                # Total tensor initalization
-                total_tensor = np.zeros((dim, dim, Nt_tot))
+            # reshaped for matrix product purpose
+            Me = np.reshape(Be / mu_0 - He, (dim, 1, Nt_tot))
 
-                # elt magnetostrictive tensor
-                if self.tensor.get("magnetostriction", False):
-                    tme = self.comp_magnetostrictive_tensor(
-                        M=Me, Nt_tot=Nt_tot, polynomial_coeffs=polynomial_coeffs
-                    )
-                    total_tensor += tme
+            # Total tensor initalization
+            total_tensor = np.zeros((dim, dim, Nt_tot))
 
-                # Triangle orientation, needed for normal orientation. 1 if trigo oriented, -1 otherwise
-                orientation_sign = np.sign(
-                    self.cross2d(
-                        element_coordinate[1] - element_coordinate[0],
-                        element_coordinate[2] - element_coordinate[0],
-                    )
+            # elt magnetostrictive tensor
+            if self.tensor.get("magnetostriction", False):
+                tme = self.comp_magnetostrictive_tensor(
+                    M=Me, Nt_tot=Nt_tot, polynomial_coeffs=polynomial_coeffs
                 )
+                total_tensor += tme
 
-                # Loop on edges
-                node_indices = np.asarray(mesh.node.indice)
-                for n in range(nb_node_per_element):
-                    # Get current node + next node indices (both needed since pression will be computed on edges because of Green Ostrogradski)
-                    node_indice = np.where(node_indices == node_number[n])[0][0]
+            # Triangle orientation, needed for normal orientation. 1 if trigo oriented, -1 otherwise
+            orientation_sign = np.sign(
+                self.cross2d(
+                    element_coordinate[1] - element_coordinate[0],
+                    element_coordinate[2] - element_coordinate[0],
+                )
+            )
 
-                    next_node_indice = np.where(
-                        node_indices == node_number[(n + 1) % nb_node_per_element]
-                    )[0][0]
+            # Loop on edges
+            node_indices = np.asarray(mesh.node.indice)
+            for n in range(nb_node_per_element):
+                # Get current node + next node indices (both needed since pression will be computed on edges because of Green Ostrogradski)
+                node_indice = np.where(node_indices == node_number[n])[0][0]
 
-                    # Edge cooordinates
-                    edge_vector = (
-                        element_coordinate[(n + 1) % nb_node_per_element]
-                        - element_coordinate[n % nb_node_per_element]
-                    )  # coordonées du vecteur nn+1
+                next_node_indice = np.where(
+                    node_indices == node_number[(n + 1) % nb_node_per_element]
+                )[0][0]
 
-                    # Volume ratio (Green Ostrogradski)
-                    Ve0 = np.linalg.norm(edge_vector)
+                # Edge cooordinates
+                edge_vector = (
+                    element_coordinate[(n + 1) % nb_node_per_element]
+                    - element_coordinate[n % nb_node_per_element]
+                )  # coordonées du vecteur nn+1
 
-                    # Normalized normal vector n, that has to be directed outside the element (i.e. normal ^ edge same sign as the orientation)
-                    normal_to_edge_unoriented = (
-                        np.array((edge_vector[1], -edge_vector[0])) / Ve0
-                    )
-                    normal_to_edge = (
-                        normal_to_edge_unoriented
-                        * np.sign(self.cross2d(normal_to_edge_unoriented, edge_vector))
-                        * orientation_sign
-                    )
-                    normal_to_edge.reshape(dim, 1)
+                # Volume ratio (Green Ostrogradski)
+                Ve0 = np.linalg.norm(edge_vector)
 
-                    # Green Ostrogradski <tensor, normal> scalar product
-                    edge_force = np.tensordot(
-                        total_tensor, normal_to_edge, ([1], [0])
-                    )  # [[1],[0]] means sum product over rows for normal (which is vertical) and over rows for tme
+                # Normalized normal vector n, that has to be directed outside the element (i.e. normal ^ edge same sign as the orientation)
+                normal_to_edge_unoriented = (
+                    np.array((edge_vector[1], -edge_vector[0])) / Ve0
+                )
+                normal_to_edge = (
+                    normal_to_edge_unoriented
+                    * np.sign(self.cross2d(normal_to_edge_unoriented, edge_vector))
+                    * orientation_sign
+                )
+                normal_to_edge.reshape(dim, 1)
 
-                    # Total edge force contribution, to be added to the 2 nodes that made the edge
-                    fe = -Ve0 * edge_force
-                    f[node_indice, :, :] = f[node_indice, :, :] + fe / 2
-                    f[next_node_indice, :, :] = f[next_node_indice, :, :] + fe / 2
+                # Green Ostrogradski <tensor, normal> scalar product
+                edge_force = np.tensordot(
+                    total_tensor, normal_to_edge, ([1], [0])
+                )  # [[1],[0]] means sum product over rows for normal (which is vertical) and over rows for tme
+
+                # Total edge force contribution, to be added to the 2 nodes that made the edge
+                fe = -Ve0 * edge_force
+                f[node_indice, :, :] = f[node_indice, :, :] + fe / 2
+                f[next_node_indice, :, :] = f[next_node_indice, :, :] + fe / 2
 
         return f, connect

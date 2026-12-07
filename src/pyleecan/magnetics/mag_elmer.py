@@ -465,6 +465,7 @@ class MagElmer(Magnetics):
 
             surf_list = machine.build_geometry(sym=sym)
             pm_index = 6
+            magnetization_type = None  # Of the magnets, set with the first one
             Mangle: list[Any] = []
             Ncond_Aplus = 1
             Ncond_Aminus = 1
@@ -1113,10 +1114,7 @@ class MagElmer(Magnetics):
                         f"Boundary Condition {v}\n\tName = {k}\n\tA = Real 0\nEnd\n\n"
                     )
                 elif k == "MASTER_STATOR_BOUNDARY":
-                    for k1, v1 in boundaries.items():
-                        if k1 == "SLAVE_STATOR_BOUNDARY":
-                            slave = v1
-                            break
+                    slave = boundaries["SLAVE_STATOR_BOUNDARY"]
                     if not self.is_periodicity_a:
                         fo.write(
                             f"Boundary Condition {v}\n"
@@ -1138,10 +1136,7 @@ class MagElmer(Magnetics):
                             "End\n\n"
                         )
                 elif k == "MASTER_ROTOR_BOUNDARY":
-                    for k1, v1 in boundaries.items():
-                        if k1 == "SLAVE_ROTOR_BOUNDARY":
-                            slave = v1
-                            break
+                    slave = boundaries["SLAVE_ROTOR_BOUNDARY"]
                     if not self.is_periodicity_a:
                         fo.write(
                             f"Boundary Condition {v}\n"
@@ -1163,10 +1158,7 @@ class MagElmer(Magnetics):
                             "End\n\n"
                         )
                 elif k == "SB_STATOR_BOUNDARY":
-                    for k1, v1 in boundaries.items():
-                        if k1 == "SB_ROTOR_BOUNDARY":
-                            slave = v1
-                            break
+                    slave = boundaries["SB_ROTOR_BOUNDARY"]
                     if not self.is_periodicity_a:
                         fo.write(
                             f"Boundary Condition {v}\n"
