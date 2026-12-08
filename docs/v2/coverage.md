@@ -1,13 +1,13 @@
 # Coverage and unused code (2026-12-08)
 
-Measured on `5f463de34`, Windows, Python 3.14, FEMM 5.0: every test but the `very_slow` and Elmer ones
-(11 528 passed). `gui/resources` and the `ui_*` modules are left out, `_vendor` too in the total. To run it again:
+Measured on `f341362be`, Windows, Python 3.14, FEMM 5.0: every test but the `very_slow` and Elmer ones
+(11 553 passed). `gui/resources` and the `ui_*` modules are left out, `_vendor` too in the total. To run it again:
 
 ```
 uv run pytest -m "not very_slow and not elmer" --cov=pyleecan --cov-report=html
 ```
 
-## Lines run by the tests: 84 % (47 710 of 57 136)
+## Lines run by the tests: 84 % (47 779 of 57 147)
 
 80 % on 2026-12-02 (`03d12abe8`, 45 610 of 57 174).
 
@@ -16,7 +16,7 @@ uv run pytest -m "not very_slow and not elmer" --cov=pyleecan --cov-report=html
 | `mechanics` | 17 % | 552 |
 | `interfaces/elmer` | 45 % | 271 |
 | `interfaces/motorcad` | 57 % | 2 001 |
-| `loss` | 62 % | 986 |
+| `loss` | 66 % | 986 |
 | `magnetics` | 68 % | 1 606 |
 | `scidatatool` | 70 % | 5 753 |
 | `interfaces/pyvista` | 70 % | 70 |
@@ -29,7 +29,7 @@ uv run pytest -m "not very_slow and not elmer" --cov=pyleecan --cov-report=html
 | `electrical` | 83 % | 1 140 |
 | `mesh` | 83 % | 1 592 |
 | `gui` | 84 % | 10 021 |
-| `machine` | 86 % | 5 731 |
+| `machine` | 86 % | 5 741 |
 | `import_data` | 86 % | 599 |
 | `interfaces/femm` | 91 % | 1 133 |
 | `interfaces/gmsh` | 93 % | 758 |

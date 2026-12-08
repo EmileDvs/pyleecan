@@ -58,7 +58,10 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       `tests/to_check`: maintainer. The skipped loss cases (`test_femm_jaguar_i_pace`, `test_femm_loss_pmsm_prius`,
       `test_loss_dq_prius`, 6 tests) still build `Loss(is_get_meshsolution=..., Tsta=...)`, refused since the loss
       models went to the physical models (2026-12-07): `Electrical.loss_dict` (Joule, `Tsta`) and
-      `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again.
+      `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again. The magnetic cases
+      without a check (`test_femm_skew`, `test_compare_kmesh`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
+      only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
+      since 2026-12-08): a check, or deleted.
 - [ ] Test modules named after the module they test, `test_<module>[_<feature>].py`
       (`tests/conventions/test_test_names.py`; 87 renamed, 2026-12-02). Left, in `TO_RENAME` of the test: the
       tests over several modules, to split or rename: `core` (11: `test_every_class`, `test_save_load`,

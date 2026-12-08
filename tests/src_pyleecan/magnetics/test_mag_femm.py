@@ -1,6 +1,6 @@
 """MagFEMM as a magnetic model: the time and angle periodicities (the fields rebuilt, the mesh solution in the stator
 and rotor frames through the losses computed on it), the skew (slices), the time steps on several workers, the
-torque of FEMM or of the air gap, the solutions of the mesh (solution_list), their plots, the output cleaned. Each setting is a
+torque of FEMM or of the air gap (SynRM_001 against Syr-e r29), the solutions of the mesh (solution_list), their plots, the output cleaned. Each setting is a
 variant of a use case compared with a reference variant (UseCaseResult.check_variants); the drawing, materials and
 solver settings of FEMM: tests/src_pyleecan/interfaces/femm.
 """
@@ -22,7 +22,7 @@ from pyleecan.magnetics import MagElmer, MagFEMM
 from pyleecan.magnetics.mag_elmer import ElmerSolutionLabel
 from pyleecan.magnetics.mag_femm import FEMMSolutionLabel
 from pyleecan.mesh import SolutionData, SolutionVector
-from pyleecan.simulation import OPdq
+from pyleecan.simulation import InputCurrent, OPdq, Simu1
 from pyleecan.use_case.reference import relative_error
 from tests.src_pyleecan.interfaces.femm.test_femm_pyleecan_draw import RADIAL, femm_case
 
@@ -163,6 +163,31 @@ def test_type_torque():
     MST, model = (result.get_output(label).mag for label in torque)
     assert MST.Tem_av == pytest.approx(230.7, rel=0.03)  # FEMM 5.0
     assert not np.array_equal(model.Tem.values, MST.Tem.values)
+
+
+@pytest.mark.femm
+@pytest.mark.parametrize(
+    "Phi0, expected", [(45, 19.75), (60, 23.75), (90, -0.21), (120, -23.73)]
+)
+def test_synrm_torque(Phi0, expected):
+    """Mean torque of SynRM_001 (reluctance torque only) against Syr-e r29 within 5 %.
+
+    Same machine and current as tests/validation/test_femm_torque.py (its curve of 16 current angles): 28.69 A peak,
+    1/6 of a revolution (the period of the ripple), 3 time steps; FEMM 5.0 gives 3 to 4 % less.
+    """
+    machine = load_machine("SynRM_001")
+
+    # Stator current at its angle, 50 Hz [A rms]
+    op = OPdq(N0=60 * 50 / machine.stator.get_pole_pair_number(), felec=50)
+    op.set_I0_Phi0(I0=28.6878 / np.sqrt(2), Phi0=np.radians(Phi0))
+
+    # Simulate a sixth of a revolution with the B(H) curves of the laminations
+    simu = Simu1(name="test_synrm_torque", machine=machine)
+    simu.input = InputCurrent(OP=op, Nt_tot=3, Nrev=1 / 6, Na_tot=2016)
+    simu.mag = MagFEMM(type_BH_stator=0, type_BH_rotor=0, is_periodicity_a=True)
+    simu.force = None
+    Tem_av = float(simu.run().mag.Tem_av)
+    assert Tem_av == pytest.approx(expected, rel=0.05, abs=0.3)
 
 
 def test_solution_labels():
