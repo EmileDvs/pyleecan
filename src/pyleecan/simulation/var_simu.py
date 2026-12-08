@@ -111,8 +111,10 @@ class VarSimu(PyleecanModel):
             raise VarSimuError("VarSimu object must be inside a Simulation object")
 
     def copy_simu(self, simu: Simulation) -> Simulation:
-        """Copy of a simulation for the multi-simulation: a deep copy, the look-up tables it holds shared when they
-        are reused (``is_reuse_LUT``: one table in memory, not a copy by simulation).
+        """Copy of a simulation for the multi-simulation.
+
+        A deep copy, the look-up tables it holds shared when they are reused (``is_reuse_LUT``: one table in memory, not
+        a copy by simulation).
 
         Parameters
         ----------
@@ -626,8 +628,9 @@ class VarSimu(PyleecanModel):
     def log_step_simu(
         index: int, nb_simu: int, paramexplorer_list: list, logger: Logger, layer
     ) -> None:
-        """Add in the log some information about the simulation about to run
-        Ex: "Running simulation 3/4 with Id=-135.41881, Iq=113.62987".
+        """Add in the log some information about the simulation about to run.
+
+        Ex: "Running simulation 3/4 with Id=-135.41881, Iq=113.62987"
 
         Parameters
         ----------
@@ -1048,9 +1051,10 @@ class VarSimu(PyleecanModel):
         nb_simu: int,
         ref_duration: float,
     ) -> tuple[bool, int]:
-        """Run the simulations of the list in processes (``nb_worker``), their DataKeepers and outputs stored as
-        they end; not with one process, in a process of a multi-simulation, with a model having its own workers or
-        with objects which can not be sent to a process.
+        """Run the simulations of the list in processes (``nb_worker``).
+
+        Their DataKeepers and outputs stored as they end; not with one process, in a process of a multi-simulation, with
+        a model having its own workers or with objects which can not be sent to a process.
 
         ``nb_worker`` None: the physical cores of the computer when the simulations would take more than
         ``AUTO_PROCESS_DURATION`` one after the other, estimated from the duration of the reference simulation

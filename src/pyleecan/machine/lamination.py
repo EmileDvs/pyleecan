@@ -327,9 +327,9 @@ class Lamination(PyleecanModel):
         return surf_list
 
     def build_radius_desc(self, is_bore: bool, sym: int = 1) -> list:
-        """This method returns an ordered description of the slot/notch
-        that defines the bore/yoke radius of the lamination
-        (Bore/Yoke shape not taken into account by this method, cf build_radius_lines).
+        """Return an ordered description of the slots and notches defining the bore/yoke radius.
+
+        The bore/yoke shape is not taken into account by this method (cf build_radius_lines).
 
         Parameters
         ----------

@@ -18,10 +18,10 @@ class WMatSelect(Ui_WMatSelect, QWidget):
     """Signal: the machine changed (to save)"""
 
     def __init__(self, parent=None):
-        """
-        Set a reference to a material libray and material data path,
-        updates the Combobox by the material names of the libary
-        and set a referenced material by name.
+        """Set the material library and the material selected.
+
+        Set a reference to a material library and material data path, update the combobox with the material names of the
+        library and set a referenced material by name.
 
         Parameters
         ----------
@@ -142,10 +142,10 @@ class WMatSelect(Ui_WMatSelect, QWidget):
         self.c_mat_type.blockSignals(False)
 
     def update_widget(self, obj, mat_attr_name, material_dict, machine=None):
-        """
-        Set a reference to a material libray and material data path,
-        updates the Combobox by the material names of the libary
-        and set a referenced material by name.
+        """Set the material library and the material selected.
+
+        Set a reference to a material library and material data path, update the combobox with the material names of the
+        library and set a referenced material by name.
 
         Parameters
         ----------

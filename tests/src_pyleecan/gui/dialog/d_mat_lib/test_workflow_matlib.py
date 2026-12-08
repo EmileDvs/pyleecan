@@ -21,13 +21,13 @@ Ref_path = join(TEST_DATA_DIR, "material", "workflow")
 
 
 class TestDMatlibWF:
-    """Check that the GUI enables to set/modified/add/delete material from the
-    Material library and the machine.
+    """Check that the GUI sets, modifies, adds and deletes materials of the library and machine.
+
     The test machine / library has the following characteristics:
     - stator.mat_type, rotor.mat_type, shaft.mat_type == M400-50A same as matlib
     - rotor.hole[0] = Air missing from Reference library
     - rotor.hole[0].magnet_0.mat_type is an altered version of MagnetPrius
-    - rotor.hole[0].magnet_1.mat_type matches MagnetPrius from Library.
+    - rotor.hole[0].magnet_1.mat_type matches MagnetPrius from Library
     """
 
     @pytest.fixture(autouse=True)

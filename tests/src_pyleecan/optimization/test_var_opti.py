@@ -35,8 +35,9 @@ def harm1(output):
 
 @pytest.mark.femm
 def test_opti_varopti(tmp_path):
-    """Optimization of a simulation with FEMM (2 generations of 4 individuals: the loop, not the
-    optimum), its results and plots.
+    """Optimization of a simulation with FEMM, its results and plots.
+
+    2 generations of 4 individuals: the loop, not the optimum.
     """
     Toyota_Prius = load_machine("Toyota_Prius")
     rotor_speed = 2000  # [rpm]

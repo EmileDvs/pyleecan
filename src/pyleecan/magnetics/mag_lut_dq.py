@@ -49,9 +49,10 @@ class MagLUTdq(MagLUT):
     def comp_weights(
         self, output: Output, *, Time: Data, delta: float = 0
     ) -> dict[int, np.ndarray]:
-        """Weights of the simulations of the table at the time steps of the simulation: bilinear on the grid at the
-        dq currents of each time step (``LUTdq.get_interp_weights``); constant currents at an operating point of
-        the table: its simulation.
+        """Weights of the simulations of the table at the time steps of the simulation.
+
+        Bilinear on the grid at the dq currents of each time step (``LUTdq.get_interp_weights``); constant currents at
+        an operating point of the table: its simulation.
 
         Parameters
         ----------
@@ -118,10 +119,12 @@ class MagLUTdq(MagLUT):
 
     @staticmethod
     def get_skew_grid(LUT: LUTdq, Slice: SliceModel) -> LUTdq:
-        """Grid of a skewed machine from a table computed without skew: at each dq current of the grid, the mean over
-        the slices (their fractions of the length of the machine) of the flux linkages and torques of the table at
-        the dq currents of the slice (``get_skew_rotations``: the flux linkages turned back to the dq frame of the
-        machine), as the winding flux linkage and the torque of ``MagLUTdq`` integrated along z.
+        """Grid of a skewed machine from a table computed without skew.
+
+        At each dq current of the grid, the mean over the slices (their fractions of the length of the machine) of the
+        flux linkages and torques of the table at the dq currents of the slice (``get_skew_rotations``: the flux
+        linkages turned back to the dq frame of the machine), as the winding flux linkage and the torque of ``MagLUTdq``
+        integrated along z.
 
         The table is interpolated linearly (extrapolated just out of its grid, the dq currents of the slices of its
         edges). The peak-to-peak torque ripple: the one of the sum in time of the torques of the slices (the ripples
@@ -234,8 +237,9 @@ class MagLUTdq(MagLUT):
         Is_val: np.ndarray | None = None,
         Ir_val: np.ndarray | None = None,
     ) -> dict:
-        """Magnetic quantities of a slice from the outputs of the look-up table (``MagLUT.solve_slice``); a skew
-        covered by the table (``LUTdq.angle_skew_max``).
+        """Magnetic quantities of a slice from the outputs of the look-up table (``MagLUT.solve_slice``).
+
+        A skew covered by the table (``LUTdq.angle_skew_max``).
 
         Parameters
         ----------
@@ -262,8 +266,9 @@ class MagLUTdq(MagLUT):
         return super().solve_slice(output, axes_dict, Is_val=Is_val, Ir_val=Ir_val)
 
     def _comp_mean_weights(self, output: Output, *, Time: Data) -> dict[int, float]:
-        """Weights of the simulations of the table averaged over the time steps and the slices (their fractions of
-        the length of the machine).
+        """Weights of the simulations of the table averaged over the time steps and the slices.
+
+        The slices weighted by their fractions of the length of the machine.
         """
         weights: dict[int, float] = {}
         for delta, fraction in _get_slice_fractions(output.mag.Slice):
@@ -279,16 +284,19 @@ class MagLUTdq(MagLUT):
     def _comp_slice_weights(
         self, output: Output, *, Time: Data
     ) -> dict[int, np.ndarray]:
-        """Weights of the simulations of the table for the slice being solved, at its dq currents (``comp_weights``
-        with its shift).
+        """Weights of the simulations of the table for the slice being solved, at its dq currents.
+
+        ``comp_weights`` with its shift.
         """
         return self.comp_weights(
             output, Time=Time, delta=self.angle_rotor_shift - self.angle_stator_shift
         )
 
     def _get_slice_shift(self, Time: Data) -> tuple[float, float]:
-        """Shifts of the slice being solved: of the times of the table, the time the rotor takes to turn by its shift
-        relative to the stator [s]; of the angles of the air gap, its stator shift [rad] (as ``MagFEMM``).
+        """Shifts of the slice being solved.
+
+        Of the times of the table, the time the rotor takes to turn by its shift relative to the stator [s]; of the
+        angles of the air gap, its stator shift [rad] (as ``MagFEMM``).
         """
         # Shift of the rotor relative to the stator
         delta = self.angle_rotor_shift - self.angle_stator_shift
@@ -297,8 +305,9 @@ class MagLUTdq(MagLUT):
 
 
 def _check_skew_covered(LUT: LUTdq, Slice: SliceModel | None) -> None:
-    """Error if a slice is shifted more than the table covers (``LUTdq.angle_skew_max``: the dq currents of the
-    slice may leave its grid).
+    """Error if a slice is shifted more than the table covers.
+
+    ``LUTdq.angle_skew_max``: the dq currents of the slice may leave its grid.
     """
     # Largest shift of the rotor relative to the stator of the slices
     largest = max(abs(delta) for delta, _ in _get_slice_fractions(Slice))
@@ -386,10 +395,11 @@ def _comp_skew_ripple(
     rotations: list[tuple[float, np.ndarray]],
     shifts: list[float],
 ) -> np.ndarray | None:
-    """Peak-to-peak torque ripple of a skewed machine at the dq currents of the grid (2, Nd, Nq) [N.m]: the sum in
-    time of the torques of its slices (fractions of the length), each the torque of the table interpolated linearly
-    at the dq currents of the slice (M @ [Id, Iq]) at the time shifted by the time the rotor takes to turn by its
-    shift; None when the outputs of the table have no torque.
+    """Peak-to-peak torque ripple of a skewed machine at the dq currents of the grid (2, Nd, Nq) [N.m].
+
+    The sum in time of the torques of its slices (fractions of the length), each the torque of the table interpolated
+    linearly at the dq currents of the slice (M @ [Id, Iq]) at the time shifted by the time the rotor takes to turn by
+    its shift; None when the outputs of the table have no torque.
     """
     # Torques of the simulations of the table on their time axis (whole), None without
     outmags = [LUT.get_output(index).mag for index in range(len(LUT.output_list))]
@@ -434,8 +444,10 @@ def _comp_skew_ripple(
 
 
 def _get_slice_fractions(Slice: SliceModel | None) -> list[tuple[float, float]]:
-    """Shift of the rotor relative to the stator [rad] and fraction of the length of the machine (integration along
-    z of the slice axis) of each slice of a different shift; a single slice without shift for no slices.
+    """Shift of the rotor [rad] and fraction of the length of the machine of each slice.
+
+    The shift relative to the stator, the fraction from the integration along z of the slice axis, for each slice of a
+    different shift; a single slice without shift for no slices.
     """
     # No slices: a single slice without shift
     if Slice is None or Slice.angle_rotor is None:
@@ -470,8 +482,9 @@ def _get_slice_fractions(Slice: SliceModel | None) -> list[tuple[float, float]]:
 
 
 def _time_shift(Time: Data, delta: float) -> float:
-    """Time the rotor takes to turn by delta [rad] (signed: the direction of rotation; ``angle_rotor``
-    normalization of the time axis, in degrees) [s].
+    """Time the rotor takes to turn by delta [rad] [s].
+
+    Signed: the direction of rotation (``angle_rotor`` normalization of the time axis, in degrees).
     """
     if delta == 0:
         return 0.0

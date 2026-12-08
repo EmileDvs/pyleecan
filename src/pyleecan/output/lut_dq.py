@@ -92,8 +92,9 @@ class LUTdq(LUT):
     angle_skew_max: float = Field(default=0, ge=0)
 
     def comp_grid(self) -> None:
-        """Compute the grid from the simulations of the table: flux linkages, secant and incremental inductances,
-        torque.
+        """Compute the grid from the simulations of the table.
+
+        Flux linkages, secant and incremental inductances, torque.
         """
         # Check that there is something to reduce to a grid
         if len(self.output_list) == 0 and self.Phi_dqh_mean is None:
@@ -156,8 +157,9 @@ class LUTdq(LUT):
         )
 
     def get_grid_values(self, values_OP: np.ndarray) -> np.ndarray:
-        """Values of the operating points of the table put on its grid, to interpolate them as the quantities of the
-        grid.
+        """Values of the operating points of the table put on its grid.
+
+        To interpolate them as the quantities of the grid.
 
         Parameters
         ----------
@@ -192,8 +194,9 @@ class LUTdq(LUT):
         return index
 
     def get_interp_weights(self, Id, Iq) -> dict[int, np.ndarray]:
-        """Weights of the simulations of the table interpolating the operating points (Id, Iq) linearly on the grid:
-        the (at most) 4 corners of the cell of each point.
+        """Weights of the simulations of the table interpolating the operating points (Id, Iq).
+
+        Linearly on the grid: the (at most) 4 corners of the cell of each point.
 
         A quantity of the outputs at (Id[i], Iq[i]) is the sum of the weights[index][i] * quantity of the simulation
         ``index``.
@@ -288,8 +291,9 @@ class LUTdq(LUT):
     def get_loss_interpolant(
         self, names: Sequence[LossName], *, N0: float
     ) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
-        """Interpolant of the losses of the simulations of the table at a speed: a function of (Id, Iq) giving them,
-        linear on the grid (NaN out of it).
+        """Interpolant of the losses of the simulations of the table at a speed.
+
+        A function of (Id, Iq) giving them, linear on the grid (NaN out of it).
 
         The losses of each simulation (``OutLoss.loss_dict``, computed by the loss models of its magnetic model) at
         the electrical frequency of the speed (``OutLossModel.get_loss_scalar``).
@@ -600,8 +604,9 @@ class LUTdq(LUT):
         self.Lqi = _gradient(phiq, Iq, axis=1, secant=self.Lqs)
 
     def _cached(self, key: Hashable, sources: tuple, build: Callable[[], Any]) -> Any:
-        """Value computed once for the table (``_CACHES``), built again when one of its sources (fields of the table,
-        their lengths) is replaced.
+        """Value computed once for the table (``_CACHES``).
+
+        Built again when one of its sources (fields of the table, their lengths) is replaced.
         """
         # Cache of the table, removed with it
         cache = _CACHES.get(id(self))
@@ -620,9 +625,10 @@ class LUTdq(LUT):
     def _get_loss_coefficients(
         self, names: Sequence[LossName]
     ) -> list[dict[float, np.ndarray]]:
-        """Coefficients of the losses of the simulations on the grid (``OutLossModel.coeff_dict``: the losses the sum
-        of the coefficients times the electrical frequency to their exponents; the losses without coefficients
-        constant), by name and exponent (Nd, Nq).
+        """Coefficients of the losses of the simulations on the grid, by name and exponent (Nd, Nq).
+
+        ``OutLossModel.coeff_dict``: the losses the sum of the coefficients times the electrical frequency to their
+        exponents; the losses without coefficients constant.
         """
         N_OP = len(self.output_list)
         coefficients = []
@@ -650,8 +656,9 @@ class LUTdq(LUT):
         return coefficients
 
     def _get_OP_values(self, name: str) -> np.ndarray | None:
-        """Values of a quantity of the magnetic outputs for each operating point: its data keeper, or the outputs
-        of the simulations (None when they do not have it).
+        """Values of a quantity of the magnetic outputs for each operating point.
+
+        Its data keeper, or the outputs of the simulations (None when they do not have it).
         """
         N_OP = self.get_OP_array("Id").shape[0]
 
@@ -697,8 +704,9 @@ class _Grid:
 
 
 def _secant(flux: np.ndarray, current: np.ndarray, axis: int) -> np.ndarray:
-    """Flux / current along an axis; at a zero current, the mean of the values at the neighbouring currents
-    (NaN for a single current of 0).
+    """Flux / current along an axis.
+
+    At a zero current, the mean of the values at the neighbouring currents (NaN for a single current of 0).
     """
     # Shape of the currents along the axis
     shape = [1, 1]
@@ -721,8 +729,9 @@ def _secant(flux: np.ndarray, current: np.ndarray, axis: int) -> np.ndarray:
 
 
 def _cell(values: np.ndarray, x: np.ndarray, name: str):
-    """Cell of increasing grid values holding each x: indices of its bounds and position in it (0 to 1); a single
-    value is a cell of its own.
+    """Cell of increasing grid values holding each x.
+
+    Indices of its bounds and position in it (0 to 1); a single value is a cell of its own.
     """
     # Check that x is in the grid (with a tolerance)
     tol = 1e-9 * max(1.0, float(np.max(np.abs(values))))
@@ -768,8 +777,9 @@ def _is_same(old: Any, new: Any) -> bool:
 def _interpolant(
     Id: np.ndarray, Iq: np.ndarray, values: np.ndarray, method: str
 ) -> Callable[[ArrayLike, ArrayLike], np.ndarray]:
-    """Function of (Id, Iq) interpolating values on the grid (Nd, Nq, ...): linear, or spline (2D values only);
-    NaN out of the grid.
+    """Function of (Id, Iq) interpolating values on the grid (Nd, Nq, ...).
+
+    Linear, or spline (2D values only); NaN out of the grid.
     """
     if method == "linear":
         # Bilinear interpolation on the regular grid (NaN out of it)

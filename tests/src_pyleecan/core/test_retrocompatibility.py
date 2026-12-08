@@ -325,8 +325,10 @@ def test_fct_Hmag_Wmag():
 
 
 def test_struct_to_mech():
-    """Structural model of the old files: simu.struct -> simu.mech (Mechanics holding the stress model),
-    output.struct -> output.mech; the struct of a material (its mechanical properties) kept.
+    """Structural model of the old files converted to the mechanical model.
+
+    Structural model of the old files: simu.struct -> simu.mech (Mechanics holding the stress model), output.struct ->
+    output.mech; the struct of a material (its mechanical properties) kept.
     """
     data = {
         "__class__": "Simu1",
@@ -374,8 +376,10 @@ def test_load_struct_to_mech():
 
 
 def test_loss_names():
-    """Losses of the old files: their names of today (the name of an OutLossModel too), the overall losses of an
-    OutLoss moved to its field overall; the names of today unchanged.
+    """Losses of the old files renamed.
+
+    Losses of the old files: their names of today (the name of an OutLossModel too), the overall losses of an OutLoss
+    moved to its field overall; the names of today unchanged.
     """
     out_loss = {
         "__class__": "OutLoss",
@@ -452,9 +456,10 @@ def test_load_loss_names():
 
 
 def test_loss_fea(tmp_path):
-    """A simulation of an old file with a LossFEA (removed): its loss models in the physical models (the Joule
-    losses in an electrical model at the temperatures of the LossFEA, the magnetic ones with its coefficients, the
-    windage in a mechanical model); the loss models of the file kept.
+    """A simulation of an old file with a LossFEA (removed).
+
+    Its loss models in the physical models (the Joule losses in an electrical model at the temperatures of the LossFEA,
+    the magnetic ones with its coefficients, the windage in a mechanical model); the loss models of the file kept.
     """
     load_machine("Toyota_Prius").save(tmp_path / "machine.json")
     machine = json.loads((tmp_path / "machine.json").read_text(encoding="utf-8"))

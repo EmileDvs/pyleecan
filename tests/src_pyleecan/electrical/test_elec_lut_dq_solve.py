@@ -1,5 +1,7 @@
-"""ElecLUTdq: operating points without currents solved in the look-up table (comp_OP, solve): a linear machine
-with the 3 phases and 4 pole pairs of the Toyota Prius (exact values), and a table computed with FEMM.
+"""ElecLUTdq: operating points without currents solved in the look-up table.
+
+comp_OP, solve: a linear machine with the 3 phases and 4 pole pairs of the Toyota Prius (exact values), and a table
+computed with FEMM.
 """
 
 import logging
@@ -93,8 +95,10 @@ def test_voltage_limit(linear_lut):
 
 @pytest.mark.parametrize("interp_method", ["linear", "spline"])
 def test_torque_asked(linear_lut, interp_method):
-    """A torque asked at the lowest current, on the MTPA curve; the linear and spline interpolations of a linear
-    machine give the same point, the objective "efficiency" too (Joule losses only).
+    """A torque asked at the lowest current, on the MTPA curve.
+
+    The linear and spline interpolations of a linear machine give the same point, the objective "efficiency" too (Joule
+    losses only).
     """
     full = comp_OP(linear_lut, interp_method=interp_method)
     OP = OPdq(N0=N0, Tem_av_ref=0.5 * full["Tem_av"])
@@ -109,8 +113,10 @@ def test_torque_asked(linear_lut, interp_method):
 
 
 def test_no_torque(linear_lut):
-    """No torque: no current below the voltage limit; above it, the d-axis current which keeps the voltage (field
-    weakening), still no torque.
+    """No torque: the d-axis current only above the voltage limit.
+
+    No current below the voltage limit; above it, the d-axis current which keeps the voltage (field weakening), still no
+    torque.
     """
     point = comp_OP(linear_lut, OPdq(N0=N0, Tem_av_ref=0))
     assert np.hypot(point["Id"], point["Iq"]) == pytest.approx(0, abs=1e-6)
@@ -147,9 +153,10 @@ def test_power_asked(linear_lut, caplog):
 
 
 def test_magnetic_losses(linear_lut, caplog):
-    """The losses of the table in the search: the objective "efficiency" trades Joule and magnetic losses (the
-    magnetic ones growing mostly with Iq here: more field weakening), the losses the table does not have are not
-    counted (a warning).
+    """The losses of the table in the search.
+
+    The objective "efficiency" trades Joule and magnetic losses (the magnetic ones growing mostly with Iq here: more
+    field weakening), the losses the table does not have are not counted (a warning).
     """
     add_losses(linear_lut)
     mag = MagLUTdq(
@@ -189,9 +196,11 @@ def generator_lut():
 
 
 def test_generator(generator_lut, linear_lut, caplog):
-    """A negative torque or power (generator): the motor point mirrored (Iq opposite: the torque opposite, the Joule
-    losses the same), the efficiency the electrical power given over the mechanical one taken; the largest negative
-    torque; a table without negative q-axis currents: an error.
+    """A negative torque or power (generator).
+
+    The motor point mirrored (Iq opposite: the torque opposite, the Joule losses the same), the efficiency the
+    electrical power given over the mechanical one taken; the largest negative torque; a table without negative q-axis
+    currents: an error.
     """
     motor = comp_OP(generator_lut, OPdq(N0=N0, Tem_av_ref=50))
     point = comp_OP(generator_lut, OPdq(N0=N0, Tem_av_ref=-50))
@@ -219,10 +228,11 @@ def test_generator(generator_lut, linear_lut, caplog):
 
 
 def test_torque_ripple_limit(linear_lut, caplog):
-    """A limit of the peak-to-peak torque ripple (0.1 Iq N.m in the linear table, interpolated): the largest torque
-    at the ripple limit (Iq = 50 A), below the one of the current limit; the points of the dq maps beyond it not
-    feasible; more torque asked than the ripple allows: the largest one, with a warning; a table without ripple: an
-    error.
+    """A limit of the peak-to-peak torque ripple (0.1 Iq N.m in the linear table, interpolated).
+
+    The largest torque at the ripple limit (Iq = 50 A), below the one of the current limit; the points of the dq maps
+    beyond it not feasible; more torque asked than the ripple allows: the largest one, with a warning; a table without
+    ripple: an error.
     """
     free = comp_OP(linear_lut)
     assert free["Tem_rip_pp"] == pytest.approx(0.1 * free["Iq"])
@@ -263,8 +273,9 @@ def simulation(lut, OP, elec_model):
 
 
 def test_run_solves(linear_lut):
-    """An operating point without currents solved by run, then the equivalent circuit at its currents: the
-    voltages and torque of the search.
+    """An operating point without currents solved by run, then the equivalent circuit at its currents.
+
+    The voltages and torque of the search.
     """
     model = elec(linear_lut, eec=EEC_PMSM(R1=0.05, type_skin_effect=0))
     full = comp_OP(linear_lut)
@@ -283,10 +294,11 @@ def test_run_solves(linear_lut):
 
 @pytest.mark.femm
 def test_check_of_losses(LUT, caplog):  # noqa: F811 (fixture)
-    """Objective "efficiency" with the magnetic losses on the mesh solution: the losses of the search (interpolated
-    in the losses of the table) checked by simulations at the points found. The losses on the interpolated mesh
-    solution are lower than the interpolated losses (40 % for the stator core): corrected, a point of lower
-    losses (3 simulations).
+    """Objective "efficiency" with the magnetic losses on the mesh solution.
+
+    The losses of the search (interpolated in the losses of the table) checked by simulations at the points found. The
+    losses on the interpolated mesh solution are lower than the interpolated losses (40 % for the stator core):
+    corrected, a point of lower losses (3 simulations).
     """
     loss_dict = {
         "stator core": LossModelSteinmetz(group="stator core"),

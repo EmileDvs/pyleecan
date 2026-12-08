@@ -1,5 +1,7 @@
-"""Torque of the magnetic models (``type_torque``): "MST" the Maxwell stress tensor in the air gap, "model" the
-torque of the solver (FEMM: weighted stress tensor on the rotor; the two compared: magnetics/test_mag_femm.py).
+"""Torque of the magnetic models (``type_torque``).
+
+"MST" the Maxwell stress tensor in the air gap, "model" the torque of the solver (FEMM: weighted stress tensor on the
+rotor; the two compared: magnetics/test_mag_femm.py).
 """
 
 import pytest

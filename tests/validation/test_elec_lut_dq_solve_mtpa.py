@@ -1,5 +1,7 @@
-"""MTPA of the Toyota Prius from its look-up table (FEMM): the v1 validation case (400 Vrms, 30 A/mm2, 5 x 5 grid,
-50 speeds from 50 to 8000 rpm, 5 load rates) as UseCaseLUTdq and UseCaseMTPA.
+"""MTPA of the Toyota Prius from its look-up table (FEMM).
+
+The v1 validation case (400 Vrms, 30 A/mm2, 5 x 5 grid, 50 speeds from 50 to 8000 rpm, 5 load rates) as UseCaseLUTdq and
+UseCaseMTPA.
 
 v1 gave 342 N.m at full load below the base speed and 164 N.m at 8000 rpm (FEMM 4.2, the torque of FEMM). v2 gives
 455 and 171 N.m (FEMM 5.0): the table is checked against FEMM at the operating points of the MTPA (within 1 %,

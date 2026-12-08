@@ -84,8 +84,9 @@ class ElecLUTdq(Electrical):
         machine: Machine,
         mag: Magnetics | None = None,
     ) -> dict[str, Any]:
-        """Quantities of the table at dq currents and a speed, without search: the ones ``comp_OP`` evaluates (the
-        grid of the skewed machine for a rotor skew), for the maps in the dq plane.
+        """Quantities of the table at dq currents and a speed, without search.
+
+        The ones ``comp_OP`` evaluates (the grid of the skewed machine for a rotor skew), for the maps in the dq plane.
 
         Parameters
         ----------
@@ -156,8 +157,10 @@ class ElecLUTdq(Electrical):
         mag: Magnetics | None = None,
         loss_factors: dict[str, float] | None = None,
     ) -> dict:
-        """Operating point searched in the table: the currents of the largest torque, or of the torque or power
-        asked, within the limits (the interpolations of the table only, no simulation).
+        """Operating point searched in the table.
+
+        The currents of the largest torque, or of the torque or power asked, within the limits (the interpolations of
+        the table only, no simulation).
 
         An optimization (``scipy.optimize.minimize``, SLSQP) started from the best point of a grid of currents
         (``n_interp``), on the quantities of the table interpolated (``interp_method``): the largest torque within
@@ -386,8 +389,10 @@ class ElecLUTdq(Electrical):
         return self.LUT_enforced
 
     def run(self, *, output: Output) -> None:
-        """Run the electrical model: the currents of an operating point without them solved first (``solve``),
-        then the equivalent circuit (``Electrical.run``).
+        """Run the electrical model.
+
+        The currents of an operating point without them solved first (``solve``), then the equivalent circuit
+        (``Electrical.run``).
 
         Parameters
         ----------
@@ -405,8 +410,9 @@ class ElecLUTdq(Electrical):
         super().run(output=output)
 
     def set_eec_parameters(self, eec: EEC, *, machine: Machine) -> None:
-        """Set the parameters of the equivalent circuit at its operating point, interpolated in the look-up table
-        (the grid of the skewed machine for a rotor skew).
+        """Set the parameters of the equivalent circuit at its operating point.
+
+        Interpolated in the look-up table (the grid of the skewed machine for a rotor skew).
 
         Parameters
         ----------
@@ -424,8 +430,9 @@ class ElecLUTdq(Electrical):
         eec.update_from_ref(grid, machine=machine, method=self.interp_method)
 
     def solve(self, *, output: Output) -> OPdq:
-        """Operating point of the output with its currents and voltages: the one searched in the table
-        (``comp_OP``), checked by a simulation with the objective "efficiency".
+        """Operating point of the output with its currents and voltages.
+
+        The one searched in the table (``comp_OP``), checked by a simulation with the objective "efficiency".
 
         With the objective "efficiency" and the magnetic losses of a ``MagLUT`` computed on the mesh solution
         (``type_loss_interp="mesh"``), the losses of the search (interpolated in the losses of the simulations of the
@@ -502,8 +509,9 @@ class ElecLUTdq(Electrical):
         return solved
 
     def _comp_Rs(self, *, machine: Machine, N0: float) -> float:
-        """Stator phase resistance at the temperature of the model and the frequency of the speed (skin effect):
-        the one given (``eec.R1``), else computed, as in the equivalent circuit.
+        """Stator phase resistance at the temperature of the model and the frequency of the speed.
+
+        With the skin effect: the one given (``eec.R1``), else computed, as in the equivalent circuit.
         """
         # Copy of the equivalent circuit of the model (not modified)
         if self.eec is not None:
@@ -533,9 +541,10 @@ class ElecLUTdq(Electrical):
         mag: Magnetics | None = None,
         loss_factors: dict[str, float] | None = None,
     ) -> _DQModel:
-        """Function of the dq currents giving the quantities of the table at a speed (interpolated: flux linkages,
-        voltages, torque, Joule and magnetic losses, input power), with the bounds of the currents and the size of
-        the grid of the search (``comp_OP``, ``comp_dq_values``).
+        """Function of the dq currents giving the quantities of the table at a speed.
+
+        Interpolated: flux linkages, voltages, torque, Joule and magnetic losses, input power; with the bounds of the
+        currents and the size of the grid of the search (``comp_OP``, ``comp_dq_values``).
         """
         LUT = self.get_LUT()
         logger = get_logger(self)
@@ -661,9 +670,11 @@ class ElecLUTdq(Electrical):
     def _get_grid(
         self, machine: Machine
     ) -> tuple[LUTdq, list[tuple[float, np.ndarray]] | None]:
-        """Grid of the machine: the table, or for a rotor skew and a table computed without, the grid of the skewed
-        machine with the rotations of the dq currents of its slices (``MagLUTdq.get_skew_grid``,
-        ``get_skew_rotations``; the slices of ``Magnetics``).
+        """Grid of the machine.
+
+        The table, or for a rotor skew and a table computed without, the grid of the skewed machine with the rotations
+        of the dq currents of its slices (``MagLUTdq.get_skew_grid``, ``get_skew_rotations``; the slices of
+        ``Magnetics``).
         """
         LUT = self.get_LUT()
 
@@ -706,8 +717,10 @@ class ElecLUTdq(Electrical):
     def _run_check(
         self, output: Output, point: dict, *, mag: Magnetics
     ) -> dict[str, float | None]:
-        """Magnetic losses by name of a simulation at the currents of the point: this model and the magnetic model
-        without the air gap flux density and the winding flux linkage (the torque of the table).
+        """Magnetic losses by name of a simulation at the currents of the point.
+
+        This model and the magnetic model without the air gap flux density and the winding flux linkage (the torque of
+        the table).
         """
         # Imported here: the simulation imports the electrical models
         from pyleecan.simulation.simu1 import Simu1
@@ -874,9 +887,10 @@ def _skew_interpolant(
     Id_bounds: tuple[float, float],
     Iq_bounds: tuple[float, float],
 ) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
-    """Interpolant of the table for a skewed machine: the mean over the slices (their fractions of the length) of
-    its values at the dq currents of each slice (``MagLUTdq.get_skew_rotations``), these currents kept in the grid
-    of the table (its edges).
+    """Interpolant of the table for a skewed machine.
+
+    The mean over the slices (their fractions of the length) of its values at the dq currents of each slice
+    (``MagLUTdq.get_skew_rotations``), these currents kept in the grid of the table (its edges).
     """
 
     def skewed(Id: np.ndarray, Iq: np.ndarray) -> np.ndarray:
@@ -895,8 +909,9 @@ def _skew_interpolant(
 def _search_grid(
     LUT: LUTdq, n_interp: int
 ) -> tuple[float, float, float, float, int, int]:
-    """Bounds of the currents of the table and numbers of currents of the search grid along d and q (n_interp shared
-    in proportion to the currents of the table, the grid computed if needed).
+    """Bounds of the currents of the table and sizes of the search grid along d and q.
+
+    n_interp is shared in proportion to the currents of the table, the grid computed if needed.
     """
     if LUT.Id is None or LUT.Iq is None:
         LUT.comp_grid()

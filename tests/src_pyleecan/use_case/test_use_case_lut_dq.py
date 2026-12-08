@@ -1,5 +1,7 @@
-"""UseCaseLUTdq: look-up table of the Toyota Prius computed with FEMM, at the fidelity "fast" (2 x 2 grid); the
-simulation, the grid and the comparisons without FEMM.
+"""UseCaseLUTdq.
+
+Look-up table of the Toyota Prius computed with FEMM, at the fidelity "fast" (2 x 2 grid); the simulation, the grid and
+the comparisons without FEMM.
 """
 
 import numpy as np
@@ -68,8 +70,9 @@ def test_fast(tmp_path):
 
 
 def test_get_simu():
-    """The simulation of the grid: InputCurrent, the magnetic model, VarLoadCurrent with every (Id, Iq) at N0, all
-    the outputs kept.
+    """The simulation of the grid.
+
+    InputCurrent, the magnetic model, VarLoadCurrent with every (Id, Iq) at N0, all the outputs kept.
     """
     simu = USE_CASE.get_simu()
     assert isinstance(simu.input, InputCurrent) and simu.input.Nt_tot == 120
@@ -120,9 +123,10 @@ def test_currents():
 
 
 def test_skew():
-    """A machine with a rotor skew: the table computed without it, its grid widened at the steps of its edges for the
-    currents asked turned by p times the largest rotor shift (4 x 3.75 = 15 degrees), the angle recorded in the
-    table.
+    """A machine with a rotor skew.
+
+    The table computed without it, its grid widened at the steps of its edges for the currents asked turned by p times
+    the largest rotor shift (4 x 3.75 = 15 degrees), the angle recorded in the table.
     """
     machine = load_machine("Toyota_Prius")
     machine.rotor.skew = Skew(type_skew="linear", is_step=True, rate=1, Nstep=3)

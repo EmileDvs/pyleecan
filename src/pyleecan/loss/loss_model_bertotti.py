@@ -41,8 +41,9 @@ class LossModelBertotti(LossModel):
     alpha_B: float | None = None
 
     def comp_coeff(self, material: Material) -> tuple[float, float, float, float]:
-        """Enables to compute the coefficients of the loss model with a curve fitting
-        on loss data stored in the material (stored in self.k_hy, self.k_ed, self.k_ex).
+        """Compute the coefficients of the loss model by a fit of the loss data of the material.
+
+        Stored in self.k_hy, self.k_ed, self.k_ex.
 
         Parameters
         ----------
@@ -214,8 +215,9 @@ class LossModelBertotti(LossModel):
         Trot: float,
         output: Output,
     ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
-        """Calculate loss density over time in iron core given by group "stator core" or "rotor core"
-        assuming power density is given by a Bertotti model.
+        """Calculate the loss density over time in an iron core with a Bertotti model.
+
+        In the group "stator core" or "rotor core".
 
         The equations are given in :
         A Dynamic Core Loss Model for Soft Ferromagnetic and Power Ferrite Materials in Transient Finite Element Analysis.

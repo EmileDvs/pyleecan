@@ -13,8 +13,9 @@ from pyleecan.slot.ventilation_circ import VentilationCirc
 
 
 def test_HoleUD_vent_plot(tmp_path):
-    """Square vents (HoleUD) on the axes of the poles, circular ones between them: their area drawn for each symmetry
-    (the vents on the cut halved), the plots.
+    """Square vents (HoleUD) on the axes of the poles, circular ones between them.
+
+    Their area drawn for each symmetry (the vents on the cut halved), the plots.
     """
     plt.close("all")
 

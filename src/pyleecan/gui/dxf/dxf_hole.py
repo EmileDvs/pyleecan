@@ -265,10 +265,11 @@ class DXF_Hole(Ui_DXF_Hole, QDialog):
         return np.all(count0 == 2)
 
     def comp_connection(self):
-        """Calculate connection matrices:
+        """Calculate the connection matrices of the lines and points.
+
         - line2point: start point id and end point id for each line (ndarray[Nline, 2])
         - point2lines: lines id connected to each point (list[Npoints, n])
-        - point_coord: matrix of points coordinates (ndarray[Npoint, 2]).
+        - point_coord: matrix of points coordinates (ndarray[Npoint, 2])
         """
 
         line2point = np.zeros((len(self.line_list), 2), dtype=int)
@@ -374,9 +375,10 @@ class DXF_Hole(Ui_DXF_Hole, QDialog):
         return cast(QComboBox, self.w_surface_list.cellWidget(row, column))
 
     def get_connected_lines(self, connected_lines, lin_curr, pt_curr):
-        """Get connected lines to the current line starting at the current point
-        (need to call method on both end points of the lines)
-        return if the connected lines results in a closed surface and extend connected_lines.
+        """Get the lines connected to the current line starting at the current point.
+
+        The method is called on both end points of the lines; return if the connected lines result in a closed surface
+        and extend connected_lines.
 
         Parameters
         ----------
@@ -806,8 +808,10 @@ class DXF_Hole(Ui_DXF_Hole, QDialog):
         self.update_graph()
 
     def sort_lines(self):
-        """Sort selected lines so that current line's starting point is the same as previous line's ending point
-        and that current line's ending point is the same as next line's start point.
+        """Sort the selected lines end to start.
+
+        The starting point of the current line is the ending point of the previous line, and its ending point the
+        starting point of the next line.
 
         Returns
         -------

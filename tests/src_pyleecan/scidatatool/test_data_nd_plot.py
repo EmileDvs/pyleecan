@@ -54,8 +54,9 @@ def test_contribution_without_overall(field):
 
 
 def test_flat_shading_given(field):
-    """Flat shading asked (pcolormesh) without a discontinuous axis: given to matplotlib (NameError before), which
-    needs the edges of the cells for it.
+    """Flat shading asked (pcolormesh) without a discontinuous axis.
+
+    Given to matplotlib (NameError before), which needs the edges of the cells for it.
     """
     with pytest.raises(TypeError, match="shading='flat'"):
         field.plot_3D_Data(

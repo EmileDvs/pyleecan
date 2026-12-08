@@ -1,6 +1,7 @@
-"""MagLUTdq of a skewed machine from a table without skew (Toyota Prius, FEMM): a slice whose rotor is shifted by delta
-is the machine without skew at the time shifted by the time the rotor takes to turn by delta, at the dq currents of
-the same phase currents at that time (their angle shifted by p delta).
+"""MagLUTdq of a skewed machine from a table without skew (Toyota Prius, FEMM).
+
+A slice whose rotor is shifted by delta is the machine without skew at the time shifted by the time the rotor takes to
+turn by delta, at the dq currents of the same phase currents at that time (their angle shifted by p delta).
 """
 
 import numpy as np
@@ -71,8 +72,10 @@ def mag_lut(LUT, **kwargs):
 
 @pytest.mark.femm
 def test_slices_at_table_points(LUT_fine):
-    """Slices whose dq currents are points of the table (Id = 0, Iq = 100 A turned by 90 electrical degrees: Id =
-    -100 A, Iq = 0) and whose shifts are whole time steps: the same flux density, flux linkage and torque as FEMM.
+    """Slices on points of the table: the flux density, flux linkage and torque of FEMM.
+
+    Slices whose dq currents are points of the table (Id = 0, Iq = 100 A turned by 90 electrical degrees: Id = -100 A,
+    Iq = 0) and whose shifts are whole time steps.
     """
     shifts = [0, -22.5]  # 4 x 22.5 = 90 electrical degrees, 3 time steps
     femm = simulation(0, 100, mag_femm(), shifts=shifts).run()
@@ -95,9 +98,11 @@ def test_slices_at_table_points(LUT_fine):
 
 @pytest.mark.femm
 def test_step_skew(LUT_fine):
-    """A step skew of one slot pitch (3 steps, rotor shifts of half a time step: the table interpolated in time by
-    its Fourier series): the torque of FEMM (its average lowered by the skew, its ripple too), and the mean of the
-    torques of the table at the currents turned by p delta.
+    """A step skew of one slot pitch: the torque of FEMM and of the table.
+
+    3 steps, rotor shifts of half a time step: the table interpolated in time by its Fourier series. The torque of FEMM
+    (its average lowered by the skew, its ripple too), and the mean of the torques of the table at the currents turned
+    by p delta.
     """
     skew = Skew(type_skew="linear", is_step=True, rate=1, Nstep=3)
     femm = simulation(-50, 100, mag_femm(), skew=skew).run()
@@ -121,9 +126,10 @@ def test_step_skew(LUT_fine):
 @pytest.mark.femm
 @pytest.mark.parametrize("is_step", [True, False])
 def test_skew_grid(LUT_fine, is_step):
-    """The grid of the skewed machine (get_skew_grid) at a dq current of the table: the winding flux linkage of
-    MagLUTdq integrated along z, its dq components averaged over time, its torque and torque ripple
-    (type_torque="model"); the slices as rotations of the dq currents by p delta (get_skew_rotations).
+    """The grid of the skewed machine (get_skew_grid) at a dq current of the table.
+
+    The winding flux linkage of MagLUTdq integrated along z, its dq components averaged over time, its torque and torque
+    ripple (type_torque="model"); the slices as rotations of the dq currents by p delta (get_skew_rotations).
     """
     skew = Skew(type_skew="linear", is_step=is_step, rate=1, Nstep=3)
     out = simulation(-50, 100, mag_lut(LUT_fine, type_torque="model"), skew=skew).run()
@@ -156,8 +162,10 @@ def test_skew_grid(LUT_fine, is_step):
 
 @pytest.mark.femm
 def test_errors(LUT_fine):
-    """MagLUT reads an operating point of the table: not the slices of a skewed machine; a table computed with a
-    skew; a skew larger than the table covers (angle_skew_max).
+    """MagLUT reads an operating point of the table.
+
+    Not the slices of a skewed machine; a table computed with a skew; a skew larger than the table covers
+    (angle_skew_max).
     """
     shifts = [0, -22.5]
     with pytest.raises(InputError, match="interpolate the table with MagLUTdq"):
@@ -204,9 +212,11 @@ def LUT_mesh():
 
 @pytest.mark.femm
 def test_losses_of_slices(LUT_mesh):
-    """The losses of a skewed machine are the mean of the losses of its slices (not the losses of the flux density
-    averaged along z): FEMM with two slices, and with each slice alone. MagLUTdq at slices on points of the table (as
-    test_slices_at_table_points): the losses of FEMM, from the mesh solution of each slice.
+    """The losses of a skewed machine are the mean of the losses of its slices.
+
+    Not the losses of the flux density averaged along z: FEMM with two slices, and with each slice alone. MagLUTdq at
+    slices on points of the table (as test_slices_at_table_points): the losses of FEMM, from the mesh solution of each
+    slice.
     """
     shifts = [0, -22.5]
     mag = mag_femm()

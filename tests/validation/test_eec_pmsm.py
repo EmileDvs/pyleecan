@@ -66,9 +66,7 @@ def test_EEC_PMSM(nb_worker=int(0.5 * cpu_count())):
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_EEC_PMSM_sync_rel(nb_worker=int(0.5 * cpu_count())):
-    """Validation of the PMSM Electrical Equivalent Circuit with the Prius machine
-    Compute Torque from EEC results and compare with Yang et al, 2013.
-    """
+    """Torque of the PMSM equivalent circuit of the Prius against Yang et al, 2013."""
 
     Toyota_Prius = load_machine("Toyota_Prius")
     simu = Simu1(name="test_EEC_PMSM_sync_rel", machine=Toyota_Prius)

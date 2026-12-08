@@ -61,8 +61,9 @@ def test_radius():
 
 
 def test_magnet_id(rotor):
-    """The label of a magnet carries its index (T2 for magnet_2 without magnet_1), from the clockwise side; the voids
-    are numbered in order.
+    """The label of a magnet carries its index, from the clockwise side.
+
+    T2 for magnet_2 without magnet_1; the voids are numbered in order.
     """
     labels = [surf.label for surf in rotor.hole[0].build_geometry(lam=rotor)]
     assert labels == [

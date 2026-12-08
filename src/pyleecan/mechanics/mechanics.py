@@ -33,8 +33,9 @@ class Mechanics(PyleecanModel):
     loss_dict: dict[LossName, LossModel] = Field(default_factory=dict)
 
     def comp_losses(self, *, output: Output) -> None:
-        """Compute the losses of ``loss_dict`` on the magnetic mesh solution (``LossModel.comp_out_loss``), stored in
-        ``output.loss.loss_dict``; run by the simulation after its models.
+        """Compute the losses of ``loss_dict`` on the magnetic mesh solution.
+
+        ``LossModel.comp_out_loss``, stored in ``output.loss.loss_dict``; run by the simulation after its models.
 
         The temperatures: of the windings of the electrical model for the stator, of the magnets of the magnetic
         model for the rotor (20 degrees Celsius without them).

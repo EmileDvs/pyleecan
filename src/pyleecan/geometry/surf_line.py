@@ -231,8 +231,9 @@ class SurfLine(Surface):
         ax: Axes | None = None,
         is_show_fig: bool = True,
     ) -> tuple[Figure, Axes]:
-        """Plot the SurfLine-Contour in a matplotlib fig
-        (For plotting unclosed contour, for Polygon use plot method from Surface object).
+        """Plot the SurfLine contour in a matplotlib figure.
+
+        For plotting an unclosed contour; for a polygon, use the plot method of the Surface object.
 
         Parameters
         ----------

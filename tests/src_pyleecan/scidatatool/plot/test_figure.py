@@ -72,8 +72,10 @@ def test_machine_limits(monkeypatch):
     ],
 )
 def test_set_equal_limits(xlim, ylim, expected_x, expected_y, caplog):
-    """Equal aspect: the limits given shown, the short one widened to fill the axes; no warning; a later artist
-    does not change them.
+    """Equal aspect with the limits given.
+
+    Equal aspect: the limits given shown, the short one widened to fill the axes; no warning; a later artist does not
+    change them.
     """
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.plot([0.11], [0])

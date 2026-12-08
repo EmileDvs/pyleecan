@@ -15,9 +15,9 @@ class WindingSC(Winding):
     def comp_connection_mat(
         self, Zs: int | None = None, p: int | None = None, lam: Lamination | None = None
     ):
-        """Compute the Winding Matrix (for winding type 10)
-        type 10 : Squirrel cage Winding (elementary circuit loop involving bar n°1
-        and bar n°Zr for alphar0_rad=0) (Nlay_rad=Nlay_tan=1).
+        """Compute the winding matrix of a squirrel cage (winding type 10).
+
+        Elementary circuit loop involving bar 1 and bar Zr for alphar0_rad=0 (Nlay_rad=Nlay_tan=1).
 
         Parameters
         ----------

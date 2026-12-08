@@ -340,14 +340,13 @@ class LamSlotWind(LamSlot):
             return S_wind_act / S_slot_wind
 
     def comp_lengths_winding(self) -> dict:
-        """Compute the lengths of the Lamination's Winding.
-        - Lwtot : total length of lamination winding incl. end-windings and
-        radial ventilation ducts [m].
-        - Lwact : active length of lamination winding excl. end-windings and
-        radial ventilation ducts [m].
-        - Lewt : total end-winding length [m].
-        - Lew : end-winding length on one side for a half-turn
-        - Lwvent : length of lamination winding in the radial ventilation ducts [m].
+        """Compute the lengths of the winding of the lamination.
+
+        - Lwtot: total length of lamination winding incl. end-windings and radial ventilation ducts [m]
+        - Lwact: active length of lamination winding excl. end-windings and radial ventilation ducts [m]
+        - Lewt: total end-winding length [m]
+        - Lew: end-winding length on one side for a half-turn
+        - Lwvent: length of lamination winding in the radial ventilation ducts [m]
 
         Returns
         -------

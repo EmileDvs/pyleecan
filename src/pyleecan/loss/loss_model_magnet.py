@@ -28,9 +28,10 @@ class LossModelMagnet(LossModel):
     """Magnet Loss Model Class."""
 
     def comp_kseg(self, machine: Machine) -> float:
-        """Calculate segmentation coefficient from:
-        "Effect of Eddy-Current Loss Reduction by Magnet Segmentation in Synchronous Motors With Concentrated Windings
-        Katsumi Yamazaki, Member, IEEE, and Yu Fukushima, Equation (9).
+        """Calculate the segmentation coefficient of the magnets.
+
+        From "Effect of Eddy-Current Loss Reduction by Magnet Segmentation in Synchronous Motors With Concentrated
+        Windings", Katsumi Yamazaki and Yu Fukushima, IEEE, Equation (9).
 
         Parameters
         ----------

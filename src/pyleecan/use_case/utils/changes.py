@@ -59,9 +59,10 @@ def apply_changes(obj: PyleecanModel, changes: dict[str, Any] | list) -> None:
 def get_initial_values(
     obj: PyleecanModel, changes_list: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Values of an object before the changes of the variants of a comparison: applied before the changes of each
-    variant, a variant which does not change a field keeps the value of the object, not the one of the variant
-    before it.
+    """Values of an object before the changes of the variants of a comparison.
+
+    Applied before the changes of each variant, a variant which does not change a field keeps the value of the object,
+    not the one of the variant before it.
 
     Parameters
     ----------

@@ -1757,9 +1757,9 @@ class DataND(Data):
         precompute: bool = True,
         dictionary=None,
     ):
-        """
-        Execute the Orthogonal Matching Pursuit, this method returns a DataND object with the Time axe,
-        self is the DataND undersampled object.
+        """Execute the Orthogonal Matching Pursuit.
+
+        Return a DataND object with the Time axis, self is the DataND undersampled object.
 
         Parameters
         ----------

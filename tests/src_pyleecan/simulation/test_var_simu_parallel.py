@@ -1,6 +1,8 @@
-"""Multi-simulations run in processes (VarSimu.nb_worker): same results as one after the other, the look-up table
-shared by the copies and by the outputs sent back, the fallbacks (MagFEMM, objects which can not be sent), the
-errors of a process, and a script without ``if __name__ == "__main__":`` not run again by the processes.
+"""Multi-simulations run in processes (VarSimu.nb_worker).
+
+Same results as one after the other, the look-up table shared by the copies and by the outputs sent back, the fallbacks
+(MagFEMM, objects which can not be sent), the errors of a process, and a script without ``if __name__ == "__main__":``
+not run again by the processes.
 """
 
 import os
@@ -22,8 +24,9 @@ from tests.data.lut import prius_lut
 
 
 def mtpa_simu(nb_worker=1):
-    """Multi-simulation of the MTPA of the Toyota Prius on its stored table (Joule losses only: no magnetic model),
-    12 operating points.
+    """Multi-simulation of the MTPA of the Toyota Prius on its stored table, 12 operating points.
+
+    Joule losses only: no magnetic model.
     """
     case = UseCaseMTPA(
         name="MTPA_parallel",

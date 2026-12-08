@@ -177,8 +177,10 @@ class UseCaseEfficiencyMap(UseCase):
     """Labels of the maps of the dq plane by name (a magnetic loss by name: "<name> losses [W]")"""
 
     def get_lut(self) -> LUTdq:
-        """Look-up table of the map: the one of the MTPA, or the one of lut_case, lut_path and lut_dq which is given
-        (the use cases already run by the call of the use case).
+        """Look-up table of the map.
+
+        The one of the MTPA, or the one of lut_case, lut_path and lut_dq which is given (the use cases already run by
+        the call of the use case).
 
         Returns
         -------
@@ -199,8 +201,10 @@ class UseCaseEfficiencyMap(UseCase):
         return _get_elec(mtpa, self.name).get_LUT()
 
     def get_simu(self) -> Simu1:
-        """Simulation of the map: one simulation per operating point, by load then speed (all outputs kept), with
-        the magnetic losses of the table asked (``type_loss``).
+        """Simulation of the map.
+
+        One simulation per operating point, by load then speed (all outputs kept), with the magnetic losses of the table
+        asked (``type_loss``).
 
         Returns
         -------
@@ -261,12 +265,14 @@ class UseCaseEfficiencyMap(UseCase):
         return simu
 
     def get_values(self, *, output: Output) -> dict[str, Any]:
-        """Values of the map by load and speed (n_load, n_N0): "N0", "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "I0", "U0"
-        (RMS magnitudes), "Tem_av" [N.m], "Pem_av", "Pj_losses" [W], "losses" (by name: "stator joule" and the
-        magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss" (Joule and magnetic), "P_out" (torque times
-        speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in for a motor, P_in / P_out for a
-        generator); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane (``ElecLUTdq.comp_dq_values``,
-        with "N0", "Urms_max", "Irms_max" and "Tem_rip_max"); and the values asked (``results``).
+        """Values of the map by load and speed (n_load, n_N0).
+
+        "N0", "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "I0", "U0" (RMS magnitudes), "Tem_av" [N.m], "Pem_av", "Pj_losses"
+        [W], "losses" (by name: "stator joule" and the magnetic losses of ``MagLUTdq``) [W], "Pmag_losses", "P_loss"
+        (Joule and magnetic), "P_out" (torque times speed), "P_in" (P_out + P_loss) [W], "efficiency" (P_out / P_in for
+        a motor, P_in / P_out for a generator); "dq_maps": by speed of ``N0_dq``, the quantities of the dq plane
+        (``ElecLUTdq.comp_dq_values``, with "N0", "Urms_max", "Irms_max" and "Tem_rip_max"); and the values asked
+        (``results``).
 
         Parameters
         ----------
@@ -369,8 +375,9 @@ class UseCaseEfficiencyMap(UseCase):
         is_show_fig: bool | None = None,
         **kwargs,
     ) -> tuple[Figure, Axes]:
-        """Map of a quantity in the dq plane at a speed of ``N0_dq`` (SciDataTool ``plot_3D``, "pcolormesh" with its
-        contours).
+        """Map of a quantity in the dq plane at a speed of ``N0_dq``.
+
+        SciDataTool ``plot_3D``, "pcolormesh" with its contours.
 
         Parameters
         ----------
@@ -469,8 +476,10 @@ class UseCaseEfficiencyMap(UseCase):
         is_show_fig: bool | None = None,
         **kwargs,
     ) -> tuple[Figure, Axes]:
-        """Map of a quantity in the torque-speed plane: speed on x, torque on y (SciDataTool ``plot_3D``,
-        "pcolormesh" with its contours, on the grid of the load rates and speeds).
+        """Map of a quantity in the torque-speed plane.
+
+        Speed on x, torque on y (SciDataTool ``plot_3D``, "pcolormesh" with its contours, on the grid of the load rates
+        and speeds).
 
         Parameters
         ----------
@@ -543,8 +552,9 @@ class UseCaseEfficiencyMap(UseCase):
         return super().run_simu()
 
     def _comp_dq_map(self, speed: float, *, output: XOutput) -> dict[str, Any]:
-        """Quantities of the table on the grid of currents of the dq maps at a speed (``ElecLUTdq.comp_dq_values``,
-        the magnetic losses of the magnetic model of the simulation).
+        """Quantities of the table on the grid of currents of the dq maps at a speed.
+
+        ``ElecLUTdq.comp_dq_values``, the magnetic losses of the magnetic model of the simulation.
         """
         simu = output.simu
         if simu is None or not isinstance(simu.elec, ElecLUTdq):
@@ -573,8 +583,9 @@ class UseCaseEfficiencyMap(UseCase):
         return dq_map
 
     def _get_mtpa_output(self) -> XOutput | None:
-        """Output of the MTPA (``mtpa_case`` already run by the call of the use case), None for the points of the
-        user; the points given in a single form.
+        """Output of the MTPA, None for the points of the user.
+
+        ``mtpa_case`` already run by the call of the use case; the points given in a single form.
         """
         if self.mtpa_case is None:
             return None
@@ -627,8 +638,9 @@ class UseCaseEfficiencyMap(UseCase):
         return n_load, n_speed
 
     def _get_user_points(self) -> tuple[np.ndarray, tuple[str, ...]]:
-        """Operating points of the user by load then speed: (N0, Tem_av_ref) or (N0, Id, Iq), and the names of the
-        columns.
+        """Operating points of the user by load then speed.
+
+        (N0, Tem_av_ref) or (N0, Id, Iq), and the names of the columns.
         """
         # Speeds of the map
         speeds = np.atleast_1d(np.asarray(self.N0, dtype=float))

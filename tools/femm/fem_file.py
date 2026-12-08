@@ -61,8 +61,9 @@ class FemFile:
         ]
 
     def periodicity_errors(self, sym: int, is_antiper: bool = False) -> list[str]:
-        """Points and lines without their image by the rotation of the periodicity (2 pi / sym, pi / sym
-        when antiperiodic): an empty list when the model is periodic.
+        """Points and lines without their image by the rotation of the periodicity.
+
+        2 pi / sym, pi / sym when antiperiodic: an empty list when the model is periodic.
 
         Each error: the item, its angle [deg] and radius [mm]; for a line, the image with another boundary
         condition (the groups given: each magnet has its own). The labels are not compared (one label for a region, the windings named after their

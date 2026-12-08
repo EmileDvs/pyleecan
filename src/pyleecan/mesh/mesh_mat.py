@@ -374,9 +374,9 @@ class MeshMat(Mesh):
         element_indices: list[int] | None = None,
         element_name: list[str] | str | None = None,
     ) -> np.ndarray:
-        """
-        Return the area of the elements on the outer surface.
-        #TODO address multiple element type issue, i.e. distracted indices.
+        """Return the area of the elements on the outer surface.
+
+        TODO: address multiple element type issue, i.e. distracted indices.
 
         Parameters
         ----------

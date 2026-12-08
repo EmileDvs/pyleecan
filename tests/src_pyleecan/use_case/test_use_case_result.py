@@ -1,5 +1,7 @@
-"""UseCaseResult: the variants of a use case compared with a reference variant (numbers, fields on the axes of the
-reference) and plotted; no FEMM (outputs written by hand, a linear look-up table).
+"""UseCaseResult.
+
+The variants of a use case compared with a reference variant (numbers, fields on the axes of the reference) and plotted;
+no FEMM (outputs written by hand, a linear look-up table).
 """
 
 import numpy as np
@@ -68,8 +70,10 @@ def result():
 
 
 def test_compare_variants(result):
-    """Numbers and fields of each variant against the reference: the time periodicity rebuilt, a finer time axis
-    interpolated at the times of the reference, the largest difference of the components of a vector field.
+    """Numbers and fields of each variant against the reference.
+
+    The time periodicity rebuilt, a finer time axis interpolated at the times of the reference, the largest difference
+    of the components of a vector field.
     """
     errors = result.compare_variants(["mag.Tem_av", "mag.Tem", "mag.B"])
     assert errors["mag.Tem_av"] == pytest.approx(

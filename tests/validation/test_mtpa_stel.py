@@ -1,7 +1,9 @@
-"""MTPA of the two IPMSM of the Stellantis library machines (single and double V magnets) from their look-up
-tables (FEMM): the v1 cases (225 V DC bus, 25 A/mm2, 5 x 5 grid, 10 speeds from 50 to 18000 rpm) as UseCaseLUTdq
-and UseCaseMTPA. v1 had no reference values: the limits and the shape of the torque-speed curve are checked, and the
-torques at 50 and 18000 rpm of a v2 run (FEMM 5.0, 2026-12-07) for the non-regression.
+"""MTPA of the two IPMSM of the Stellantis library machines from their look-up tables.
+
+Single and double V magnets, tables computed with FEMM: the v1 cases (225 V DC bus, 25 A/mm2, 5 x 5 grid, 10 speeds from
+50 to 18000 rpm) as UseCaseLUTdq and UseCaseMTPA. v1 had no reference values: the limits and the shape of the
+torque-speed curve are checked, and the torques at 50 and 18000 rpm of a v2 run (FEMM 5.0, 2026-12-07) for the
+non-regression.
 """
 
 from multiprocessing import cpu_count
@@ -55,8 +57,10 @@ def mtpa_case(name):
     ],
 )
 def test_ElecLUTdq_solve_MTPA(name, Tem_min_max):
-    """No torque at no load; at full load: the current limit at low speed, then the voltage limit, the torque
-    decreasing with the speed (its values at 50 and 18000 rpm in Tem_min_max [N.m]).
+    """MTPA curve of each machine: no torque at no load, the limits at full load.
+
+    No torque at no load; at full load: the current limit at low speed, then the voltage limit, the torque decreasing
+    with the speed (its values at 50 and 18000 rpm in Tem_min_max [N.m]).
     """
     case = mtpa_case(name)
     values = case().values

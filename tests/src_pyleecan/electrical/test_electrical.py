@@ -22,8 +22,10 @@ def test_get_loss_models():
 
 
 def test_run_without_eec():
-    """Without equivalent circuit: the currents imposed, the circuit not solved (its parameters would need
-    simulations not asked); with a PWM voltage, an error saying to give it.
+    """Electrical model without equivalent circuit.
+
+    Without equivalent circuit: the currents imposed, the circuit not solved (its parameters would need simulations not
+    asked); with a PWM voltage, an error saying to give it.
     """
     simu = Simu1(name="no_eec", machine=load_machine("Toyota_Prius"))
     simu.input = InputCurrent(

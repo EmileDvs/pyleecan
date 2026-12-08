@@ -202,8 +202,9 @@ def run_in_processes(
 
 @contextmanager
 def _main_not_imported() -> Generator[None]:
-    """Start processes without the module ``__main__`` (hidden: no ``__file__``, no ``__spec__``), with one thread of
-    the numerical libraries each.
+    """Start processes without the module ``__main__``.
+
+    Hidden: no ``__file__``, no ``__spec__``; with one thread of the numerical libraries each.
     """
     # One thread of the numerical libraries per process (the processes share the cores)
     saved_environ = {name: os.environ.get(name) for name in _THREAD_VARIABLES}

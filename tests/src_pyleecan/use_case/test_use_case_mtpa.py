@@ -75,9 +75,11 @@ def test_one_lut():
 
 
 def test_loss_models():
-    """The losses asked: the Joule losses only, without magnetic model; with the stator core losses or all the
-    magnetic losses of the machine, the magnetic model of the table computes them at the time and angle steps of the
-    table (its mesh solutions; 8 time steps gave a fraction of the core losses).
+    """The losses asked.
+
+    The Joule losses only, without magnetic model; with the stator core losses or all the magnetic losses of the
+    machine, the magnetic model of the table computes them at the time and angle steps of the table (its mesh solutions;
+    8 time steps gave a fraction of the core losses).
     """
     case = mtpa_case(lut_dq=linear_lut())
     simu = case.get_simu()
@@ -106,8 +108,9 @@ def test_loss_models():
 
 
 def test_mtpa_options():
-    """The interpolation and the objective given to the electrical model (ElecLUTdq): on a linear table without
-    losses, the same points.
+    """The interpolation and the objective given to the electrical model (ElecLUTdq).
+
+    On a linear table without losses, the same points.
     """
     simu = mtpa_case(
         lut_dq=linear_lut(), interp_method="spline", objective="efficiency"
@@ -123,8 +126,9 @@ def test_mtpa_options():
 
 
 def test_torque_ripple_limit():
-    """The torque ripple limit given to the electrical model: the largest torques at the ripple limit (0.1 Iq N.m
-    in the linear table), below the ones without limit.
+    """The torque ripple limit given to the electrical model.
+
+    The largest torques at the ripple limit (0.1 Iq N.m in the linear table), below the ones without limit.
     """
     case = mtpa_case(lut_dq=linear_lut(), Tem_rip_max=5)
     assert case.get_simu().elec.Tem_rip_max == 5

@@ -60,8 +60,9 @@ def values(out):
 @pytest.mark.parametrize("version", VERSIONS)
 @pytest.mark.parametrize("is_sliding_band", [True, False])
 def test_same_results(monkeypatch, tmp_path, version, is_sliding_band):
-    """Two workers give the results of one, with each handler (the FEMM programs it opens); files and programs
-    removed.
+    """Two workers give the results of one, with each handler (the FEMM programs it opens).
+
+    Files and programs removed.
     """
     monkeypatch.setenv("PYLEECAN_FEMM", version)
     outs = []
@@ -135,9 +136,10 @@ def run_parallel(mag, output, tmp_path, Nt, solve):
 
 @pytest.mark.parametrize("nb_worker, Nt", [(1, 4), (2, 5), (4, 3), (3, 9)])
 def test_steps(tmp_path, nb_worker, Nt):
-    """Each time step is solved once, the fields are in the order of the steps; worker 0 is
-    the open FEMM, the others new ones; each on its copy of the drawn file (not changed); the
-    worker of the last step moves its results next to the drawn file.
+    """Each time step is solved once, the fields are in the order of the steps.
+
+    Worker 0 is the open FEMM, the others new ones; each on its copy of the drawn file (not changed); the worker of the
+    last step moves its results next to the drawn file.
     """
     workers = {}
 
@@ -259,8 +261,9 @@ def test_slices_same_results(tmp_path):
 
 @pytest.mark.femm
 def test_drawn_file_reused(tmp_path):
-    """Without sliding band, the drawn file is not replaced by the last time step (rotor
-    turned): reused, it gives the same results.
+    """Without sliding band, the drawn file is not replaced by the last time step (rotor turned).
+
+    Reused, it gives the same results.
     """
     first = simulation(tmp_path / "a", 1, is_sliding_band=False).run()
     path = tmp_path / "drawn.fem"

@@ -23,8 +23,9 @@ from tests.data import TEST_DATA_DIR
 @pytest.mark.slow
 @pytest.mark.femm
 def test_FEMM_compare_Prius(tmp_path):
-    """Validation of the TOYOTA Prius 2004 interior magnet (V shape) with distributed winding
-    50 kW peak, 400 Nm peak at 1500 rpm from publication.
+    """Validation of the Toyota Prius 2004 interior magnet (V shape) machine.
+
+    Distributed winding, 50 kW peak, 400 Nm peak at 1500 rpm, from publication.
 
     from publication
     Z. Yang, M. Krishnamurthy and I. P. Brown,
@@ -87,7 +88,8 @@ def test_FEMM_compare_Prius(tmp_path):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_FEMM_compare_SCIM(tmp_path):
-    """Validation of the FEMM model of a polar SCIM machine
+    """Validation of the FEMM model of a polar SCIM machine.
+
     Only one time step.
 
     From publication:
@@ -181,7 +183,8 @@ def test_FEMM_compare_SCIM(tmp_path):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_FEMM_compare_SIPMSM(tmp_path):
-    """Validation of a polar SIPMSM with inset magnet
+    """Validation of a polar SIPMSM with inset magnets.
+
     Armature load (magnet field canceled by is_mmfr=False).
 
     from publication
@@ -262,7 +265,8 @@ def test_FEMM_compare_SIPMSM(tmp_path):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_SPMSM_load(tmp_path):
-    """Validation of a polar SPMSM with surface magnet
+    """Validation of a polar SPMSM with surface magnets.
+
     Linear lamination material.
 
     From publication
@@ -358,8 +362,9 @@ def test_SPMSM_load(tmp_path):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_SPMSM_noload(tmp_path):
-    """Validation of External Rotor SPMSM
-    Open circuit (Null Stator currents).
+    """Validation of an external rotor SPMSM.
+
+    Open circuit (null stator currents).
 
     Machine B from Vu Xuan Hung thesis
     "Modeling of exterior rotor permanent magnet machines with concentrated windings"

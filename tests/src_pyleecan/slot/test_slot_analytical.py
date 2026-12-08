@@ -93,8 +93,9 @@ GEOMETRY = [
 
 @pytest.mark.parametrize("name, index", GEOMETRY)
 def test_build_geometry_active(name, index):
-    """Winding surfaces of 3 layers and 2 columns: labels in order, first column on the side y < 0, layers from the
-    bore.
+    """Winding surfaces of 3 layers and 2 columns.
+
+    Labels in order, first column on the side y < 0, layers from the bore.
     """
     lam = MODULES[name].CASES[index]["test_obj"].model_copy(deep=True)
     surf_list = lam.slot.build_geometry_active(Nrad=3, Ntan=2, lam=lam)

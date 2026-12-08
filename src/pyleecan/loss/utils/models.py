@@ -1,5 +1,7 @@
-"""Loss models by physical model: electrical, magnetic and mechanical (``get_loss_models`` of each), and the
-computation of the losses of a model (``comp_losses`` of each, run by the simulation after its models).
+"""Loss models by physical model.
+
+Electrical, magnetic and mechanical (``get_loss_models`` of each), and the computation of the losses of a model
+(``comp_losses`` of each, run by the simulation after its models).
 """
 
 from __future__ import annotations
@@ -156,8 +158,10 @@ def comp_out_losses(
     output: Output,
     logger: Logger,
 ) -> None:
-    """Compute the losses of loss models on the magnetic mesh solution, stored by name in ``output.loss.loss_dict``
-    with their axes (``OutLoss.axes_dict``, for ``OutLoss.get_meshsolution``).
+    """Compute the losses of loss models on the magnetic mesh solution.
+
+    Stored by name in ``output.loss.loss_dict`` with their axes (``OutLoss.axes_dict``, for
+    ``OutLoss.get_meshsolution``).
 
     Parameters
     ----------

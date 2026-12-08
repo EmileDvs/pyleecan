@@ -1,5 +1,7 @@
-"""ElecLUTdq.comp_dq_values: the quantities of the table on a grid of dq currents at a speed (the maps of the dq
-plane), on the linear machine of the Toyota Prius (3 phases, 4 pole pairs, exact values).
+"""ElecLUTdq.comp_dq_values.
+
+The quantities of the table on a grid of dq currents at a speed (the maps of the dq plane), on the linear machine of the
+Toyota Prius (3 phases, 4 pole pairs, exact values).
 """
 
 import numpy as np

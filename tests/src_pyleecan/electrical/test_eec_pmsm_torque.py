@@ -1,5 +1,7 @@
-"""EEC_PMSM.comp_torque: the average torque of a PMSM from its dq currents and flux linkages, its synchronous and
-reluctant parts, equal to the power balance of the circuit (current or voltage driven).
+"""EEC_PMSM.comp_torque.
+
+The average torque of a PMSM from its dq currents and flux linkages, its synchronous and reluctant parts, equal to the
+power balance of the circuit (current or voltage driven).
 """
 
 import numpy as np

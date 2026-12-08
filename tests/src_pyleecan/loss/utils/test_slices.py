@@ -24,8 +24,10 @@ def field(values, z=None):
 
 
 def test_weights_of_mean():
-    """The mean along z of the field is the sum of the weights times the values of the slices asked: slices of a step
-    skew (a pattern, its slices of different shifts asked), slices of a continuous skew; one slice, no slice axis.
+    """The mean along z of the field is the sum of the weights times the values of the slices asked.
+
+    Slices of a step skew (a pattern, its slices of different shifts asked), slices of a continuous skew; one slice, no
+    slice axis.
     """
     machine = load_machine("Toyota_Prius")
     for skew in (

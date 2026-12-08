@@ -224,11 +224,12 @@ class TreeEditModel(QAbstractItemModel):
         self.rootItem = ObjectItem(None, "root", parent=None)
 
     def setupModelData(self, obj, name=None, index=None, parent=None, viewItem=None):
-        """
-        Obj : an object (that should be modeled and shown)
-        parent : a model item
-        name : name of the property (or the parent that contains the object)
-        id : list index or dict key if parent object is a list or a dict.
+        """Build the items of the model of an object.
+
+        obj: an object (that should be modeled and shown)
+        parent: a model item
+        name: name of the property (or the parent that contains the object)
+        id: list index or dict key if parent object is a list or a dict
         """
         if viewItem is None:
             if parent is None:

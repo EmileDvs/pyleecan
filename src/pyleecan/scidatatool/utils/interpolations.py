@@ -129,8 +129,10 @@ def get_interpolation_periodic(
     index: int,
     method: str = "linear",
 ) -> np.ndarray:
-    """Returns the field along an axis sampled uniformly on one period, interpolated at new values of the axis taken
-    modulo the period (no extrapolation: after the last sample comes the first one of the next period).
+    """Return a periodic field interpolated at new values of the axis taken modulo the period.
+
+    The field along an axis sampled uniformly on one period, no extrapolation: after the last sample comes the first one
+    of the next period.
 
     Parameters
     ----------
@@ -290,8 +292,10 @@ def get_interpolation_step(
 
 
 def _interp_fourier(values: np.ndarray, position: np.ndarray, index: int) -> np.ndarray:
-    """Values along an axis sampled uniformly on one period, at positions counted in samples: the real Fourier series
-    of the samples (the term at half the sampling frequency as a cosine), equal to the samples at whole positions.
+    """Values along an axis sampled uniformly on one period, at positions counted in samples.
+
+    The real Fourier series of the samples (the term at half the sampling frequency as a cosine), equal to the samples
+    at whole positions.
     """
     # Number of samples on the period
     N = values.shape[index]

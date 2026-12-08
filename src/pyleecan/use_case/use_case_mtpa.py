@@ -111,8 +111,9 @@ class UseCaseMTPA(UseCase):
     k_p: float | None = None
 
     def get_lut(self) -> LUTdq:
-        """Look-up table of the study, from the one of lut_case, lut_path and lut_dq which is given (lut_case
-        already run by the call of the use case).
+        """Look-up table of the study.
+
+        From the one of lut_case, lut_path and lut_dq which is given (lut_case already run by the call of the use case).
 
         Returns
         -------
@@ -127,8 +128,10 @@ class UseCaseMTPA(UseCase):
         )
 
     def get_simu(self) -> Simu1:
-        """Simulation of the MTPA: operating points without currents, by load rate then speed, solved by the
-        electrical model of the table (all outputs kept).
+        """Simulation of the MTPA.
+
+        Operating points without currents, by load rate then speed, solved by the electrical model of the table (all
+        outputs kept).
 
         Returns
         -------
@@ -195,9 +198,10 @@ class UseCaseMTPA(UseCase):
         return simu
 
     def get_values(self, *, output: Output) -> dict[str, Any]:
-        """Values of the operating points by load rate and speed (n_load_rate, n_N0): "N0", "load_rate", "Id", "Iq",
-        "Ud", "Uq" [Arms, Vrms], "I0", "U0" (RMS magnitudes), "Tem_av" [N.m], "Pem_av" [W], "Pj_losses" [W]; and
-        the values asked (``results``).
+        """Values of the operating points by load rate and speed (n_load_rate, n_N0).
+
+        "N0", "load_rate", "Id", "Iq", "Ud", "Uq" [Arms, Vrms], "I0", "U0" (RMS magnitudes), "Tem_av" [N.m], "Pem_av"
+        [W], "Pj_losses" [W]; and the values asked (``results``).
 
         Parameters
         ----------

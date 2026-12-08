@@ -215,8 +215,9 @@ def read_input_strings(args: list | tuple, axis_data: dict | None):
 
 
 def _read_value(text: str):
-    """Value of a list of values of an axis: a number read directly (fast for the long lists of indices), else
-    evaluated (``pi``, expressions).
+    """Value of a list of values of an axis.
+
+    A number read directly (fast for the long lists of indices), else evaluated (``pi``, expressions).
     """
     try:
         return int(text)

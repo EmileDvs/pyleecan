@@ -1,5 +1,7 @@
-"""A matplotlib figure is shown by `show_fig(fig)` (its window, or the interactive viewer of a marimo notebook),
-never by `fig.show()` or `plt.show()` (scidatatool/plot/figure.py).
+"""A matplotlib figure is shown by `show_fig(fig)`.
+
+Its window, or the interactive viewer of a marimo notebook; never by `fig.show()` or `plt.show()`
+(scidatatool/plot/figure.py).
 """
 
 import ast

@@ -107,8 +107,9 @@ def test_Lam_Wind_LSRPM_wind_tan(machine, tmp_path):
 
 
 def test_slot_dimensions(machine):
-    """Analytical opening and heights of SlotWLSRPM, equal to the numerical methods of Slot (its bottom flat: the
-    numerical height also counts the bore arc).
+    """Analytical opening and heights of SlotWLSRPM against the numerical methods of Slot.
+
+    Its bottom flat: the numerical height also counts the bore arc.
     """
     slot = machine.slot
     assert slot.comp_angle_opening(lam=machine) == pytest.approx(

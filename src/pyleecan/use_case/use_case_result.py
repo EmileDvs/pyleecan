@@ -60,8 +60,10 @@ class UseCaseResult(PyleecanModel):
     def check_variants(
         self, tolerances: dict[str, float], *, reference: str | None = None
     ) -> None:
-        """Raise an AssertionError listing the quantities of the variants which differ from the ones of the
-        reference variant by more than their tolerance (``compare_variants``).
+        """Raise an AssertionError listing the quantities of the variants out of their tolerance.
+
+        The quantities which differ from the ones of the reference variant by more than their tolerance
+        (``compare_variants``).
 
         Parameters
         ----------
@@ -115,8 +117,9 @@ class UseCaseResult(PyleecanModel):
     def compare_variants(
         self, paths: Sequence[str], *, reference: str | None = None
     ) -> dict[str, dict[str, float]]:
-        """Largest relative differences of quantities of the outputs of the variants with the ones of a reference
-        variant (``relative_error``: the largest difference over the largest reference value).
+        """Largest relative differences of the outputs of the variants with a reference variant.
+
+        ``relative_error``: the largest difference over the largest reference value.
 
         A field (``DataND``; ``VectorField``: the largest difference of its components) is compared on the whole
         axes of the reference, its periodicities rebuilt; the time and angle axes of the variant interpolated at the
@@ -184,8 +187,10 @@ class UseCaseResult(PyleecanModel):
         is_show_fig: bool | None = None,
         **kwargs,
     ) -> None:
-        """Plot a quantity of the outputs of the variants: a field overlaid (``plot_2D_Data`` of the reference
-        variant with the ones of the others), a number by variant (bar chart).
+        """Plot a quantity of the outputs of the variants.
+
+        A field overlaid (``plot_2D_Data`` of the reference variant with the ones of the others), a number by variant
+        (bar chart).
 
         Parameters
         ----------
@@ -249,8 +254,9 @@ class UseCaseResult(PyleecanModel):
 
 
 def _difference(value: Any, expected: Any, path: str) -> float:
-    """Largest relative difference of a quantity of a variant with the one of the reference variant: numbers,
-    arrays, fields on the axes of the reference (``UseCaseResult.compare_variants``).
+    """Largest relative difference of a quantity of a variant with the one of the reference variant.
+
+    Numbers, arrays, fields on the axes of the reference (``UseCaseResult.compare_variants``).
     """
     # Vector field: the largest difference of its components
     if isinstance(expected, VectorField):

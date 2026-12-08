@@ -1,5 +1,7 @@
-"""Materials and sources of FEMM (femm_pyleecan.create_materials): the B(H) curves of the laminations (type_BH),
-the temperature of the magnets (T_mag), the sources switched off (is_mmfs, is_mmfr).
+"""Materials and sources of FEMM (femm_pyleecan.create_materials).
+
+The B(H) curves of the laminations (type_BH), the temperature of the magnets (T_mag), the sources switched off (is_mmfs,
+is_mmfr).
 """
 
 import pytest
@@ -18,8 +20,10 @@ LINEAR = {"type_BH_stator": 1, "type_BH_rotor": 1}
 
 @pytest.mark.femm
 def test_type_bh():
-    """At load, the B(H) curve saturates the iron (a torque about half); a linear permeability of a few thousands
-    is close to an infinite one (surface magnets: no bridges short-circuiting the magnets in an unsaturated iron).
+    """At load, the B(H) curve saturates the iron (a torque about half).
+
+    A linear permeability of a few thousands is close to an infinite one (surface magnets: no bridges short-circuiting
+    the magnets in an unsaturated iron).
     """
     type_BH = {
         f"type_BH {value}": {"mag": {"type_BH_stator": value, "type_BH_rotor": value}}
@@ -37,8 +41,9 @@ def test_type_bh():
 
 @pytest.mark.femm
 def test_temperature_of_magnets():
-    """At no load with a linear iron, the air gap flux density follows the remanent flux density of the magnets:
-    1 + alpha_Br (T_mag - 20).
+    """At no load the air gap flux density follows the remanent flux density of the magnets.
+
+    With a linear iron: 1 + alpha_Br (T_mag - 20).
     """
     alpha_Br = load_machine("Benchmark").rotor.magnet.mat_type.mag.alpha_Br
     assert alpha_Br != 0
@@ -50,8 +55,9 @@ def test_temperature_of_magnets():
 
 @pytest.mark.femm
 def test_sources():
-    """With a linear iron, the field of the magnets and windings is the sum of the field of each (is_mmfs,
-    is_mmfr: the windings or the magnets without current or magnetization).
+    """With a linear iron, the field of the magnets and windings is the sum of each one.
+
+    is_mmfs, is_mmfr: the windings or the magnets without current or magnetization.
     """
     sources = {
         "both": {},

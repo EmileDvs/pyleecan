@@ -1,5 +1,6 @@
-"""ElecLUTdq: the outputs of Electrical, the parameters of the equivalent circuit interpolated in the look-up table
-(computed apart by UseCaseLUTdq).
+"""ElecLUTdq: the outputs of Electrical from the look-up table.
+
+The parameters of the equivalent circuit interpolated in the look-up table (computed apart by UseCaseLUTdq).
 """
 
 import numpy as np

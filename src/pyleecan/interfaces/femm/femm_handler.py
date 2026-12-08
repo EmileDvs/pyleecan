@@ -44,8 +44,9 @@ class _FEMMHandler:
         return isinstance(other, _FEMMHandler)
 
     def __getattr__(self, name: str) -> Callable[..., Any]:
-        """Command of FEMM not defined here: the function of pyfemm (official), sending through
-        this handler.
+        """Command of FEMM not defined here.
+
+        The function of pyfemm (official), sending through this handler.
         """
         if name.startswith("__"):
             raise AttributeError(name)
@@ -192,8 +193,10 @@ def _read_numbers(text):
 
 
 def _bind_pyfemm(handler) -> dict[str, Callable[..., Any]]:
-    """Functions of pyfemm (official) sending through a handler: the same code with the names
-    of the handler for its connection (callfemm, callfemm_noeval) and its texts (num, doargs).
+    """Functions of pyfemm (official) sending through a handler.
+
+    The same code with the names of the handler for its connection (callfemm, callfemm_noeval) and its texts (num,
+    doargs).
 
     pyfemm keeps one connection in its module; a handler has its own (parallel workers).
     """

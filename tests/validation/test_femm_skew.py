@@ -18,10 +18,11 @@ is_show_fig = False
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_FEMM_skew(tmp_path):
-    """Validate skew effect on cogging torque inspired from SPMSM 12s/4p from W. Fei and Z. Q. Zhu,
-    'Comparison of Cogging Torque Reduction in Permanent Magnet Brushless Machines by Conventional
-    and Herringbone Skewing Techniques,' in IEEE Transactions on Energy Conversion, vol. 28, no. 3,
-    pp. 664-674, Sept. 2013, doi: 10.1109/TEC.2013.2270871.
+    """Skew effect on the cogging torque of a SPMSM 12s/4p.
+
+    Inspired from W. Fei and Z. Q. Zhu, 'Comparison of Cogging Torque Reduction in Permanent Magnet Brushless Machines
+    by Conventional and Herringbone Skewing Techniques,' in IEEE Transactions on Energy Conversion, vol. 28, no. 3, pp.
+    664-674, Sept. 2013, doi: 10.1109/TEC.2013.2270871.
     """
 
     def comp_skew_angle(Zs, p, Nstep):

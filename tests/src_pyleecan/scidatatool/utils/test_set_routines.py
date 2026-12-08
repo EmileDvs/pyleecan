@@ -43,8 +43,9 @@ def test_set_routines():
 
 
 def test_unique_tol_outputs():
-    """The counts without the inverse index (was an IndexError); the stable order with its inverse index and counts
-    (the inverse index was the one of the sorted values).
+    """The counts without the inverse index (was an IndexError).
+
+    The stable order with its inverse index and counts (the inverse index was the one of the sorted values).
     """
     a = np.array([3.0, 1.0, 3.0 + 1e-9, 2.0, 1.0])
     b, count = unique_tol(a, return_counts=True)

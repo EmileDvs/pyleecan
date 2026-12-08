@@ -181,11 +181,6 @@ the fields accepting None (2026-12-05) and before.
 
 ## Bugs and small fixes
 
-- [ ] Summaries of functions and methods over several lines (PEP 257: one line, the details in a paragraph after
-      it): the classes are checked (`test_docstrings.py`); 339 functions rewritten on 2026-12-08 (first sentence as
-      summary, the rest in a paragraph); 179 left, whose first sentence is over 120 characters (ruff D205: 184), to
-      rewrite by hand, then the same check (D205 in the rules of ruff).
-
 - [ ] Null dimensions left (the ones which fail on every lamination of the test cases are refused by `check()`
       since 2026-12-08, `NOT_NULL`): the ones which draw on some cases only (HoleM60.W1, HoleM61.W1 and W2,
       SlotW14.H3 and W0, SlotW23.H2: which configurations?); a slot without height (all its H at 0) is accepted as a

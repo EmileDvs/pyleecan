@@ -11,8 +11,9 @@ if TYPE_CHECKING:
 
 
 def inter_line_circle(Z1: complex, Z2: complex, R: float, Zc: complex = 0) -> list:
-    """INTER_LINE_CIRCLE find the intersection between a circle of center Zc
-    and radius r with a line defined by two points.
+    """Find the intersections between a circle and a line defined by two points.
+
+    The circle of center Zc and radius r.
 
     Parameters
     ----------

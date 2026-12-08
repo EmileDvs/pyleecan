@@ -8,8 +8,9 @@ from pyleecan.mesh.node_mat import NodeMat
 
 
 def cross2d(a, b):
-    """Z component of the cross product of two 2-D vectors
-    (np.cross no longer accepts 2-D vectors since numpy 2.0).
+    """Z component of the cross product of two 2-D vectors.
+
+    np.cross no longer accepts 2-D vectors since numpy 2.0.
     """
     return a[0] * b[1] - a[1] * b[0]
 
@@ -67,8 +68,10 @@ def test_element_loop_1element():
 
 
 def test_element_loop_one_type():
-    """The nodal forces on a mesh of one type of element: none or two types refused (the indices of the elements
-    are the ones of one type; the forces were reset for each type, an unbound result without element).
+    """The nodal forces on a mesh of one type of element.
+
+    None or two types refused (the indices of the elements are the ones of one type; the forces were reset for each
+    type, an unbound result without element).
     """
     tensor = ForceTensor()
     mesh = MeshMat()

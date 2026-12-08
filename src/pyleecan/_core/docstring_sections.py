@@ -112,8 +112,9 @@ def description_unit(description):
 
 
 def description_text(description):
-    """Description of a field without its unit (``Slot isthmus width``), for the GUI which shows the
-    unit apart, in the unit chosen by the user.
+    """Description of a field without its unit (``Slot isthmus width``).
+
+    For the GUI, which shows the unit apart, in the unit chosen by the user.
 
     Parameters
     ----------

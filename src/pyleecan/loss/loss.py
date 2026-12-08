@@ -41,8 +41,9 @@ class Loss(PyleecanModel):
     """Fields whose None (files of v1) is their default"""
 
     def comp_all_losses(self, *, output: Output) -> None:
-        """Compute the losses of the models of ``model_dict`` on the magnetic mesh solution, stored by name in
-        ``output.loss.loss_dict`` (``LossModel.comp_out_loss``, as the losses of the physical models).
+        """Compute the losses of the models of ``model_dict`` on the magnetic mesh solution.
+
+        Stored by name in ``output.loss.loss_dict`` (``LossModel.comp_out_loss``, as the losses of the physical models).
 
         Parameters
         ----------

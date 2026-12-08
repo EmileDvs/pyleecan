@@ -92,8 +92,9 @@ def encode(value):
 
 
 def pack_arrays(data):
-    """Data of a file with its base64 arrays in a table (``ARRAYS``): each array stored once, compressed with zlib,
-    a reference in its places.
+    """Data of a file with its base64 arrays in a table (``ARRAYS``).
+
+    Each array stored once, compressed with zlib, a reference in its places.
 
     Parameters
     ----------

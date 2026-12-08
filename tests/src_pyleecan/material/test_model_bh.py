@@ -13,8 +13,9 @@ BH = np.column_stack((H, ModelBH_Langevin().BH_func(H, 1.8, 300)))
 
 
 def test_fit_model_to_bmax():
-    """Extrapolated by steps of 1 % of the last H until B reaches Bmax (the last H was repeated, the steps
-    larger).
+    """Extrapolated by steps of 1 % of the last H until B reaches Bmax.
+
+    The last H was repeated, the steps larger.
     """
     model = ModelBH_Langevin(Bmax=1.75, Hmax=None)
     new_BH = model.fit_model(BH)

@@ -737,8 +737,7 @@ class MeshSolution(PyleecanModel):
         return vect_field, field_name, mesh_pv, is_2D
 
     def get_group(self, group_names) -> MeshSolution:
-        """Return all attributes of a MeshSolution object with only the elements, nodes
-        and corresponding solutions of the group.
+        """Return a MeshSolution with only the elements, nodes and solutions of the group.
 
         Parameters
         ----------
@@ -861,8 +860,9 @@ class MeshSolution(PyleecanModel):
         max_value: float = float("Inf"),
         min_value: float = float("-Inf"),
     ) -> np.ndarray | list:
-        """Get the indices of the specified groups of a MeshSolution,
-        with the field 'label' values magnitude must be within the given limits.
+        """Get the indices of groups of a MeshSolution where a field is within limits.
+
+        The magnitude of the values of the field 'label' must be within the given limits.
 
         Parameters
         ----------

@@ -64,8 +64,9 @@ class FloatField:
         self.show_value()
 
     def read(self, force=False):
-        """Put the value of the widget in the draft, if the user changed it (a value not
-        edited is not rounded to the digits of the widget).
+        """Put the value of the widget in the draft, if the user changed it.
+
+        A value not edited is not rounded to the digits of the widget.
 
         Returns
         -------

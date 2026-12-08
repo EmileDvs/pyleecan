@@ -17,8 +17,9 @@ from pyleecan.simulation.simu1 import Simu1
 @pytest.mark.slow
 @pytest.mark.femm
 def test_EM_BH_Model_001_Toyota_Prius(tmp_path):
-    """Validation of the TOYOTA Prius 2004 interior magnet (V shape) with distributed winding
-    50 kW peak, 400 Nm peak at 1500 rpm from publication.
+    """Validation of the Toyota Prius 2004 interior magnet (V shape) machine.
+
+    Distributed winding, 50 kW peak, 400 Nm peak at 1500 rpm, from publication.
 
     from publication
     Z. Yang, M. Krishnamurthy and I. P. Brown,

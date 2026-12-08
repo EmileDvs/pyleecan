@@ -1,6 +1,7 @@
-"""Mesh and solver of FEMM (femm_pyleecan.comp_FEMM_dict, get_sliding_band, MagFEMM.solve_FEMM): the mesh
-fineness (Kmesh_fineness, Kgeo_fineness), a sliding band or the air gap meshed (is_sliding_band), each time step
-starting from the solution of the previous one (is_set_previous).
+"""Mesh and solver of FEMM (femm_pyleecan.comp_FEMM_dict, get_sliding_band, MagFEMM.solve_FEMM).
+
+The mesh fineness (Kmesh_fineness, Kgeo_fineness), a sliding band or the air gap meshed (is_sliding_band), each time
+step starting from the solution of the previous one (is_set_previous).
 """
 
 import pytest
@@ -57,10 +58,11 @@ def test_mesh_fineness():
     ],
 )
 def test_sliding_band(machine, rtol):
-    """A sliding band, or the air gap meshed and the rotor turned (the whole machine): the same torque and radial
-    air gap flux density at each time step, within the accuracy of the mesh of the air gap (the field of its
-    elements piecewise constant, the one of the sliding band smooth; the tangential component, small, differs
-    more, in the large air gap of the slotless machine more: its small torque, 0.13 N.m, by 5 to 16 % with the
+    """A sliding band, or the air gap meshed and the rotor turned (the whole machine).
+
+    The same torque and radial air gap flux density at each time step, within the accuracy of the mesh of the air gap
+    (the field of its elements piecewise constant, the one of the sliding band smooth; the tangential component, small,
+    differs more, in the large air gap of the slotless machine more: its small torque, 0.13 N.m, by 5 to 16 % with the
     mesh, not compared).
     """
     band = {"sliding band": {}, "air gap meshed": {"mag": {"is_sliding_band": False}}}

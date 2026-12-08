@@ -10,8 +10,9 @@ ROOT = Path(MAIN_DIR)
 
 
 def test_postponed_annotations():
-    """A module naming classes for the type checkers only (TYPE_CHECKING)
-    postpones its annotations, evaluated at definition before Python 3.14.
+    """A module naming classes for the type checkers only postpones its annotations.
+
+    TYPE_CHECKING: the annotations are evaluated at definition before Python 3.14.
     """
     found = []
     for path in package_modules():

@@ -1,5 +1,7 @@
-"""UseCase, the engine of the use cases: simulation of the study, fidelities, variants compared, dependencies, files
-(UseCaseSimu with an electrical model given by a look-up table: no FEMM, exact values).
+"""UseCase, the engine of the use cases.
+
+Simulation of the study, fidelities, variants compared, dependencies, files (UseCaseSimu with an electrical model given
+by a look-up table: no FEMM, exact values).
 """
 
 import numpy as np
@@ -120,8 +122,9 @@ def test_simu_changes():
 
 
 def test_variants():
-    """An axis of comparison: a parameter sweep of the variants, the first one the reference simulation (run
-    once), simu_changes applied to each.
+    """An axis of comparison.
+
+    A parameter sweep of the variants, the first one the reference simulation (run once), simu_changes applied to each.
     """
     case = use_case(
         axes={
@@ -191,8 +194,9 @@ def test_nb_worker(processes):
 
 
 def test_variants_product():
-    """Two axes: every pair, the labels joined; a variant changing nothing has the values of the use case, not the
-    ones of the reference variant.
+    """Two axes of variants: every pair, the labels joined.
+
+    A variant changing nothing has the values of the use case, not the ones of the reference variant.
     """
     case = use_case(
         axes={

@@ -1,7 +1,8 @@
-"""Drawing of the machines in FEMM (femm_pyleecan.draw_machine): the topologies drawn (closed slots, air gap
-winding, north and south poles, notches with keys, bores, ring magnets, wound rotor...), each simulated on its
-symmetry and on the whole machine (the same air gap flux density), the laminations copied (fast draw) or drawn
-whole, a rotor read from a DXF file, a FEMM model imported.
+"""Drawing of the machines in FEMM (femm_pyleecan.draw_machine).
+
+The topologies drawn (closed slots, air gap winding, north and south poles, notches with keys, bores, ring magnets,
+wound rotor...), each simulated on its symmetry and on the whole machine (the same air gap flux density), the
+laminations copied (fast draw) or drawn whole, a rotor read from a DXF file, a FEMM model imported.
 """
 
 import sys
@@ -58,8 +59,9 @@ where the field varies fast; the tangential component, small, more)"""
 
 
 def femm_case(name, machine, axes, *, op=None, Nt_tot=1, Na_tot=1024, **mag):
-    """FEMM simulation of a machine (no load by default, B(H) curves of the laminations, angular periodicity, one
-    time step) and its variants.
+    """FEMM simulation of a machine and its variants.
+
+    No load by default, B(H) curves of the laminations, angular periodicity, one time step.
 
     The keyword arguments replace the fields of MagFEMM given here.
     """
@@ -118,8 +120,9 @@ def lam_slot_mag_ns() -> Machine:
 
 
 def notch_key(kind) -> Machine:
-    """Benchmark with thinner magnets and notches filled by keys: in the air gap, inside the rotor, two kinds of
-    keys (no symmetry), no key on the axis Ox.
+    """Benchmark with thinner magnets and notches filled by keys.
+
+    In the air gap, inside the rotor, two kinds of keys (no symmetry), no key on the axis Ox.
     """
     machine = load_machine("Benchmark")
     slot = machine.rotor.slot
@@ -210,8 +213,10 @@ def notch_key(kind) -> Machine:
 
 
 def bore(is_notch_on_axis=False) -> Machine:
-    """Toyota Prius with a flower rotor bore and its notches (intersected), a hexagonal stator bore (connected);
-    is_notch_on_axis: another notch on the symmetry line.
+    """Toyota Prius with a flower rotor bore and a hexagonal stator bore.
+
+    The rotor bore with its notches (intersected), the stator bore hexagonal (connected); is_notch_on_axis: another
+    notch on the symmetry line.
     """
     machine = load_machine("Toyota_Prius")
     machine.stator.slot.H0 *= 4
@@ -307,8 +312,9 @@ def ring_magnet() -> Machine:
 
 
 def ring_magnet_2() -> Machine:
-    """SPMSM_001 with two ring magnets (SlotM18_2), the bore one with half the permeability and a quarter of the
-    remanent flux density.
+    """SPMSM_001 with two ring magnets (SlotM18_2).
+
+    The bore one with half the permeability and a quarter of the remanent flux density.
     """
     machine = load_machine("SPMSM_001")
     H0 = machine.rotor.slot.H0
@@ -448,8 +454,9 @@ SLOTS = [
 @pytest.mark.femm
 @pytest.mark.parametrize("slot", SLOTS, ids=lambda slot: type(slot).__name__)
 def test_fast_draw(slot):
-    """A lamination drawn once and copied (is_fast_draw) gives the field of the lamination drawn whole (meshed
-    differently).
+    """A lamination drawn once and copied (is_fast_draw) gives the field of the one drawn whole.
+
+    Meshed differently.
 
     A winding line on a slot line (SlotW22 with W0 < 0.75 W2) used to leave the copied winding surfaces open:
     FEMM selects the lines of a surface to copy by their middle, and selected only the longer slot line.
@@ -470,8 +477,10 @@ def test_fast_draw(slot):
 
 @pytest.mark.femm
 def test_import_dxf():
-    """A rotor read from a DXF file (its surfaces named, its boundary conditions) gives the torque of the rotor of
-    pyleecan; its lines differ a little next to the holes: the peaks of the air gap flux density by 10 %.
+    """A rotor read from a DXF file gives the torque of the rotor of pyleecan.
+
+    Its surfaces named, its boundary conditions; its lines differ a little next to the holes: the peaks of the air gap
+    flux density by 10 %.
     """
     rotor_dxf = DXFImport(
         file_path=join(TEST_DATA_DIR, "prius_test.dxf").replace("\\", "/"),
@@ -503,8 +512,9 @@ def test_import_dxf():
 
 @pytest.mark.femm
 def test_hole_ud():
-    """The holes of the Toyota Prius converted to user-defined holes give the same field at load (the same lines
-    drawn, so the same mesh); their magnetization turned by 0.3 rad, another one.
+    """The holes of the Toyota Prius as user-defined holes give the same field at load.
+
+    The same lines drawn, so the same mesh; their magnetization turned by 0.3 rad, another one.
     """
     machine = hole_ud()
     hole = machine.rotor.hole[0]

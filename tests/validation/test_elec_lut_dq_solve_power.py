@@ -1,5 +1,7 @@
-"""An output power asked to the Toyota Prius (50 kW at 1200 rpm, 800 Vrms, 30 A/mm2), solved in its look-up table
-(FEMM, with the magnetic losses of its simulations): the v1 validation case with UseCaseLUTdq and ElecLUTdq.
+"""An output power asked to the Toyota Prius, solved in its look-up table.
+
+50 kW at 1200 rpm, 800 Vrms, 30 A/mm2; the table computed with FEMM, with the magnetic losses of its simulations: the v1
+validation case with UseCaseLUTdq and ElecLUTdq.
 """
 
 from multiprocessing import cpu_count
@@ -50,9 +52,10 @@ def lut():
 
 
 def solve(lut, objective, N0, Pem_av):
-    """Simulation of an output power asked at a speed, solved by the electrical model of the table (objective
-    "torque": the lowest current, "efficiency": the lowest losses), with the magnetic losses on the mesh solutions of
-    the table.
+    """Simulation of an output power asked at a speed, solved by the electrical model of the table.
+
+    Objective "torque": the lowest current, "efficiency": the lowest losses; with the magnetic losses on the mesh
+    solutions of the table.
     """
     mag = MagLUTdq(
         LUT_enforced=lut,
@@ -76,8 +79,10 @@ def solve(lut, objective, N0, Pem_av):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_ElecLUTdq_solve_power(lut):
-    """50 kW at 1200 rpm (the v1 case, 398 N.m): reached within the current limit; the torque of the interpolated
-    flux density within 2 %; the magnetic losses on the interpolated mesh solutions.
+    """50 kW at 1200 rpm (the v1 case, 398 N.m).
+
+    Reached within the current limit; the torque of the interpolated flux density within 2 %; the magnetic losses on the
+    interpolated mesh solutions.
     """
     output = solve(lut, "torque", N0, PEM_AV)
     omega = 2 * np.pi * N0 / 60  # Mechanical speed [rad/s]
@@ -91,10 +96,11 @@ def test_ElecLUTdq_solve_power(lut):
 @pytest.mark.slow
 @pytest.mark.femm
 def test_lowest_losses(lut):
-    """30 kW at 5000 rpm (flux weakening, the core losses larger than the Joule losses): the point of the lowest
-    losses has 3 % less losses than the one of the lowest current (618 W against 638 W), with more field
-    weakening. The torque of the interpolated flux density is 5 % below the one asked (57.3 N.m: the coarse grid at
-    low currents, 64 A steps), the one of the flux linkages exact.
+    """30 kW at 5000 rpm (flux weakening, the core losses larger than the Joule losses).
+
+    The point of the lowest losses has 3 % less losses than the one of the lowest current (618 W against 638 W), with
+    more field weakening. The torque of the interpolated flux density is 5 % below the one asked (57.3 N.m: the coarse
+    grid at low currents, 64 A steps), the one of the flux linkages exact.
     """
     speed, power = 5000, 3e4
     omega = 2 * np.pi * speed / 60  # Mechanical speed [rad/s]

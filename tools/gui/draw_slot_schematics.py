@@ -269,8 +269,9 @@ def point_drawing(cls: type) -> Callable[[str], None]:
 
 
 def main(folder: str | Path | None = None) -> list[Path]:
-    """Draw the images: every one in the folder, or, without folder, the ones of the GUI in their resource folder;
-    their paths.
+    """Draw the images.
+
+    Every one in the folder, or, without folder, the ones of the GUI in their resource folder; their paths.
     """
     # Folder of each image: the given one, or the resource folder of the image of the same name
     if folder is None:

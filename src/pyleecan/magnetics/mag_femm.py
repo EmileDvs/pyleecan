@@ -135,8 +135,10 @@ class MagFEMM(Magnetics):
         *,
         simu: Simulation,
     ) -> None:
-        """Build the mesh solution from the FEMM results, the solutions of ``solution_list``, in the stator frame
-        ("_S" suffix) and in the rotor frame ("_R" suffix), with their respective time periodicity.
+        """Build the mesh solution from the FEMM results.
+
+        The solutions of ``solution_list``, in the stator frame ("_S" suffix) and in the rotor frame ("_R" suffix), with
+        their respective time periodicity.
 
         Parameters
         ----------
@@ -723,8 +725,9 @@ class MagFEMM(Magnetics):
         shifts: list[tuple[float, float]],
         Nt: int,
     ) -> list[dict]:
-        """Air gap flux of the slices after the first one, solved together when there are more
-        workers than time steps (else one after the other, each on the workers).
+        """Air gap flux of the slices after the first one.
+
+        Solved together when there are more workers than time steps (else one after the other, each on the workers).
 
         Each slice is solved by a copy of this object, with its angles, on a copy of the file
         of the first slice (FEMM writes its results next to the file).

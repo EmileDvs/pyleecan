@@ -26,10 +26,11 @@ class LossModelWinding(LossModel):
     def comp_coeff(
         self, T_op: float = 20, T_ref: float = 20, *, simu: Simulation
     ) -> float:
-        """Compute the skin effect factor on resistance for the conductors from "Design of Rotating Electrical Machines", J. Pyrhonen, second edition
-        All parameters are defined p.270 / 271
-        In this method, the returned value is the one from the reference divided by the frequency, as the effect of
-        frequency will be taken into account in the coeff_dict.
+        """Compute the skin effect factor on the resistance of the conductors.
+
+        From "Design of Rotating Electrical Machines", J. Pyrhonen, second edition; all parameters are defined p.270 /
+        271. The value returned is the one of the reference divided by the frequency, as the effect of the frequency is
+        taken into account in the coeff_dict.
 
         Parameters
         ----------

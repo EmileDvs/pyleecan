@@ -1,7 +1,9 @@
-"""MagFEMM as a magnetic model: the time and angle periodicities (the fields rebuilt, the mesh solution in the stator
-and rotor frames through the losses computed on it), the skew (slices), the time steps on several workers, the
-torque of FEMM or of the air gap (SynRM_001 against Syr-e r29), the solutions of the mesh (solution_list), their plots, the output cleaned. Each setting is a
-variant of a use case compared with a reference variant (UseCaseResult.check_variants); the drawing, materials and
+"""MagFEMM as a magnetic model.
+
+The time and angle periodicities (the fields rebuilt, the mesh solution in the stator and rotor frames through the
+losses computed on it), the skew (slices), the time steps on several workers, the torque of FEMM or of the air gap
+(SynRM_001 against Syr-e r29), the solutions of the mesh (solution_list), their plots, the output cleaned. Each setting
+is a variant of a use case compared with a reference variant (UseCaseResult.check_variants); the drawing, materials and
 solver settings of FEMM: tests/src_pyleecan/interfaces/femm.
 """
 
@@ -48,8 +50,9 @@ FRAMES = ("_S", "_R")
 
 
 def prius(name, axes, **mag):
-    """Toyota Prius at LOAD, 16 time steps, coarse mesh, both periodicities; the keyword arguments replace the fields
-    of MagFEMM.
+    """Toyota Prius at LOAD, 16 time steps, coarse mesh, both periodicities.
+
+    The keyword arguments replace the fields of MagFEMM.
     """
     mag = {"is_periodicity_t": True, "Kmesh_fineness": 0.5} | mag
     return femm_case(name, "Toyota_Prius", axes, op=LOAD, Nt_tot=16, **mag)
@@ -57,9 +60,10 @@ def prius(name, axes, **mag):
 
 @pytest.mark.femm
 def test_periodicity():
-    """The time and angle periodicities give the fields of the whole machine over the whole period: air gap flux
-    density and surface force, torque, flux of the windings, and the losses of the mesh solution in the stator frame (stator core) and
-    in the rotor frame (rotor core, magnets), each frame with its own periodicity.
+    """The time and angle periodicities give the fields of the whole machine over the whole period.
+
+    Air gap flux density and surface force, torque, flux of the windings, and the losses of the mesh solution in the
+    stator frame (stator core) and in the rotor frame (rotor core, magnets), each frame with its own periodicity.
     """
     time = {"whole period": {"mag": {"is_periodicity_t": False}}, "periodic": {}}
     angle = {"whole machine": {"mag": {"is_periodicity_a": False}}, "periodic": {}}
@@ -91,9 +95,11 @@ def test_periodicity():
 
 @pytest.mark.femm
 def test_skew():
-    """A step skew of two slices: the torque and flux of the windings the mean of the ones of the two slices
-    simulated without skew, the rotor turned by the angle of each slice (the currents on the d axis of the machine);
-    the air gap flux density of each slice along z; the torque ripple reduced.
+    """A step skew of two slices against the two slices simulated without skew.
+
+    A step skew of two slices: the torque and flux of the windings the mean of the ones of the two slices simulated
+    without skew, the rotor turned by the angle of each slice (the currents on the d axis of the machine); the air gap
+    flux density of each slice along z; the torque ripple reduced.
     """
     skew = Skew(type_skew="linear", is_step=True, Nstep=2)
     machine = load_machine("Toyota_Prius")
@@ -129,8 +135,10 @@ def test_skew():
 
 @pytest.mark.femm
 def test_nb_worker():
-    """The time steps on one or several workers (more workers than time steps: some idle): the same fields, mesh
-    solution and losses (each worker starts its first step from no solution: precision of the solver).
+    """The time steps on one or several workers (more workers than time steps: some idle).
+
+    The same fields, mesh solution and losses (each worker starts its first step from no solution: precision of the
+    solver).
     """
     workers = {
         "1 worker": {"mag": {"nb_worker": 1}},
@@ -153,9 +161,10 @@ def test_nb_worker_default():
 
 @pytest.mark.femm
 def test_type_torque():
-    """The torque of FEMM (weighted stress tensor on the rotor) against the one of the Maxwell stress tensor in the
-    air gap: within 0.5 % for the mean value and at each time step, the same ripple; two computations (not the same
-    values).
+    """The torque of FEMM against the one of the Maxwell stress tensor in the air gap.
+
+    FEMM: weighted stress tensor on the rotor; within 0.5 % for the mean value and at each time step, the same ripple;
+    two computations (not the same values).
     """
     torque = {"MST": {}, "model": {"mag": {"type_torque": "model"}}}
     result = prius("type_torque", {"torque": torque}, nb_worker=4)()
@@ -211,8 +220,10 @@ def test_solution_labels():
 
 @pytest.mark.femm
 def test_every_solution():
-    """Each kind of FEMM solution in both frames: vectors (B, H, mu: x and y), values of the elements (energy
-    density, vector potential), vector potential of the nodes.
+    """Each kind of FEMM solution in both frames.
+
+    Vectors (B, H, mu: x and y), values of the elements (energy density, vector potential), vector potential of the
+    nodes.
     """
     labels = list(MagFEMM.SOLUTIONS)
     case = prius(
@@ -285,8 +296,10 @@ def test_force_tensor_needs():
 
 @pytest.mark.femm
 def test_plots(tmp_path):
-    """The mesh solution of a skewed machine plotted (its groups, a time step, a slice, a frequency, the field lines
-    of A_z), the same after the output saved and loaded; the output cleaned.
+    """The mesh solution of a skewed machine plotted.
+
+    Its groups, a time step, a slice, a frequency, the field lines of A_z; the same after the output saved and loaded;
+    the output cleaned.
     """
     machine = load_machine("Benchmark")
     machine.rotor.skew = Skew(type_skew="linear", is_step=True, Nstep=2)

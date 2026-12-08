@@ -350,9 +350,9 @@ class SlotM14(Slot):
         return self.comp_height_active(lam=lam) > self.H0
 
     def is_full_pitch_active(self) -> bool:
-        """Returns True if the active surface angular width
-        matches the slot pitch (like SlotM17 or SlotM18)
-        (used to set Boundary conditions in FEMM airgap).
+        """Return True if the angular width of the active surface matches the slot pitch.
+
+        Like SlotM17 or SlotM18 (used to set the boundary conditions in the FEMM air gap).
 
         Returns
         -------

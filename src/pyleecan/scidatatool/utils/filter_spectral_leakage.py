@@ -17,9 +17,10 @@ def filter_spectral_leakage(
     If: np.ndarray = np.array([]),
     is_plot: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Filter spectral leakage from the input spectrum and theoretical frequencies accordingly to the method developed in
-    Rainer et al., "Weak Coupling Between Electromagnetic and Structural Models for Electrical Machines",
-    IEEE TRANSACTIONS ON MAGNETICS, VOL. 46, NO. 8, AUGUST 2010.
+    """Filter the spectral leakage of the input spectrum with its theoretical frequencies.
+
+    Following the method of Rainer et al., "Weak Coupling Between Electromagnetic and Structural Models for Electrical
+    Machines", IEEE Transactions on Magnetics, vol. 46, no. 8, August 2010.
 
     Parameters
     ----------

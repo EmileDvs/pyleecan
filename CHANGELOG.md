@@ -392,9 +392,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - **One module per class**, written by hand, with its fields and methods: 265 CSV files, the
   generator and the generated code are deleted; the methods (1924 files in v1) are in their
   class. One definition of a field: type, limits, unit and description.
-- **Docstrings after PEP 257**: summaries start with a capital letter and end with a period (ruff D400, D403,
-  D415, a test for the modules and classes); field descriptions are short phrases, capital letter, no final period,
-  the unit last.
+- **Docstrings after PEP 257**: summaries on one line (the details in a paragraph after it), starting with a capital
+  letter and ending with a period (ruff D205, D400, D403, D415, a test for the modules and classes); field
+  descriptions are short phrases, capital letter, no final period, the unit last.
 - **Fields described in the `Attributes` section** of the class docstring only, shown by the editors when hovering
   the field (Pylance) and read at run time (GUI help texts, also in an executable); `tools/docs/write_attributes.py`
   writes the type, default and limits of each field there.
@@ -455,7 +455,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
     the system (`"locale"`) for the ones of FEMM, Elmer and Motor-CAD; the default was the code page of the system,
     so a winding file with a non-ASCII character written on Windows was not read the same on Linux.
   - `TID252`: absolute imports. `N999`: modules in lowercase.
-  - `D400`, `D403`, `D415`: docstring summaries starting with a capital letter and ending with a period (PEP 257).
+  - `D205`, `D400`, `D403`, `D415`: docstring summaries on one line, starting with a capital letter and ending with a
+    period (PEP 257).
   - `D208`, `D209`, `D214`, `D406`, `D407`, `D409` to `D412`, `D414`: the numpy sections of the docstrings as
     napoleon reads them (Sphinx): the dashed underline of the length of the name, blank lines around, no empty
     section (about 400 fixes).

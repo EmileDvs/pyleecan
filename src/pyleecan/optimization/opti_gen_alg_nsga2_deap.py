@@ -514,10 +514,11 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
         return evaluation_failure
 
     def mutate(self, indiv) -> bool:
-        """Mutate the individual design variables with different strategies according to the variables types :
-            - interval : Polynomial Bounded mutation or user defined
-            - set : Resampling the variable according to its initialization function
-            - pyleecan : Resampling the variable according to its initialization function.
+        """Mutate the design variables of the individual according to their types.
+
+        - interval: Polynomial Bounded mutation or user defined
+        - set: Resampling the variable according to its initialization function
+        - pyleecan: Resampling the variable according to its initialization function
 
         Parameters
         ----------

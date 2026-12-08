@@ -315,9 +315,10 @@ class MagElmer(Magnetics):
         Is: np.ndarray | None,
         Ir: np.ndarray | None,
     ):
-        """
-        Solve Elmer model to calculate airgap flux density, torque instantaneous/average/ripple values,
-        flux induced in stator windings and flux density, field and permeability maps.
+        """Solve the Elmer model.
+
+        Calculate the airgap flux density, the torque instantaneous/average/ripple values, the flux induced in the
+        stator windings and the flux density, field and permeability maps.
 
         Parameters
         ----------

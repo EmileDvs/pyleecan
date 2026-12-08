@@ -510,12 +510,13 @@ class Machine(PyleecanModel):
         return min(self.rotor.L1, self.stator.L1)
 
     def comp_masses(self) -> dict:
-        """Compute the masses of the machine
-        - Mmach : Mass total [kg]
-        - Mfra : Mass of the Frame [kg]
-        - Msha : Mass of the Shaft [kg]
-        - Mrot : Mass dictionary of the rotor masses
-        - Msta : Mass dictionary of the stator masses.
+        """Compute the masses of the machine.
+
+        - Mmach: Mass total [kg]
+        - Mfra: Mass of the Frame [kg]
+        - Msha: Mass of the Shaft [kg]
+        - Mrot: Mass dictionary of the rotor masses
+        - Msta: Mass dictionary of the stator masses
 
         Returns
         -------
@@ -800,10 +801,10 @@ class Machine(PyleecanModel):
         return self.get_lam_list(is_int_to_ext=True, key=None)[index]
 
     def get_lam_index(self, label: str) -> int | None:
-        """Returns list index of the lamination with the given label
-        corresponding to machine.get_lam_list(is_int_to_ext=True, key=None).
-        For convenience label 'Stator' or 'Rotor' are allowed here to get respective first
-        stator or rotor lamination.
+        """Return the list index of the lamination with the given label.
+
+        As in machine.get_lam_list(is_int_to_ext=True, key=None). For convenience the labels 'Stator' or 'Rotor' are
+        allowed here to get the first stator or rotor lamination.
 
         Parameters
         ----------
@@ -875,8 +876,9 @@ class Machine(PyleecanModel):
         return lam_list
 
     def get_lam_list_label(self) -> list:
-        """Returns the ordered (from internal to external) list of lamination labels
-        corresponding to machine.get_lam_list(is_int_to_ext=True, key=None).
+        """Return the ordered (from internal to external) list of lamination labels.
+
+        As in machine.get_lam_list(is_int_to_ext=True, key=None).
 
         Returns
         -------

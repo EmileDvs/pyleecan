@@ -50,8 +50,9 @@ def test_not_null_listed():
 
 @pytest.mark.parametrize("cls, name", NOT_NULL)
 def test_null_dimension_refused(cls, name):
-    """The dimension set to 0, the others of NOT_NULL not: refused by check() before the other checks, with its
-    name.
+    """The dimension set to 0, the others of NOT_NULL not.
+
+    Refused by check() before the other checks, with its name.
     """
     obj = CASES[cls].model_copy(deep=True) if cls in CASES else cls()
     for other in [*cls.NOT_NULL, *heights(cls)]:

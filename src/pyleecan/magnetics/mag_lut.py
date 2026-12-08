@@ -54,8 +54,9 @@ class MagLUT(Magnetics):
     is_comp_flux_linkage: bool = True
 
     def comp_losses(self, *, output: Output) -> None:
-        """Compute the losses of ``loss_dict``, stored in ``output.loss.loss_dict``: on the mesh solution
-        interpolated (``comp_losses_interp_mesh``) or from the coefficients of the table
+        """Compute the losses of ``loss_dict``, stored in ``output.loss.loss_dict``.
+
+        On the mesh solution interpolated (``comp_losses_interp_mesh``) or from the coefficients of the table
         (``comp_losses_interp_coeff``), by ``type_loss_interp``.
 
         Parameters
@@ -71,9 +72,11 @@ class MagLUT(Magnetics):
             self.comp_losses_interp_coeff(output=output)
 
     def comp_losses_interp_coeff(self, *, output: Output) -> None:
-        """Losses of ``loss_dict`` from the ones of the simulations of the table (``OutLoss.loss_dict``): their
-        coefficients (polynomial in the electrical frequency) weighted as the other quantities (``comp_weights``,
-        mean over the time steps, and over the slices with ``MagLUTdq``); the losses of the table computed by the models of its simulations.
+        """Losses of ``loss_dict`` from the ones of the simulations of the table (``OutLoss.loss_dict``).
+
+        Their coefficients (polynomial in the electrical frequency) weighted as the other quantities (``comp_weights``,
+        mean over the time steps, and over the slices with ``MagLUTdq``); the losses of the table computed by the models
+        of its simulations.
 
         Parameters
         ----------
@@ -127,9 +130,10 @@ class MagLUT(Magnetics):
             output.loss.loss_dict[name] = out_loss
 
     def comp_losses_interp_mesh(self, *, output: Output) -> None:
-        """Losses of ``loss_dict`` computed by its loss models on the mesh solution of the table interpolated
-        (``Magnetics.comp_losses``; the mesh solution interpolated even without ``is_get_meshsolution``, removed
-        then).
+        """Losses of ``loss_dict`` computed on the mesh solution of the table interpolated.
+
+        By its loss models (``Magnetics.comp_losses``; the mesh solution interpolated even without
+        ``is_get_meshsolution``, removed then).
 
         Parameters
         ----------
@@ -139,8 +143,9 @@ class MagLUT(Magnetics):
         super().comp_losses(output=output)
 
     def comp_weights(self, output: Output, *, Time: Data) -> dict[int, np.ndarray]:
-        """Weights of the simulations of the table at the time steps of the simulation: the simulation of the table
-        at the operating point of the output (``LUT.get_index_OP``).
+        """Weights of the simulations of the table at the time steps of the simulation.
+
+        The simulation of the table at the operating point of the output (``LUT.get_index_OP``).
 
         Parameters
         ----------
@@ -348,8 +353,9 @@ class MagLUT(Magnetics):
     def _comp_slice_weights(
         self, output: Output, *, Time: Data
     ) -> dict[int, np.ndarray]:
-        """Weights of the simulations of the table for the slice being solved (``comp_weights``): a slice without
-        shift only (``MagLUTdq`` for a skew).
+        """Weights of the simulations of the table for the slice being solved (``comp_weights``).
+
+        A slice without shift only (``MagLUTdq`` for a skew).
         """
         if self.angle_rotor_shift != self.angle_stator_shift:
             raise InputError(
@@ -359,8 +365,9 @@ class MagLUT(Magnetics):
         return self.comp_weights(output, Time=Time)
 
     def _get_slice_shift(self, Time: Data) -> tuple[float, float]:
-        """Shifts of the times of the table [s] and of the angles of the air gap [rad] of the slice being solved:
-        none (``MagLUTdq`` for a skew).
+        """Shifts of the times and of the air gap angles of the slice being solved.
+
+        Times of the table [s], angles of the air gap [rad]: none (``MagLUTdq`` for a skew).
         """
         return 0.0, 0.0
 
@@ -372,11 +379,12 @@ class MagLUT(Magnetics):
         axes_dict: dict[str, Data],
         weights: dict[int, np.ndarray],
     ) -> MeshSolution:
-        """Mesh solution of the table weighted on the time axes of the simulation (stator frame: "_S", rotor
-        frame: "_R": their weights computed on their axes); all the solutions of the table (the ``solution_list`` of
-        the magnetic model which computed it). The slice of a skewed machine (``MagLUTdq``): the table at its dq
-        currents and shifted times, on the mesh of the table (its rotor not turned by the shift of the slice: the
-        values of each element are the ones of the slice).
+        """Mesh solution of the table weighted on the time axes of the simulation.
+
+        Stator frame: "_S", rotor frame: "_R" (their weights computed on their axes); all the solutions of the table
+        (the ``solution_list`` of the magnetic model which computed it). The slice of a skewed machine (``MagLUTdq``):
+        the table at its dq currents and shifted times, on the mesh of the table (its rotor not turned by the shift of
+        the slice: the values of each element are the ones of the slice).
         """
         LUT = self.get_LUT()
 
@@ -431,8 +439,9 @@ class MagLUT(Magnetics):
     def _interp_torque(
         self, output: Output, *, axes_dict: dict[str, Data]
     ) -> np.ndarray:
-        """Torque of the simulations of the table weighted on the time axis of the torque of the simulation, for the
-        slice being solved (Nt,).
+        """Torque of the simulations of the table weighted on the time axis of the simulation (Nt,).
+
+        On the time axis of the torque, for the slice being solved.
         """
         LUT = self.get_LUT()
 
@@ -460,8 +469,9 @@ class MagLUT(Magnetics):
         )
 
     def _is_mesh_needed(self) -> bool:
-        """True if the mesh solution is interpolated: asked (``is_get_meshsolution``) or needed by the losses
-        (``type_loss_interp="mesh"``).
+        """True if the mesh solution is interpolated.
+
+        Asked (``is_get_meshsolution``) or needed by the losses (``type_loss_interp="mesh"``).
         """
         return self.is_get_meshsolution or (
             bool(self.loss_dict) and self.type_loss_interp == "mesh"
@@ -488,9 +498,10 @@ def _check_no_skew(Slice: SliceModel | None) -> None:
 
 
 def _check_time_axes(Time: Data, Time_LUT: Data) -> None:
-    """Check that the simulation and the table have the electrical angle of their times (``angle_elec``
-    normalization) and turn the same way: rotor from the same angle in the same direction, currents in the same
-    direction (the speeds may differ).
+    """Check that the simulation and the table have the same electrical angles and directions.
+
+    The electrical angle of their times (``angle_elec`` normalization), turning the same way: rotor from the same angle
+    in the same direction, currents in the same direction (the speeds may differ).
     """
     # Electrical angle normalizations of the simulation and of the table
     norm = Time.normalizations.get("angle_elec")
@@ -521,8 +532,10 @@ def _check_time_axes(Time: Data, Time_LUT: Data) -> None:
 
 
 def _get_angle_elec(Time_ref: Data, Time: Data, time_shift: float = 0.0) -> np.ndarray:
-    """Electrical angles of a time axis of the simulation (on its smallest period, shifted by time_shift [s]), by the
-    ``angle_elec`` normalization of its main time axis Time_ref [rad].
+    """Electrical angles of a time axis of the simulation [rad].
+
+    On its smallest period, shifted by time_shift [s], by the ``angle_elec`` normalization of its main time axis
+    Time_ref.
     """
     norm = Time_ref.normalizations["angle_elec"]
     return norm.normalize(Time.get_values(is_smallestperiod=True) + time_shift)
@@ -535,10 +548,11 @@ def _interp_values(
     angle: np.ndarray | None = None,
     is_slice: bool = False,
 ) -> np.ndarray:
-    """Values of a quantity of the table at electrical angles (and angles of the air gap): its time axis by its
-    ``angle_elec`` normalization (Fourier series of one period), its angle axis linearly, both periodic (SciDataTool
-    ``axis_data``); the other axes as stored (smallest period), but the slice axis "z" with is_slice (its first slice:
-    the table has no skew).
+    """Values of a quantity of the table at electrical angles (and angles of the air gap).
+
+    Its time axis by its ``angle_elec`` normalization (Fourier series of one period), its angle axis linearly, both
+    periodic (SciDataTool ``axis_data``); the other axes as stored (smallest period), but the slice axis "z" with
+    is_slice (its first slice: the table has no skew).
     """
     # Axes to get: the time at the electrical angles, the angle at the angles given (else one period), the others as
     # stored
@@ -606,9 +620,10 @@ def _weighted_sum(
     angle: np.ndarray | None = None,
     is_slice: bool = False,
 ) -> np.ndarray:
-    """Sum of quantities of the simulations of the table, each at electrical angles (and angles of the air gap),
-    multiplied by their weights on the time steps (the mean weight for a quantity without time axis); one slice with
-    is_slice (``_interp_values``).
+    """Sum of quantities of the simulations of the table multiplied by their weights.
+
+    Each at electrical angles (and angles of the air gap), the weights on the time steps (the mean weight for a quantity
+    without time axis); one slice with is_slice (``_interp_values``).
     """
     total = None
     for data, weight in zip(data_list, weights, strict=True):

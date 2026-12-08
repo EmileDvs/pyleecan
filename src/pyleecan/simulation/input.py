@@ -87,8 +87,9 @@ class Input(PyleecanModel):
         simu: Simulation | None = None,
         output: Output | None = None,
     ) -> dict[str, Data]:
-        """Compute simulation axes such as time / angle / phase axes, with or without periodicities
-        and including normalizations.
+        """Compute the simulation axes (time, angle, phase).
+
+        With or without periodicities, including the normalizations.
 
         Parameters
         ----------

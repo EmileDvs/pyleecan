@@ -65,7 +65,8 @@ on Pyleecan open-source object-oriented software"
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_FEMM_sym(tmp_path):
-    """Figure 9: Check that the FEMM can handle symmetry
+    """Figure 9: check that FEMM can handle symmetry.
+
     From pyleecan/Tests/Validation/Simulation/test_EM_SCIM_NL_006.py.
     """
     SCIM_006 = load_machine("SCIM_006")
@@ -112,9 +113,7 @@ def test_FEMM_sym(tmp_path):
 
 @pytest.mark.gmsh
 def test_gmsh_mesh_dict(tmp_path):
-    """Figure 10: Generate a 3D mesh with Gmsh by setting the
-    number of element on each lines.
-    """
+    """Figure 10: generate a 3D mesh with Gmsh by setting the number of elements on each line."""
     if isinstance(gmsh_pyleecan, ImportError):
         raise ImportError("Fail to import gen_3D_mesh (gmsh package missing)")
 
@@ -172,10 +171,7 @@ def test_gmsh_mesh_dict(tmp_path):
 
 @pytest.mark.gmsh
 def test_SlotMulti_sym(tmp_path):
-    """Figure 11: Genera
-    te a 3D mesh with GMSH for a lamination
-    with several slot types and notches.
-    """
+    """Figure 11: generate a 3D mesh with Gmsh for a lamination with several slot types and notches."""
 
     if isinstance(gmsh_pyleecan, ImportError):
         raise ImportError("Fail to import gen_3D_mesh (gmsh package missing)")
@@ -416,7 +412,8 @@ def test_SlotUD(tmp_path):
 
 
 def test_WindingUD(tmp_path):
-    """Figure 16: User-defined Winding
+    """Figure 16: user-defined winding.
+
     From pyleecan/tests/slot/test_slot_12_plot.py.
     """
     plt.close("all")
@@ -500,7 +497,8 @@ def test_WindingUD_layer(tmp_path):
 
 
 def test_BoreFlower(tmp_path, is_show_fig=False):
-    """Figure 18: LamHole with uneven bore shape
+    """Figure 18: LamHole with uneven bore shape.
+
     From pyleecan/tests/slot/test_hole_50_plot.py.
     """
     # Rotor definition
@@ -615,12 +613,13 @@ def test_ecc_FEMM(tmp_path):
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_Optimization_problem(tmp_path):
-    """
-    Figure19: Machine topology before optimization
-    Figure20: Individuals in the fitness space
-    Figure21: Pareto Front in the fitness space
-    Figure22: Topology to maximize first torque harmonic
-    Figure22: Topology to minimize second torque harmonic.
+    """Figures 19 to 22: optimization of the machine.
+
+    Figure 19: Machine topology before optimization
+    Figure 20: Individuals in the fitness space
+    Figure 21: Pareto Front in the fitness space
+    Figure 22: Topology to maximize first torque harmonic
+    Figure 22: Topology to minimize second torque harmonic
 
     WARNING: The computation takes 6 hours on a single 3GHz CPU core.
     The algorithm uses randomization at different steps so

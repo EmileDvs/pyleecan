@@ -9,8 +9,10 @@ from pyleecan.import_data.import_gen_pwm import ImportGenPWM
 
 
 def testSPWM(tmp_path, is_save_fig=False):
-    """Every mode of frequency, of switching frequency and of carrier: voltages of a three-phase
-    inverter (levels of Vdc1 / 3, sum of the phases 0).
+    """Every mode of frequency, of switching frequency and of carrier of the SPWM.
+
+    Every mode of frequency, of switching frequency and of carrier: voltages of a three-phase inverter (levels of Vdc1 /
+    3, sum of the phases 0).
     """
     # fs, duration, f,fmax,fmode, fswimode,fswi, fswi_max,typePWM, Vdc1, U0, type_carrier
     for ii in range(2):
@@ -120,8 +122,10 @@ def test_Vdc1_default():
 
 
 def test_modes_checked(tmp_path, monkeypatch):
-    """A speed mode unknown, a discontinuous PWM at a random switching frequency (was a NameError: the switching
-    period of a fixed frequency only); the figures of a delta coupling (the common mode: star only).
+    """Speed modes and PWM types checked.
+
+    A speed mode unknown, a discontinuous PWM at a random switching frequency (was a NameError: the switching period of
+    a fixed frequency only); the figures of a delta coupling (the common mode: star only).
     """
     pwm = {
         "fs": 960,

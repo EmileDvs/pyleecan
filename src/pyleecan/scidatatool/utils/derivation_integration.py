@@ -15,8 +15,9 @@ def antiderivate(
     is_phys: bool,
     is_freqs: bool,
 ) -> np.ndarray:
-    """Returns the anti-derivate of values along given axis
-    values is assumed to be periodic and axis is assumed to be a linspace.
+    """Return the antiderivative of values along an axis.
+
+    The values are assumed periodic and the axis a linspace.
 
     Parameters
     ----------
@@ -301,8 +302,9 @@ def derivate(
     is_phys: bool,
     is_freqs: bool,
 ) -> np.ndarray:
-    """Returns the first derivate of values along given axis
-    values is assumed to be periodic and axis is assumed to be a linspace.
+    """Return the first derivative of values along an axis.
+
+    The values are assumed periodic and the axis a linspace.
 
     Parameters
     ----------

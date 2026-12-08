@@ -69,8 +69,10 @@ class Electrical(PyleecanModel):
     ``eec``; else only an equivalent circuit given is solved (its parameters computed by simulations, as asked)"""
 
     def comp_losses(self, *, output: Output) -> None:
-        """Compute the losses of ``loss_dict`` on the magnetic mesh solution (``LossModel.comp_out_loss``), stored in
-        ``output.loss.loss_dict``; run by the simulation after its models, at the temperatures of the model.
+        """Compute the losses of ``loss_dict`` on the magnetic mesh solution.
+
+        ``LossModel.comp_out_loss``, stored in ``output.loss.loss_dict``; run by the simulation after its models, at the
+        temperatures of the model.
 
         Parameters
         ----------
@@ -118,8 +120,9 @@ class Electrical(PyleecanModel):
         return out_dict
 
     def comp_torque(self, out_dict: dict, N0):
-        """Compute the electrical average torque from the power balance, (Pem_av - Pj_losses) / Omega (the circuits
-        without dq flux linkages: SCIM; a PMSM takes it from them, ``EEC_PMSM.comp_torque``).
+        """Compute the electrical average torque from the power balance, (Pem_av - Pj_losses) / Omega.
+
+        For the circuits without dq flux linkages (SCIM); a PMSM takes it from them (``EEC_PMSM.comp_torque``).
 
         Parameters
         ----------
@@ -388,8 +391,9 @@ class Electrical(PyleecanModel):
         output.elec.store(out_dict, output=output)
 
     def set_eec_parameters(self, eec: EEC, *, machine: Machine) -> None:
-        """Set the parameters of the equivalent circuit at its operating point: the ones given, the others computed
-        (``comp_parameters``); the models of a look-up table interpolate them in it.
+        """Set the parameters of the equivalent circuit at its operating point.
+
+        The ones given, the others computed (``comp_parameters``); the models of a look-up table interpolate them in it.
 
         Parameters
         ----------

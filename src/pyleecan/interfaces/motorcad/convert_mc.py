@@ -4465,8 +4465,9 @@ class ConvertMC(Convert):
             return False
 
     def select_SIPMSM_machine_dimension(self) -> None:
-        """Select the correct rule for machine dimension
-        if the slot is in surface conversion to machine dimension is different.
+        """Select the rule of the machine dimensions of a SIPMSM.
+
+        The conversion of the machine dimensions differs when the slot is at the surface.
         """
         machine = self.machine
         if machine is None:

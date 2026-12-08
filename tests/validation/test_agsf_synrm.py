@@ -20,9 +20,10 @@ from pyleecan.simulation.simu1 import Simu1
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_AGSF_SynRM(tmp_path, nb_worker=int(cpu_count() / 2)):
-    """Validation of a SynRM machine from Syr-e r29 open source software
-    https://sourceforge.net/projects/syr-e/
-    Test compute air-gap surface force with Maxwell Tensor and load the results.
+    """Air gap surface force of a SynRM with the Maxwell tensor (Syr-e r29).
+
+    Validation of a SynRM machine from the Syr-e r29 open source software https://sourceforge.net/projects/syr-e/: the
+    air-gap surface force computed with the Maxwell tensor and the results loaded.
     """
     # The aim of this validation test is to compute the torque as a function of Phi0
     # As (for now) there is no electrical model, we will compute the current for each Phi0 here

@@ -13,9 +13,7 @@ from pyleecan.simulation.var_param_sweep import VarParamSweep
 
 
 def test_VarParamSweep_fct_save_load(tmp_path):
-    """Test to check keeper, setter and getter functions defined as path containing
-    global variable <PARAM_DIR>.
-    """
+    """Keeper, setter and getter functions given by a path with the variable <PARAM_DIR>."""
 
     machine = load_machine("Toyota_Prius")
 

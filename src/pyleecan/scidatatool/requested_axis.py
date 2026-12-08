@@ -339,9 +339,10 @@ class RequestedAxis(PyleecanModel):
                     self.indices = None
 
     def _is_periodic_request(self, axis, is_real: bool) -> bool:
-        """True when values are asked (axis_data) on a periodic axis: time or angle, sampled uniformly in the unit asked
-        (a normalization included), its whole axis one period as in their Fourier transforms (N samples, the next
-        period starting one step after the last one).
+        """True when values are asked (axis_data) on a periodic axis.
+
+        Time or angle, sampled uniformly in the unit asked (a normalization included), its whole axis one period as in
+        their Fourier transforms (N samples, the next period starting one step after the last one).
         """
         if (
             self.extension != "axis_data"

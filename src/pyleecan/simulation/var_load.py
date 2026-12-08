@@ -93,9 +93,10 @@ class VarLoad(VarSimu):
         input_index: int = 0,
         simu: Simulation | None = None,
     ) -> None:
-        """Set the OP_matrix and update the input if needed
-        (To make sure that ref simu is in the OP_matrix)
-        Ex: set_OP_array(OP_matrix, "N0", "Iq", "Iq", "Tem").
+        """Set the OP_matrix and update the input if needed.
+
+        To make sure that the reference simulation is in the OP_matrix.
+        Ex: set_OP_array(OP_matrix, "N0", "Iq", "Iq", "Tem")
 
         Parameters
         ----------

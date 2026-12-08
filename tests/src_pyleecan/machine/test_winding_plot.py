@@ -116,8 +116,9 @@ def test_generated_winding(name, tmp_path):
 )
 @pytest.mark.parametrize("name", ["DW2L", "CW2LT"])
 def test_transformation(name, field, value, expected):
-    """A transformation of the winding gives a valid winding, the expected matrix (the slots in reverse order for
-    is_reverse_wind).
+    """A transformation of the winding gives a valid winding, the expected matrix.
+
+    The slots in reverse order for is_reverse_wind.
     """
     lam = lamination(name)
     reference = lam.winding.get_connection_mat(lam=lam)

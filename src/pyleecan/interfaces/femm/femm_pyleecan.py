@@ -2020,8 +2020,10 @@ class femm_pyleecan:
     def read_mesh_solution(
         self, base: str
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Mesh and solution of FEMM: nodes (x, y, A), elements (3 nodes, center, area, group),
-        results of the elements at their center (Bx, By, Hx, Hy, mu_x, A, mu_y, energy density).
+        """Mesh and solution of FEMM.
+
+        Nodes (x, y, A), elements (3 nodes, center, area, group), results of the elements at their center (Bx, By, Hx,
+        Hy, mu_x, A, mu_y, energy density).
 
         FEMM 5.0 by Python commands, FEMM 4.2 by a Lua script writing in files named after base (its 6 first
         columns only: mu_y and the energy density NaN).

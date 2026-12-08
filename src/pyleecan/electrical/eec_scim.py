@@ -206,8 +206,9 @@ class EEC_SCIM(EEC):
         return L2
 
     def comp_parameters(self, *, machine: Machine) -> None:
-        """Compute and set the parameter attributes of the equivalent electrical circuit:
-        resistance, skin effect factors and inductance according to OP/T.
+        """Compute and set the parameter attributes of the equivalent electrical circuit.
+
+        Resistance, skin effect factors and inductance according to OP/T.
 
         Parameters
         ----------

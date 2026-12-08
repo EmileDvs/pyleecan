@@ -22,8 +22,9 @@ is_show_fig = False
 @pytest.mark.slow
 @pytest.mark.femm
 def test_FEMM_loss_SCIM():
-    """Losses of the SCIM_5kw_Zaheer at 50 Hz, slip 0, 6.6 Arms (FEMM): no torque; the losses of a v2 run (FEMM 5.0,
-    2026-12-08) for the non-regression.
+    """Losses of the SCIM_5kw_Zaheer at 50 Hz, slip 0, 6.6 Arms (FEMM).
+
+    No torque; the losses of a v2 run (FEMM 5.0, 2026-12-08) for the non-regression.
     """
 
     machine = load_machine("SCIM_5kw_Zaheer")

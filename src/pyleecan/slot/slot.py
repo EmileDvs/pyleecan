@@ -315,8 +315,9 @@ class Slot(PyleecanModel):
         pass
 
     def comp_angle_active_eq(self, *, lam: Lamination) -> float:
-        """Compute the equivalent angle of the active part of the slot
-        (Ideal polar shape with the same surface and height).
+        """Compute the equivalent angle of the active part of the slot.
+
+        Ideal polar shape with the same surface and height.
 
         Parameters
         ----------
@@ -933,9 +934,9 @@ class Slot(PyleecanModel):
         return False
 
     def is_full_pitch_active(self) -> bool:
-        """Returns True if the active surface angular width
-        matches the slot pitch (like SlotM17 or SlotM18)
-        (used to set Boundary conditions in FEMM airgap).
+        """Return True if the angular width of the active surface matches the slot pitch.
+
+        Like SlotM17 or SlotM18 (used to set the boundary conditions in the FEMM air gap).
 
         Returns
         -------

@@ -77,8 +77,9 @@ class Output(PyleecanModel):
     loss: OutLoss = Field(default_factory=lambda: OutLoss())
 
     def comp_angle_rotor(self, Time: Data) -> np.ndarray:
-        """Computes the angular position of the rotor as a function of time and set it as normalization
-        (should not happen since angle_rotor is already added in Time normalizations in Input.comp_axis_time).
+        """Compute the angular position of the rotor over time and set it as normalization.
+
+        Should not happen since angle_rotor is already added in the Time normalizations in Input.comp_axis_time.
 
         Parameters
         ----------
@@ -150,7 +151,6 @@ class Output(PyleecanModel):
     def export_to_mat(self, file_path: str) -> None:
         """Export the main outputs to a .mat file.
 
-
         Parameters
         ----------
         file_path : str
@@ -209,8 +209,9 @@ class Output(PyleecanModel):
         scipy_io.savemat(file_path, data_dict)
 
     def get_angle_rotor(self, Time: Data | None = None) -> np.ndarray:
-        """Return the angular position of the rotor as a function of time from Time normalizations
-        and or calculate angle_rotor and add it to Time normalization.
+        """Return the angular position of the rotor over time.
+
+        From the Time normalizations, or calculated and added to the Time normalizations.
 
         Parameters
         ----------
@@ -388,8 +389,9 @@ class Output(PyleecanModel):
     def get_frame_meshsolution(
         self, group: str, loss_name: str = "losses"
     ) -> tuple[MeshSolution, str]:
-        """Get the magnetic meshsolution and the label suffix of the frame (stator or rotor)
-        in which the magnetic quantities of the group are calculated.
+        """Get the magnetic mesh solution and the label suffix of the frame of the group.
+
+        The frame (stator or rotor) in which the magnetic quantities of the group are calculated.
 
         Magnetic meshsolution contains solutions in stator frame (e.g. "B_S") and in rotor frame (e.g. "B_R"),
         each one defined on the elements of its frame and on its own time axis.

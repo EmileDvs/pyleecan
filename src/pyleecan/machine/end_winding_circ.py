@@ -82,8 +82,9 @@ class EndWindingCirc(EndWinding):
         return Lw
 
     def comp_length(self, *, winding: Winding, lam: Lamination) -> float:
-        """Compute the end winding conductor length on one side for a half-turn
-        excluding the straight conductor length outside of the lamination (winding.Lewout).
+        """Compute the end winding conductor length on one side for a half-turn.
+
+        Excluding the straight conductor length outside of the lamination (winding.Lewout).
 
         Parameters
         ----------

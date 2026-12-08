@@ -224,8 +224,9 @@ class Arc(Line):
         femm.handler.mi_clearselected()
 
     def intersect_line(self, Z1, Z2) -> list:
-        """Return a list (0, 1 or 2 complex) of coordinates of the
-        intersection of the arc with a line defined by two complex.
+        """Return the intersections of the arc with a line defined by two complex.
+
+        A list of 0, 1 or 2 complex coordinates.
 
         Parameters
         ----------
@@ -462,7 +463,8 @@ class Arc(Line):
         is_join: bool = False,
         prop_dict_join: dict | None = None,
     ):
-        """Cut the Arc according to a line defined by two complex
+        """Cut the Arc according to a line defined by two complex.
+
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.
 
         Parameters

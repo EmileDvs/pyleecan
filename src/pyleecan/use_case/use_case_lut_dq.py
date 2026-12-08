@@ -125,8 +125,9 @@ class UseCaseLUTdq(UseCase):
     angle_skew_max: float | None = Field(default=None, ge=0)
 
     def convert_output(self, output: Output) -> LUTdq:
-        """The look-up table of the simulations of a variant, with its grid and the rotor skew it covers
-        (``angle_skew_max``).
+        """The look-up table of the simulations of a variant.
+
+        With its grid and the rotor skew it covers (``angle_skew_max``).
 
         Parameters
         ----------
@@ -176,8 +177,10 @@ class UseCaseLUTdq(UseCase):
         return axes
 
     def get_currents(self) -> tuple[np.ndarray, np.ndarray]:
-        """RMS currents of the grid, along d and q: the values given, or their bounds and number; widened for a
-        rotor skew (``angle_skew_max``): the currents asked turned by up to p times it stay in the grid.
+        """RMS currents of the grid, along d and q.
+
+        The values given, or their bounds and number; widened for a rotor skew (``angle_skew_max``): the currents asked
+        turned by up to p times it stay in the grid.
 
         Returns
         -------
@@ -212,8 +215,9 @@ class UseCaseLUTdq(UseCase):
         )
 
     def get_machines(self) -> dict[str, Machine]:
-        """Machines of the table, without their rotor skew (``UseCase.get_machines``): the skew is applied to the
-        table by the models reading it, within ``angle_skew_max``.
+        """Machines of the table, without their rotor skew (``UseCase.get_machines``).
+
+        The skew is applied to the table by the models reading it, within ``angle_skew_max``.
 
         Returns
         -------
@@ -260,8 +264,9 @@ class UseCaseLUTdq(UseCase):
         return mag
 
     def get_simu(self) -> Simu1:
-        """Simulation of the grid: the currents of the grid at N0 (VarLoadCurrent, all outputs kept), the first
-        magnetic model.
+        """Simulation of the grid.
+
+        The currents of the grid at N0 (VarLoadCurrent, all outputs kept), the first magnetic model.
 
         Returns
         -------
@@ -292,8 +297,9 @@ class UseCaseLUTdq(UseCase):
         return simu
 
     def get_values(self, *, output: Output) -> dict[str, Any]:
-        """The table reduced to its grid ("grid": LUTdq without the outputs of its simulations; by variant when
-        there are several) and the values asked (``results``).
+        """The table reduced to its grid and the values asked (``results``).
+
+        "grid": LUTdq without the outputs of its simulations; by variant when there are several.
 
         Parameters
         ----------
@@ -319,8 +325,10 @@ class UseCaseLUTdq(UseCase):
         )
 
     def _get_angle_skew_elec(self) -> float:
-        """Largest electrical angle the dq currents of the slices are turned by: p times ``angle_skew_max``, or
-        times the largest rotor shift of the skew of each machine (``Magnetics.get_slice_model``) [rad].
+        """Largest electrical angle the dq currents of the slices are turned by.
+
+        P times ``angle_skew_max``, or times the largest rotor shift of the skew of each machine
+        (``Magnetics.get_slice_model``) [rad].
         """
         # No widening asked, or no machine
         if self.angle_skew_max == 0 or not self.machines:
@@ -347,8 +355,9 @@ class UseCaseLUTdq(UseCase):
 
 
 def _widen(values: np.ndarray, low: float, high: float) -> np.ndarray:
-    """Currents of an axis with the ones added below and above, at the step of their edge (the extension of a single
-    current), until low and high are covered.
+    """Currents of an axis widened until low and high are covered.
+
+    The currents added below and above at the step of their edge (the extension of a single current).
     """
     values = np.sort(values)
 

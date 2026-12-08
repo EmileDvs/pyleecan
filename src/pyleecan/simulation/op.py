@@ -65,9 +65,10 @@ class OP(PyleecanModel):
         def get_slip(self, *args: Any, **kwargs: Any) -> float: ...
 
     def get_OP_array(self, *arg_list) -> np.ndarray:
-        """Get the OP_matrix by identifying the columns
+        """Get the OP_matrix by identifying the columns.
+
         Ex: get_OP_array("N0", "Iq", "Iq", "Tem")
-        get_OP_array(OP_matrix) calls get_OP_array("N0", "Id", "Iq", "Tem", "Pem").
+        get_OP_array(OP_matrix) calls get_OP_array("N0", "Id", "Iq", "Tem", "Pem")
 
         Parameters
         ----------
@@ -157,9 +158,10 @@ class OP(PyleecanModel):
         rtol: float = 1e-6,
         atol: float = 1e-6,
     ) -> bool:
-        """Whether another operating point is the same: same class, speed, and load (currents, rotor current and slip
-        included, or voltages when the currents are not given); the references of torque and power, and the values
-        computed (efficiency), are not compared.
+        """Whether another operating point is the same.
+
+        Same class, speed, and load (currents, rotor current and slip included, or voltages when the currents are not
+        given); the references of torque and power, and the values computed (efficiency), are not compared.
 
         Parameters
         ----------
@@ -194,7 +196,8 @@ class OP(PyleecanModel):
         return True
 
     def _get_load(self) -> dict[str, float | None]:
-        """Quantities defining the load of the operating point (currents, or voltages when they are not given), the
-        speed apart.
+        """Quantities defining the load of the operating point, the speed apart.
+
+        The currents, or the voltages when they are not given.
         """
         return {}

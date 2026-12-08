@@ -167,8 +167,10 @@ def test_header(tmp_path):
 
 
 def test_arrays_table(tmp_path):
-    """The base64 arrays of a file in its table: each stored once, compressed, a reference in its places; loaded
-    as arrays of their own; the file indented (no output).
+    """The base64 arrays of a file in its table.
+
+    Each stored once, compressed, a reference in its places; loaded as arrays of their own; the file indented (no
+    output).
     """
     big = np.zeros(10 * MAX_LIST)
     other = np.arange(MAX_LIST + 1, dtype=np.int64)

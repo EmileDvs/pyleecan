@@ -120,8 +120,10 @@ class Conductor(PyleecanModel):
         winding: Winding | None = None,
         lam: Lamination | None = None,
     ) -> float:
-        """Compute the skin effect factor on inductance for the conductors from "Design of Rotating Electrical Machines", J. Pyrhonen, second edition
-        All parameters bc, h4, z4, are defined in Fig(4.14) p.249.
+        """Compute the skin effect factor on the inductance of the conductors.
+
+        From "Design of Rotating Electrical Machines", J. Pyrhonen, second edition; all parameters bc, h4, z4 are
+        defined in Fig(4.14) p.249.
 
         Parameters
         ----------
@@ -215,8 +217,10 @@ class Conductor(PyleecanModel):
         winding: Winding | None = None,
         lam: Lamination | None = None,
     ) -> float:
-        """Compute the skin effect factor on resistance for the conductors from "Design of Rotating Electrical Machines", J. Pyrhonen, second edition
-        All parameters are defined p.270 / 271.
+        """Compute the skin effect factor on the resistance of the conductors.
+
+        From "Design of Rotating Electrical Machines", J. Pyrhonen, second edition; all parameters are defined p.270 /
+        271.
 
         Parameters
         ----------

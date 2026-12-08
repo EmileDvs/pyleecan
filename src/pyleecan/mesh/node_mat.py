@@ -32,8 +32,9 @@ class NodeMat(PyleecanModel):
     indice: NDArray = Field(default_factory=lambda: np.array([], dtype=int))
 
     def add_node(self, coordinate: np.typing.ArrayLike) -> None | int:
-        """Add a new node defined by its coordinates to the NodeMat
-        (if a node of this coordinate already exist, do nothing).
+        """Add a new node defined by its coordinates to the NodeMat.
+
+        If a node of this coordinate already exists, do nothing.
 
         Parameters
         ----------

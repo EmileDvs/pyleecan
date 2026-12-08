@@ -256,8 +256,10 @@ class SlotW11_2(Slot):
         return self.H2
 
     def comp_surface(self, Ndisc: int = 200, *, lam: Lamination) -> float:
-        """Compute the Slot total surface (by analytical computation for comp_surface_opening and numerical computation for comp_surface_active).
-        Caution, the bottom of the Slot is an Arc.
+        """Compute the total surface of the slot.
+
+        Analytical computation for comp_surface_opening and numerical computation for comp_surface_active. Caution, the
+        bottom of the slot is an arc.
 
         Parameters
         ----------

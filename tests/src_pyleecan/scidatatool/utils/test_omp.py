@@ -16,11 +16,11 @@ def test_omp_SMV():
     """
 
     def f_1d(t: np.ndarray) -> np.ndarray:
-        """
-        Create a 1D function with the following Fourier transform coefficients:
+        """Create a 1D function with the following Fourier transform coefficients.
+
         - 2 at 0 Hz
         - 4 at 12 Hz
-        - 1 at 20 Hz.
+        - 1 at 20 Hz
         """
 
         return (
@@ -93,19 +93,17 @@ def test_comp_undersampled_axe():
 
 
 def test_omp_dataND():
-    """
-    Test the recovery of a sparse undersampled signal in the MMV situation
-    using the method DataND.orthogonal_mp.
-    """
+    """Recovery of a sparse undersampled signal (MMV) by DataND.orthogonal_mp."""
 
     def f_2d(theta: np.ndarray, t: np.ndarray) -> np.ndarray:
-        """
-        Create a 2D function with the following Fourier transform coefficients:
+        """Create a 2D function with the following Fourier transform coefficients.
+
+        Frequency:
         - 1 at 6 Hz
         - 3 at 10 Hz
         Wavenumber:
-        - 20 {°}
-        - 40 {°}.
+        - 20 {rad^-1}
+        - 40 {rad^-1}
         """
 
         return (

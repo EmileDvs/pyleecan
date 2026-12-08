@@ -6,9 +6,11 @@ import numpy as np
 
 
 def comp_efficiency(P_in: np.ndarray | float, P_out: np.ndarray | float) -> np.ndarray:
-    """Efficiency from the electrical and mechanical powers in the motor convention (positive for a motor, negative
-    for a generator): P_out / P_in for a motor, P_in / P_out for a generator (the electrical power given over the
-    mechanical one taken), 0 otherwise (the losses not covered); NaN where a power is NaN.
+    """Efficiency from the electrical and mechanical powers in the motor convention.
+
+    Positive for a motor, negative for a generator: P_out / P_in for a motor, P_in / P_out for a generator (the
+    electrical power given over the mechanical one taken), 0 otherwise (the losses not covered); NaN where a power is
+    NaN.
 
     Parameters
     ----------

@@ -870,7 +870,8 @@ def test_fft2_interp():
 
 
 def test_fft1d_non_uniform(per_a=2, is_apera=True, is_add_zero_freq=False):
-    """Check non uniform fft1d
+    """Non uniform fft1d.
+
     TODO: solve bug for a single frequency vector.
     """
     # %%
@@ -949,8 +950,10 @@ def test_fft1d_non_uniform(per_a=2, is_apera=True, is_add_zero_freq=False):
 
 @pytest.mark.parametrize("number", [8, 9])
 def test_fft_nyquist(number):
-    """Even number of samples: the last frequency (Nyquist) is not doubled; the signal is rebuilt
-    from the spectrum (its Nyquist amplitude was doubled in v1).
+    """Even number of samples: the Nyquist frequency not doubled.
+
+    Even number of samples: the last frequency (Nyquist) is not doubled; the signal is rebuilt from the spectrum (its
+    Nyquist amplitude was doubled in v1).
     """
     Time = DataLinspace(
         name="time", unit="s", initial=0, final=1, number=number, include_endpoint=False

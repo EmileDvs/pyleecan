@@ -520,8 +520,9 @@ class Bore(PyleecanModel):
 
 
 def _find_cut(lines: list, cut_line) -> tuple[int | None, complex | None]:
-    """Return the index of the first line crossing the cutting line and the point of the crossing (None, None:
-    no line crosses it).
+    """Return the index of the first line crossing the cutting line and the crossing point.
+
+    None, None: no line crosses it.
     """
     for index, line in enumerate(lines):
         inter_list = line.intersect_obj(cut_line, is_on_line=True)

@@ -346,8 +346,9 @@ class EEC_PMSM(EEC):
         return self.Lq
 
     def comp_parameters(self, *, machine: Machine) -> None:
-        """Compute and set the parameter attributes of the EEC that are not set:
-        resistance, skin effect factors, inductance, fluxlinkage and back emf.
+        """Compute and set the parameter attributes of the EEC that are not set.
+
+        Resistance, skin effect factors, inductance, fluxlinkage and back emf.
 
         Parameters
         ----------
@@ -639,8 +640,10 @@ class EEC_PMSM(EEC):
         is_filter_freqs: bool = False,
         rtol: float = 1e-6,
     ) -> dict:
-        """Stator currents of the PWM voltage: the circuit solved in the dqh frame for each voltage harmonic, the
-        fundamental included (0 Hz in the dqh frame, with the voltage of the magnets).
+        """Stator currents of the PWM voltage.
+
+        The circuit solved in the dqh frame for each voltage harmonic, the fundamental included (0 Hz in the dqh frame,
+        with the voltage of the magnets).
 
         The harmonics use the incremental inductances (``Ld_inc``, ``Lq_inc``, given by a look-up table on a grid;
         the secant ones without), the coupling terms the secant inductances.
@@ -834,9 +837,10 @@ class EEC_PMSM(EEC):
         machine: Machine,
         method: Literal["linear", "spline"] = "linear",
     ) -> None:
-        """Set the parameters of the EEC at its operating point from a look-up table, interpolated on its grid:
-        flux linkages, secant and incremental inductances; the skin effect factors and the resistance (the one
-        given, else computed) do not come from the table.
+        """Set the parameters of the EEC at its operating point from a look-up table.
+
+        Interpolated on its grid: flux linkages, secant and incremental inductances; the skin effect factors and the
+        resistance (the one given, else computed) do not come from the table.
 
         Parameters
         ----------

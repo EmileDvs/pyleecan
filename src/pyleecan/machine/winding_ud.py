@@ -114,9 +114,9 @@ class WindingUD(Winding):
     def init_as_CW1L(
         self, Zs: int | None = None, lam: Lamination | None = None
     ) -> None:
-        """Compute the Winding Matrix (for winding type 2)
-        type 2 : TOOTH WINDING, SINGLE LAYER ALTERNATE TEETH WOUND
-        (Nlay_rad=1,Nlay_tan=1).
+        """Compute the winding matrix of winding type 2.
+
+        Tooth winding, single layer, alternate teeth wound (Nlay_rad=1, Nlay_tan=1).
 
         Parameters
         ----------
@@ -200,8 +200,9 @@ class WindingUD(Winding):
     def init_as_CW2LR(
         self, Zs: int | None = None, lam: Lamination | None = None
     ) -> None:
-        """Compute the Winding Matrix (for winding type 5) (Nlay_rad=1,Nlay_tan=1)
-        type 5 : TOOTH WINDING, DOUBLE LAYER ALL TEETH WOUND, RADIAL SUPERPOSITION.
+        """Compute the winding matrix of winding type 5.
+
+        Tooth winding, double layer, all teeth wound, radial superposition (Nlay_rad=1, Nlay_tan=1).
 
         Parameters
         ----------
@@ -298,9 +299,9 @@ class WindingUD(Winding):
     def init_as_CW2LT(
         self, Zs: int | None = None, lam: Lamination | None = None
     ) -> None:
-        """Compute the Winding Matrix (for winding type 1)
-        type 1 : TOOTH WINDING, DOUBLE LAYER ALL TEETH WOUND, ORTHORADIAL
-        SUPERPOSITION  (Nlay_rad=1,Nlay_tan=2).
+        """Compute the winding matrix of winding type 1.
+
+        Tooth winding, double layer, all teeth wound, orthoradial superposition (Nlay_rad=1, Nlay_tan=2).
 
         Parameters
         ----------
@@ -395,8 +396,9 @@ class WindingUD(Winding):
     def init_as_DWL(
         self, Zs: int | None = None, nlay: int = 1, lam: Lamination | None = None
     ) -> None:
-        """Compute the Winding Matrix (for winding type 3 or 4) (Nlay_rad=1 or 2,Nlay_tan=1)
-        type 3 or 4 : DISTRIBUTED SHORTED PITCH INTEGRAL WINDING.
+        """Compute the winding matrix of winding type 3 or 4.
+
+        Distributed shorted pitch integral winding (Nlay_rad=1 or 2, Nlay_tan=1).
 
         Parameters
         ----------

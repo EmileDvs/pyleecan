@@ -660,8 +660,9 @@ MECHANICS_CLASS_NAMES = {
 
 
 def is_struct_dict(obj_dict):
-    """Check if the object is a simulation or an output with the field struct of the structural model
-    (not the struct of a material: its mechanical properties).
+    """Check if the object has the field struct of the structural model.
+
+    A simulation or an output (not the struct of a material: its mechanical properties).
     """
     if "struct" not in obj_dict or obj_dict.get("__class__") == "Material":
         return False
@@ -672,8 +673,9 @@ def is_struct_dict(obj_dict):
 
 
 def convert_struct(obj_dict):
-    """Field struct renamed mech (in place): OutStruct -> OutMech, a structural model ->
-    Mechanics(stress=StressElmer(...)) (Structural: Mechanics()).
+    """Field struct renamed mech (in place).
+
+    OutStruct -> OutMech, a structural model -> Mechanics(stress=StressElmer(...)) (Structural: Mechanics()).
     """
     value = obj_dict.pop("struct")
     if isinstance(value, dict):
@@ -735,8 +737,10 @@ def is_loss_names_dict(obj_dict):
 
 
 def convert_loss_names(obj_dict):
-    """Rename the losses in place (``LOSS_NAMES``, the name of an OutLossModel too); the "overall" losses of an
-    OutLoss moved to its field ``overall``; the fields of the mesh solutions of a Loss removed.
+    """Rename the losses in place (``LOSS_NAMES``, the name of an OutLossModel too).
+
+    The "overall" losses of an OutLoss moved to its field ``overall``; the fields of the mesh solutions of a Loss
+    removed.
     """
     field = LOSS_DICT_CLASSES[obj_dict["__class__"]]
     losses = obj_dict[field]
@@ -788,9 +792,11 @@ def is_loss_fea_simu(obj_dict):
 
 
 def convert_loss_fea(obj_dict):
-    """LossFEA of a simulation (removed) in place: its loss models in the physical models, "stator joule" in the
-    electrical model (one at the temperatures of the LossFEA if none), the magnetic losses in the magnetic model,
-    the windage losses in the mechanical model (one if none); the loss model of the simulation removed.
+    """LossFEA of a simulation (removed) in place.
+
+    Its loss models in the physical models, "stator joule" in the electrical model (one at the temperatures of the
+    LossFEA if none), the magnetic losses in the magnetic model, the windage losses in the mechanical model (one if
+    none); the loss model of the simulation removed.
 
     The losses are the ones of LossFEA (``get_loss_models_*`` of ``pyleecan.loss.utils.models``) on the groups of
     the machine: the stator winding, the magnets of the rotor if any. The temperatures are the ones of the models

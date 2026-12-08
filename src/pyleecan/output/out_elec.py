@@ -96,9 +96,10 @@ class OutElec(PyleecanModel):
     def comp_PWM_theoretical_frequencies(
         self, freq_max: float = 50e3
     ) -> tuple[np.ndarray, list[tuple[int, int]]]:
-        """Theoretical frequencies of a continuous PWM (SPWM, SVPWM): the fundamental, and the sidebands
-        n * fswi + k * felec around each multiple n of the switching frequency (k odd and not a multiple of 3 for
-        n even, k even for n odd).
+        """Theoretical frequencies of a continuous PWM (SPWM, SVPWM).
+
+        The fundamental, and the sidebands n * fswi + k * felec around each multiple n of the switching frequency (k odd
+        and not a multiple of 3 for n even, k even for n odd).
 
         Parameters
         ----------

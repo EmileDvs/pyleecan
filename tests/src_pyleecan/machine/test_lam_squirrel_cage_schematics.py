@@ -1,5 +1,6 @@
-"""Schematics of the short-circuit ring of LamSquirrelCage (the images of the machine dimensions of the GUI:
-tools/gui/draw_dimension_schematics.py).
+"""Schematics of the short-circuit ring of LamSquirrelCage.
+
+The images of the machine dimensions of the GUI: tools/gui/draw_dimension_schematics.py.
 """
 
 from pyleecan.machine.lam_squirrel_cage import LamSquirrelCage

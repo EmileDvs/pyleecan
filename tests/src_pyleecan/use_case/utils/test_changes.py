@@ -1,5 +1,6 @@
-"""Changes of the use cases: applied by field, nested for the objects held; the values set back between the
-variants of a comparison.
+"""Changes of the use cases.
+
+Applied by field, nested for the objects held; the values set back between the variants of a comparison.
 """
 
 from pyleecan.magnetics.mag_femm import MagFEMM

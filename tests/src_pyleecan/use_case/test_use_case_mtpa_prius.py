@@ -1,5 +1,7 @@
-"""UseCaseMTPA of the Toyota Prius (400 Vrms, 200 Arms) on its look-up table stored in tests/data/lut (computed
-with FEMM, read without FEMM); the table checked against FEMM at the operating points of the MTPA.
+"""UseCaseMTPA of the Toyota Prius on its look-up table stored in tests/data/lut.
+
+400 Vrms, 200 Arms; the table computed with FEMM, read without FEMM, checked against FEMM at the operating points of the
+MTPA.
 """
 
 import numpy as np
@@ -69,9 +71,10 @@ def test_torque_speed(values):
 
 
 def test_largest_torque_on_circle(values):
-    """At 500 rpm (voltage not limiting) the full load is the largest torque on the circle of 200 A: the torque of
-    the flux linkages of the table (qs p (phid Iq - phiq Id), the one of ElecLUTdq), within 0.1 % of the torque of
-    the table (Maxwell stress tensor of the simulations).
+    """At 500 rpm (voltage not limiting) the full load is the largest torque on the circle of 200 A.
+
+    The torque of the flux linkages of the table (qs p (phid Iq - phiq Id), the one of ElecLUTdq), within 0.1 % of the
+    torque of the table (Maxwell stress tensor of the simulations).
     """
     lut = prius_lut()
 
@@ -97,8 +100,9 @@ def test_linear(values):
 
 
 def test_power():
-    """An output power asked (30 kW) at 1200 and 5000 rpm: reached within the limits, at a lower current than the
-    largest torque.
+    """An output power asked (30 kW) at 1200 and 5000 rpm.
+
+    Reached within the limits, at a lower current than the largest torque.
     """
     lut = prius_lut()
     model = ElecLUTdq(
@@ -118,8 +122,10 @@ def test_power():
 
 @pytest.mark.femm
 def test_table_against_femm(values):
-    """FEMM at the currents of the MTPA (both load rates, 5 speeds): torque and flux linkages of the table within
-    1 % of the largest value with the spline interpolation, 3 % with the linear one.
+    """FEMM at the currents of the MTPA (both load rates, 5 speeds).
+
+    Torque and flux linkages of the table within 1 % of the largest value with the spline interpolation, 3 % with the
+    linear one.
     """
     i_d, i_q = values["Id"].ravel(), values["Iq"].ravel()
 

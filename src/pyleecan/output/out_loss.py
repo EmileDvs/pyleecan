@@ -76,8 +76,9 @@ class OutLoss(PyleecanModel):
         return len(self.loss_dict)
 
     def comp_power(self, *, output: Output) -> None:
-        """Overall losses (``overall``: the sum of the coefficients of the losses) and power balance: input power
-        (electromagnetic power and Joule losses), output power, efficiency, mechanical torque; done by the
+        """Overall losses (``overall``: the sum of the coefficients of the losses) and power balance.
+
+        Input power (electromagnetic power and Joule losses), output power, efficiency, mechanical torque; done by the
         simulation when its models computed losses (their ``loss_dict``) without loss model (``simu.loss``).
 
         Parameters

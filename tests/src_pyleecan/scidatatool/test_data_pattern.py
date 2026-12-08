@@ -15,8 +15,10 @@ def test_pattern_without_rebuild_indices():
 
 
 def test_field_indices():
-    """The indices of a request on a pattern axis are the ones of the whole axis (as its values), the pattern stored
-    rebuilt: a step skew of two slices, z of the first slice twice, then of the second slice twice.
+    """The indices of a request on a pattern axis are the ones of the whole axis.
+
+    As its values, the pattern stored rebuilt: a step skew of two slices, z of the first slice twice, then of the second
+    slice twice.
     """
     z = DataPattern(
         name="z",

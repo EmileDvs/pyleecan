@@ -1,5 +1,7 @@
-"""DataND.get_along at values of a time or angle axis (axis_data): in SI or in a normalization, taken modulo the
-period of the whole axis (no extrapolation), interpolated linearly or by the Fourier series of the samples.
+"""DataND.get_along at values of a time or angle axis (axis_data).
+
+In SI or in a normalization, taken modulo the period of the whole axis (no extrapolation), interpolated linearly or by
+the Fourier series of the samples.
 """
 
 import numpy as np
@@ -38,7 +40,9 @@ def field(*, per=1, current_dir=1, order=1):
 @pytest.mark.parametrize("per", [1, 3])
 @pytest.mark.parametrize("current_dir", [1, -1])
 def test_fourier_normalization(per, current_dir):
-    """Electrical angles anywhere: the Fourier series of the samples, exact for a harmonic below half the sampling
+    """Electrical angles anywhere, by the Fourier series of the samples.
+
+    Electrical angles anywhere: the Fourier series of the samples, exact for a harmonic below half the sampling
     frequency (with the time symmetry, the currents turning either way).
     """
     order = per  # A harmonic with the period of the symmetry
@@ -52,8 +56,9 @@ def test_fourier_normalization(per, current_dir):
 
 
 def test_linear_wraps():
-    """Linear interpolation, the values out of the samples taken modulo the period: after the last sample comes the
-    first one (not an extrapolation), the same value one period later.
+    """Linear interpolation, the values out of the samples taken modulo the period.
+
+    After the last sample comes the first one (not an extrapolation), the same value one period later.
     """
     data = field()
     step = 2 * np.pi / 12

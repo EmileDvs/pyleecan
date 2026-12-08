@@ -172,8 +172,9 @@ class SurfRing(Surface):
     def plot_lines(
         self, fig: Figure | None = None, ax: Axes | None = None
     ) -> tuple[Figure, Axes]:
-        """Plot the SurfRing-Contour in a matplotlib fig
-        (For plotting unclosed contour, for Polygon use plot method from Surface object).
+        """Plot the SurfRing contour in a matplotlib figure.
+
+        For plotting an unclosed contour; for a polygon, use the plot method of the Surface object.
 
         Parameters
         ----------

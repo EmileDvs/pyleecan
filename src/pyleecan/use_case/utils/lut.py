@@ -1,5 +1,6 @@
-"""Look-up tables of the studies on a table (MTPA, efficiency map): the table given in one of its forms, the magnetic
-model of its losses, the steps of the simulations.
+"""Look-up tables of the studies on a table (MTPA, efficiency map).
+
+The table given in one of its forms, the magnetic model of its losses, the steps of the simulations.
 """
 
 from __future__ import annotations
@@ -144,8 +145,9 @@ def get_loss_mag(
     names: tuple[LossName, ...] | None = None,
     **options: Any,
 ) -> MagLUTdq:
-    """Magnetic model of the table computing the magnetic losses on its mesh solutions interpolated
-    (``Magnetics.get_loss_models``: cores, proximity, magnets).
+    """Magnetic model of the table computing the magnetic losses.
+
+    On its mesh solutions interpolated (``Magnetics.get_loss_models``: cores, proximity, magnets).
 
     Parameters
     ----------
@@ -181,8 +183,10 @@ def get_loss_mag(
 
 
 def get_steps(lut: LUTdq, *, is_loss: bool) -> tuple[int, int]:
-    """Time and angle steps of the simulations on a table: the ones of the table for the magnetic losses (its mesh
-    solutions interpolated at the same steps), a few without (the electrical model only).
+    """Time and angle steps of the simulations on a table.
+
+    The ones of the table for the magnetic losses (its mesh solutions interpolated at the same steps), a few without
+    (the electrical model only).
 
     Parameters
     ----------

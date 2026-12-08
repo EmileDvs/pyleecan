@@ -121,9 +121,10 @@ class OPMatrix(PyleecanModel):
         return OP
 
     def get_OP_array(self, *arg_list) -> np.ndarray:
-        """Get the OP_matrix by identifying the columns
+        """Get the OP_matrix by identifying the columns.
+
         Ex: get_OP_array("N0", "Iq", "Iq", "Tem")
-        get_OP_array() calls get_OP_array("N0", "Id", "Iq", "Tem", "Pem").
+        get_OP_array() calls get_OP_array("N0", "Id", "Iq", "Tem", "Pem")
 
         Parameters
         ----------
@@ -277,7 +278,8 @@ class OPMatrix(PyleecanModel):
         return self.Tem_av_ref is not None
 
     def set_OP_array(self, OP_matrix: np.ndarray, *arg_list) -> None:
-        """Set the OP_matrix by identifying the columns
+        """Set the OP_matrix by identifying the columns.
+
         Ex: set_OP_array(OP_matrix, "N0", "Iq", "Iq", "Tem")
         set_OP_array(OP_matrix) calls set_OP_array(OP_matrix, "N0", "Id", "Iq", "Tem", "Pem")
         I0/Phi0 are converted to Id, Iq, U0/UPhi0 are converted to Ud, Uq.

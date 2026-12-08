@@ -1,5 +1,7 @@
-"""ElecLUTslip: the parameters of the equivalent circuit of a SCIM taken from its look-up table (the table itself in
-tests/validation: test_eec_elut_scim, test_em_scim_006).
+"""ElecLUTslip.
+
+The parameters of the equivalent circuit of a SCIM taken from its look-up table (the table itself in tests/validation:
+test_eec_elut_scim, test_em_scim_006).
 """
 
 import pytest

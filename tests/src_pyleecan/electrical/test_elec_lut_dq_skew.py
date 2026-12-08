@@ -1,5 +1,7 @@
-"""ElecLUTdq of a skewed machine from a table computed without skew (Toyota Prius, FEMM): the grid of the skewed
-machine (MagLUTdq.get_skew_grid) in the search of the operating point and in the equivalent circuit.
+"""ElecLUTdq of a skewed machine from a table computed without skew (Toyota Prius, FEMM).
+
+The grid of the skewed machine (MagLUTdq.get_skew_grid) in the search of the operating point and in the equivalent
+circuit.
 """
 
 import numpy as np
@@ -20,9 +22,10 @@ from tests.src_pyleecan.magnetics.test_mag_lut_dq_skew import (  # noqa: F401 (f
 
 @pytest.mark.femm
 def test_skewed_machine(LUT_fine):  # noqa: F811 (fixture)
-    """The largest torque at 100 A lowered by the skew, from the flux linkages of the skewed grid; the equivalent
-    circuit of a simulation at these flux linkages; a table computed with the skew taken as it is; a skew larger
-    than the table covers.
+    """The largest torque at 100 A lowered by the skew, from the flux linkages of the skewed grid.
+
+    The equivalent circuit of a simulation at these flux linkages; a table computed with the skew taken as it is; a skew
+    larger than the table covers.
     """
     skew = Skew(type_skew="linear", is_step=True, rate=1, Nstep=3)
     machine = load_machine("Toyota_Prius")

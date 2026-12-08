@@ -1,5 +1,7 @@
-"""UseCaseEfficiencyMap: the maps of the Toyota Prius (400 Vrms, 200 Arms) on its table stored in tests/data/lut
-(without FEMM, the Joule losses only), and with the magnetic losses of a small table computed with FEMM.
+"""UseCaseEfficiencyMap.
+
+The maps of the Toyota Prius (400 Vrms, 200 Arms) on its table stored in tests/data/lut (without FEMM, the Joule losses
+only), and with the magnetic losses of a small table computed with FEMM.
 """
 
 from multiprocessing import cpu_count
@@ -116,8 +118,10 @@ def test_plots(case_values):
 
 
 def test_user_points(case_values):
-    """The points of the user on the table: the torques of the MTPA asked give its currents; these currents give its
-    values; the same torques at every speed (by load).
+    """The points of the user on the table.
+
+    The torques of the MTPA asked give its currents; these currents give its values; the same torques at every speed (by
+    load).
     """
     _, values = case_values
     common = {"name": "Map_user", "lut_dq": prius_lut(), "N0": N0, "type_loss": "joule"}
@@ -163,8 +167,9 @@ def test_loss_options():
 
 
 def test_mtpa_reused(case_values, monkeypatch):
-    """The outputs of the MTPA are the ones of the map when they have the losses asked: the Joule losses only; with
-    the stator core losses, the map simulates the currents of the MTPA again.
+    """The outputs of the MTPA are the ones of the map when they have the losses asked.
+
+    The Joule losses only; with the stator core losses, the map simulates the currents of the MTPA again.
     """
     _, _values = case_values
     mtpa_output = mtpa_case()(fidelity="fast").output
@@ -204,8 +209,10 @@ def test_points_errors():
 @pytest.mark.femm
 @pytest.mark.slow
 def test_magnetic_losses():
-    """A 3 x 3 table with its mesh solutions and losses (FEMM): the magnetic losses of each point of the map by name
-    (MagLUTdq on the mesh solutions), in the total; in the dq plane, the losses of the table interpolated.
+    """A 3 x 3 table with its mesh solutions and losses (FEMM).
+
+    The magnetic losses of each point of the map by name (MagLUTdq on the mesh solutions), in the total; in the dq
+    plane, the losses of the table interpolated.
     """
     lut_case = UseCaseLUTdq(
         name="LUT_Prius_losses",

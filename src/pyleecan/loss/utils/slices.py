@@ -43,8 +43,9 @@ def get_slice_axis(field: DataND | VectorField) -> Data | None:
 
 
 def get_slice_request(axis: Data | None) -> str:
-    """Slice axis asked to ``get_along``: the slices of different shifts of a pattern ("z[pattern]"), else every
-    slice ("z", ignored without slice axis).
+    """Slice axis asked to ``get_along``.
+
+    The slices of different shifts of a pattern ("z[pattern]"), else every slice ("z", ignored without slice axis).
 
     Parameters
     ----------
@@ -60,8 +61,9 @@ def get_slice_request(axis: Data | None) -> str:
 
 
 def get_slice_weights(axis: Data | None) -> np.ndarray:
-    """Weights of the slices asked (``get_slice_request``) in the mean along z of the field (``"z=mean"``: the mean
-    of values v along z is the sum of the weights times v).
+    """Weights of the slices asked (``get_slice_request``) in the mean along z of the field.
+
+    ``"z=mean"``: the mean of values v along z is the sum of the weights times v.
 
     Parameters
     ----------
@@ -99,8 +101,10 @@ def get_slice_weights(axis: Data | None) -> np.ndarray:
 def iter_slices(
     result: dict, keys: tuple[str, ...], axis: Data | None
 ) -> Iterator[tuple[float, dict[str, np.ndarray]]]:
-    """Values of each slice of a result of ``get_along`` asked with the slice axis last (``get_slice_request``), and
-    the weight of the slice in the mean along z (``get_slice_weights``).
+    """Values and weight of each slice of a result of ``get_along``.
+
+    Asked with the slice axis last (``get_slice_request``); the weight of the slice in the mean along z
+    (``get_slice_weights``).
 
     Parameters
     ----------

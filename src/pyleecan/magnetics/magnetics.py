@@ -114,8 +114,9 @@ class Magnetics(PyleecanModel):
         Nslices: int,
         ii: int,
     ) -> MeshSolution:
-        """Mesh solution of the slices solved so far with the one of the next slice added along the slice axis "z"
-        (the mesh of the first slice; the slice axis of the simulation after the last one).
+        """Mesh solution of the slices solved so far with the one of the next slice added.
+
+        Along the slice axis "z" (the mesh of the first slice; the slice axis of the simulation after the last one).
 
         Parameters
         ----------
@@ -460,9 +461,10 @@ class Magnetics(PyleecanModel):
         return Is_val, Ir_val
 
     def comp_losses(self, *, output: Output) -> None:
-        """Compute the losses of ``loss_dict`` on the magnetic mesh solution (``LossModel.comp_out_loss``), stored in
-        ``output.loss.loss_dict``; run by the simulation after its models (the mesh solution removed then unless
-        asked, ``is_get_meshsolution``).
+        """Compute the losses of ``loss_dict`` on the magnetic mesh solution.
+
+        ``LossModel.comp_out_loss``, stored in ``output.loss.loss_dict``; run by the simulation after its models (the
+        mesh solution removed then unless asked, ``is_get_meshsolution``).
 
         The temperatures: of the magnets (``T_mag``) for the rotor, of the windings of the electrical model for the
         stator (20 degrees Celsius without electrical model).

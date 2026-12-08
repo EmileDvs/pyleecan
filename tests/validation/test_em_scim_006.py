@@ -26,9 +26,7 @@ is_show_fig = False
 @pytest.mark.slow
 @pytest.mark.femm
 def test_EM_SCIM_006_maxwell_current_enforced():
-    """Validation of linear femm for SCIM_006 machine with current enforced and
-    comparison with Maxwell linear transient.
-    """
+    """Linear FEMM for SCIM_006 with the current enforced, against Maxwell linear transient."""
 
     # Prepare simulation
     SCIM_006 = load_machine("SCIM_006")
@@ -158,9 +156,7 @@ def test_EM_SCIM_006_maxwell_current_enforced():
 @pytest.mark.very_slow
 @pytest.mark.femm
 def test_EM_SCIM_006_varslip():
-    """Validation of linear femm for SCIM_006 machine
-    with current calculated with fundamental EEC.
-    """
+    """Linear FEMM for SCIM_006 with the current calculated by the fundamental EEC."""
 
     # Prepare simulation
     SCIM_006 = load_machine("SCIM_006")

@@ -18,8 +18,9 @@ IQ = np.array([0.0, 100.0, 200.0])
 
 
 def linear_LUTdq(Id, Iq):
-    """LUTdq of a linear machine at the operating points (Id, Iq), in the order given: the flux linkages and
-    torques of its simulations (without their outputs).
+    """LUTdq of a linear machine at the operating points (Id, Iq), in the order given.
+
+    The flux linkages and torques of its simulations (without their outputs).
     """
     simu = Simu1(elec=Electrical(eec=EEC_PMSM(Phid_mag=PHIM, Phiq_mag=0)))
     simu.var_simu = VarLoadCurrent()
@@ -106,8 +107,10 @@ def test_interp(LUT):
 
 
 def test_interp_spline(LUT):
-    """Spline interpolation: exact on the bilinear torque of the linear machine, NaN out of the grid; one
-    interpolant for many evaluations, of the shape of the currents.
+    """Spline interpolation of the table.
+
+    Spline interpolation: exact on the bilinear torque of the linear machine, NaN out of the grid; one interpolant for
+    many evaluations, of the shape of the currents.
     """
     Id, Iq = -75.0, 150.0
     Tem = (PHIM + LD * Id) * Iq - LQ * Iq * Id
@@ -123,8 +126,9 @@ def test_interp_spline(LUT):
 
 
 def add_losses(LUT, *, names=("stator core", "rotor magnets")):
-    """Outputs of the simulations of the table with losses linear in the currents: 2 W/Hz per ampere of Id, and
-    1 W/Hz^2 per ampere of Iq, by loss name (each name doubled after the first).
+    """Outputs of the simulations of the table with losses linear in the currents.
+
+    2 W/Hz per ampere of Id, and 1 W/Hz^2 per ampere of Iq, by loss name (each name doubled after the first).
     """
     OP = LUT.get_OP_array("Id", "Iq")
     LUT.output_list = []
@@ -156,8 +160,10 @@ def test_loss_interpolant(LUT_Prius):
 
 
 def test_cache(LUT_Prius, monkeypatch):
-    """Interpolants and loss coefficients computed once by table, again when the grid or the outputs are replaced;
-    the losses at another speed from the same coefficients; the cache removed with the table.
+    """Interpolants and loss coefficients computed once by table.
+
+    Again when the grid or the outputs are replaced; the losses at another speed from the same coefficients; the cache
+    removed with the table.
     """
     interpolant = LUT_Prius.get_interpolant("phid")
     assert LUT_Prius.get_interpolant("phid") is interpolant

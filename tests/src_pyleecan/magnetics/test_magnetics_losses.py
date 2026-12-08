@@ -54,8 +54,9 @@ def output(loss_dict, **kwargs):
 
 
 def test_comp_losses():
-    """Losses by name in OutLoss, temperatures of the windings and magnets; the mesh solution kept (removed by the
-    simulation after the losses of every model, unless asked).
+    """Losses by name in OutLoss, temperatures of the windings and magnets.
+
+    The mesh solution kept (removed by the simulation after the losses of every model, unless asked).
     """
     out = output({"stator core": LossModelFixed(group="stator core")})
     out.simu.mag.comp_losses(output=out)
@@ -159,8 +160,10 @@ def test_save_load(tmp_path):
 
 @pytest.mark.femm
 def test_femm_losses_of_models():
-    """Losses of the electrical, magnetic and mechanical models after a FEMM simulation: the mesh solution computed
-    for them and removed after, the Joule losses in the input power; the same losses with the mesh solution kept.
+    """Losses of the electrical, magnetic and mechanical models after a FEMM simulation.
+
+    The mesh solution computed for them and removed after, the Joule losses in the input power; the same losses with the
+    mesh solution kept.
     """
     simu = Simu1(name="losses", machine=load_machine("Toyota_Prius"))
     simu.input = InputCurrent(

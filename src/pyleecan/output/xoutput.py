@@ -368,8 +368,7 @@ class XOutput(Output):
         save_path: str | None = None,
         win_title: str | None = None,
     ) -> tuple[Figure, Axes]:
-        """2D Plot from a DataKeeper / OptiObjective / ParamExplorer as a function of another
-        DataKeeper / OptiObjective / ParamExplorer.
+        """2D plot of a DataKeeper / OptiObjective / ParamExplorer against another one.
 
         Parameters
         ----------

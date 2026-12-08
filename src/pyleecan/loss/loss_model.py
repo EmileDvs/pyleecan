@@ -42,8 +42,10 @@ class LossModel(PyleecanModel):
         def comp_loss(
             self, *, Tsta: float, Trot: float, output: Output
         ) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
-            """Loss density summed over the frequencies (1, elements of the group) [W/m3], losses by contribution
-            and frequency ("<group> losses" the total) [W], frequencies [Hz]; ``coeff_dict`` set.
+            """Loss density, losses by contribution and frequency, and frequencies.
+
+            Loss density summed over the frequencies (1, elements of the group) [W/m3], losses by contribution and
+            frequency ("<group> losses" the total) [W], frequencies [Hz]; ``coeff_dict`` set.
             """
             ...
 

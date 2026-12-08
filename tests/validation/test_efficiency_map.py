@@ -1,7 +1,9 @@
-"""Efficiency map of the Toyota Prius motor, after the one of "Electromagnetic Analysis and Design Methodology for
-Permanent Magnet Motors Using MotorAnalysis-PM Software" (https://www.mdpi.com/2075-1702/7/4/75), with the settings
-of the v1 validation: 153 Vrms, 27 A/mm2, a 5 x 5 table with its mesh solutions and losses (FEMM), 50 speeds from 500
-to 6000 rpm, 7 load rates. References of v2 (non-regression; v1 checked no value).
+"""Efficiency map of the Toyota Prius motor.
+
+After the one of "Electromagnetic Analysis and Design Methodology for Permanent Magnet Motors Using MotorAnalysis-PM
+Software" (https://www.mdpi.com/2075-1702/7/4/75), with the settings of the v1 validation: 153 Vrms, 27 A/mm2, a 5 x 5
+table with its mesh solutions and losses (FEMM), 50 speeds from 500 to 6000 rpm, 7 load rates. References of v2
+(non-regression; v1 checked no value).
 """
 
 from multiprocessing import cpu_count
