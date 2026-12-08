@@ -347,6 +347,7 @@ pyleecan.errors.S63_W0CheckError(SlotCheckError)
 pyleecan.errors.S63_WindError(SlotCheckError)
 pyleecan.errors.SCC_NotARotor(SquirrelCageCheckError)
 pyleecan.errors.SCC_WrongCond(SquirrelCageCheckError)
+pyleecan.errors.SCC_WrongPhaseNumber(SquirrelCageCheckError)
 pyleecan.errors.SLSRPMOutterError(SlotCheckError)
 pyleecan.errors.SLSRPM_NoneError(SlotCheckError)
 pyleecan.errors.SRM_WrongRotor(MachineCheckError)
@@ -847,6 +848,8 @@ pyleecan.machine.Conductor.check(self)
 pyleecan.machine.Conductor.comp_cond_function(alpha_cond, W0, alpha_rad) [staticmethod]
 pyleecan.machine.Conductor.comp_skin_effect_inductance(self, freq, T_op=20, T_ref=20, b4=None, h4=None, zt=None, winding=None, lam=None)
 pyleecan.machine.Conductor.comp_skin_effect_resistance(self, freq, T_op=20, T_ref=20, b=None, zt=None, winding=None, lam=None)
+pyleecan.machine.Conductor.comp_surface(self)
+pyleecan.machine.Conductor.comp_surface_active(self)
 pyleecan.machine.Conductor.comp_temperature_effect(self, T_op, T_ref=20)
 pyleecan.machine.Conductor.cond_mat: Material
 pyleecan.machine.Conductor.ins_mat: Material | None

@@ -722,6 +722,10 @@ Machine, slots and windings:
 - `SlotW16`: the corners at the top of the slot (`Z3`, `Z4`) were placed on the far side of the next tooth (the
   half width of the tooth on the wrong side of its axis): the slot overlapped its neighbours (rotor of `TESLA_S`:
   7.7 deg for a slot pitch of 4.9 deg) and its surface was too large (a 3.5 mm tooth everywhere now).
+- `LSPM_001` of the library: its cage had 14 phases for 28 bars (`comp_masses` failed: "you must have qs = Zs");
+  28 now, and `LamSquirrelCage.check` asks one phase per bar (`SCC_WrongPhaseNumber`). A winding without conductor
+  (the abstract `Conductor`, default of `Winding`: the stators of `LSPM_001` and `SCIM_010`) is refused by `check`
+  and its masses and resistance raise `CondCheckError` saying which conductor to set (an `AttributeError` before).
 - `machine.check()` accepted a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on the Toyota Prius, a slot of
   62.8 deg for a pitch of 7.5 deg): the checks of a slot compare its own dimensions only. The lamination now
   compares the angle of its slots with the slot pitch (`LSC_OverlappingSlot`; touching slots accepted, as the

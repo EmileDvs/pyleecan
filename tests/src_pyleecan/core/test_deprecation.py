@@ -1,5 +1,7 @@
 """Deprecation of the public API (pyleecan._core.deprecation)."""
 
+from os.path import normcase
+
 import pytest
 
 from pyleecan._core.deprecation import deprecated, deprecation_message, warn_deprecated
@@ -20,7 +22,7 @@ def test_deprecated_function():
         "test_deprecated_function.<locals>.old_function is deprecated since pyleecan 2.1 and will be "
         "removed in 2.3: use new_function"
     )
-    assert warning.filename == __file__
+    assert normcase(warning.filename) == normcase(__file__)  # Drive letter: C: or c:
     assert old_function.__doc__ == "Old function."
 
 
@@ -48,7 +50,7 @@ def test_warn_deprecated():
 
     with pytest.warns(DeprecationWarning) as record:
         assert function(lamination=3) == 3
-    assert record[0].filename == __file__
+    assert normcase(record[0].filename) == normcase(__file__)
     assert (
         deprecation_message("x", "2.1")
         == "x is deprecated since pyleecan 2.1 and will be removed in a later version"

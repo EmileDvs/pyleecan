@@ -210,8 +210,11 @@ the fields accepting None (2026-12-05) and before.
       Rint 0.02 m and Rext 0.1 m (the probe, not a bug).
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
-- [ ] `Machine.check` refuses 14 of the 37 machines of the library (never ran in v1 for most of them): machine or check
-      to review (`REFUSED` in `tests/src_pyleecan/machine/test_machine_check.py`).
+- [ ] `Machine.check` refuses 5 of the 37 machines of the library (`REFUSED` in
+      `tests/src_pyleecan/machine/test_machine_check.py`, 2026-12-08): `SCIM_006` and `SCIM_L2EP_48s_2p` (ring larger
+      than the bore of the stator), `SPMSM_LamSlotMultiWind` (magnets which touch), `LSPM_001` and `SCIM_010` (stator
+      winding without conductor: the abstract `Conductor`, no mass nor resistance; the wires to choose): machine or
+      check to review.
 - [ ] GUI: `WGuiOption.change_matlib_dir` calls `DMatLib.load_mat_ref` and `add_machine_mat`, which do not exist (v1
       too).
 - [ ] GUI: `PWSlotUD` and `PHoleMUD` (shape from a file, no field) edit the object of the machine, not a draft.

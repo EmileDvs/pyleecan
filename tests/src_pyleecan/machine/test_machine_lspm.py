@@ -93,7 +93,7 @@ def test_plot_LSPM(tmp_path):
     rotor.winding = WindingSC(
         is_reverse_wind=False,
         Nslot_shift_wind=0,
-        qs=14,
+        qs=28,
         Ntcoil=1,
         Npcp=1,
         type_connection=0,

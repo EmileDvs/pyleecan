@@ -6,7 +6,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.config.plot_value import PlotValue
-from pyleecan._core.errors import SCC_NotARotor, SCC_WrongCond
+from pyleecan._core.errors import SCC_NotARotor, SCC_WrongCond, SCC_WrongPhaseNumber
 from pyleecan._core.lazy_modules import mpl_patches, plt
 from pyleecan._core.logger_context import get_logger
 from pyleecan.geometry.segment import Segment
@@ -123,6 +123,8 @@ class LamSquirrelCage(LamSlotWind):
             A LamSquirrelCage Lamination can't be a stator
         SCC_WrongCond
             A LamSquirrelCage's conductor must be a type 2_1 or 2_2
+        SCC_WrongPhaseNumber
+            The cage has one phase per bar (winding qs = Zs)
         """
 
         LamSlotWind.check(self)
@@ -133,6 +135,12 @@ class LamSquirrelCage(LamSlotWind):
         if not isinstance(self.winding.conductor, (CondType21, CondType22)):
             raise SCC_WrongCond(
                 "A LamSquirrelCage's conductor must be a type 2_1 or 2_2"
+            )
+
+        # One phase per bar
+        if self.winding.qs != self.get_Zs():
+            raise SCC_WrongPhaseNumber(
+                f"The squirrel cage has one phase per bar: winding.qs = {self.winding.qs} for {self.get_Zs()} bars"
             )
 
     def comp_angle_d_axis(self, is_plot: bool = False, *, machine: Machine) -> float:

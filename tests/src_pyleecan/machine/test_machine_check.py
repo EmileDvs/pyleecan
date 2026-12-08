@@ -6,10 +6,12 @@ from pyleecan import load
 from pyleecan._core.io.load import library_files, library_path
 from pyleecan.errors import (
     C12_WireDontFit,
+    CondCheckError,
     LC_VentYokeOut,
     LSC_OverlappingSlot,
     M1C_RingTooLarge,
     S28_ZsCheckError,
+    SCC_WrongPhaseNumber,
     SlotCheckError,
     SLSRPMOutterError,
     SquirrelCageCheckError,
@@ -24,6 +26,9 @@ REFUSED = {
     "SCIM_L2EP_48s_2p": M1C_RingTooLarge,
     # Magnets which touch
     "SPMSM_LamSlotMultiWind": SlotCheckError,
+    # Stator winding without conductor (the abstract Conductor, default of Winding): no mass, no resistance
+    "LSPM_001": CondCheckError,
+    "SCIM_010": CondCheckError,
 }
 
 
@@ -58,6 +63,24 @@ def test_slot_wider_than_pitch():
     machine.stator.slot.W1 = 0.1
     with pytest.raises(LSC_OverlappingSlot, match="slot pitch"):
         machine.check()
+
+
+def test_cage_one_phase_per_bar():
+    """A squirrel cage has one phase per bar (LSPM_001 had 14 phases for 28 bars: comp_masses failed)."""
+    rotor = load_machine("LSPM_001").rotor
+    rotor.check()
+    rotor.winding.qs = 14
+    with pytest.raises(SCC_WrongPhaseNumber, match="14 for 28 bars"):
+        rotor.check()
+
+
+def test_winding_without_conductor():
+    """The abstract Conductor (default of Winding) is refused, its surface named as missing."""
+    machine = load_machine("LSPM_001")
+    with pytest.raises(CondCheckError, match="conductor of the winding is not defined"):
+        machine.check()
+    with pytest.raises(CondCheckError, match="set a CondType11"):
+        machine.comp_masses()
 
 
 def test_slot_w28_tolerance():

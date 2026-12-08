@@ -6,6 +6,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.config.plot_value import PlotValue
+from pyleecan._core.errors import CondCheckError
 from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.material.material import Material
 
@@ -37,10 +38,6 @@ class Conductor(PyleecanModel):
         # Members of the daughter classes, for the type checkers
         # (not defined at runtime: no field, no method)
 
-        def comp_surface_active(self, *args: Any, **kwargs: Any) -> float: ...
-
-        def comp_surface(self, *args: Any, **kwargs: Any) -> float: ...
-
         def comp_width_wire(self, *args: Any, **kwargs: Any) -> float: ...
 
         def comp_height_wire(self, *args: Any, **kwargs: Any) -> float: ...
@@ -51,14 +48,16 @@ class Conductor(PyleecanModel):
 
         def comp_nb_radial_wire(self, *args: Any, **kwargs: Any) -> int: ...
 
-    def check(self):
-        """Check that the Conductor object is correct.
+    def check(self) -> None:
+        """Check that the conductor is defined: a daughter class (CondType11, CondType12...), not Conductor.
 
-        Returns
-        -------
-        None
+        Raises
+        ------
+        CondCheckError
+            The conductor of the winding is not defined
         """
-        pass
+        if type(self) is Conductor:
+            raise self._undefined_error()
 
     @staticmethod
     def comp_cond_function(
@@ -308,6 +307,26 @@ class Conductor(PyleecanModel):
 
         return kr_skin
 
+    def comp_surface(self) -> float:
+        """Surface of the conductor [m^2]: given by the daughter classes.
+
+        Raises
+        ------
+        CondCheckError
+            The conductor of the winding is not defined
+        """
+        raise self._undefined_error()
+
+    def comp_surface_active(self) -> float:
+        """Active surface of the conductor [m^2]: given by the daughter classes.
+
+        Raises
+        ------
+        CondCheckError
+            The conductor of the winding is not defined
+        """
+        raise self._undefined_error()
+
     def comp_temperature_effect(self, T_op: float, T_ref: float = 20) -> float:
         """Compute the temperature effect factor for the conductor.
 
@@ -333,3 +352,10 @@ class Conductor(PyleecanModel):
         Tfact = 1 + alphasw * (T_op - T_ref)
 
         return Tfact
+
+    def _undefined_error(self) -> CondCheckError:
+        """Error of a winding whose conductor is not defined (the abstract class, the default of Winding)."""
+        return CondCheckError(
+            "The conductor of the winding is not defined (Conductor): set a CondType11, CondType12, CondType13 "
+            "(winding) or CondType21, CondType22 (bar)"
+        )

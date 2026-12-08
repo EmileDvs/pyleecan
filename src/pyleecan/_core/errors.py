@@ -936,6 +936,10 @@ class SCC_WrongCond(SquirrelCageCheckError):
     """A LamSquirrelCage's conductor must be a type 2_1 or 2_2."""
 
 
+class SCC_WrongPhaseNumber(SquirrelCageCheckError):
+    """The squirrel cage has one phase per bar (winding qs = number of slots)."""
+
+
 class SurfaceError(Exception):
     """Wrong surface: the surface is not valid for this operation."""
 
