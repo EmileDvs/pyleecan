@@ -42,8 +42,8 @@ class HoleUD(HoleMag):
         lam: Lamination,
     ) -> list:
         """Compute the curve (Segment) needed to plot the Hole.
-        The ending point of a curve is the starting point of the next curve in
-        the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------

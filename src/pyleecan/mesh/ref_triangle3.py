@@ -9,8 +9,7 @@ class RefTriangle3(RefElement):
     """Store triangle elements for 2D mesh."""
 
     def get_element_area(self, element_coordinate: np.ndarray) -> np.ndarray:
-        """Return the area of the elements.
-        https://en.wikipedia.org/wiki/Shoelace_formula.
+        """Return the area of the elements. https://en.wikipedia.org/wiki/Shoelace_formula.
 
         Parameters
         ----------

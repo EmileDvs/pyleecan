@@ -178,6 +178,7 @@ class ElementMat(PyleecanModel):
 
     def is_exist(self, connectivity: np.ndarray) -> bool:
         """Check the existence of a element defined by a connectivity (vector of points indices).
+
         The order of points indices does not matter.
 
         Parameters

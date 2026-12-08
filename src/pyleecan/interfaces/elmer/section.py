@@ -89,8 +89,9 @@ class Section(Elmer):
         return (value, comment)
 
     def write(self, stream=None):
-        """Write the Elmer SIF section to a stream. If no stream is given, the method
-        will return a StringIO.
+        """Write the Elmer SIF section to a stream.
+
+        If no stream is given, the method will return a StringIO.
         """
         if not stream:
             stream = StringIO()

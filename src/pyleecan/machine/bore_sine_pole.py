@@ -71,10 +71,10 @@ class BoreSinePole(Bore):
         return self.N, False
 
     def get_bore_line(self, prop_dict: dict | None = None, *, lam: Lamination) -> list:
-        """Return the bore line description
-        adapted sine field pole geometry from the text book:
-        "Müller, Germar, et al. Berechnung Elektrischer Maschinen. Hoboken, NJ, United States, Wiley, 2008."
-        ("Calculation of electric machines").
+        """Return the bore line description adapted sine field pole geometry from the text book: "Müller, Germar, et al.
+
+        Berechnung Elektrischer Maschinen. Hoboken, NJ, United States, Wiley, 2008." ("Calculation of electric
+        machines").
 
         Parameters
         ----------

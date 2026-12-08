@@ -102,8 +102,8 @@ class HoleM51(HoleMag):
         lam: Lamination,
     ) -> list:
         """Compute the curve (Line) needed to plot the Hole.
-        The ending point of a curve is the starting point of the next curve in
-        the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------
@@ -447,7 +447,8 @@ class HoleM51(HoleMag):
         return alpha
 
     def comp_magnetization_dict(self, is_north=True, *, lam: Lamination) -> dict:
-        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad])
+        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad]).
+
         Mangetization angle with Hole centered on Ox axis.
 
         Parameters

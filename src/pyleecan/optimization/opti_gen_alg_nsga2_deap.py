@@ -1038,8 +1038,10 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
 
     @staticmethod
     def tournamentDCD(pop: list, size: int) -> list:
-        """Select individuals from the population with a tournament based on the domination and the crowding distance
-        This function is inspired by DEAP selTournamentDCD function at https://github.com/DEAP/deap/blob/master/deap/tools/emo.py.
+        """Select individuals from the population with a tournament based on the domination and the crowding distance.
+
+        This function is inspired by DEAP selTournamentDCD function at
+        https://github.com/DEAP/deap/blob/master/deap/tools/emo.py.
 
         Parameters
         ----------

@@ -163,9 +163,10 @@ def filter_spectral_leakage(
 
 
 def my_doorwin(f: np.ndarray, Nt: int, dt: float, tol0: float = 1e-4) -> np.ndarray:
-    """ "Return the Fourier transform of a door window as developed in to the method developed in
-    Rainer et al., "Weak Coupling Between Electromagnetic and Structural Models for Electrical Machines",
-    IEEE TRANSACTIONS ON MAGNETICS, VOL. 46, NO. 8, AUGUST 2010.
+    """Return the Fourier transform of a door window, as developed in the reference below.
+
+    Rainer et al., "Weak Coupling Between Electromagnetic and Structural Models for Electrical Machines", IEEE
+    TRANSACTIONS ON MAGNETICS, VOL. 46, NO. 8, AUGUST 2010.
 
     Parameters
     ----------

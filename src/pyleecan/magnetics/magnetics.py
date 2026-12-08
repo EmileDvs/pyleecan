@@ -360,9 +360,10 @@ class Magnetics(PyleecanModel):
     def comp_I_mag(
         self, output: Output, Time: Data
     ) -> tuple[np.ndarray | None, np.ndarray | None]:
-        """Compute the currents on both stator and rotor laminations for given Magnetics time axis
-        Phase currents are divided by the number of parallel circuits per pole and per phase to account
-        for actual current in slot conductors.
+        """Compute the currents on both stator and rotor laminations for given Magnetics time axis.
+
+        Phase currents are divided by the number of parallel circuits per pole and per phase to account for actual
+        current in slot conductors.
 
         Parameters
         ----------

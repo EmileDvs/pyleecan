@@ -85,7 +85,8 @@ class Simulation(PyleecanModel):
         def run_single(self, *args: Any, **kwargs: Any) -> None: ...
 
     def get_OP_array(self, *arg_list) -> np.ndarray:
-        """Return the OP matrix of the simulation
+        """Return the OP matrix of the simulation.
+
         Single speed simulation return a single line matrix.
 
         Parameters

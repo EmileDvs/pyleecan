@@ -143,8 +143,7 @@ class VentilationCirc(Hole):
             raise VentilationCircInstanceError("Alpha0 must be a float ot int")
 
     def comp_radius(self, *, lam: Lamination):
-        """Compute the radius of the two circle that contains all the ventilation
-        ducts.
+        """Compute the radius of the two circle that contains all the ventilation ducts.
 
         Parameters
         ----------

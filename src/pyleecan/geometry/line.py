@@ -62,7 +62,8 @@ class Line(PyleecanModel):
         def get_center(self, *args: Any, **kwargs: Any) -> complex: ...
 
     def comp_normal(self) -> float:
-        """Compute the normal direction of the Line
+        """Compute the normal direction of the Line.
+
         Normal point is "on top" (begin=O and end on Ox).
 
         Returns

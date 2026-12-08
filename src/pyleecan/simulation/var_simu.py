@@ -689,8 +689,7 @@ class VarSimu(PyleecanModel):
 
     @staticmethod
     def print_progress_bar(Nsimu: int, index: int, layer) -> None:
-        """Print the progress bar
-        Ex: "[=========================                         ]  50%".
+        """Print the progress bar Ex: "[=========================                         ]  50%".
 
         Parameters
         ----------
@@ -715,7 +714,8 @@ class VarSimu(PyleecanModel):
         )
 
     def run(self, *, simu: Simulation, xoutput: XOutput) -> None:
-        """Run the multi-simulation
+        """Run the multi-simulation.
+
         The VarSimu object must be in a Simulation object (and not a VarSimu one).
 
         Parameters

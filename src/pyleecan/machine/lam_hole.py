@@ -130,8 +130,7 @@ class LamHole(LamH):
         alpha: float = 0,
         delta: complex = 0,
     ) -> None:
-        """Plot the magnetization direction as arrow on top of the lamination
-        (meant to be called by LamHole.plot).
+        """Plot the magnetization direction as arrow on top of the lamination (meant to be called by LamHole.plot).
 
         Parameters
         ----------

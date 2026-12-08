@@ -114,8 +114,7 @@ class WMatSelectV(QGroupBox):
 
     def set_mat_type(self, index):
         """
-        Signal to set the referenced material from the material libary
-        by the selected Combobox index.
+        Signal to set the referenced material from the material libary by the selected Combobox index.
 
         Parameters
         ----------

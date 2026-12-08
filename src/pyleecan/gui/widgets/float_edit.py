@@ -132,8 +132,7 @@ class FloatValidator(QDoubleValidator):
         return (state, string, position)
 
     def fixup_txt(self, text, gui_unit, val_unit):
-        """When the input text is wrong, fixup is called to correct it in
-        the field.
+        """When the input text is wrong, fixup is called to correct it in the field.
 
         Parameters
         ----------

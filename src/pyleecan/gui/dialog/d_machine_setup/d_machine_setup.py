@@ -121,8 +121,7 @@ class DMachineSetup(Ui_DMachineSetup, QWidget):
         return None
 
     def get_load_dir(self):
-        """Folder to load a machine from: the last one, else the one of the user,
-        else the library of pyleecan.
+        """Folder to load a machine from: the last one, else the one of the user, else the library of pyleecan.
 
         Returns
         -------
@@ -305,8 +304,7 @@ class DMachineSetup(Ui_DMachineSetup, QWidget):
         self.is_save_needed = True
 
     def set_nav(self, index):
-        """Select the current widget according to the current machine type
-        and the current nav index.
+        """Select the current widget according to the current machine type and the current nav index.
 
         Parameters
         ----------

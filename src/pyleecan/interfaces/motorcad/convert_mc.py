@@ -59,7 +59,8 @@ class ConvertMC(Convert):
     """Conversion of a machine between pyleecan and Motor-CAD (.mot files)."""
 
     def add_rule_condtype11(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to condtype11
+        """Create and adapt all the rules related to condtype11.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -132,7 +133,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_condtype12(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to condtype12
+        """Create and adapt all the rules related to condtype12.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -198,7 +200,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_holeM52(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -258,7 +261,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_holeM57(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -346,7 +350,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_holeM60(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -441,7 +446,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_holeM61(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -508,7 +514,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_holeM62(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -574,7 +581,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_holeM63(self, hole_id: int) -> None:
-        """Create and adapt all the rules related to Hole
+        """Create and adapt all the rules related to Hole.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -641,7 +649,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_lamination(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to lamination (lam radius,...)
+        """Create and adapt all the rules related to lamination (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -679,7 +688,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_machine_dimension(self) -> None:
-        """Create and adapt all the rules related to machine dimensions (lam radius,...)
+        """Create and adapt all the rules related to machine dimensions (lam radius,...).
+
         Extend rules_list within Converter object.
         """
 
@@ -810,7 +820,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_machine_dimension_surface_magnet(self) -> None:
-        """Create and adapt all the rules related to machine dimensions (lam radius,...)
+        """Create and adapt all the rules related to machine dimensions (lam radius,...).
+
         Extend rules_list within Converter object.
         """
 
@@ -978,7 +989,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_machine_type(self) -> None:
-        """Create and adapt all the rules related to machine type
+        """Create and adapt all the rules related to machine type.
+
         Extend rules_list within Converter object.
         """
 
@@ -987,7 +999,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_material(self, path_P, material) -> None:
-        """Create and adapt all the rules related to machine dimensions (lam radius,...)
+        """Create and adapt all the rules related to machine dimensions (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1185,7 +1198,8 @@ class ConvertMC(Convert):
                 )
 
     def add_rule_material_magnetics(self, path_P, material) -> None:
-        """Create and adapt all the rules related to machine dimensions (lam radius,...)
+        """Create and adapt all the rules related to machine dimensions (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1249,7 +1263,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_notch_slotM19(self, is_stator: bool, nb_notch: int) -> None:
-        """Create and adapt all the rules related to lamination (lam radius,...)
+        """Create and adapt all the rules related to lamination (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1290,7 +1305,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_parallel_slot_slotW29(self) -> None:
-        """Create and adapt all the rules related to Pole
+        """Create and adapt all the rules related to Pole.
+
         Extend rules_list within Converter object.
         """
 
@@ -1355,7 +1371,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_parallel_tooth_slotW63(self) -> None:
-        """Create and adapt all the rules related to Pole
+        """Create and adapt all the rules related to Pole.
+
         Extend rules_list within Converter object.
         """
 
@@ -1446,7 +1463,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_rotor_bar(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to condtype12
+        """Create and adapt all the rules related to condtype12.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1461,7 +1479,8 @@ class ConvertMC(Convert):
         self.rules_list.append(RuleComplex(fct_name="rotor_bar", folder="MotorCAD"))
 
     def add_rule_rotor_slotW11_2(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW11 (lam radius,...)
+        """Create and adapt all the rules related to slotW11 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1567,7 +1586,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_rotor_slotW23(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW23
+        """Create and adapt all the rules related to slotW23.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1647,7 +1667,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_rotor_slotW26(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW23 (lam radius,...)
+        """Create and adapt all the rules related to slotW23 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1699,7 +1720,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_rotor_slotW30(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW23 (lam radius,...)
+        """Create and adapt all the rules related to slotW23 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -1778,7 +1800,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_salient_pole_slotW62(self) -> None:
-        """Create and adapt all the rules related to Pole
+        """Create and adapt all the rules related to Pole.
+
         Extend rules_list within Converter object.
         """
 
@@ -1882,7 +1905,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_skew(self) -> None:
-        """Create and adapt all the rules related to skew
+        """Create and adapt all the rules related to skew.
+
         Extend rules_list within Converter object.
         """
 
@@ -1894,7 +1918,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotM11(self) -> None:
-        """Create and adapt all the rules related to slotM11
+        """Create and adapt all the rules related to slotM11.
+
         Extend rules_list within Converter object.
         """
 
@@ -1949,7 +1974,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotM12(self) -> None:
-        """Create and adapt all the rules related to slotM12
+        """Create and adapt all the rules related to slotM12.
+
         Extend rules_list within Converter object.
         """
 
@@ -1978,7 +2004,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotM13(self) -> None:
-        """Create and adapt all the rules related to slotM13
+        """Create and adapt all the rules related to slotM13.
+
         Extend rules_list within Converter object.
         """
 
@@ -2007,7 +2034,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotM14(self) -> None:
-        """Create and adapt all the rules related to slotM14
+        """Create and adapt all the rules related to slotM14.
+
         Extend rules_list within Converter object.
         """
         self.rules_list.append(
@@ -2054,7 +2082,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotM15(self) -> None:
-        """Create and adapt all the rules related to slotM15
+        """Create and adapt all the rules related to slotM15.
+
         Extend rules_list within Converter object.
         """
 
@@ -2113,7 +2142,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_slotM16(self) -> None:
-        """Create and adapt all the rules related to slotM16
+        """Create and adapt all the rules related to slotM16.
+
         Extend rules_list within Converter object.
         """
 
@@ -2168,7 +2198,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotW11(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW11 (lam radius,...)
+        """Create and adapt all the rules related to slotW11 (lam radius,...).
+
         Extend self.rules_list within Converter object.
 
         Parameters
@@ -2310,7 +2341,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_slotW14(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW14 (lam radius,...)
+        """Create and adapt all the rules related to slotW14 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2406,7 +2438,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotW21(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW21 (lam radius,...)
+        """Create and adapt all the rules related to slotW21 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2515,7 +2548,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_slotW23(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW23 (lam radius,...)
+        """Create and adapt all the rules related to slotW23 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2616,7 +2650,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_slotW29(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to slotW29 (lam radius,...)
+        """Create and adapt all the rules related to slotW29 (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2716,7 +2751,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_ventilationCirc(self, is_stator: bool, duct_id: int) -> None:
-        """Create and adapt all the rules related to lamination (lam radius,...)
+        """Create and adapt all the rules related to lamination (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2894,7 +2930,8 @@ class ConvertMC(Convert):
                 )
 
     def add_rule_ventilationPolar(self, is_stator: bool, duct_id: int) -> None:
-        """Create and adapt all the rules related to lamination (lam radius,...)
+        """Create and adapt all the rules related to lamination (lam radius,...).
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -2977,7 +3014,8 @@ class ConvertMC(Convert):
         )
 
     def add_rule_ventilationTrap(self, is_stator: bool, duct_id: int) -> None:
-        """Create and adapt all the rules related to duct
+        """Create and adapt all the rules related to duct.
+
         Extend rules_list within Converter object.
 
         Parameters
@@ -3152,7 +3190,8 @@ class ConvertMC(Convert):
             )
 
     def add_rule_winding(self, is_stator: bool) -> None:
-        """Create and adapt all the rules related to winding
+        """Create and adapt all the rules related to winding.
+
         Extend rules_list within Converter object.
 
         Parameters

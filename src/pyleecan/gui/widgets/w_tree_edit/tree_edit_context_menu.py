@@ -237,8 +237,7 @@ class TreeEditContextMenu(QMenu):
 
     def setProp(self, value):
         """
-        Method to set the object, i.e. the respective parents property, list index or
-        dict key respectively.
+        Method to set the object, i.e. the respective parents property, list index or dict key respectively.
         """
         parent_obj = self._obj_dict["parent"]
         if isinstance(parent_obj, (list, dict)):

@@ -31,8 +31,7 @@ class PostLUT(PostMethod):
     file_name: str = "LUT"
 
     def run(self, LUT: LUT) -> None:  # ty: ignore[invalid-method-override]
-        """PostProcessing to clean a LUT from un-necessary output
-        after the corresponding simulation.
+        """PostProcessing to clean a LUT from un-necessary output after the corresponding simulation.
 
         Parameters
         ----------

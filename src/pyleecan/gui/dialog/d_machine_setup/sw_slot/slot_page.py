@@ -247,8 +247,7 @@ class ToothPage(SlotPage):
         self.lf_W3.setEnabled(is_cst_tooth)
 
     def set_is_cst_tooth(self, is_checked):
-        """Signal to set the correct mode (constant tooth or slot) according to
-        the checkbox.
+        """Signal to set the correct mode (constant tooth or slot) according to the checkbox.
 
         Parameters
         ----------

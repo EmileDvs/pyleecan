@@ -29,8 +29,7 @@ def init_fig(
     shape: str = "default",
     is_3d: bool = False,
 ):
-    """Get all the handle and legend of a figure or initialize them
-    (for matplotlib).
+    """Get all the handle and legend of a figure or initialize them (for matplotlib).
 
     Parameters
     ----------

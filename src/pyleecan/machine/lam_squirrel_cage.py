@@ -144,7 +144,8 @@ class LamSquirrelCage(LamSlotWind):
             )
 
     def comp_angle_d_axis(self, is_plot: bool = False, *, machine: Machine) -> float:
-        """Compute the angle between the X axis and the first d+ axis
+        """Compute the angle between the X axis and the first d+ axis.
+
         By convention a "Tooth" is centered on the X axis.
 
         Parameters
@@ -612,8 +613,7 @@ class LamSquirrelCage(LamSlotWind):
         is_show_fig: bool = True,
         save_path: str | None = None,
     ) -> tuple[Figure, Axes]:
-        """Plot the side view of the Lamination in a matplotlib fig
-        (Z axis left to right).
+        """Plot the side view of the Lamination in a matplotlib fig (Z axis left to right).
 
         Parameters
         ----------

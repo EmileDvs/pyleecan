@@ -94,8 +94,8 @@ class HoleM61(HoleMag):
         lam: Lamination,
     ) -> list:
         """Compute the curve (Segment) needed to plot the Slot.
-        The ending point of a curve is the starting point of the next curve in
-        the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------
@@ -240,7 +240,8 @@ class HoleM61(HoleMag):
             raise S61_WCheckError("You must have H2 < H0")
 
     def comp_magnetization_dict(self, is_north=True, *, lam: Lamination) -> dict:
-        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad])
+        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad]).
+
         Mangetization angle with Hole centered on Ox axis.
 
         Parameters

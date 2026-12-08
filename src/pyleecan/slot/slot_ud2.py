@@ -40,8 +40,8 @@ class SlotUD2(Slot):
 
     def build_geometry(self, *, lam: Lamination) -> list:
         """Compute the curve (Line) needed to plot the object.
-        The ending point of a curve is the starting point of the next curve
-        in the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------
@@ -68,9 +68,10 @@ class SlotUD2(Slot):
         *,
         lam: Lamination,
     ):
-        """Split the slot active area in several zone
-        This method assume that the active area is centered on X axis and symetrical
-        Otherwise a dedicated build_geometry_active method must be provided.
+        """Split the slot active area in several zone.
+
+        This method assume that the active area is centered on X axis and symetrical. Otherwise a dedicated
+        build_geometry_active method must be provided.
 
         Parameters
         ----------

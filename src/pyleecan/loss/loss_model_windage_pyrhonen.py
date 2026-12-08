@@ -18,7 +18,8 @@ class LossModelWindagePyrhonen(LossModel):
     def comp_loss(
         self, *, Tsta: float, Trot: float, output: Output
     ) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
-        """Calculate Windage losses
+        """Calculate Windage losses.
+
         Equation from "Design of Rotating Electrical Machines", Second Edition, Pyrhönen, Jokinen, Hrabovcovà p528.
 
         Parameters
@@ -163,7 +164,8 @@ class LossModelWindagePyrhonen(LossModel):
         return Pwindage_density, Pwindage_dict
 
     def comp_loss_value(self, *, output: Output) -> float:
-        """Calculate Windage losses
+        """Calculate Windage losses.
+
         Equation from "Design of Rotating Electrical Machines", Second Edition, Pyrhönen, Jokinen, Hrabovcovà p528.
 
         Parameters

@@ -11,9 +11,7 @@ class WGuiOption(Ui_GUIOption, QDialog):
 
     def __init__(self, machine_setup=None, matlib=None):
         """
-        WGuiOption enable to modify some option in the GUI such as:
-            - units
-            - material library folder.
+        WGuiOption enable to modify some option in the GUI such as: - units - material library folder.
 
         Parameters
         ----------

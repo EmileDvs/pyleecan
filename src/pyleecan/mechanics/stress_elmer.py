@@ -964,8 +964,7 @@ class StressElmer(Stress):
     @staticmethod
     def _remove_entities(gmsh, labels: list) -> None:
         """
-        Remove model entities that have one of the given labels in their physical
-        groups names.
+        Remove model entities that have one of the given labels in their physical groups names.
 
         Parameters
         ----------

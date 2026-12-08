@@ -76,8 +76,7 @@ class WMatSelect(Ui_WMatSelect, QWidget):
 
     def set_mat_type(self, index=None):
         """
-        Signal to set the referenced material from the material libary
-        by the selected Combobox index.
+        Signal to set the referenced material from the material libary by the selected Combobox index.
 
         Parameters
         ----------

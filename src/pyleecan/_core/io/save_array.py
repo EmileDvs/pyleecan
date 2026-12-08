@@ -12,8 +12,9 @@ def save_array(
     slice="slice",
     sep: str = ":",
 ) -> None:
-    """Function to save numpy nD arrays. Therefore the array is sliced except for
-    the last 2 dimenions.
+    """Function to save numpy nD arrays.
+
+    Therefore the array is sliced except for the last 2 dimenions.
 
     Parameters
     ----------

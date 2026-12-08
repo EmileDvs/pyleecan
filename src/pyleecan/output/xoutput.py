@@ -255,8 +255,9 @@ class XOutput(Output):
     def insert(self, i, x):
         """
         Insert an item at a given position.
-        The first argument is the index of the element before which to insert,
-        so a.insert(0, x) inserts at the front of the list, and a.insert(len(a), x) is equivalent to a.append(x).
+
+        The first argument is the index of the element before which to insert, so a.insert(0, x) inserts at the front of
+        the list, and a.insert(len(a), x) is equivalent to a.append(x).
         """
         return self.output_list.insert(i, x)
 
@@ -520,6 +521,7 @@ class XOutput(Output):
     def pop(self, i):
         """
         Remove the item at the given position in the list, and return it.
+
         If no index is specified, a.pop() removes and returns the last item in the list.
         """
         return self.output_list.pop(i)
@@ -601,6 +603,7 @@ class XOutput(Output):
     def remove(self, x):
         """
         Remove the first item from the list whose value is equal to x.
+
         It raises a ValueError if there is no such item.
         """
         return self.output_list.remove(x)

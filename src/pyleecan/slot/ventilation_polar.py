@@ -151,8 +151,7 @@ class VentilationPolar(Hole):
             raise VentilationPolarInstanceError("Alpha0 must be a float or int")
 
     def comp_radius(self, *, lam: Lamination):
-        """Compute the radius of the two circle that contains all the ventilation
-        ducts.
+        """Compute the radius of the two circle that contains all the ventilation ducts.
 
         Parameters
         ----------

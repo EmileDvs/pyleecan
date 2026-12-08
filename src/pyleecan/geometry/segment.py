@@ -107,6 +107,7 @@ class Segment(Line):
 
     def discretize(self, nb_point: int = Line.LINE_NPOINT_D) -> np.ndarray:
         """Return the discretize version of the Segment.
+
         Begin and end are always returned.
 
         Parameters
@@ -318,8 +319,7 @@ class Segment(Line):
             return [Z3, Z4]
 
     def intersect_obj(self, other: Line, is_on_line: bool = True) -> list:
-        """Find the intersection points between this line
-        and another line object.
+        """Find the intersection points between this line and another line object.
 
         Parameters
         ----------

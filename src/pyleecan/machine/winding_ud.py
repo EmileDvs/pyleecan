@@ -37,8 +37,8 @@ class WindingUD(Winding):
 
     def import_from_csv(self, file_path: str, lam: Lamination | None = None) -> None:
         """Import the winding matrix from a csv file.
-        One matrix for each phase
-        Column Slot id, Ntcoil, Rad id, Tan id.
+
+        One matrix for each phase. Column Slot id, Ntcoil, Rad id, Tan id.
 
         Parameters
         ----------

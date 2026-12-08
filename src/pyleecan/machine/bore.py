@@ -193,10 +193,10 @@ class Bore(PyleecanModel):
         *,
         lam: Lamination,
     ) -> list:
-        """Merge the Bore shape with notches/slot on the bore/yoke
-        Connect method: Add lines between radius and notch/slot
-        (To use when the radius shape have circular part matchine the radius
-        or when radius lines are bellow normal radius).
+        """Merge the Bore shape with notches/slot on the bore/yoke.
+
+        Connect method: Add lines between radius and notch/slot (To use when the radius shape have circular part
+        matchine the radius or when radius lines are bellow normal radius).
 
         Parameters
         ----------
@@ -299,9 +299,10 @@ class Bore(PyleecanModel):
         *,
         lam: Lamination,
     ) -> list:
-        """Merge the Bore shape with notches/slot on the bore/yoke
-        Intersect method: cut lines of notch/slot to make the radius end match notch/slot begin
-        technically reduice slot/notch height without changing yoke height.
+        """Merge the Bore shape with notches/slot on the bore/yoke.
+
+        Intersect method: cut lines of notch/slot to make the radius end match notch/slot begin technically reduice
+        slot/notch height without changing yoke height.
 
         Parameters
         ----------
@@ -452,9 +453,10 @@ class Bore(PyleecanModel):
     def merge_slot_translate(
         self, radius_desc_list: list, prop_dict: dict | None, sym: int
     ) -> list:
-        """Merge the Bore shape with notches/slot on the bore/yoke
-        Translate method: Translate lines of notch/slot to match the radius of the shape
-        technically Keep the slot/notch height by reduicing the yoke height.
+        """Merge the Bore shape with notches/slot on the bore/yoke.
+
+        Translate method: Translate lines of notch/slot to match the radius of the shape technically Keep the slot/notch
+        height by reduicing the yoke height.
 
         Parameters
         ----------

@@ -67,8 +67,7 @@ def inter_line_circle(Z1: complex, Z2: complex, R: float, Zc: complex = 0) -> li
 
 
 def inter_line_line(Z1: complex, Z2: complex, Z3: complex, Z4: complex) -> list:
-    """INTER_LINE_LINE find the intersection between two lines defined by two
-    complex.
+    """INTER_LINE_LINE find the intersection between two lines defined by two complex.
 
     Parameters
     ----------
@@ -135,8 +134,7 @@ def find_line_eq(Z1: complex, Z2: complex):
 
 
 def inter_circle_circle(Zc1: complex, R1: float, Zc2: complex, R2: float) -> list:
-    """INTER_CIRCLE_CIRCLE find the intersection between two circles
-    defined by center and radius.
+    """INTER_CIRCLE_CIRCLE find the intersection between two circles defined by center and radius.
 
     Parameters
     ----------
@@ -318,9 +316,10 @@ def comp_flower_arc(alpha: float, Rarc: float, Rext: float):
 def cut_lines_between_angles(
     line_list: list[Line], begin_angle: float, end_angle: float
 ) -> list[Line]:
-    """Cut a list of lines between two angles
-    Assume that the lines draw a closed surface centered on O
-    Constraint: end_angle - begin_angle < pi (first cut remove half the lines).
+    """Cut a list of lines between two angles.
+
+    Assume that the lines draw a closed surface centered on O Constraint: end_angle - begin_angle < pi (first cut remove
+    half the lines).
 
     Parameters
     ----------

@@ -24,8 +24,9 @@ class SolverInputFile(Elmer):
     sections: list[Any] = Field(default_factory=list)
 
     def write(self, stream=None):
-        """Write the Elmer Solver Input File. If no stream is given, the method
-        will return a StringIO.
+        """Write the Elmer Solver Input File.
+
+        If no stream is given, the method will return a StringIO.
         """
         if not stream:
             stream = StringIO()

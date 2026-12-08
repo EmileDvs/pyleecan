@@ -415,8 +415,7 @@ class EEC_SCIM(EEC):
         return out_dict
 
     def solve_elementary(self) -> float:
-        """Solve the EEC, set the resulting currents and voltages and update the
-        magnetizing inductance.
+        """Solve the EEC, set the resulting currents and voltages and update the magnetizing inductance.
 
         Returns
         -------

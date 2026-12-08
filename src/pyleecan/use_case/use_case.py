@@ -193,8 +193,7 @@ class UseCase(PyleecanModel):
         return root + ("_fast" if fidelity == "fast" else "") + extension
 
     def get_simu(self) -> Simu1:
-        """Simulation of the study, with the first machine (the other variants are changes of it); children
-        complete it.
+        """Simulation of the study, with the first machine (the other variants are changes of it); children complete it.
 
         Returns
         -------

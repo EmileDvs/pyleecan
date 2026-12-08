@@ -145,6 +145,7 @@ class MeshSolution(PyleecanModel):
         ind_indices,
     ) -> np.ndarray:
         """Perform the required operation on the input field by performing a recursive call on all axes.
+
         This function is necessary as pyvista operators require field with only indice axis (and component axis).
 
         Parameters

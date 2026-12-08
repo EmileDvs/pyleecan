@@ -12,7 +12,8 @@ from pyleecan.geometry.segment import Segment
 
 def dxf_to_pyleecan_list(entities):
     """
-    Create the pyleecan object corresponding to the DXF entities
+    Create the pyleecan object corresponding to the DXF entities.
+
     Currently handles Line and Arc.
     """
     obj_list = []
@@ -55,9 +56,7 @@ def dxf_to_pyleecan_list(entities):
 
 
 def convert_dxf_with_FEMM(self, file_path, tol):
-    """Convert a DXF file with FEMM:
-    - Merge point according to tolerance
-    - Convert lines to Arc and Segments.
+    """Convert a DXF file with FEMM: - Merge point according to tolerance - Convert lines to Arc and Segments.
 
     Parameters
     ----------

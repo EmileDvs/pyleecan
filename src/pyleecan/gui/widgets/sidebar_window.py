@@ -96,8 +96,8 @@ class SidebarWindow(QtWidgets.QMainWindow):
     def eventFilter(self, obj, event):
         """
         Event Filter to disable 'Esc'-Key in a Widgets.
-        To install eventFilter on a Widget:
-            widget.installEventFilter(instance_of_main_window).
+
+        To install eventFilter on a Widget: widget.installEventFilter(instance_of_main_window).
         """
         if event.type() == QtCore.QEvent.Type.KeyPress:
             if event.key() in (QtCore.Qt.Key.Key_Escape,):

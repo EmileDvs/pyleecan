@@ -81,8 +81,7 @@ class gmsh_pyleecan:
     def comp_gmsh_mesh_dict(
         surface: Surface, element_size: float, user_mesh_dict: dict | None = None
     ) -> dict:
-        """Returns the number of mesh elements on each line of the surface
-        to match the element_size.
+        """Returns the number of mesh elements on each line of the surface to match the element_size.
 
         Parameters
         ----------

@@ -232,8 +232,7 @@ def _main_not_imported() -> Generator[None]:
 
 
 def find_shared(simulations: list[Simulation]) -> list[Any]:
-    """Outputs held by simulations (the look-up tables of ``LUT_enforced``), each once, in the order of the
-    simulations.
+    """Outputs held by simulations (the look-up tables of ``LUT_enforced``), each once, in the order of the simulations.
 
     Parameters
     ----------

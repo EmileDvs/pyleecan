@@ -79,8 +79,7 @@ class Arc(Line):
 
     def comp_maxseg(self, elementsize: float, maxseg_amp: float) -> float:
         """
-        Computes the number of segments per arc degrees in
-        function of the elementsize of the region.
+        Computes the number of segments per arc degrees in function of the elementsize of the region.
 
         Parameters
         ----------
@@ -275,8 +274,7 @@ class Arc(Line):
         return Zlist
 
     def intersect_obj(self, other: Line, is_on_line: bool = True) -> list:
-        """Find the intersection points between this line
-        and another line object.
+        """Find the intersection points between this line and another line object.
 
         Parameters
         ----------

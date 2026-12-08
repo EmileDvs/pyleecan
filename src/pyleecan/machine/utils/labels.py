@@ -192,8 +192,7 @@ def update_RTS_index(
     S_id: int | None = None,
     surf_type_label: str | None = None,
 ):
-    """Update the index part of a label
-    Stator_Winding_R0-T0-S0 => Stator_Winding_RX-TY-SZ.
+    """Update the index part of a label Stator_Winding_R0-T0-S0 => Stator_Winding_RX-TY-SZ.
 
     Parameters
     ----------

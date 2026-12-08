@@ -70,8 +70,8 @@ class SlotW21(Slot):
 
     def build_geometry(self, *, lam: Lamination) -> list:
         """Compute the curve (Line) needed to plot the object.
-        The ending point of a curve is the starting point of the next curve in
-        the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------
@@ -268,6 +268,7 @@ class SlotW21(Slot):
 
     def comp_height(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the height of the Slot.
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -317,6 +318,7 @@ class SlotW21(Slot):
 
     def comp_surface(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot total surface (by analytical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -357,6 +359,7 @@ class SlotW21(Slot):
 
     def comp_surface_opening(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot opening surface (by analytical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -786,7 +789,8 @@ class SlotW21(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot
+        """Define a dictionnary of the lines to draw the slot.
+
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
         Parameters

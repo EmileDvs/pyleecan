@@ -762,9 +762,7 @@ _CHECK_TOLERANCE = 1e-3
 def _get_loss_names(
     LUT: LUTdq, mag: Magnetics | None, logger: Logger
 ) -> list[LossName]:
-    """Magnetic losses of the search: the ones of the magnetic model which the table has (a warning for the
-    others).
-    """
+    """Magnetic losses of the search: the ones of the magnetic model which the table has (a warning for the others)."""
     # No magnetic model or no loss model
     if mag is None or not mag.loss_dict:
         return []

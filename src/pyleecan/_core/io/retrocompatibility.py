@@ -56,8 +56,7 @@ def convert_normalization(init_dict):
 
 
 def convert_init_dict(init_dict, import_class=None):
-    """Convert an init_dict from an old version of pyleecan to the current one
-    (modification in place).
+    """Convert an init_dict from an old version of pyleecan to the current one (modification in place).
 
     Parameters
     ----------
@@ -88,8 +87,7 @@ def convert_init_dict(init_dict, import_class=None):
 
 
 def _search_and_update(obj_dict, parent, parent_index, update_dict):
-    """Scan a dict and its sub dict to update the content
-    (update in place).
+    """Scan a dict and its sub dict to update the content (update in place).
 
     Parameters
     ----------

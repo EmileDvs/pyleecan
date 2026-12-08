@@ -59,8 +59,8 @@ class SlotM11(Slot):
 
     def build_geometry(self, *, lam: Lamination) -> list:
         """Compute the curve (Line) needed to plot the Slot.
-        The ending point of a curve is the starting point of the next curve in
-        the list.
+
+        The ending point of a curve is the starting point of the next curve in the list.
 
         Parameters
         ----------
@@ -138,6 +138,7 @@ class SlotM11(Slot):
 
     def comp_height(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the height of the Slot.
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -177,6 +178,7 @@ class SlotM11(Slot):
 
     def comp_surface(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot total surface (by analytical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters

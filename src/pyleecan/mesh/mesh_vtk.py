@@ -303,6 +303,7 @@ class MeshVTK(Mesh):
         self, indices: np.typing.ArrayLike | None = None
     ) -> np.ndarray:
         """Return the coordinates of the node with provided indices.
+
         If indices is not specified, returns every node coordinates.
 
         Parameters

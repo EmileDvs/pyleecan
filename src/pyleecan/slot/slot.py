@@ -91,9 +91,10 @@ class Slot(PyleecanModel):
         *,
         lam: Lamination,
     ):
-        """Split the slot active area in several zone
-        This method assume that the active area is centered on X axis and symetrical
-        Otherwise a dedicated build_geometry_active method must be provided.
+        """Split the slot active area in several zone.
+
+        This method assume that the active area is centered on X axis and symetrical. Otherwise a dedicated
+        build_geometry_active method must be provided.
 
         Parameters
         ----------
@@ -358,6 +359,7 @@ class Slot(PyleecanModel):
 
     def comp_height(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the height of the Slot.
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -488,6 +490,7 @@ class Slot(PyleecanModel):
 
     def comp_surface(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot total surface (by numerical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -508,6 +511,7 @@ class Slot(PyleecanModel):
 
     def comp_surface_active(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot active surface (by numerical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -532,6 +536,7 @@ class Slot(PyleecanModel):
 
     def comp_surface_opening(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot opening surface (by numerical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -559,6 +564,7 @@ class Slot(PyleecanModel):
 
     def comp_surface_wedges(self, Ndisc: int = 200, *, lam: Lamination) -> float:
         """Compute the Slot wedges surface (by numerical computation).
+
         Caution, the bottom of the Slot is an Arc.
 
         Parameters
@@ -938,8 +944,7 @@ class Slot(PyleecanModel):
         return False
 
     def is_outwards(self, *, lam: Lamination) -> bool:
-        """Return if the slot is outwards (on an external lamination) or inwards
-        (on an internal lamination).
+        """Return if the slot is outwards (on an external lamination) or inwards (on an internal lamination).
 
         Parameters
         ----------
@@ -1174,8 +1179,7 @@ class Slot(PyleecanModel):
     def set_label(
         self, surf_list: list[Surface], Nrad: int, Ntan: int, lam_label: str
     ) -> None:
-        """Set the normalized label on the active surface
-        (internal method of build_geometry_active).
+        """Set the normalized label on the active surface (internal method of build_geometry_active).
 
         Parameters
         ----------

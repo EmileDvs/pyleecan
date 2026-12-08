@@ -624,8 +624,9 @@ class Winding(PyleecanModel):
         is_skip_empty: bool = False,
         lam: Lamination | None = None,
     ) -> None:
-        """Export the winding matrix to a csv file. One matrix for each phase
-        Column Slot id, Ntcoil, Rad id, Tan id.
+        """Export the winding matrix to a csv file.
+
+        One matrix for each phase. Column Slot id, Ntcoil, Rad id, Tan id.
 
         Parameters
         ----------
@@ -1393,8 +1394,7 @@ class Winding(PyleecanModel):
     def _find_wind_phase_color(
         label: str, wind_mat: np.ndarray | None
     ) -> tuple[str | list, str | None]:
-        """Returns Color phase of the Winding surface (first phase color without
-        winding matrix: no winding, WindingSC).
+        """Returns Color phase of the Winding surface (first phase color without winding matrix: no winding, WindingSC).
 
         Parameters
         ----------

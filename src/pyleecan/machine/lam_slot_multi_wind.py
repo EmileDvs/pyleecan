@@ -126,7 +126,8 @@ class LamSlotMultiWind(LamSlotMulti):
         return surf_list
 
     def comp_angle_d_axis(self, is_plot: bool = False, *, machine: Machine) -> float:
-        """Compute the angle between the X axis and the first d+ axis
+        """Compute the angle between the X axis and the first d+ axis.
+
         By convention a "Tooth" is centered on the X axis.
 
         Parameters
@@ -246,6 +247,7 @@ class LamSlotMultiWind(LamSlotMulti):
         per_a: int = 1,
     ) -> np.ndarray:
         """Computation of the winding function for the lamination.
+
         By convention a tooth is centered on the X axis.
 
         Parameters

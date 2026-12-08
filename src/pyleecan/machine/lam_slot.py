@@ -57,9 +57,9 @@ class LamSlot(Lamination):
         self._check_slot_pitch()
 
     def comp_angle_d_axis(self, *, machine: Machine) -> float:
-        """Compute the angle between the X axis and the first d+ axis
-        By convention a "Tooth" is centered on the X axis
-        By convention the first magnet is +.
+        """Compute the angle between the X axis and the first d+ axis.
+
+        By convention a "Tooth" is centered on the X axis. By convention the first magnet is +.
 
         Parameters
         ----------
@@ -277,8 +277,7 @@ class LamSlot(Lamination):
         )
 
     def has_slot(self, is_bore: bool = True) -> bool:
-        """Return if the lamination has slot on the requested radius
-        (notches not taken into account, cf has_notch).
+        """Return if the lamination has slot on the requested radius (notches not taken into account, cf has_notch).
 
         Parameters
         ----------

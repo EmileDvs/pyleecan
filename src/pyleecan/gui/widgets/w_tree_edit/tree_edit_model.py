@@ -115,9 +115,7 @@ class TreeEditModel(QAbstractItemModel):
         return obj_info
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
-        """Get the data for the given role and section in the header with the specified
-        orientation.
-        """
+        """Get the data for the given role and section in the header with the specified orientation."""
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
             return self._header[section]
 
@@ -177,8 +175,9 @@ class TreeEditModel(QAbstractItemModel):
 
     # TODO add check to 'index' and 'parent' method / test rowcount etc.
     def parent(self, index):  # ty: ignore[invalid-method-override]
-        """Get the parent of the item with the given index. If the item has no parent,
-        an invalid QModelIndex is returned.
+        """Get the parent of the item with the given index.
+
+        If the item has no parent, an invalid QModelIndex is returned.
         """
         if not index.isValid():
             return QModelIndex()

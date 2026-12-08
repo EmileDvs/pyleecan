@@ -14,9 +14,9 @@ linear_model = OptionalModule("sklearn.linear_model", "omp")
 
 def comp_DST(n: int) -> np.ndarray:
     """
-    Compute the matrix of sinusoids, stacked as the columns of DST, with normed columns
-    The first null component is removed because it would
-    be redondant with the first component of the DCT's matrix.
+    Compute the matrix of sinusoids, stacked as the columns of DST, with normed columns.
+
+    The first null component is removed because it would be redondant with the first component of the DCT's matrix.
 
     Return:
     DST: ndarray of shape (n,n-1)
@@ -114,8 +114,7 @@ def comp_dictionary(n: int, M: np.ndarray) -> np.ndarray:
 
 def comp_undersampled_axe(Time: Data1D, Time_under: Data1D) -> np.ndarray:
     """
-    Compute the ndarray M of indices of the undersampled signal such that:
-    Time_under.value = Time.value[M].
+    Compute the ndarray M of indices of the undersampled signal such that: Time_under.value = Time.value[M].
 
     This funtion assumes the elements of Time_under.value are elements of Time.value
     """
@@ -144,6 +143,7 @@ def omp(
 ) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
     """
     Given Y of shape (len(M),n_targets), recover n_targets signals (of length len(M)) with joint sparsity.
+
     Each signal - column of Y - is the signal's observation on the support M.
 
     Parameters

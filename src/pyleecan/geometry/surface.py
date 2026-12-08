@@ -78,8 +78,7 @@ class Surface(PyleecanModel):
         def scale(self, *args: Any, **kwargs: Any) -> None: ...
 
     def comp_mesh_dict(self, element_size: float, prefix: str = "") -> dict:
-        """Returns the number of mesh elements on each line of the surface
-        to match the element_size.
+        """Returns the number of mesh elements on each line of the surface to match the element_size.
 
         Parameters
         ----------
@@ -247,7 +246,8 @@ class Surface(PyleecanModel):
 
     def is_inside(self, Z: complex, if_online: bool = False):
         """Determine if a given point is inside the surface.
-           If the point is on the line defining the surface, by default it will be considered as outside.
+
+        If the point is on the line defining the surface, by default it will be considered as outside.
 
         Parameters
         ----------

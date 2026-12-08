@@ -85,7 +85,8 @@ class Hole(PyleecanModel):
         return Rmax - Rmin
 
     def comp_magnetization_dict(self, is_north=True, *, lam: Lamination) -> dict:
-        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad])
+        """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad]).
+
         Mangetization angle with Hole centered on Ox axis.
 
         Parameters
@@ -210,8 +211,8 @@ class Hole(PyleecanModel):
         return lam.is_stator
 
     def get_magnet_by_id(self, index: int) -> Magnet:
-        """Return the magnet at the corresponding index
-        returns None is the magnet is None
+        """Return the magnet at the corresponding index returns None is the magnet is None.
+
         Raise error if the hole doesn't have a magnet for the corresponding index.
 
         Parameters
@@ -465,7 +466,8 @@ class Hole(PyleecanModel):
         return fig, ax
 
     def set_magnet_by_id(self, index: int, magnet: Magnet) -> None:
-        """Set the magnet at the corresponding index
+        """Set the magnet at the corresponding index.
+
         Raise error if the hole doesn't have a magnet for the corresponding index.
 
         Parameters
@@ -499,8 +501,7 @@ class Hole(PyleecanModel):
         BC_prop_right: str | None = None,
         BC_prop_left: str | None = None,
     ) -> list:
-        """Take a list of surface for a single hole and apply the
-        transformation (rotate, translate, duplicate).
+        """Take a list of surface for a single hole and apply the transformation (rotate, translate, duplicate).
 
         Parameters
         ----------

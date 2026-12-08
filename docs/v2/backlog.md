@@ -193,9 +193,10 @@ the fields accepting None (2026-12-05) and before.
 
 ## Bugs and small fixes
 
-- [ ] Summaries of functions and methods over several lines (456, mostly of v1; PEP 257: one line, the details in a
-      paragraph after it): the classes are checked (`test_docstrings.py`), the functions to rewrite by hand, then the
-      same check.
+- [ ] Summaries of functions and methods over several lines (PEP 257: one line, the details in a paragraph after
+      it): the classes are checked (`test_docstrings.py`); 339 functions rewritten on 2026-12-08 (first sentence as
+      summary, the rest in a paragraph); 179 left, whose first sentence is over 120 characters (ruff D205: 184), to
+      rewrite by hand, then the same check (D205 in the rules of ruff).
 
 - [ ] Slots and holes with a null dimension accepted by `check()` but not drawn (2026-12-08; the quotes of the
       schematics are fixed: a line of null size is not plotted). Each dimension of `ge=0` set to 0 on a lamination

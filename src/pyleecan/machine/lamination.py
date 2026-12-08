@@ -728,9 +728,9 @@ class Lamination(PyleecanModel):
                     )
 
     def comp_angle_q_axis(self, *, machine: Machine) -> float:
-        """Compute the angle between the X axis and the first q+ axis
-        By convention a "Tooth" is centered on the X axis
-        By convention the first magnet is +.
+        """Compute the angle between the X axis and the first q+ axis.
+
+        By convention a "Tooth" is centered on the X axis. By convention the first magnet is +.
 
         Parameters
         ----------
@@ -759,8 +759,7 @@ class Lamination(PyleecanModel):
         return self.Rext - self.Rint
 
     def comp_length(self) -> float:
-        """Compute the total length of the Lamination (including radial
-        ventilations duct).
+        """Compute the total length of the Lamination (including radial ventilations duct).
 
         Returns
         -------
@@ -963,8 +962,8 @@ class Lamination(PyleecanModel):
         return per_a, is_antiper_a
 
     def comp_point_ref(self, sym: int = 1):
-        """Compute coordinates of a point in the lamination
-        to assign property in FEA software
+        """Compute coordinates of a point in the lamination to assign property in FEA software.
+
         Account for slot, notches and ventilations (TODO).
 
         Parameters
@@ -1345,8 +1344,7 @@ class Lamination(PyleecanModel):
             return any([not notch.notch_shape.is_bore for notch in self.notch])
 
     def has_slot(self, is_bore: bool = True) -> bool:
-        """Return if the lamination has slot on the requested radius
-        (notches not taken into account, cf has_notch).
+        """Return if the lamination has slot on the requested radius (notches not taken into account, cf has_notch).
 
         Parameters
         ----------
@@ -1362,8 +1360,7 @@ class Lamination(PyleecanModel):
         return False
 
     def is_outwards(self) -> bool:
-        """Return if the slot is outwards (on an external lamination) or inwards
-        (on an internal lamination).
+        """Return if the slot is outwards (on an external lamination) or inwards (on an internal lamination).
 
         Returns
         -------

@@ -49,8 +49,7 @@ class Force(PyleecanModel):
         def comp_force(self, *args: Any, **kwargs: Any) -> dict: ...
 
     def comp_AGSF_transfer(self, output: Output, rnoise=None) -> None:
-        """Method to compute Air-Gap Surface Force transfer from middle air-gap
-        radius to stator bore radius.
+        """Method to compute Air-Gap Surface Force transfer from middle air-gap radius to stator bore radius.
 
         From publication:
             PILE, Raphaël, LE BESNERAIS, Jean, PARENT, Guillaume, et al. Analytical

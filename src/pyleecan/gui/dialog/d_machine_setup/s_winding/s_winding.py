@@ -488,8 +488,7 @@ class SWinding(Ui_SWinding, QWidget):
             log_error(self, err_msg)
 
     def set_is_permute_B_C(self, value):
-        """Signal to update the value of is_permute_B_C according to the
-        widget.
+        """Signal to update the value of is_permute_B_C according to the widget.
 
         Parameters
         ----------
@@ -505,8 +504,7 @@ class SWinding(Ui_SWinding, QWidget):
         self.saveNeeded.emit()
 
     def set_is_reverse_layer(self, value):
-        """Signal to update the value of is_reverse_layer according to the
-        widget.
+        """Signal to update the value of is_reverse_layer according to the widget.
 
         Parameters
         ----------
@@ -521,8 +519,7 @@ class SWinding(Ui_SWinding, QWidget):
         self.saveNeeded.emit()
 
     def set_is_reverse_wind(self, value):
-        """Signal to update the value of is_reverse_wind according to the
-        widget.
+        """Signal to update the value of is_reverse_wind according to the widget.
 
         Parameters
         ----------
@@ -545,18 +542,14 @@ class SWinding(Ui_SWinding, QWidget):
         self.saveNeeded.emit()
 
     def set_Nslot(self):
-        """Signal to update the value of Nslot_shift_wind according to the
-        spinbox.
-        """
+        """Signal to update the value of Nslot_shift_wind according to the spinbox."""
         self.obj.winding.Nslot_shift_wind = self.si_Nslot.value()
         self.update_graph()
         # Notify the machine GUI that the machine has changed
         self.saveNeeded.emit()
 
     def set_Ntcoil(self):
-        """Signal to update the value of Ntcoil according to the
-        spinbox.
-        """
+        """Signal to update the value of Ntcoil according to the spinbox."""
         self.obj.winding.Ntcoil = self.si_Ntcoil.value()
         # Notify the machine GUI that the machine has changed
         self.saveNeeded.emit()

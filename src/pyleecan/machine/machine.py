@@ -753,10 +753,10 @@ class Machine(PyleecanModel):
             raise ValueError(f"Unknown label for plot {surf.label}")
 
     def get_lam_by_label(self, label: str) -> Lamination:
-        """Returns the lamination by its labels. Accepted labels are 'Stator-X' and
-        'Rotor-X' with X the number of the lamination starting with 0.
-        For convenience also 'Stator' or 'Rotor' are allowed here to get respective first
-        stator or rotor lamination.
+        """Returns the lamination by its labels.
+
+        Accepted labels are 'Stator-X' and 'Rotor-X' with X the number of the lamination starting with 0. For
+        convenience also 'Stator' or 'Rotor' are allowed here to get respective first stator or rotor lamination.
 
         Parameters
         ----------
@@ -1222,8 +1222,7 @@ class Machine(PyleecanModel):
     def plot_anim_rotor(
         self, Nframe: int, Tanim: float, Nrot: float = 1, is_loop: bool = True
     ) -> mpl_animation.FuncAnimation:
-        """Plot the machine with an animation of the rotor
-        (Internal Rotor for now ?).
+        """Plot the machine with an animation of the rotor (Internal Rotor for now ?).
 
         Parameters
         ----------

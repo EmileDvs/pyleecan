@@ -252,8 +252,7 @@ class DMatLib(Ui_DMatLib, QDialog):
 
     #########################################
     def new_material(self, is_copy=True):
-        """Open the setup material GUI to create a new material according to
-        the current material.
+        """Open the setup material GUI to create a new material according to the current material.
 
         Parameters
         ----------
@@ -469,9 +468,7 @@ class DMatLib(Ui_DMatLib, QDialog):
         self.update_material_wid()
 
     def update_material_edit_status(self):
-        """Keep track that the current material is different from the reference
-        and not saved yet.
-        """
+        """Keep track that the current material is different from the reference and not saved yet."""
         if self.is_lib_mat:  # Available only for library materials
             mat, _, _ = self.get_current_material()
             item = self.nav_mat.currentItem()

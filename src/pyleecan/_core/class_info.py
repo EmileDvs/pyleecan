@@ -93,8 +93,7 @@ class ClassInfo:
         self.class_dict = self.__init_dict__()
 
     def __init_dict__(self):
-        """Get a dict on the pyleecan classes, i.e. class name, description,
-        properties, methods, etc.
+        """Get a dict on the pyleecan classes, i.e. class name, description, properties, methods, etc.
 
         Returns
         -------

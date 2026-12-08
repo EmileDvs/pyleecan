@@ -134,9 +134,11 @@ class ImportGenPWM(ImportMatrix):
     def comp_voltage(
         self, Tpwmu: np.ndarray, PF_angle: float = 0, is_sin: bool = True, is_norm=True
     ) -> tuple[np.ndarray, np.ndarray, float, np.ndarray]:
-        """Generalized DPWM using numerical method according to: F. Yao, L. Geng, A. Janabi and B. Wang,
-        "Impact of modulation schemes on DC-link capacitor of VSI in HEV applications", IEEE International
-        Electric Machines and Drives Conference (IEMDC), 2017, doi: 10.1109/IEMDC.2017.8002186.
+        """Generalized DPWM using numerical method according to: F.
+
+        Yao, L. Geng, A. Janabi and B. Wang, "Impact of modulation schemes on DC-link capacitor of VSI in HEV
+        applications", IEEE International. Electric Machines and Drives Conference (IEMDC), 2017, doi:
+        10.1109/IEMDC.2017.8002186.
 
         Parameters
         ----------

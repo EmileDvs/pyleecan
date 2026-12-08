@@ -2161,8 +2161,7 @@ class femm_pyleecan:
         Ir: np.ndarray | None,
         ii: int,
     ) -> None:
-        """Update the simulation by changing the rotor position and
-        updating the currents.
+        """Update the simulation by changing the rotor position and updating the currents.
 
         Parameters
         ----------
