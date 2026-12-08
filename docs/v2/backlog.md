@@ -9,6 +9,10 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 
 ## Decisions for the maintainer
 
+- [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
+      `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
+      is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
+      the data of the material or the bounds of the fit to check.
 - [ ] Sign of the nodal forces of `ForceTensor`: the code gives the opposite of the analytical values of its v1
       test; then `test_force_tensor.py` (FEMM, skipped): it plots the forces and their differences with the
       reference but compares nothing (the masks of the nodes above 0.1 % of the maximum force, never used, deleted

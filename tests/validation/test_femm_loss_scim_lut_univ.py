@@ -6,7 +6,6 @@ from pyleecan.definitions import dict_2D
 from pyleecan.electrical.eec_scim import EEC_SCIM
 from pyleecan.electrical.elec_lut_slip import ElecLUTslip
 from pyleecan.electrical.electrical import Electrical
-from pyleecan.loss.loss import Loss
 from pyleecan.loss.loss_model_joule import LossModelJoule
 from pyleecan.loss.loss_model_proximity import LossModelProximity
 from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
@@ -24,7 +23,7 @@ is_show_fig = False
 @pytest.mark.femm
 def test_FEMM_loss_SCIM():
     """Losses of the SCIM_5kw_Zaheer at 50 Hz, slip 0, 6.6 Arms (FEMM): no torque; the losses of a v2 run (FEMM 5.0,
-    2026-12-07) for the non-regression.
+    2026-12-08) for the non-regression.
     """
 
     machine = load_machine("SCIM_5kw_Zaheer")
@@ -47,29 +46,34 @@ def test_FEMM_loss_SCIM():
         is_fast_draw=True,
     )
 
-    simu.loss = Loss(
-        is_get_meshsolution=True,
+    # Joule losses in the electrical model (at the stator temperature), the other ones in the magnetic model
+    simu.elec = Electrical(
         Tsta=100,
-        model_dict={
-            "stator core": LossModelSteinmetz(group="stator core"),
-            "rotor core": LossModelSteinmetz(group="rotor core"),
-            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1),
-            "stator proximity": LossModelProximity(group="stator winding"),
+        loss_dict={
+            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1)
         },
     )
+    simu.mag.loss_dict = {
+        "stator core": LossModelSteinmetz(group="stator core"),
+        "rotor core": LossModelSteinmetz(group="rotor core"),
+        "stator proximity": LossModelProximity(group="stator winding"),
+    }
 
     out = simu.run()
 
     # No torque at the synchronous speed
     assert out.mag.Tem_av == pytest.approx(0, abs=0.05)
 
-    # Losses [W]: stator core, rotor core (slip 0: the stator frequency only), Joule (6.6 Arms), proximity
+    # Losses [W]: stator core, rotor core, Joule (6.6 Arms), proximity. The machine is skewed (5 slices): the mean of
+    # the losses of the slices since 2026-12-07 (190.3, 2.70, 33.61 and 0.102 W from the flux density averaged
+    # along z before). The rotor core loss at slip 0 comes from the harmonics of each slice, weighted by the
+    # Steinmetz exponents fitted on the material (alpha_f 0.13, alpha_B 0.98: backlog)
     power = out.loss.get_power_dict(output=out)
     expected = {
-        "stator core": 190.3,
-        "rotor core": 2.70,
+        "stator core": 205.76,
+        "rotor core": 175.52,
         "stator joule": 33.61,
-        "stator proximity": 0.102,
+        "stator proximity": 0.200,
     }
     for name, value in expected.items():
         assert power[name] == pytest.approx(value, rel=0.02), name
@@ -285,17 +289,16 @@ def test_FEMM_loss_SCIM_with_param():
         is_fast_draw=True,
     )
 
-    simu.loss = Loss(
-        is_get_meshsolution=True,
-        Tsta=100,
-        model_dict={
-            "stator core": LossModelSteinmetz(group="stator core"),
-            "rotor core": LossModelSteinmetz(group="rotor core"),
-            "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1),
-            "rotor joule": LossModelJoule(group="rotor winding", type_skin_effect=1),
-            "stator proximity": LossModelProximity(group="stator winding"),
-        },
-    )
+    # Joule losses in the electrical model, the other ones in the magnetic model
+    simu.elec.loss_dict = {
+        "stator joule": LossModelJoule(group="stator winding", type_skin_effect=1),
+        "rotor joule": LossModelJoule(group="rotor winding", type_skin_effect=1),
+    }
+    simu.mag.loss_dict = {
+        "stator core": LossModelSteinmetz(group="stator core"),
+        "rotor core": LossModelSteinmetz(group="rotor core"),
+        "stator proximity": LossModelProximity(group="stator winding"),
+    }
 
     out = simu.run()
 
