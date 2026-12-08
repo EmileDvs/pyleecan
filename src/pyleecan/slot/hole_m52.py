@@ -30,7 +30,7 @@ from pyleecan.machine.utils.schematics import (
     TEXT_BOX,
     plot_quote,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 from pyleecan.slot.hole_mag import HoleMag
 
 if TYPE_CHECKING:
@@ -713,9 +713,7 @@ class HoleM52(HoleMag):
             Rint = (point_dict["Z5"] * np.exp(1j * alpha)).imag * 0.9
             Rext = lam.Rext * 1.1
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_ylim(Rint, Rext)
-            ax.set_xlim(-W, W)
+            set_equal_limits(ax, (-W, W), (Rint, Rext))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

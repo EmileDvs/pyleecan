@@ -28,7 +28,7 @@ from pyleecan.machine.utils.schematics import (
     MAIN_LINE_WIDTH,
     SC_FONT_SIZE,
 )
-from pyleecan.scidatatool.plot.figure import init_fig
+from pyleecan.scidatatool.plot.figure import init_fig, set_equal_limits
 from pyleecan.slot.slot_m11 import SlotM11
 
 RED_ARROW = "r"
@@ -61,9 +61,7 @@ def draw_shaft_rotor_stator(folder: str) -> str:
     W = frame.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics
@@ -176,9 +174,7 @@ def draw_rotor_stator(folder: str) -> str:
     W = frame.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics
@@ -268,9 +264,7 @@ def draw_stator_rotor(folder: str) -> str:
     W = rotor.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics
@@ -352,9 +346,7 @@ def draw_shaft_rotor_stator_mag(folder: str) -> str:
     W = frame.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics
@@ -496,9 +488,7 @@ def draw_rotor_stator_mag(folder: str) -> str:
     W = frame.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics
@@ -617,9 +607,7 @@ def draw_stator_rotor_mag(folder: str) -> str:
     W = rotor.Rext * 1.1
     fig = plt.gcf()
     ax = plt.gca()
-    plt.gca().set_aspect("equal", adjustable="box")
-    ax.set_xlim(-W / 10, W)
-    ax.set_ylim(-W / 10, W)
+    set_equal_limits(ax, (-W / 10, W), (-W / 10, W))
     ax.set_title("")
     ax.set_axis_off()
     # Add Schematics

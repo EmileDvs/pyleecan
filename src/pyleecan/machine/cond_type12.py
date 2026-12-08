@@ -20,6 +20,7 @@ from pyleecan.scidatatool.plot.figure import (
     add_patch,
     init_fig,
     remove_legend,
+    set_equal_limits,
     show_fig,
 )
 
@@ -497,9 +498,7 @@ class CondType12(Conductor):
             else:
                 W = self.comp_width() * 1.05
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_xlim(-W / 2, W / 2)
-            ax.set_ylim(-W / 2, W / 2)
+            set_equal_limits(ax, (-W / 2, W / 2), (-W / 2, W / 2))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

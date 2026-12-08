@@ -25,7 +25,7 @@ from pyleecan.machine.utils.schematics import (
     SC_FONT_SIZE,
     TEXT_BOX,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 from pyleecan.slot.hole import Hole
 
 if TYPE_CHECKING:
@@ -392,9 +392,7 @@ class VentilationTrap(Hole):
             # Zooming and cleaning
             Rext = lam.Rext
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_ylim(-Rext / 10, Rext * 0.9)
-            ax.set_xlim(Rext / 10, Rext)
+            set_equal_limits(ax, (Rext / 10, Rext), (-Rext / 10, Rext * 0.9))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

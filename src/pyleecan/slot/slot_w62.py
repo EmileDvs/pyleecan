@@ -33,7 +33,7 @@ from pyleecan.machine.utils.schematics import (
     TEXT_BOX,
     plot_quote,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 from pyleecan.slot.slot import Slot
 
 if TYPE_CHECKING:
@@ -777,9 +777,11 @@ class SlotW62(Slot):
                 )
 
             # Zooming and cleaning
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_ylim(abs(point_dict["Z2"]) * 0.5, abs(point_dict["Z2"]) * 1.2)
-            ax.set_xlim(-2 * self.W0, 2 * self.W0)
+            set_equal_limits(
+                ax,
+                (-2 * self.W0, 2 * self.W0),
+                (abs(point_dict["Z2"]) * 0.5, abs(point_dict["Z2"]) * 1.2),
+            )
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

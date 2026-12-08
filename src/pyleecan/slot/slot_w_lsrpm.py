@@ -22,7 +22,7 @@ from pyleecan.machine.utils.schematics import (
     SC_FONT_SIZE,
     TEXT_BOX,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 from pyleecan.slot.slot import Slot
 
 if TYPE_CHECKING:
@@ -646,9 +646,7 @@ class SlotWLSRPM(Slot):
             Rint = min(point_dict["Z2"].real, point_dict["Z1"].real)
             Rext = max(point_dict["Z2"].real, point_dict["Z1"].real)
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_xlim(Rint, Rext)
-            ax.set_ylim(-W * 0.9, W * 0.7)
+            set_equal_limits(ax, (Rint, Rext), (-W * 0.9, W * 0.7))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

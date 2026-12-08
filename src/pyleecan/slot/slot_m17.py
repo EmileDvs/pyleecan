@@ -18,7 +18,7 @@ from pyleecan.machine.utils.schematics import (
     MAIN_LINE_WIDTH,
     SC_FONT_SIZE,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 from pyleecan.slot.slot import Slot
 
 if TYPE_CHECKING:
@@ -402,9 +402,7 @@ class SlotM17(Slot):
             # Zooming and cleaning
             W = lam.Rext * 1.1
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_xlim(-W, W)
-            ax.set_ylim(-W, W)
+            set_equal_limits(ax, (-W, W), (-W, W))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

@@ -21,7 +21,7 @@ from pyleecan.machine.utils.schematics import (
     MAIN_LINE_WIDTH,
     SC_FONT_SIZE,
 )
-from pyleecan.scidatatool.plot.figure import remove_legend, show_fig
+from pyleecan.scidatatool.plot.figure import remove_legend, set_equal_limits, show_fig
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -260,9 +260,7 @@ class BoreFlower(Bore):
 
             # Zooming and cleaning
 
-            ax.set_aspect("equal", adjustable="box")
-            ax.set_xlim(0, Rbo)
-            ax.set_ylim(-Rbo / 10, Rbo * 1.1)
+            set_equal_limits(ax, (0, Rbo), (-Rbo / 10, Rbo * 1.1))
             manager = plt.get_current_fig_manager()
             if manager is not None:
                 manager.set_window_title(type(self).__name__ + " Schematics")

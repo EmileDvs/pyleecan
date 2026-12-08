@@ -1,5 +1,6 @@
 """Figures (scidatatool/plot/figure.py)."""
 
+import logging
 import sys
 from types import SimpleNamespace
 
@@ -10,7 +11,7 @@ from matplotlib.artist import Artist
 from matplotlib.patches import Circle, Polygon, Rectangle
 
 from pyleecan import load_machine
-from pyleecan.scidatatool.plot.figure import add_patch, show_fig
+from pyleecan.scidatatool.plot.figure import add_patch, set_equal_limits, show_fig
 
 PATCHES = {
     "polygon": lambda: Polygon(np.array([[0, 1], [3, -2], [5, 8]])),
@@ -57,6 +58,50 @@ def test_machine_limits(monkeypatch):
     np.testing.assert_allclose(ax.dataLim.extents, expected.dataLim.extents)
     assert ax.get_xlim() == expected.get_xlim()
     assert len(ax.patches) == len(expected.patches)
+
+
+@pytest.mark.parametrize(
+    "xlim, ylim, expected_x, expected_y",
+    [
+        # Narrow range of x on a wide figure: x widened around its center
+        ((0.1, 0.12), (-0.03, 0.03), "widened", (-0.03, 0.03)),
+        # Inverted axis of x: its order kept
+        ((0.12, 0.1), (-0.03, 0.03), "widened", (-0.03, 0.03)),
+        # Wide range of x: y widened
+        ((0, 1), (0, 0.01), (0, 1), "widened"),
+    ],
+)
+def test_set_equal_limits(xlim, ylim, expected_x, expected_y, caplog):
+    """Equal aspect: the limits given shown, the short one widened to fill the axes; no warning; a later artist
+    does not change them.
+    """
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot([0.11], [0])
+    with caplog.at_level(logging.WARNING, logger="matplotlib"):
+        set_equal_limits(ax, xlim, ylim)
+        fig.canvas.draw()
+    assert not caplog.records
+    x0, x1 = ax.get_xlim()
+    y0, y1 = ax.get_ylim()
+
+    # The axes filled with an equal aspect
+    box = ax.get_window_extent()
+    assert abs(y1 - y0) / abs(x1 - x0) == pytest.approx(box.height / box.width)
+    for given, (low, high), expected in [
+        (xlim, (x0, x1), expected_x),
+        (ylim, (y0, y1), expected_y),
+    ]:
+        if expected == "widened":
+            assert (high - low) * (given[1] - given[0]) > (given[1] - given[0]) ** 2
+            assert (low + high) / 2 == pytest.approx(sum(given) / 2)
+        else:
+            assert (low, high) == pytest.approx(expected)
+
+    # A later artist: the limits kept
+    ax.plot([5], [5])
+    fig.canvas.draw()
+    assert (ax.get_xlim(), ax.get_ylim()) == ((x0, x1), (y0, y1))
+    plt.close(fig)
 
 
 class FakeMarimo(SimpleNamespace):

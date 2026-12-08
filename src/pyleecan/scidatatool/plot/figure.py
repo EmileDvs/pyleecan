@@ -139,6 +139,44 @@ def axis_range(low: Any, high: Any) -> tuple[Any, Any]:
     return low, high
 
 
+def set_equal_limits(
+    ax: Axes, xlim: tuple[float, float], ylim: tuple[float, float]
+) -> None:
+    """Equal aspect showing at least the limits given, the axes filled.
+
+    The range too short for the shape of the axes is widened around its center (the view of ``ax.axis("equal")``),
+    then both limits are fixed: no warning of matplotlib ("Ignoring fixed y limits"), a later artist does not
+    change them.
+
+    Parameters
+    ----------
+    ax : Axes
+        Axes of the plot
+    xlim : tuple[float, float]
+        Smallest range of x to show (its order kept: decreasing for an inverted axis)
+    ylim : tuple[float, float]
+        Smallest range of y to show (its order kept)
+    """
+    # Ratio of the height to the width of the axes on the figure [-]
+    box = ax.get_window_extent()
+    box_ratio = box.height / box.width
+
+    # Widen the range too short for the axes, around its center
+    (x0, x1), (y0, y1) = xlim, ylim
+    width, height = abs(x1 - x0), abs(y1 - y0)
+    if height < width * box_ratio:
+        yc, half = (y0 + y1) / 2, width * box_ratio / 2 * (1 if y1 >= y0 else -1)
+        y0, y1 = yc - half, yc + half
+    else:
+        xc, half = (x0 + x1) / 2, height / box_ratio / 2 * (1 if x1 >= x0 else -1)
+        x0, x1 = xc - half, xc + half
+
+    # Fix the limits, the box keeps the aspect
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
+
+
 def set_marimo_interactive() -> None:
     """Figures and axes ending a cell of a marimo notebook shown in its interactive viewer.
 

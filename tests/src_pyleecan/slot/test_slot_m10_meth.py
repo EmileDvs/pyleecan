@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import pytest
 from numpy import arcsin
 
@@ -71,3 +72,14 @@ class Test_Magnet_Type_10_meth:
         test_obj = test_dict["test_obj"]
         a = test_obj.slot.comp_width_opening(lam=test_obj)
         assert a == pytest.approx(test_obj.slot.W0)
+
+
+def test_schematics_not_cut():
+    """The schematics of a slot shows the lamination around the slot (it was cut to the radii of the slot)."""
+    slot = SlotM10()
+    fig, ax = slot.plot_schematics(is_default=2, type_add_active=5, is_show_fig=False)
+    lam = slot.plot_schematics(is_return_default=True, is_default=2)
+    Rint, Rext = slot.comp_radius(lam=lam)
+    x0, x1 = ax.get_xlim()
+    assert x0 < Rint - (Rext - Rint) and x1 > Rext + (Rext - Rint)
+    plt.close(fig)
