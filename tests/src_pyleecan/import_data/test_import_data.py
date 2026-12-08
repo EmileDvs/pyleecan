@@ -1,9 +1,17 @@
+import numpy as np
+import pandas as pd
 import pytest
 from numpy import array, linspace, pi, sqrt, transpose
 from numpy.random import uniform
 from numpy.testing import assert_array_almost_equal
 
-from pyleecan._core.errors import GenSinDimError, GenSinEmptyError, GenSinTransposeError
+from pyleecan._core.errors import (
+    CheckTypeError,
+    GenSinDimError,
+    GenSinEmptyError,
+    GenSinTransposeError,
+)
+from pyleecan.import_data.import_data import ImportData
 from pyleecan.import_data.import_gen_matrix_sin import ImportGenMatrixSin
 from pyleecan.import_data.import_gen_vect_lin import ImportGenVectLin
 from pyleecan.import_data.import_gen_vect_sin import ImportGenVectSin
@@ -241,3 +249,30 @@ class Test_Import_test:
         test_obj = ImportGenMatrixSin(sin_list=sin_list, is_transpose=True)
         with pytest.raises(GenSinTransposeError):
             test_obj.get_data()
+
+
+def test_xls_all_sheets(tmp_path):
+    """All the sheets of an Excel file: one matrix each, along the last axis."""
+    path = (tmp_path / "data.xlsx").as_posix()
+    sheets = [np.arange(6.0).reshape(2, 3) + 10 * ii for ii in range(3)]
+    with pd.ExcelWriter(path) as writer:
+        for ii, values in enumerate(sheets):
+            pd.DataFrame(values).to_excel(
+                writer, sheet_name=f"S{ii}", header=False, index=False
+            )
+    obj = ImportMatrixXls(file_path=path, is_allsheets=True)
+    data = obj.get_data()
+    assert data.shape == (2, 3, 3)
+    for ii, values in enumerate(sheets):
+        assert np.array_equal(data[..., ii], values)
+
+
+def test_import_data_field_required():
+    """The source of the data is given to the constructor."""
+    with pytest.raises(CheckTypeError, match="field"):
+        ImportData()
+
+
+def test_no_matrix():
+    """No value: no data (material without B(H) curve)."""
+    assert ImportMatrixVal().get_data() is None

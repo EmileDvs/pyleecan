@@ -1,4 +1,4 @@
-"""Step 6 review of the converter (pyleecan to Motor-CAD): bugs found by ty."""
+"""ConvertMC (pyleecan to Motor-CAD and back): bugs found by ty during the switch."""
 
 import importlib
 from types import SimpleNamespace

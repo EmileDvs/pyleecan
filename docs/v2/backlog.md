@@ -61,10 +61,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again.
 - [ ] Test modules named after the module they test, `test_<module>[_<feature>].py`
       (`tests/conventions/test_test_names.py`; 87 renamed, 2026-12-02). Left, in `TO_RENAME` of the test: the
-      tests over several modules, to split or rename: `core` (12: `test_every_class`, `test_save_load`,
-      `test_compare`, `test_copy`, `test_library`...), the `*_review` files (`core/test_small_packages_review`,
-      `geometry/test_geometry_review`, `motorcad/test_converter_review`: their tests to the file of the module, as
-      done for `scidatatool` and `femm`), `machine` (`test_containers`, `test_lam_meth`, `test_lsrpm_plot`,
+      tests over several modules, to split or rename: `core` (11: `test_every_class`, `test_save_load`,
+      `test_compare`, `test_copy`, `test_library`...), `machine` (`test_containers`, `test_lam_meth`, `test_lsrpm_plot`,
       `test_plot_axis`, `test_resistance_inductance`, `test_wind_schematics`), `slot` (`test_implicit_none_returns`,
       `test_plot_schematics`, `test_rounding`), `vendor/test_vendor`. The GUI tests apart (their own layout).
 - [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
@@ -93,7 +91,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     `test_hole_m52r_meth` repeats `test_hole_m52_meth` (and `test_comp_surface_r`).
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
-    `test_save_load` and `test_every_class`; the `*_review.py` files (written during the switch, one per package):
+    `test_save_load` and `test_every_class`; the `*_review.py` files left (written during the switch: `core/test_output_review`, `electrical`, `machine`, `mesh`,
+    `slot`, and 3 of the GUI; `geometry`, `core/test_small_packages`, `motorcad` split on 2026-12-08):
     their tests to the file of the module they test.
   - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
     `mechanics/test_stress_elmer` (3 skipped):

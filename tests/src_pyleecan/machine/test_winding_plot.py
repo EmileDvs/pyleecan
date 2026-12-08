@@ -1,6 +1,7 @@
 from os.path import join
 
 import matplotlib.pyplot as plt
+import numpy as np
 from numpy import pi
 
 from pyleecan import load_machine
@@ -379,3 +380,16 @@ class Test_Winding_plot:
             )
 
             print(machine_name + " done")
+
+
+def test_plot_winding_many_phases():
+    """The colors of the configuration are repeated, and not changed."""
+    lam = load_machine("Railway_Traction").stator
+    n_colors = len(lam.PHASE_COLORS)
+    n_rad, n_tan = lam.winding.get_dim_wind(lam=lam)
+    n_phases = n_colors + 2
+    wind_mat = np.zeros((n_rad, n_tan, lam.slot.Zs, n_phases))
+    for phase in range(n_phases):
+        wind_mat[0, 0, phase, phase] = 1
+    lam.plot_winding(wind_mat=wind_mat, all_slot=True, is_show_fig=False)
+    assert len(lam.PHASE_COLORS) == n_colors
