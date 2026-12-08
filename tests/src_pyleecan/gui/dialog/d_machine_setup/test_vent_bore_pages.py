@@ -186,5 +186,8 @@ def test_bore_ud(qapp, bore_lam):
 
     # Not offered for another bore
     dialog = DBore(bore_lam.model_copy(update={"bore": BoreFlower(N=8, Rarc=0.06)}))
-    names = [dialog.c_bore_type.itemText(index) for index in range(dialog.c_bore_type.count())]
+    names = [
+        dialog.c_bore_type.itemText(index)
+        for index in range(dialog.c_bore_type.count())
+    ]
     assert names == ["Bore Flower", "Bore Sine Pole", "Bore LSRPM"]

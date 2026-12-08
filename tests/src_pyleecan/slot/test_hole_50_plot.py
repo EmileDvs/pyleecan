@@ -2,6 +2,7 @@ from os.path import join
 
 import matplotlib.pyplot as plt
 import pytest
+from matplotlib.colors import to_rgba
 from numpy import pi
 
 from pyleecan.machine.bore_flower import BoreFlower
@@ -166,13 +167,18 @@ class Test_Hole_50_plot:
             bf.get_bore_line()
 
     def test_plot_stator_true(self, machine, tmp_path):
-        """Test if the plot is right with a stator LamHole."""
+        """Two stators (the inner one a LamHole): labelled Stator-0 and Stator-1, both drawn in the stator color."""
         machine.rotor = LamHole(
             is_internal=True, Rint=0.021, Rext=0.075, is_stator=True, L1=0.7
         )
+        inner = machine.rotor.build_geometry(machine=machine)
+        outer = machine.stator.build_geometry(machine=machine)
+        assert inner[0].label == "Stator-0_Lamination"
+        assert outer[0].label == "Stator-1_Lamination"
         machine.plot(is_show_fig=False)
-
-        # The rotor will be blue
 
         fig = plt.gcf()
         fig.savefig(join(tmp_path, "test_Lam_Hole_s50_stator_true.png"))
+        stator_color = to_rgba(Lamination.STATOR_COLOR)
+        colors = [patch.get_facecolor() for patch in fig.axes[0].patches]
+        assert colors.count(stator_color) == 2

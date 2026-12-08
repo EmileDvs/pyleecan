@@ -1,6 +1,7 @@
 from os.path import join
 
 import matplotlib.pyplot as plt
+import pytest
 from numpy import pi
 
 from pyleecan.machine.lam_slot_wind import LamSlotWind
@@ -63,9 +64,13 @@ class Test_Slot_16_plot:
         assert len(fig.axes[0].patches) == 14
 
     def test_Lam_Wind_16_tooth(self, tmp_path):
-        """Test the Slot 16 tooth plot."""
+        """The tooth of Slot 16 (with the yoke behind it): a slot pitch of the lamination without the slot; its plot."""
         lamination = self.test_obj
         tooth = lamination.slot.get_surface_tooth(lam=lamination)
+        pitch = pi * (lamination.Rext**2 - lamination.Rint**2) / lamination.slot.Zs
+        S_slot = lamination.slot.comp_surface(lam=lamination)
+        assert tooth.comp_surface() == pytest.approx(pitch - S_slot, rel=1e-5)
         tooth.plot(color="r", is_show_fig=False)
         fig = plt.gcf()
         fig.savefig(join(tmp_path, "test_Lam_Wind_s16_Tooth_in.png"))
+        assert len(fig.axes[0].patches) == 1

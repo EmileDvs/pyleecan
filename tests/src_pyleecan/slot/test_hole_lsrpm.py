@@ -63,16 +63,27 @@ def test_Lam_Hole_LSRPM_no_mag(machine, tmp_path):
     fig.savefig(join(tmp_path, "test_Lam_Hole_sLSRPM_3-Rotor hole without magnet.png"))
 
 
-def test_Lam_Hole_LSRPM_mag_mass(machine):
-    """Test calculate the magnet mass."""
-    machine.rotor.hole[0].comp_mass_magnet(lam=machine.rotor)
+def test_magnet_surface_volume_mass(machine):
+    """The magnet: the surface drawn, a volume of its length, a mass of its density; the hole: its 3 surfaces drawn."""
+    lam = machine.rotor
+    hole = lam.hole[0]
+    surfaces = hole.build_geometry(lam=lam)
+    assert [surf.label for surf in surfaces] == [
+        "Rotor_HoleMag_R0-T0-S0",
+        "Rotor_HoleVoid_R0-T0-S0",
+        "Rotor_HoleVoid_R0-T1-S0",
+    ]
 
+    # Magnet: surface, volume and mass
+    S_mag = hole.comp_surface_magnet(lam=lam)
+    assert S_mag == pytest.approx(1.63634e-4, rel=1e-5)
+    assert S_mag == pytest.approx(surfaces[0].comp_surface())
+    V_mag = hole.comp_volume_magnet(lam=lam)
+    assert V_mag == pytest.approx(S_mag * hole.magnet_0.Lmag)
+    rho = hole.magnet_0.mat_type.struct.rho
+    assert hole.comp_mass_magnet(lam=lam) == pytest.approx(V_mag * rho)
 
-def test_Lam_Hole_LSRPM_mag_surface(machine):
-    """Test calculate the magnet mass."""
-    machine.rotor.hole[0].comp_surface_magnet(lam=machine.rotor)
-
-
-def test_Lam_Hole_LSRPM_mag_volume(machine):
-    """Test calculate the magnet mass."""
-    machine.rotor.hole[0].comp_volume_magnet(lam=machine.rotor)
+    # Hole: the magnet and the two voids
+    assert hole.comp_surface(lam=lam) == pytest.approx(
+        sum(surf.comp_surface() for surf in surfaces)
+    )

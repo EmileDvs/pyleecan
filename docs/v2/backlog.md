@@ -65,9 +65,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] Test modules named after the module they test, `test_<module>[_<feature>].py`
       (`tests/conventions/test_test_names.py`; 87 renamed, 2026-12-02). Left, in `TO_RENAME` of the test: the
       tests over several modules, to split or rename: `core` (11: `test_every_class`, `test_save_load`,
-      `test_compare`, `test_copy`, `test_library`...), `machine` (`test_containers`, `test_lam_meth`, `test_lsrpm_plot`,
-      `test_plot_axis`, `test_resistance_inductance`), `slot` (`test_implicit_none_returns`,
-      `test_plot_schematics`, `test_rounding`), `vendor/test_vendor`. The GUI tests apart (their own layout).
+      `test_compare`, `test_copy`, `test_library`...), `machine` (`test_containers`, `test_lam_meth`,
+      `test_plot_axis`, `test_resistance_inductance`), `slot` (`test_implicit_none_returns`, `test_rounding`), `vendor/test_vendor`. The GUI tests apart (their own layout).
 - [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
       `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
       `elmer`, `gmsh`, `pyvista` (no test of its own).
@@ -78,16 +77,14 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       explain (`tools/femm/troubleshooting.md`, "Open").
 - [ ] Redundant or outdated tests (audit of 2026-12-02, `tests/` without `validation` and `to_check`), to delete,
       merge or give a check:
-  - **Tests with nothing checked** (88, figures or a run only; GUI apart; the plots of `machine` checked on 2026-12-08:
-    windings, notch areas, images of the GUI drawn by `tools/gui`): the plots of `machine`
-    (`test_machine_lspm`, `test_lsrpm_plot`), of `slot`
-    (`test_plot_schematics`, `test_slot_lsrpm_plot` 5, `test_hole_lsrpm` 3: mass, surface and volume printed
-    only, `test_hole_convention` 3, `test_slot_16_plot`, `test_hole_50_plot`, `test_rounding`), of `mesh`
-    (`test_mesh_solution_plot_contour`, `_plot_mesh`, `_plot` 4), of `scidatatool`
-    (`plot/test_plot_2d_octave`, `test_data_nd_export`, `utils/test_conversions::test_noct`,
-    `test_data_nd_axes_request::test_request_sum`), `gmsh` (4), `import_data/test_import_gen_pwm::testDPWM`, `test_import_mesh_unv`, `machine/test_machine_review::
-    test_check*` (2). The plots: one figure test per plot method (a file written, its count), the others
-    deleted; the computations (`test_hole_lsrpm`): a recorded value.
+  - **Tests with nothing checked** (88, figures or a run only; GUI apart; the plots of `machine` and `slot` checked on
+    2026-12-08: windings, notch and vent areas, LSRPM values, images of the GUI drawn by `tools/gui`): of `machine`
+    (`test_machine_lspm`, `test_machine_review::test_check*` 2), of `slot` (`test_hole_convention` 3,
+    `test_slot_review::test_schematics_m18_2`), of `mesh` (`test_mesh_solution_plot_contour`, `_plot_mesh`, `_plot`
+    4), of `scidatatool` (`plot/test_plot_2d_octave`, `test_data_nd_export`, `utils/test_conversions::test_noct`,
+    `test_data_nd_axes_request::test_request_sum`), `gmsh` (4), `import_data/test_import_gen_pwm::testDPWM`,
+    `test_import_mesh_unv`. The plots: one figure test per plot method (a file written, its count), the others
+    deleted.
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
     `test_save_load` and `test_every_class`; the `*_review.py` files left (written during the switch: `core/test_output_review`, `electrical`, `machine`, `mesh`,
@@ -202,9 +199,7 @@ the fields accepting None (2026-12-05) and before.
       slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its schematics never;
       the classes without test cases not probed (HoleMLSRPM R1 and W0, SlotWLSRPM, the ventilations); the shapes
       of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused, though a magnet slot of
-      `H1` or `W1` of 0 does not draw (refused as a slot, not as a notch?). The images of the machine dimensions of
-      the GUI drawn today (`tools/gui/draw_dimension_schematics.py`) are cut at x = 0 (the arrows of Rotor.Rint and
-      Drsh hidden), not the ones of the resources.
+      `H1` or `W1` of 0 does not draw (refused as a slot, not as a notch?).
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
 - [ ] `Machine.check` refuses 5 of the 37 machines of the library (`REFUSED` in

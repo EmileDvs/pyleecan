@@ -22,11 +22,9 @@ TO_RENAME = {
     "core/test_user_dir.py",
     "machine/test_containers.py",
     "machine/test_lam_meth.py",
-    "machine/test_lsrpm_plot.py",
     "machine/test_plot_axis.py",
     "machine/test_resistance_inductance.py",
     "slot/test_implicit_none_returns.py",
-    "slot/test_plot_schematics.py",
     "slot/test_rounding.py",
     "vendor/test_vendor.py",
 }

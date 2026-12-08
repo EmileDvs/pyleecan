@@ -24,7 +24,7 @@ def test_slot_w16(Rext):
 
 @pytest.mark.parametrize("Rext", np.linspace(0.0802, 0.0806, 60))
 def test_hole_m50_without_H4(Rext):
-    """Same radius for Z1 and Z11."""
+    """Same radius for Z1 and Z11: the hole is accepted, its surface finite."""
     lam = LamHole(Rint=0.03, Rext=Rext, is_internal=True, is_stator=False)
     lam.hole = [
         HoleM50(
@@ -42,3 +42,4 @@ def test_hole_m50_without_H4(Rext):
         )
     ]
     lam.hole[0].check(lam=lam)
+    assert isfinite(lam.hole[0].comp_surface(lam=lam))

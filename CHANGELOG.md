@@ -610,8 +610,10 @@ v2 is faster.
   `pyleecan.interfaces`, which FEMM 5.0 needs.
 - **Optional dependencies**: an extra which is not installed is named by the error
   (`femm is needed: pip install pyleecan[femm]`).
-- **Images of the GUI drawn by tools**: the machine types and dimensions of the setup pages (`tools/gui/draw_machine_type_images.py`,
-  `draw_dimension_schematics.py`, tested), drawn by tests in v1 (in a folder of the tests, copied by hand).
+- **Images of the GUI drawn by tools**: the machine types, the dimensions and the schematics of the slots, holes,
+  ventilations and bores of the setup pages (`tools/gui/draw_machine_type_images.py`, `draw_dimension_schematics.py`,
+  `draw_slot_schematics.py`, in their resource folder; tested), drawn by tests in v1 (in a folder of the tests,
+  copied by hand).
 - Guide of the code base (`CLAUDE.md`), migration tool and guide, plan and decisions in `docs/v2`.
 
 ### Bug fixes
@@ -712,9 +714,10 @@ Machine, slots and windings:
   was never named); the type is now imported and checked.
 - `VentilationPolar.get_center`: the same wrong point for every duct (the radius `H0` added to an offset, the index of
   the duct missing); now the middle of each duct, where `build_geometry` places it.
-- Plots of the machines, laminations, slots, holes (and the GUI): the equal aspect keeps the limits of the
-  plot (`set_aspect("equal", adjustable="box")`); matplotlib ignored the y limits with a warning ("Ignoring
-  fixed y limits to fulfill fixed data aspect").
+- Plots of the machines, laminations, slots, holes (and the GUI): no warning of matplotlib on the equal aspect
+  ("Ignoring fixed y limits to fulfill fixed data aspect"); the schematics show the limits given, the other range
+  widened to fill the figure as in v1 (`set_equal_limits` of `scidatatool.plot.figure`), and a later artist does
+  not change them.
 - Legend of the windings (`LamSlotWind.plot`, `LamSlotMultiWind.plot`): an entry by phase and coil direction
   ("Stator Phase A +", "Stator Phase A -"), in the color of the phase with the motif of the direction, as the
   coils; it was a color by phase and two white "Phase +", "Phase -" entries (`machine/utils/phase_legend.py`).

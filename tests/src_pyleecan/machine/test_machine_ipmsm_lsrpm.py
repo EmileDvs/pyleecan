@@ -2,7 +2,8 @@ from os.path import join
 
 from numpy import array, pi, zeros
 
-from pyleecan import load_material
+from pyleecan import load_machine, load_material
+from pyleecan._core.equality import differences
 from pyleecan.machine.bore_lsrpm import BoreLSRPM
 from pyleecan.machine.cond_type11 import CondType11
 from pyleecan.machine.lam_hole import LamHole
@@ -15,6 +16,7 @@ from pyleecan.slot.slot_w_lsrpm import SlotWLSRPM
 
 
 def test_LSRPM(tmp_path):
+    """The LSRPM of the library (LSRPM_001) built from its dimensions; its plot."""
     mm = 1e-3  # Millimeter
 
     # Lamination setup
@@ -158,6 +160,13 @@ def test_LSRPM(tmp_path):
     LSRPM = MachineIPMSM(
         name="LSRPM LSEE", stator=stator, rotor=rotor, shaft=shaft, frame=None
     )
-    # LSRPM.save(library_path("machine", "LSRPM_001"))
+
+    # Compare with the library machine (its materials saved before the ones of the library)
+    library = load_machine("LSRPM_001")
+    LSRPM.stator.mat_type = library.stator.mat_type
+    LSRPM.rotor.mat_type = library.rotor.mat_type
+    LSRPM.stator.winding.conductor.cond_mat = library.stator.winding.conductor.cond_mat
+    assert differences(LSRPM, library) == []
 
     LSRPM.plot(is_show_fig=False, save_path=join(tmp_path, "test_LSRPM.png"))
+    assert (tmp_path / "test_LSRPM.png").is_file()

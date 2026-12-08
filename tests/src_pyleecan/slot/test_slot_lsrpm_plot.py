@@ -6,6 +6,7 @@ from numpy import array, zeros
 
 from pyleecan.machine.lam_slot_wind import LamSlotWind
 from pyleecan.machine.winding_ud import WindingUD
+from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w_lsrpm import SlotWLSRPM
 
 """unittest for Lamination with winding plot"""
@@ -95,30 +96,25 @@ wind_mat_LSRPM[1, 1, :, :] = array(
 
 
 def test_Lam_Wind_LSRPM_wind_tan(machine, tmp_path):
-    """Test machine plot with Slot LSRPM and winding rad=1, tan=2."""
+    """Lamination of SlotWLSRPM with a winding of 2 layers and 2 columns: 4 surfaces of winding per slot."""
     machine.winding = WindingUD(wind_mat=wind_mat_LSRPM, qs=6, p=4, Lewout=0)
+    surfaces = machine.build_geometry()
+    assert sum("_Winding_" in surf.label for surf in surfaces) == 4 * machine.slot.Zs
     machine.plot(is_show_fig=False)
     fig = plt.gcf()
     fig.savefig(join(tmp_path, "test_Lam_Wind_sLSRPM_2-tan-wind.png"))
-    # 2 for lam + Zs*2 for wind
-    # assert len(fig.axes[0].patches) == 26
+    assert (tmp_path / "test_Lam_Wind_sLSRPM_2-tan-wind.png").is_file()
 
 
-def test_stator_slot_angle_opening(machine):
-    """Test calculate the angle opening."""
-    machine.slot.comp_angle_opening(lam=machine)
-
-
-def test_stator_slot_height_damper(machine):
-    """Test calculate the damper height."""
-    machine.slot.comp_height_damper()
-
-
-def test_stator_slot_height_wind(machine):
-    """Test calculate the winding height."""
-    machine.slot.comp_height_wind()
-
-
-def test_stator_slot_height(machine):
-    """Test calculate the total height."""
-    machine.slot.comp_height(lam=machine)
+def test_slot_dimensions(machine):
+    """Analytical opening and heights of SlotWLSRPM, equal to the numerical methods of Slot (its bottom flat: the
+    numerical height also counts the bore arc).
+    """
+    slot = machine.slot
+    assert slot.comp_angle_opening(lam=machine) == pytest.approx(
+        Slot.comp_angle_opening(slot, lam=machine)
+    )
+    assert slot.comp_height_damper() == slot.H3
+    assert slot.comp_height_wind() == pytest.approx(slot.H2 - slot.H3)
+    assert slot.comp_height(lam=machine) == slot.H2
+    assert Slot.comp_height(slot, lam=machine) == pytest.approx(slot.H2, rel=1e-2)
