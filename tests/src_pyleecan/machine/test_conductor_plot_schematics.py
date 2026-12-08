@@ -1,45 +1,40 @@
-from os.path import join
+"""Schematics of the conductors of a winding (images of the GUI): the dimensions drawn."""
 
+import matplotlib.pyplot as plt
 import pytest
 
 from pyleecan.machine.cond_type11 import CondType11
 from pyleecan.machine.cond_type12 import CondType12
 
-cond_test = list()
-cond_test.append(
-    {
-        "test_obj": CondType11(),
-    }
-)
-cond_test.append(
-    {
-        "test_obj": CondType12(),
-    }
-)
 
-
-class Test_cond_schematics:
-    @pytest.mark.parametrize("test_dict", cond_test)
-    def test_cond(self, test_dict, tmp_path):
-        """Conductor Schematics."""
-        file_name = type(test_dict["test_obj"]).__name__ + ".png"
-        file_path = join(tmp_path, file_name)
-        # Plot / Save schematics
-        test_obj = test_dict["test_obj"]
-        test_obj.plot_schematics(
-            is_default=True,
-            is_add_schematics=True,
-            is_add_main_line=True,
-            save_path=file_path,
-            is_show_fig=False,
-        )
-        file_name_single = type(test_dict["test_obj"]).__name__ + "_single.png"
-        file_path_single = join(tmp_path, file_name_single)
-        test_obj.plot_schematics(
-            is_default=True,
-            is_add_schematics=True,
-            is_add_main_line=True,
-            save_path=file_path_single,
-            is_show_fig=False,
-            is_single=True,
-        )
+@pytest.mark.parametrize(
+    "cls, is_single, labels",
+    [
+        (CondType11, False, {"Insulator thickness", "Strand height", "Strand width"}),
+        (
+            CondType11,
+            True,
+            {"Insulator thickness", "Conductor height", "Conductor width"},
+        ),
+        (
+            CondType12,
+            False,
+            {"Insulator thickness", "Overall diameter", "Strand diameter"},
+        ),
+        (CondType12, True, {"Insulator thickness", "Conductor diameter"}),
+    ],
+)
+def test_plot_schematics(cls, is_single, labels, tmp_path):
+    """The dimensions of the conductor (several strands, or a single one), and the image written."""
+    path = tmp_path / f"{cls.__name__}.png"
+    _fig, ax = cls().plot_schematics(
+        is_default=True,
+        is_add_schematics=True,
+        is_add_main_line=True,
+        save_path=str(path),
+        is_show_fig=False,
+        is_single=is_single,
+    )
+    assert labels <= {text.get_text() for text in ax.texts}
+    assert path.is_file()
+    plt.close("all")

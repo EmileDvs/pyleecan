@@ -66,7 +66,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       (`tests/conventions/test_test_names.py`; 87 renamed, 2026-12-02). Left, in `TO_RENAME` of the test: the
       tests over several modules, to split or rename: `core` (11: `test_every_class`, `test_save_load`,
       `test_compare`, `test_copy`, `test_library`...), `machine` (`test_containers`, `test_lam_meth`, `test_lsrpm_plot`,
-      `test_plot_axis`, `test_resistance_inductance`, `test_wind_schematics`), `slot` (`test_implicit_none_returns`,
+      `test_plot_axis`, `test_resistance_inductance`), `slot` (`test_implicit_none_returns`,
       `test_plot_schematics`, `test_rounding`), `vendor/test_vendor`. The GUI tests apart (their own layout).
 - [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
       `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
@@ -78,9 +78,9 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       explain (`tools/femm/troubleshooting.md`, "Open").
 - [ ] Redundant or outdated tests (audit of 2026-12-02, `tests/` without `validation` and `to_check`), to delete,
       merge or give a check:
-  - **Tests with nothing checked** (88, figures or a run only; GUI apart): the plots of `machine`
-    (`test_winding_plot` 10, `test_schematics_machine_dimensions` and `_mag` 7, `test_wind_schematics` 3,
-    `test_notch_even_dist_plot`, `test_conductor_plot_schematics`, `test_machine_lspm`, `test_lsrpm_plot`, `test_machine_img`), of `slot`
+  - **Tests with nothing checked** (88, figures or a run only; GUI apart; the plots of `machine` checked on 2026-12-08:
+    windings, notch areas, images of the GUI drawn by `tools/gui`): the plots of `machine`
+    (`test_machine_lspm`, `test_lsrpm_plot`), of `slot`
     (`test_plot_schematics`, `test_slot_lsrpm_plot` 5, `test_hole_lsrpm` 3: mass, surface and volume printed
     only, `test_hole_convention` 3, `test_slot_16_plot`, `test_hole_50_plot`, `test_rounding`), of `mesh`
     (`test_mesh_solution_plot_contour`, `_plot_mesh`, `_plot` 4), of `scidatatool`

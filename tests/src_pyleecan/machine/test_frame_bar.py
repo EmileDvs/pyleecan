@@ -42,5 +42,13 @@ def test_comp_surface():
 
 
 def test_build_geometry(tmp_path):
-    """Test creation of geometry of of FrameBar."""
+    """The frame ring and its 9 bars drawn: the areas computed."""
+    surfaces = frame.build_geometry(machine=machine)
+    assert [surf.label for surf in surfaces] == ["Frame"] + ["Bar"] * 9
+    # Areas of the bars drawn: their arcs discretized
+    bars = sum(surf.comp_surface() for surf in surfaces[1:])
+    assert bars == pytest.approx(frame.comp_surface_bar(machine=machine), rel=2e-3)
+    total = sum(surf.comp_surface() for surf in surfaces)
+    assert total == pytest.approx(frame.comp_surface(machine=machine), rel=1e-3)
     machine.plot(is_show_fig=False, save_path=join(tmp_path, "test_FrameBar.png"))
+    assert (tmp_path / "test_FrameBar.png").is_file()

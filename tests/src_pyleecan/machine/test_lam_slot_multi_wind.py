@@ -1,5 +1,6 @@
 from os.path import join
 
+import pytest
 from numpy import linspace, pi
 
 from pyleecan import load_machine
@@ -11,6 +12,7 @@ from pyleecan.slot.slot_w22 import SlotW22
 
 
 def test_LamSlotMultiWind(tmp_path, is_show_fig=False):
+    """Stator of 12 slots of 2 kinds alternated, with notches of 2 kinds on the yoke: its areas, its plot."""
     # Load machine
     SPMSM_001 = load_machine("SPMSM_001")
 
@@ -66,7 +68,24 @@ def test_LamSlotMultiWind(tmp_path, is_show_fig=False):
     # Assign stator to machine
     SPMSM_001.stator = stator
 
+    # Check the areas: the yoke without its slots and notches, as drawn
+    surfaces = stator.build_geometry(machine=SPMSM_001)
+    labels = [surf.label for surf in surfaces]
+    assert labels[0] == "Stator-0_Lamination"
+    assert sorted(labels[1:]) == sorted(
+        f"Stator-0_Winding_R0-T{tan}-S{slot}" for slot in range(12) for tan in range(2)
+    )
+    areas = stator.comp_surfaces()
+    slots = sum(slot.comp_surface(lam=stator) for slot in stator.slot_list)
+    assert areas["Sslot"] == pytest.approx(slots)
+    assert areas["Syoke"] == pytest.approx(
+        pi * (stator.Rext**2 - stator.Rint**2) - areas["Snotch"]
+    )
+    assert areas["Slam"] == pytest.approx(areas["Syoke"] - areas["Sslot"])
+    assert surfaces[0].comp_surface() == pytest.approx(areas["Slam"], rel=1e-4)
+
     # Plot the machine
     SPMSM_001.plot(
         is_show_fig=is_show_fig, save_path=join(tmp_path, "test_LamSlotMultiWind.png")
     )
+    assert (tmp_path / "test_LamSlotMultiWind.png").is_file()

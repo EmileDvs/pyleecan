@@ -25,7 +25,6 @@ TO_RENAME = {
     "machine/test_lsrpm_plot.py",
     "machine/test_plot_axis.py",
     "machine/test_resistance_inductance.py",
-    "machine/test_wind_schematics.py",
     "slot/test_implicit_none_returns.py",
     "slot/test_plot_schematics.py",
     "slot/test_rounding.py",

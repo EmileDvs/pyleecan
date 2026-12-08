@@ -610,6 +610,8 @@ v2 is faster.
   `pyleecan.interfaces`, which FEMM 5.0 needs.
 - **Optional dependencies**: an extra which is not installed is named by the error
   (`femm is needed: pip install pyleecan[femm]`).
+- **Images of the GUI drawn by tools**: the machine types and dimensions of the setup pages (`tools/gui/draw_machine_type_images.py`,
+  `draw_dimension_schematics.py`, tested), drawn by tests in v1 (in a folder of the tests, copied by hand).
 - Guide of the code base (`CLAUDE.md`), migration tool and guide, plan and decisions in `docs/v2`.
 
 ### Bug fixes
