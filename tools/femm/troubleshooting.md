@@ -124,6 +124,21 @@ density by 10 %, the torque the same.
 **FEMM 4.2 slow**: about 5 times FEMM 5.0 on the whole machine without sliding band. The version is the one of
 `PYLEECAN_FEMM`, else `config_dict["MAIN"]["FEMM_VERSION"]`, else 5.0 when installed.
 
+**A comparison passing on zeros** (2026-12-08). Without magnets (`SynRM_001`, `Railway_Traction`, `Renault_Zoe`),
+the default `OPdq(Id_ref=0, Iq_ref=0)` of `femm_case` gives B = 0 everywhere: every variant agrees. Give stator
+currents (`op=OPdq(N0=1000, Id_ref=-20, Iq_ref=40)`) and check that the reference field is not null
+(`B.components["radial"].values.std()`), as `tests/src_pyleecan/machine/test_machine_minimum_list.py` does.
+
+**Core losses of a skewed machine changed** (2026-12-07). Since the losses are the mean of the losses of the slices,
+not the losses of B averaged along z, the core losses rise (SCIM_5kw_Zaheer: stator 190 W to 206 W, rotor 2.7 W to
+176 W: averaged over the slices, B loses most of its rotor harmonics; the losses of the slices keep them). Compare a reference with
+`skew=None` first; an old reference of a skewed machine is the one of B averaged.
+
+**Where the loss models go** (since 2026-12-07). The physical models compute their own losses: the Joule model in
+`Electrical.loss_dict` (with `Tsta`), the cores, proximity and magnets in `Magnetics.loss_dict`; `Loss.model_dict`
+adds others after them. The core models need the mesh solution: `MagFEMM(is_get_meshsolution=True)` (no longer a
+field of `Loss`). A v1 script setting `Loss(is_get_meshsolution=True)` fails on the unknown field.
+
 **A parallel test failing once** (`nb_worker`, many FEMM programs started together by other tests): run it alone
 before looking for a cause.
 
