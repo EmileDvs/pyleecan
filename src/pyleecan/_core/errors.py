@@ -480,6 +480,10 @@ class SlotCheckError(LaminationCheckError):
     """Base of the errors of the check of a slot or of a hole."""
 
 
+class NullDimensionError(SlotCheckError):
+    """A dimension of a slot or of a hole is 0: its lines cannot be drawn."""
+
+
 class H54_R1CheckError(SlotCheckError):
     """HoleM54: you must have H0 < R1."""
 

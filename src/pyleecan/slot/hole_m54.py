@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     H54_R1CheckError,
     H54_W0CheckError,
@@ -52,6 +53,9 @@ class HoleM54(Hole):
     R1 : float, default 0.02, minimum 0
         Hole radius [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "H1", "R1")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     H0: float = Field(default=0.003, ge=0)
     H1: float = Field(default=0, ge=0)
@@ -145,7 +149,11 @@ class HoleM54(Hole):
             You must have W0 < 2*pi/Zh
         H54_R1CheckError
             You must have H0 < R1
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         # Check that everything is set
         if self.W0 is None:

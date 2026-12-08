@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import ParentMissingError, SlotCheckError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
@@ -48,6 +49,9 @@ class SlotM12(Slot):
     H1 : float, default 0.001, minimum 0
         Magnet Height [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("H1", "W1")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)
     H0: float = Field(default=0.001, ge=0)
@@ -98,6 +102,9 @@ class SlotM12(Slot):
         -------
         None
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         if self.W0 < self.W1:
             raise SlotCheckError("You must have W1 <= W0")
 

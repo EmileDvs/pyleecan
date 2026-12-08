@@ -726,6 +726,12 @@ Machine, slots and windings:
   28 now, and `LamSquirrelCage.check` asks one phase per bar (`SCC_WrongPhaseNumber`). A winding without conductor
   (the abstract `Conductor`, default of `Winding`: the stators of `LSPM_001` and `SCIM_010`) is refused by `check`
   and its masses and resistance raise `CondCheckError` saying which conductor to set (an `AttributeError` before).
+- `machine.check()` never checked the holes of a lamination (`LamHole`, `LamHoleNS`: only its ventilation ducts):
+  `LamH.check` checks each hole. A null dimension that the geometry cannot draw (a segment or an arc of no length,
+  e.g. `SlotW10.W0`, `SlotM12.W1`, `HoleM52.W0`, `Zh` of a hole) was accepted, then the drawing failed (FEMM,
+  plots): refused by `check()` (`NullDimensionError`, the dimensions in the `NOT_NULL` of each class; a slot without
+  height, as the stator of `Slotless_CEFC`, stays accepted). `SlotW30.plot_schematics` without fillet (`R1` or `R2`
+  of 0): a `KeyError`.
 - `machine.check()` accepted a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on the Toyota Prius, a slot of
   62.8 deg for a pitch of 7.5 deg): the checks of a slot compare its own dimensions only. The lamination now
   compares the angle of its slots with the slot pitch (`LSC_OverlappingSlot`; touching slots accepted, as the

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S27_W01CheckError,
@@ -62,6 +63,9 @@ class SlotW27(Slot):
     is_trap_wind : bool, default False
         If True, split the winding on the trapezium bases. Else split at the middle height as usual
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     H0: float = Field(default=0.003, ge=0)
     H1: float = Field(default=0, ge=0)
@@ -124,7 +128,12 @@ class SlotW27(Slot):
         S27_W03CheckError
             You must have W0 <= W3
 
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         if self.W1 < self.W0:
             raise S27_W01CheckError("You must have W0 <= W1")
 

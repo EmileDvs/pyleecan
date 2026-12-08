@@ -196,17 +196,15 @@ the fields accepting None (2026-12-05) and before.
       summary, the rest in a paragraph); 179 left, whose first sentence is over 120 characters (ruff D205: 184), to
       rewrite by hand, then the same check (D205 in the rules of ruff).
 
-- [ ] Slots and holes with a null dimension accepted by `check()` but not drawn (2026-12-08; the quotes of the
-      schematics are fixed: a line of null size is not plotted). Each dimension of `ge=0` set to 0 on a lamination
-      (internal and external), `check()` passed, then `plot_schematics()`: the geometry fails (degenerate lines,
-      intersections not found) for HoleM51, HoleM54 (Alpha0, H0, H1, W0), HoleM57 (H2, W0, W4), HoleMLSRPM (R1, W0),
-      SlotCirc (W0), SlotM10/M11 (H0, H1, W0, W1), SlotM12 (H1, W1), SlotM13/M15 (W1), SlotM14 (H1, Rtopm, W1),
-      SlotM16 (W0), SlotM18 (H0), SlotM19 (H0, W0, W1), SlotW10 (H2, W0), SlotW12 (H0), SlotW13 (H2, W2, W3),
-      SlotW14 (H0, H1, H3, W0), SlotW15 (H0, H1, H2, R1, R2, W0), SlotW16 (H0, H2, R1, W0), SlotW21 (H0, W2),
-      SlotW22/W24 (H2), SlotW26 (W0), SlotW28 (H3, R1, W0), SlotW61 (W2), SlotWLSRPM (H2, R1), VentilationPolar
-      (W1), VentilationTrap (W1, W2). For each: refused by `check()` (`gt=0`) or the null line dropped (as
-      `SlotW30`); the defaults of some classes (M10, M11, M19, W14, W15, M51, M54) do not fit a lamination of
-      Rint 0.02 m and Rext 0.1 m (the probe, not a bug).
+- [ ] Null dimensions left (the ones which fail on every lamination of the test cases are refused by `check()`
+      since 2026-12-08, `NOT_NULL`): the ones which draw on some cases only (HoleM60.W1, HoleM61.W1 and W2,
+      SlotW14.H3 and W0, SlotW23.H2: which configurations?); a slot without height (all its H at 0) is accepted as a
+      slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its schematics never;
+      the classes without test cases not probed (HoleMLSRPM R1 and W0, SlotWLSRPM, the ventilations); the shapes
+      of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused, though a magnet slot of
+      `H1` or `W1` of 0 does not draw (refused as a slot, not as a notch?). The images of the machine dimensions of
+      the GUI drawn today (`tools/gui/draw_dimension_schematics.py`) are cut at x = 0 (the arrows of Rotor.Rint and
+      Drsh hidden), not the ones of the resources.
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
 - [ ] `Machine.check` refuses 5 of the 37 machines of the library (`REFUSED` in

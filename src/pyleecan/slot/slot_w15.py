@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import ParentMissingError, S15InnerError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
@@ -54,6 +55,9 @@ class SlotW15(Slot):
     R2 : float, default 0.001, minimum 0
         Bottom radius [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)
     W3: float = Field(default=0.0122, ge=0)
@@ -113,7 +117,11 @@ class SlotW15(Slot):
         ------
         S15InnerError
             Slot Type 15 can't be used on inner lamination
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         if not self.is_outwards(lam=lam):
             raise S15InnerError("Slot Type 15 can't be used on inner lamination")

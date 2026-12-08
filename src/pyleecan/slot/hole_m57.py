@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import ParentMissingError, S57_NoneError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
@@ -59,6 +60,9 @@ class HoleM57(HoleMag):
     magnet_1 : Magnet or None, default Magnet()
         Second Magnet
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "H2", "W0", "W4")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.2, ge=0, le=3.15)
     H1: float = Field(default=0, ge=0)
@@ -354,7 +358,12 @@ class HoleM57(HoleMag):
         Raises
         ------
         _______
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         # Check that everything is set
         if self.W0 is None:
             raise S57_NoneError("You must set W0 !")

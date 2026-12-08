@@ -63,6 +63,8 @@ class Slot(PyleecanModel):
     """Colors of the phases in the plots"""
     WEDGE_COLOR: ClassVar = PlotValue("COLOR_DICT", "WEDGE_COLOR", default="y")
     """Color of the slot wedges in the plots"""
+    NOT_NULL: ClassVar[tuple[str, ...]] = ()
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     Zs: int = Field(default=36, ge=0)
     wedge_mat: Material | None = None

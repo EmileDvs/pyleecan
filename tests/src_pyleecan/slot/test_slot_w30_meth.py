@@ -221,3 +221,15 @@ class Test_SlotW30_meth:
 
         with pytest.raises(S30_W0Error):
             lam.slot.check(lam=lam)
+
+
+@pytest.mark.parametrize("name", ["R1", "R2"])
+@pytest.mark.parametrize("test_dict", CASES)
+def test_schematics_without_fillet(test_dict, name):
+    """Without fillet (R1 or R2 of 0), its quote is not drawn and the others are (its two ends: the corner)."""
+    lam = test_dict["test_obj"].model_copy(deep=True)
+    setattr(lam.slot, name, 0)
+    _fig, ax = lam.slot.plot_schematics(is_show_fig=False, lam=lam)
+    labels = {text.get_text() for text in ax.texts}
+    assert name not in labels
+    assert {"H0", "H1", "W0", "W3"} <= labels

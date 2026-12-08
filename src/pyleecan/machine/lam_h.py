@@ -31,6 +31,20 @@ class LamH(Lamination):
 
         def _plot_arrow_mag(self, *args: Any, **kwargs: Any) -> None: ...
 
+    def check(self) -> None:
+        """Check the lamination and each of its holes.
+
+        Raises
+        ------
+        SlotCheckError
+            A hole is not correct (its own check)
+        """
+        super().check()
+
+        # Check each hole on the lamination
+        for hole in self.get_hole_list():
+            hole.check(lam=self)
+
     def comp_angle_d_axis(self, *, machine: Machine) -> float:
         """Compute the angle between the X axis and the first d+ axis.
 

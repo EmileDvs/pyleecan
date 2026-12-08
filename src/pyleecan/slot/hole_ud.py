@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import SlotCheckError
 from pyleecan.geometry.surface import Surface
 from pyleecan.machine.magnet import Magnet
@@ -27,6 +28,9 @@ class HoleUD(HoleMag):
     name : str, default ""
         Name of the hole (for save)
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     surf_list: list[Surface] = Field(default_factory=list)
     magnet_dict: dict[str, Magnet | None] = Field(default_factory=dict)
@@ -110,6 +114,9 @@ class HoleUD(HoleMag):
         lam : Lamination
             Lamination holding the hole
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         if self.surf_list is None:
             self.surf_list = []
         if self.magnet_dict is None:

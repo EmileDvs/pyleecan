@@ -506,6 +506,17 @@ class SlotW30(Slot):
                 alpha=np.pi / self.Zs, is_show_fig=False, fig=fig, ax=ax
             )  # center slot on Ox axis
             point_dict = self._comp_point_coordinate(lam=lam)
+
+            # Without fillet, its two ends are the corner (Z40, Z100 for R1; Z60, Z80 for R2)
+            for corner, ends in (
+                ("Z40", ("Z3", "Z4")),
+                ("Z100", ("Z9", "Z10")),
+                ("Z60", ("Z5", "Z6")),
+                ("Z80", ("Z7", "Z8")),
+            ):
+                if corner in point_dict:
+                    point_dict.update(dict.fromkeys(ends, point_dict[corner]))
+
             if self.is_outwards(lam=lam):
                 pass
             else:
@@ -557,30 +568,32 @@ class SlotW30(Slot):
                     fontsize=SC_FONT_SIZE,
                 )
 
-                # R1
-                line = Segment(begin=point_dict["Zc1"], end=point_dict["Z4"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=ARROW_COLOR,
-                    linewidth=ARROW_WIDTH,
-                    label="R1",
-                    offset_label=self.W0 * 0.5,
-                    is_arrow=True,
-                    fontsize=SC_FONT_SIZE,
-                )
+                # R1 (no fillet: no center)
+                if self.R1 != 0:
+                    line = Segment(begin=point_dict["Zc1"], end=point_dict["Z4"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=ARROW_COLOR,
+                        linewidth=ARROW_WIDTH,
+                        label="R1",
+                        offset_label=self.W0 * 0.5,
+                        is_arrow=True,
+                        fontsize=SC_FONT_SIZE,
+                    )
                 # R2
-                line = Segment(begin=point_dict["Zc2"], end=point_dict["Z5"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=ARROW_COLOR,
-                    linewidth=ARROW_WIDTH,
-                    label="R2",
-                    offset_label=self.W0 * 0.5,
-                    is_arrow=True,
-                    fontsize=SC_FONT_SIZE,
-                )
+                if self.R2 != 0:
+                    line = Segment(begin=point_dict["Zc2"], end=point_dict["Z5"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=ARROW_COLOR,
+                        linewidth=ARROW_WIDTH,
+                        label="R2",
+                        offset_label=self.W0 * 0.5,
+                        is_arrow=True,
+                        fontsize=SC_FONT_SIZE,
+                    )
 
                 # W3
                 line = Segment(
@@ -648,40 +661,42 @@ class SlotW30(Slot):
                     linewidth=MAIN_LINE_WIDTH,
                 )
                 # R1 lines
-                line = Segment(begin=point_dict["Zc1"], end=point_dict["Z3"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=MAIN_LINE_COLOR,
-                    linestyle=MAIN_LINE_STYLE,
-                    linewidth=MAIN_LINE_WIDTH,
-                )
-                line = Segment(begin=point_dict["Zc1"], end=point_dict["Z4"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=MAIN_LINE_COLOR,
-                    linestyle=MAIN_LINE_STYLE,
-                    linewidth=MAIN_LINE_WIDTH,
-                )
+                if self.R1 != 0:
+                    line = Segment(begin=point_dict["Zc1"], end=point_dict["Z3"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=MAIN_LINE_COLOR,
+                        linestyle=MAIN_LINE_STYLE,
+                        linewidth=MAIN_LINE_WIDTH,
+                    )
+                    line = Segment(begin=point_dict["Zc1"], end=point_dict["Z4"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=MAIN_LINE_COLOR,
+                        linestyle=MAIN_LINE_STYLE,
+                        linewidth=MAIN_LINE_WIDTH,
+                    )
 
                 # R2 lines
-                line = Segment(begin=point_dict["Z5"], end=point_dict["Zc2"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=MAIN_LINE_COLOR,
-                    linestyle=MAIN_LINE_STYLE,
-                    linewidth=MAIN_LINE_WIDTH,
-                )
-                line = Segment(begin=point_dict["Z6"], end=point_dict["Zc2"])
-                line.plot(
-                    fig=fig,
-                    ax=ax,
-                    color=MAIN_LINE_COLOR,
-                    linestyle=MAIN_LINE_STYLE,
-                    linewidth=MAIN_LINE_WIDTH,
-                )
+                if self.R2 != 0:
+                    line = Segment(begin=point_dict["Z5"], end=point_dict["Zc2"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=MAIN_LINE_COLOR,
+                        linestyle=MAIN_LINE_STYLE,
+                        linewidth=MAIN_LINE_WIDTH,
+                    )
+                    line = Segment(begin=point_dict["Z6"], end=point_dict["Zc2"])
+                    line.plot(
+                        fig=fig,
+                        ax=ax,
+                        color=MAIN_LINE_COLOR,
+                        linestyle=MAIN_LINE_STYLE,
+                        linewidth=MAIN_LINE_WIDTH,
+                    )
 
                 # W3 line
                 line = Segment(

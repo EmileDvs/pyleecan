@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S28_R1R1CheckError,
@@ -57,6 +58,9 @@ class SlotW28(Slot):
     H3 : float, default 0.003, minimum 0
         Tooth height [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)
     H0: float = Field(default=0.001, ge=0)
@@ -114,7 +118,11 @@ class SlotW28(Slot):
             W3 is too high comparing to the lamination bore radius (Rbo)
         S28_ZsCheckError
             There are too many slots to match W3 and R1
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         Rbo = self.get_Rbo(lam=lam)
 

@@ -1,5 +1,6 @@
 """Checks of the values."""
 
+import re
 from importlib import import_module
 
 from numpy import array, expand_dims, int32, int64
@@ -9,6 +10,7 @@ from pyleecan._core.errors import (
     CheckMaxError,
     CheckMinError,
     CheckTypeError,
+    NullDimensionError,
 )
 
 
@@ -395,3 +397,35 @@ def check_dimensions(values, axes):
                     + ") do not match"
                 )
         return values
+
+
+def check_not_null(obj) -> None:
+    """Refuse the dimensions of ``NOT_NULL`` of a slot or hole set to 0 (their lines cannot be drawn).
+
+    A slot without height (all its dimensions H0, H1... at 0: the stator of ``Slotless_CEFC``) draws nothing: accepted.
+
+    Parameters
+    ----------
+    obj : Slot or Hole
+        Object checked
+
+    Raises
+    ------
+    NullDimensionError
+        A dimension of ``NOT_NULL`` is 0
+    """
+    # Accept a slot (Zs slots, not a hole) without height: nothing to draw
+    heights = [name for name in type(obj).model_fields if re.fullmatch(r"H\d", name)]
+    if (
+        hasattr(obj, "Zs")
+        and heights
+        and all(getattr(obj, name) == 0 for name in heights)
+    ):
+        return
+
+    # Refuse the null dimensions
+    for name in type(obj).NOT_NULL:
+        if getattr(obj, name) == 0:
+            raise NullDimensionError(
+                f"{type(obj).__name__}.{name} must be greater than 0: a null dimension cannot be drawn"
+            )

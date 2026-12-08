@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S52R_H12CheckError,
@@ -62,6 +63,9 @@ class HoleM52R(HoleMag):
     R0 : float, default 0, minimum 0
         Void corner radius [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "H1", "W0", "W1")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     H0: float = Field(default=0.003, ge=0)
     W0: float = Field(default=0.003, ge=0)
@@ -229,7 +233,11 @@ class HoleM52R(HoleMag):
             The teeth are too wide for the lamination (reduce W3 or H0)
         S52R_W1CheckError
             W1 is <=0, you must reduce W0 or W3
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         # Check that everything is set
         if self.W0 is None:

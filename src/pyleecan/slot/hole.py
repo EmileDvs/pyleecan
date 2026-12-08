@@ -50,6 +50,8 @@ class Hole(PyleecanModel):
     """Color of the magnets in the plots"""
     ARROW_COLOR: ClassVar = PlotValue("COLOR_DICT", "STATOR_COLOR")
     """Color of the magnetization arrows in the plots"""
+    NOT_NULL: ClassVar[tuple[str, ...]] = ()
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     Zh: int = Field(default=36, ge=0)
     mat_void: Material | None = Field(default_factory=lambda: Material())
