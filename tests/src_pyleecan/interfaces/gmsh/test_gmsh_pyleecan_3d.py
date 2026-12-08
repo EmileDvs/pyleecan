@@ -40,3 +40,7 @@ def test_slot_10(tmp_path):
         # Not the sizes of the gmsh options of the user (~/.gmsh-options)
         options={"Mesh.MeshSizeMin": 5e-3, "Mesh.MeshSizeMax": 5e-3},
     )
+
+    # Check the mesh file: its nodes and elements
+    text = (tmp_path / "Lamination.msh").read_text()
+    assert "$Nodes" in text and "$Elements" in text

@@ -69,7 +69,7 @@ def testSPWM(tmp_path, is_save_fig=False):
 
 
 def testDPWM(tmp_path, is_save_fig=False):
-    """Check."""
+    """Phase voltages of the 9 types of PWM."""
     for ii in range(9):
         # fs, duration, f,fmax,fmode, fswimode,fswi, fswi_max,typePWM, Vdc1, U0, type_carrier
         test_obj = ImportGenPWM(
@@ -92,6 +92,15 @@ def testDPWM(tmp_path, is_save_fig=False):
         )
         # Generate the signal
         Uabc, Vas, _, carrier, time = test_obj.get_data()
+
+        # Check the phase voltages: the 5 levels of a 2-level inverter on a wye load (0, Vdc/3, 2 Vdc/3), balanced;
+        # the reference of amplitude U0 * sqrt(2)
+        Vdc = test_obj.Vdc1
+        assert Uabc.shape == (time.size, 3)
+        assert set(np.round(np.unique(Uabc) * 3 / Vdc, 6)) <= {-2, -1, 0, 1, 2}
+        np.testing.assert_allclose(Uabc.sum(axis=1), 0, atol=1e-12)
+        assert np.abs(Vas).max() == pytest.approx(test_obj.U0 * np.sqrt(2), rel=1e-3)
+        assert np.abs(carrier).max() == pytest.approx(1)
 
         # print(f"{ii}/8")
 

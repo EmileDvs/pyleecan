@@ -76,7 +76,7 @@ def test_export_3D(tmp_path):
 
 
 def test_export_latex(tmp_path):
-    """Test export."""
+    """Orders labelled in LaTeX: the CSV names them without $, { and }, a column each."""
     X = DataLinspace(name="time", unit="s", initial=0, final=10, number=11)
     Y = Data1D(
         name="order",
@@ -84,17 +84,25 @@ def test_export_latex(tmp_path):
         values=["H24 ($3f_{e}$)", "H48 ($6f_{e}$)"],
         is_components=True,
     )
-    field = np.zeros((11, 2))
     Field = DataTime(
         name="Airgap flux density",
         symbol="B_r",
         unit="T",
         axes=[X, Y],
-        values=field,
+        values=np.arange(22.0).reshape(11, 2),
     )
     Field.export_along(
         "time",
-        "order",
+        "order[0,1]",
         save_path=tmp_path,
         file_name="B_r_Data3D_latex",
     )
+    lines = (tmp_path / "B_r_Data3D_latex.csv").read_text().splitlines()
+    assert lines[0] == "B_r,Airgap flux density,[T],"
+    assert [cell.strip() for cell in lines[1].split(",")] == [
+        "Time [s]/ order",
+        "order=H24 (3f_e)",
+        "order=H48 (6f_e)",
+    ]
+    assert lines[2:4] == ["0.0,0.0,1.0", "1.0,2.0,3.0"]
+    assert len(lines) == 2 + 11

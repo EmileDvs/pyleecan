@@ -131,6 +131,7 @@ def test_plot_glyph(gen_mesh_solution, tmp_path):
         is_point_arrow=True,
         save_path=tmp_path / "plot_glyph.png",
     )
+    assert (tmp_path / "plot_glyph.png").stat().st_size > 0
 
 
 def test_plot_glyph_animated(gen_mesh_solution, tmp_path):
@@ -145,6 +146,7 @@ def test_plot_glyph_animated(gen_mesh_solution, tmp_path):
         save_path=tmp_path / "plot_glyph_animated.gif",
         is_animated=True,
     )
+    assert (tmp_path / "plot_glyph_animated.gif").stat().st_size > 0
 
 
 def test_plot_deflection(gen_mesh_solution, tmp_path):
@@ -155,8 +157,9 @@ def test_plot_deflection(gen_mesh_solution, tmp_path):
         dimension=3,
     )
     MSol.plot_deflection(
-        save_path=tmp_path / "plot_deflection_animated.png",
+        save_path=tmp_path / "plot_deflection.png",
     )
+    assert (tmp_path / "plot_deflection.png").stat().st_size > 0
 
 
 def test_plot_deflection_animated(gen_mesh_solution, tmp_path):
@@ -170,6 +173,7 @@ def test_plot_deflection_animated(gen_mesh_solution, tmp_path):
         save_path=tmp_path / "plot_deflection_animated.gif",
         is_animated=True,
     )
+    assert (tmp_path / "plot_deflection_animated.gif").stat().st_size > 0
 
 
 def test_field_on_surface(gen_mesh_solution):

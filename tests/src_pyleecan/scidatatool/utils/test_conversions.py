@@ -209,6 +209,16 @@ def test_noct():
         normalizations={"ref": Norm_ref(ref=2e-5)},
     )
 
+    # Third octave bands of the pink noise (from the first line, 47 Hz): the standard centers, the same level in each band (no fine-band line in
+    # the empty ones, 0)
+    bands = Field.get_magnitude_along("freqs=[24,20000]->1/3oct", unit="dB")
+    reference = Field_oct.get_magnitude_along("freqs", unit="dB")
+    assert set(reference["freqs"][reference["freqs"] >= 50]) <= set(bands["freqs"])
+    levels = bands["X"][bands["X"] != 0]
+    assert len(levels) == len(bands["X"]) - 2
+    assert levels.max() - levels.min() < 1.5
+    assert reference["X"].max() - reference["X"].min() < 1.5
+
     Field.plot_2D_Data("freqs=[24,20000]->1/3oct", unit="dB")
     fig = plt.gcf()
     ax = plt.gca()

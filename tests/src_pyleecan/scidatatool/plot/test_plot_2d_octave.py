@@ -55,3 +55,4 @@ def test_plot_octave(tmp_path):
         is_show_fig=False,
         save_path=join(tmp_path, "plot_2D_octave.png"),
     )
+    assert (tmp_path / "plot_2D_octave.png").stat().st_size > 0

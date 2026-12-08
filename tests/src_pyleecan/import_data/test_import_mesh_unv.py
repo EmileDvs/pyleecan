@@ -31,10 +31,13 @@ list_param = [
         "path": "data/mesh/mesh_test_mixte.unv",
         "n_points": 5,
         "element_types": ["triangle", "quad"],
-        "n_elements": [3, 1],
+        "n_elements": [4, 1],
     },
     {
         "path": "data/mesh/mesh_test_quad_set82.unv",
+        "n_points": 96,
+        "element_types": ["quad"],
+        "n_elements": [72],
     },
 ]
 
@@ -50,6 +53,11 @@ def test_import_mesh_unv(unv_file, tmp_path):
         file_path=join(TEST_DIR, unv_file["path"]),
     )
     mesh = test_obj.get_data()
+    assert mesh.node.nb_node == unv_file["n_points"]
+    assert list(mesh.element_dict) == unv_file["element_types"]
+    assert [
+        mesh.element_dict[name].nb_element for name in unv_file["element_types"]
+    ] == unv_file["n_elements"]
 
     meshsol = MeshSolution(dimension=3)
     meshsol.mesh = mesh

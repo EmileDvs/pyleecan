@@ -33,6 +33,11 @@ def test_request_sum(tmp_path):
         axes=[Angle, Time],
         values=field,
     )
+    # Sum over a period of a travelling wave: zero at each angle
+    result = Field.get_along("angle", "time=sum")
+    assert result["X"].shape == (20,)
+    np.testing.assert_allclose(result["X"], 0, atol=1e-12)
+
     Field.plot_2D_Data(
         "angle",
         "time=sum",

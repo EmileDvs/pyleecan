@@ -21,3 +21,4 @@ def test_plot_mesh(tmp_path):
     MSol = MeshSolution(mesh=mesh)
 
     MSol.plot_mesh(is_show_fig=False, save_path=tmp_path / "plot_mesh.png")
+    assert (tmp_path / "plot_mesh.png").stat().st_size > 0

@@ -1,6 +1,8 @@
 from os.path import join
 
 import matplotlib.pyplot as plt
+import pytest
+from numpy import pi
 
 from pyleecan.geometry.circle import Circle
 
@@ -19,6 +21,12 @@ class Test_split_line:
         cut2, _ = cut.split_line(Z1=1j, Z2=1, is_join=True)  # Get Top
         # Reverse second cut side
         _, cut3 = cut.split_line(Z1=1j, Z2=1, is_join=True)  # Get bot
+
+        # Check the areas: half disk, its segment above the chord from 1j to 1, the rest (arcs discretized)
+        assert cut.comp_surface() == pytest.approx(pi / 2, rel=1e-4)
+        assert cut2.comp_surface() == pytest.approx(pi / 4 - 1 / 2, rel=1e-4)
+        assert cut3.comp_surface() == pytest.approx(pi / 4 + 1 / 2, rel=1e-4)
+        assert cut2.point_ref.real > 0.5 and cut2.point_ref.imag > 0.5
 
         # Plot the result
         plt.close("all")

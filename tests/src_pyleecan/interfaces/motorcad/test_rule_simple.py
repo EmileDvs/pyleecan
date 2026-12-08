@@ -78,6 +78,3 @@ class TestRuleSimple:
         # check the convertion
         msg = f"{machine.stator.slot.W1}, should be equal at pi / 4"
         assert abs(machine.stator.slot.W1) == pytest.approx(pi / 4), msg
-
-    def test_string(self):
-        pass

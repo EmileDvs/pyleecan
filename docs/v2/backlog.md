@@ -77,14 +77,11 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       explain (`tools/femm/troubleshooting.md`, "Open").
 - [ ] Redundant or outdated tests (audit of 2026-12-02, `tests/` without `validation` and `to_check`), to delete,
       merge or give a check:
-  - **Tests with nothing checked** (88, figures or a run only; GUI apart; the plots of `machine` and `slot` checked on
-    2026-12-08: windings, notch and vent areas, LSRPM values, images of the GUI drawn by `tools/gui`): of `machine`
-    (`test_machine_lspm`, `test_machine_review::test_check*` 2), of `slot` (`test_hole_convention` 3,
-    `test_slot_review::test_schematics_m18_2`), of `mesh` (`test_mesh_solution_plot_contour`, `_plot_mesh`, `_plot`
-    4), of `scidatatool` (`plot/test_plot_2d_octave`, `test_data_nd_export`, `utils/test_conversions::test_noct`,
-    `test_data_nd_axes_request::test_request_sum`), `gmsh` (4), `import_data/test_import_gen_pwm::testDPWM`,
-    `test_import_mesh_unv`. The plots: one figure test per plot method (a file written, its count), the others
-    deleted.
+  - **Found by the tests given a check** (2026-12-08; the tests with nothing checked done, the crash regressions
+    apart): the third octave bands of `get_magnitude_along("freqs->1/3oct")` are 1.8 dB above the reference bands of
+    the same pink noise (`tests/data/pinknoise_third_oct.npy`: which convention?), and a band without a fine-band line
+    is 0 (shown 0 dB) instead of absent; `export_along("time", "order")` of a components axis without indices writes
+    one curve without legend (the header without the names of the orders; `"order[0,1]"` names them).
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
     `test_save_load` and `test_every_class`; the `*_review.py` files left (written during the switch: `core/test_output_review`, `electrical`, `machine`, `mesh`,

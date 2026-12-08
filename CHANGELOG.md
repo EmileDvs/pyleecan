@@ -712,6 +712,9 @@ Machine, slots and windings:
   asked); near the voltage limit the refinement could leave the optimum. Now an optimization (`ElecLUTdq.solve`).
 - `check_var` with a type given by its module (`"numpy.ndarray"`): always a `NameError` (the module imported
   was never named); the type is now imported and checked.
+- `ElmerResults.load_data`: the columns chosen (`usecols`, from 1) were read in the columns of the file from 0 (the
+  next column, or None), and columns named without `usecols` were not loaded; every column is read, then the ones
+  chosen (all by default).
 - `VentilationPolar.get_center`: the same wrong point for every duct (the radius `H0` added to an offset, the index of
   the duct missing); now the middle of each duct, where `build_geometry` places it.
 - Plots of the machines, laminations, slots, holes (and the GUI): no warning of matplotlib on the equal aspect

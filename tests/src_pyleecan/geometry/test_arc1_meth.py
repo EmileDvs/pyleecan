@@ -1,3 +1,4 @@
+from math import asin
 from os.path import join
 
 import matplotlib.pyplot as plt
@@ -831,6 +832,21 @@ class Test_Arc1_meth:
         arc_2 = Arc1(begin=begin, end=end, radius=-R, is_trigo_direction=True)
         arc_3 = Arc1(begin=begin, end=end, radius=R, is_trigo_direction=False)
         arc_4 = Arc1(begin=begin, end=end, radius=-R, is_trigo_direction=False)
+
+        # Check the convention: R > 0 in the trigonometric direction is the short arc, the sign of R chooses the center
+        short = 2 * R * asin(abs(end - begin) / (2 * R))
+        for arc, length, sign in [
+            (arc_1, short, 1),
+            (arc_2, 2 * pi * R - short, 1),
+            (arc_3, 2 * pi * R - short, -1),
+            (arc_4, short, -1),
+        ]:
+            center = arc.get_center()
+            assert abs(center - begin) == pytest.approx(R)
+            assert abs(center - end) == pytest.approx(R)
+            assert arc.comp_length() == pytest.approx(length)
+            assert arc.get_angle() * sign > 0
+        assert arc_1.get_center() == arc_3.get_center() != arc_2.get_center()
 
         plt.close("all")
         fig, axes = plt.subplots()

@@ -98,7 +98,13 @@ def test_plot_contour_2group(tmp_path):
     meshsol.group["rotor"] = np.array([98, 100, 101])
 
     meshsol.plot_contour(is_show_fig=False, save_path=tmp_path / "plot_mesh.png")
-    meshsol.get_group(["stator", "rotor"]).plot_contour(
+    group = meshsol.get_group(["stator", "rotor"])
+    assert group.mesh.get_element_nb() == 4
+    group.plot_contour(
         is_show_fig=False,
         save_path=tmp_path / "plot_mesh_stator.png",
     )
+    assert {path.name for path in tmp_path.iterdir()} == {
+        "plot_mesh.png",
+        "plot_mesh_stator.png",
+    }

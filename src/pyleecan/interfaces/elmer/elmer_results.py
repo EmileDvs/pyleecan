@@ -71,9 +71,8 @@ class ElmerResults(Elmer):
             logger.warning(f"Filename '{filename}' not found.")
             return False
 
-        # load raw data
-        usecols = self.usecols if self.usecols else None
-        data = np.loadtxt(filename, unpack=False, usecols=usecols)
+        # Load every column of the file (usecols, from 1, picked below)
+        data = np.loadtxt(filename, unpack=False, ndmin=2)
         data_size = data.shape[1]
 
         # check if columns names are avialable and get names in case
@@ -86,9 +85,10 @@ class ElmerResults(Elmer):
             else:
                 self.columns = self.usecols
 
-        # set data dict
-        for k in range(min(len(self.columns), len(self.usecols))):
-            i = self.usecols[k] - 1  # self.usecols starts with 1
+        # Set the data of each column named (every column if usecols is not set)
+        usecols = self.usecols if self.usecols else list(range(1, data_size + 1))
+        for k in range(min(len(self.columns), len(usecols))):
+            i = usecols[k] - 1  # usecols starts with 1
             key = self.columns[k]
             if i < data_size and i >= 0:  # check index range
                 self.data[key] = data[:, i]
