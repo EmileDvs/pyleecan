@@ -219,7 +219,8 @@ Second review (2026-12-05), counts without `_vendor` and the `ui_*` modules:
 - [ ] Type hints before the release: 1355 parameters and 868 return types missing in `src` (ruff `ANN`); target: the
       public API fully typed (`tests/data/public_api.txt` shows the types).
 - [ ] Tests: `pytest-xdist` (parallel runs), `xfail_strict = true`, branch coverage.
-- [ ] 103 `TODO` comments in 43 modules of the package, linked to no task: each one done, a backlog task, or deleted.
+- [ ] The `TODO` comments of the package (about 100), listed in [todo_comments.md](todo_comments.md) with the tasks
+      they belong to (2026-12-08): each one done, a backlog task, or deleted.
 - [ ] Spelling checked (`typos` or `codespell` in pre-commit), `.gitattributes` cleaned (`export-ignore` of v1,
       unused by `uv_build`; `* text=auto`).
 - Style rules not planned (low value, many changes): `SIM` (679), `RET` (507), `C4` (561), `ARG` (748 unused
