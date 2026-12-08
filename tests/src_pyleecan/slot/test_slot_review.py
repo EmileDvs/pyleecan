@@ -152,7 +152,11 @@ def test_slot_plot_color(is_stator):
 
 
 def test_schematics_m18_2():
-    SlotM18_2().plot_schematics(is_default=True, is_show_fig=False)
+    """Schematics of SlotM18_2: its two heights, from the bore and from the gap."""
+    fig, ax = SlotM18_2().plot_schematics(is_default=True, is_show_fig=False)
+    labels = {text.get_text() for text in ax.texts} - {""}
+    assert labels == {"H0_bore", "H0_gap"}
+    plt.close(fig)
 
 
 def test_ndisc_on_every_slot():

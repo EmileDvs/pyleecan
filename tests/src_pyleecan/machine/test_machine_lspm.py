@@ -1,6 +1,7 @@
 from os.path import join
 
-from pyleecan import load_material
+from pyleecan import load_machine, load_material
+from pyleecan._core.equality import differences
 from pyleecan.machine.cond_type21 import CondType21
 from pyleecan.machine.lam_slot_wind import LamSlotWind
 from pyleecan.machine.lam_squirrel_cage_mag import LamSquirrelCageMag
@@ -14,7 +15,7 @@ from pyleecan.slot.slot_w21 import SlotW21
 
 
 def test_plot_LSPM(tmp_path):
-    """Define and Plot the LSPM machine."""
+    """The LSPM of the library (LSPM_001) built from its dimensions; its plot."""
     LSPM = MachineLSPM(name="LSPM_001")
 
     Copper1 = load_material("Copper1")
@@ -115,8 +116,16 @@ def test_plot_LSPM(tmp_path):
     LSPM.stator = stator
     LSPM.rotor = rotor
     LSPM.shaft = Shaft(Drsh=rotor.Rint * 2)
-    # LSPM.save(library_path("machine", "LSPM_001"))
+
+    # Compare with the library machine: its materials apart (saved before the ones of the library)
+    found = differences(LSPM, load_machine("LSPM_001"))
+    assert found
+    assert [
+        path for path in found if "mat_type" not in path and "_mat." not in path
+    ] == []
+
     LSPM.plot(is_show_fig=False, save_path=join(tmp_path, "test_LSPM.png"))
+    assert (tmp_path / "test_LSPM.png").is_file()
 
 
 def test_rotor_surfaces_of_every_hole():
