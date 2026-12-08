@@ -53,6 +53,7 @@ DELTA = 1e-4
 
 
 CHECKED = {
+    "comp_radius_mec": None,
     "comp_height": DELTA,
     "comp_height_active": DELTA,
     "comp_surface": DELTA,
@@ -82,10 +83,3 @@ class Test_Magnet_Type_11_meth:
         a = test_obj.slot.comp_width_opening(lam=test_obj)
         point_dict = test_obj.slot._comp_point_coordinate(lam=test_obj)
         assert a == pytest.approx(abs(point_dict["Z1"] - point_dict["Z4"]), rel=DELTA)
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_mec_radius(self, test_dict):
-        """Check that the computation of the mechanical radius is correct."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.comp_radius_mec()
-        assert a == pytest.approx(test_dict["Rmec"], rel=DELTA)
