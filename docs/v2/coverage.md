@@ -1,53 +1,55 @@
-# Coverage and unused code (2026-12-02)
+# Coverage and unused code (2026-12-08)
 
-Measured on `03d12abe8`, Windows, Python 3.14, FEMM 5.0: every test but the `very_slow` and Elmer ones
-(7902 passed; the 2 Bayesian optimization tests fail, backlog). `_vendor`, `gui/resources` and the
-`ui_*` modules are left out. To run it again:
+Measured on `5f463de34`, Windows, Python 3.14, FEMM 5.0: every test but the `very_slow` and Elmer ones
+(11 528 passed). `gui/resources` and the `ui_*` modules are left out, `_vendor` too in the total. To run it again:
 
 ```
 uv run pytest -m "not very_slow and not elmer" --cov=pyleecan --cov-report=html
 ```
 
-## Lines run by the tests: 80 % (45 610 of 57 174)
+## Lines run by the tests: 84 % (47 710 of 57 136)
+
+80 % on 2026-12-02 (`03d12abe8`, 45 610 of 57 174).
 
 | Package | Covered | Lines |
 |---|---:|---:|
-| `structural` | 15 % | 529 |
-| `loss` | 40 % | 1 367 |
-| `interfaces/elmer` | 48 % | 286 |
-| `magnetics` | 51 % | 1 233 |
-| `electrical` | 53 % | 1 160 |
-| `interfaces/motorcad` | 56 % | 1 911 |
-| `output` | 64 % | 1 605 |
-| `interfaces/femm` | 64 % | 2 532 |
-| `optimization` | 68 % | 748 |
-| `scidatatool` | 68 % | 5 654 |
-| `interfaces/pyvista` | 71 % | 65 |
-| `force` | 76 % | 264 |
-| `material` | 76 % | 327 |
-| `import_data` | 78 % | 645 |
-| `post` | 78 % | 102 |
-| `simulation` | 80 % | 1 944 |
-| `mesh` | 82 % | 1 617 |
-| `gui` | 83 % | 9 598 |
-| `machine` | 85 % | 5 882 |
-| `_core` | 92 % | 2 612 |
-| `geometry` | 93 % | 1 492 |
-| `interfaces/gmsh` | 94 % | 739 |
-| `slot` | 95 % | 14 829 |
+| `mechanics` | 17 % | 552 |
+| `interfaces/elmer` | 45 % | 271 |
+| `interfaces/motorcad` | 57 % | 2 001 |
+| `loss` | 62 % | 986 |
+| `magnetics` | 68 % | 1 606 |
+| `scidatatool` | 70 % | 5 753 |
+| `interfaces/pyvista` | 70 % | 70 |
+| `optimization` | 72 % | 721 |
+| `output` | 76 % | 1 706 |
+| `post` | 78 % | 95 |
+| `force` | 80 % | 266 |
+| `material` | 80 % | 281 |
+| `simulation` | 81 % | 2 059 |
+| `electrical` | 83 % | 1 140 |
+| `mesh` | 83 % | 1 592 |
+| `gui` | 84 % | 10 021 |
+| `machine` | 86 % | 5 731 |
+| `import_data` | 86 % | 599 |
+| `interfaces/femm` | 91 % | 1 133 |
+| `interfaces/gmsh` | 93 % | 758 |
+| `geometry` | 93 % | 1 468 |
+| `_core` | 94 % | 3 122 |
+| `slot` | 95 % | 14 351 |
+| `use_case` | 97 % | 811 |
 
 Why the lowest ones are low:
 
-- `structural`, `interfaces/elmer`, `magnetics` (`MagElmer.solve_FEA`, 371 lines): Elmer is not on the
-  computer of the measure, and `StructElmer` is skipped (labels of v1, backlog).
-- `loss`: the `comp_loss` of the loss models (Bertotti, Steinmetz, magnets, proximity, Joule) only run in
-  `very_slow` FEMM tests.
-- `electrical`: `ElecLUTdq` (`run`, `solve_MTPA`, `solve_power`: 313 lines), skipped until Step 13 (rewritten as `comp_OP` and `solve`, tested since 2026-12-06; the validation tests run again 2026-12-07).
+- `mechanics`, `interfaces/elmer`, `magnetics` (`MagElmer.solve_FEA`): Elmer is not on the computer of the
+  measure, and `StructElmer` is skipped (labels of v1, backlog).
+- `loss` (40 % on 2026-12-02): the `comp_loss` of the loss models run in the FEMM tests (Steinmetz, Bertotti
+  since 2026-12-08, `tests/src_pyleecan/loss/test_loss_model_bertotti.py`). Left: the 6 `comp_loss_time` methods
+  (about 220 lines), never called since `LossFEA` was removed, and `LossModelWinding`, used nowhere (backlog).
 - `interfaces/motorcad`: conversion pyleecan -> Motor-CAD (`convert_*_to_P`), left for later.
-- `interfaces/femm`: 88 wrappers of pyfemm never called (whole FEMM API, `femm_handler.py`).
 - `scidatatool`: `VectorField.get_*_along` (4 functions, 347 lines), animations, comparisons.
+- `interfaces/femm` (64 % on 2026-12-02): the pyfemm wrappers never called left `femm_handler.py`.
 
-Functions never run by the tests but used by the package or the tutorials: 925, of which 558 in
+On 2026-12-02, functions never run by the tests but used by the package or the tutorials: 925, of which 558 in
 `interfaces` (FEMM wrappers mostly) and 96 in `gui`.
 
 ## Machine types
@@ -57,18 +59,18 @@ tutorial files name them):
 
 | Class | Coverage | Library machines (uses) |
 |---|---:|---|
-| `MachineIPMSM` | 85 % | Toyota_Prius (74), LSRPM_001 (5), BMW_i3 (3), Slotless_CEFC (3), Toyota_Prius_loss (3), 8 others (2 or less), IPMSM_B (0) |
-| `MachineSIPMSM` | 79 % | Benchmark (15), SPMSM_001 (8), SPMSM_015 (7, external rotor), SPMSM_003 (5), Protean_InWheel (3, external rotor), 7 others |
+| `MachineIPMSM` | 84 % | Toyota_Prius (74), LSRPM_001 (5), BMW_i3 (3), Slotless_CEFC (3), Toyota_Prius_loss (3), 8 others (2 or less), IPMSM_B (0) |
+| `MachineSIPMSM` | 78 % | Benchmark (15), SPMSM_001 (8), SPMSM_015 (7, external rotor), SPMSM_003 (5), Protean_InWheel (3, external rotor), 7 others |
 | `MachineSCIM` | 78 % | Railway_Traction (18), AUDI_eTron (6), SCIM_006 (6), SCIM_5kw_Zaheer (3), 3 others, SCIM_5kw_Zaheer_no_skew (0) |
-| `MachineWRSM` | 80 % | Renault_Zoe (3) |
-| `MachineSyRM` | 55 % | SynRM_001 (7) |
-| `MachineLSPM` | 50 % | LSPM_001 (4) |
-| `MachineUD` | 55 % | none (built in 11 tests) |
-| `MachineSRM` | 40 % | none (built in 1 test) |
-| `MachineDFIM` | 36 % | none (built in 26 tests, but not simulated) |
+| `MachineWRSM` | 79 % | Renault_Zoe (3) |
+| `MachineSyRM` | 52 % | SynRM_001 (7) |
+| `MachineLSPM` | 46 % | LSPM_001 (4) |
+| `MachineUD` | 50 % | none (built in 11 tests) |
+| `MachineSRM` | 37 % | none (built in 1 test) |
+| `MachineDFIM` | 32 % | none (built in 26 tests, but not simulated) |
 
 No type is untested, but `MachineDFIM`, `MachineSRM` and `MachineUD` have no machine in the
-library, and `MachineSRM` is built by one test only. `LamHoleNS` (non-salient holes, 18 %) has no
+library, and `MachineSRM` is built by one test only. `LamHoleNS` (non-salient holes, 44 %) has no
 machine either. Library machines never named by a test: `IPMSM_B`, `SCIM_5kw_Zaheer_no_skew`.
 
 ### Minimum list of machines to test
@@ -84,6 +86,11 @@ The most used machine of each type, and an external rotor:
 | `MachineSyRM` | SynRM_001 | holes without magnets (HoleM54) |
 | `MachineWRSM` | Renault_Zoe | wound rotor (SlotW60) |
 | `MachineLSPM` | LSPM_001 | cage and magnets |
+
+Their common checks: `tests/src_pyleecan/machine/test_machine_minimum_list.py` (check, masses the sum of the parts,
+area of the symmetric geometry, save and load, air gap flux density of the angular periodicity with FEMM). They
+found: LSPM_001 had 14 phases for 28 bars, and its stator winding no conductor (refused by `check`, backlog);
+the mass of the windings of a cage includes its rings (`Mring` a part of `Mwind`).
 
 To add for the 3 types without a library machine: a `MachineDFIM`, a `MachineSRM` and a `MachineUD`
 (from the tests which build them).

@@ -48,9 +48,9 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 
 The tasks are in [phase2_release.md](phase2_release.md). Left for the next session (2026-12-02):
 
-- [ ] Gaps of [coverage.md](coverage.md): loss models (`comp_loss` only run by the validation tests), machine
-      types without a library machine (`MachineDFIM`, `MachineSRM`, `MachineUD`), common checks on the minimum
-      list of machines (Toyota_Prius, Benchmark, SPMSM_015, Railway_Traction, SynRM_001, Renault_Zoe, LSPM_001).
+- [ ] Gaps of [coverage.md](coverage.md): machine types without a library machine (`MachineDFIM`, `MachineSRM`,
+      `MachineUD`); the 6 `comp_loss_time` of the loss models (about 220 lines, never called since `LossFEA` was
+      removed) and `LossModelWinding` (used nowhere): to delete, or to call from the loss models.
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
