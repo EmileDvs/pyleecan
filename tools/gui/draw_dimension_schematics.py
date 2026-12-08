@@ -1,0 +1,732 @@
+"""Draw the images of the machine dimensions of the GUI (MachineSetup/MachineDimension of the resources).
+
+    uv run python tools/gui/draw_dimension_schematics.py            # in the resources of the GUI
+    uv run python tools/gui/draw_dimension_schematics.py <folder>   # elsewhere
+
+Then compile the resources: uv run python tools/gui/compile_ui.py --resources
+"""
+
+import sys
+from os.path import join
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+from numpy import exp, pi
+
+from pyleecan.geometry.arc1 import Arc1
+from pyleecan.geometry.segment import Segment
+from pyleecan.machine.frame import Frame
+from pyleecan.machine.lam_slot_mag import LamSlotMag
+from pyleecan.machine.lamination import Lamination
+from pyleecan.machine.machine_ud import MachineUD
+from pyleecan.machine.shaft import Shaft
+from pyleecan.machine.utils.schematics import (
+    ARROW_COLOR,
+    ARROW_WIDTH,
+    MAIN_LINE_COLOR,
+    MAIN_LINE_STYLE,
+    MAIN_LINE_WIDTH,
+    SC_FONT_SIZE,
+)
+from pyleecan.scidatatool.plot.figure import init_fig
+from pyleecan.slot.slot_m11 import SlotM11
+
+RED_ARROW = "r"
+"""Color of the arrows of the machines without magnets (black for the magnets: ARROW_COLOR)"""
+
+
+def draw_shaft_rotor_stator(folder: str) -> str:
+    """Draw the dimensions of a machine of inner rotor with a shaft; the path of the image."""
+    file_name = "Dimension_Shaft_Rotor_Stator.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    frame = Frame(Rint=0.8, Rext=1)
+    stator = Lamination(Rint=0.6, Rext=frame.Rint, is_stator=True, is_internal=False)
+    airgap = 0.1
+    rotor = Lamination(
+        Rint=0.2, Rext=stator.Rint - airgap, is_stator=False, is_internal=True
+    )
+    lam_list = [rotor, stator]
+    shaft = Shaft(Drsh=rotor.Rint * 2)
+    test_obj = MachineUD(frame=frame, lam_list=lam_list, shaft=shaft)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = frame.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rint * exp(1j * pi / 4 * 3))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rint",
+        offset_label=(-1.7 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rext, end=stator.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=frame.Rext, end=frame.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Wfra",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rint, end=-rotor.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Drsh",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+def draw_rotor_stator(folder: str) -> str:
+    """Draw the dimensions of a machine of inner rotor without shaft; the path of the image."""
+    file_name = "Dimension_Rotor_Stator.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    frame = Frame(Rint=0.8, Rext=1)
+    stator = Lamination(Rint=0.6, Rext=frame.Rint, is_stator=True, is_internal=False)
+    airgap = 0.1
+    rotor = Lamination(
+        Rint=0, Rext=stator.Rint - airgap, is_stator=False, is_internal=True
+    )
+    lam_list = [rotor, stator]
+    test_obj = MachineUD(frame=frame, lam_list=lam_list)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = frame.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rext, end=stator.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=frame.Rext, end=frame.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Wfra",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+def draw_stator_rotor(folder: str) -> str:
+    """Draw the dimensions of a machine of outer rotor; the path of the image."""
+    file_name = "Dimension_Stator_Rotor.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    rotor = Lamination(Rint=0.6, Rext=1, is_stator=False, is_internal=False)
+    airgap = 0.1
+    stator = Lamination(
+        Rint=0, Rext=rotor.Rint - airgap, is_stator=True, is_internal=True
+    )
+    lam_list = [rotor, stator]
+    test_obj = MachineUD(lam_list=lam_list)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = rotor.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=rotor.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rint, end=stator.Rext)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=RED_ARROW,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+def draw_shaft_rotor_stator_mag(folder: str) -> str:
+    """Draw the dimensions of a machine of inner rotor of surface magnets with a shaft; the path of the image."""
+    file_name = "Dimension_Shaft_Rotor_Stator_mag.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    frame = Frame(Rint=0.8, Rext=1)
+    stator = Lamination(Rint=0.6, Rext=frame.Rint, is_stator=True, is_internal=False)
+    airgap = 0.15
+    rotor = LamSlotMag(
+        Rint=0.2, Rext=stator.Rint - airgap, is_stator=False, is_internal=True
+    )
+    rotor.slot = SlotM11(Zs=8, W0=pi / 8, W1=pi / 8, H0=0, H1=0.05)
+    lam_list = [rotor, stator]
+    shaft = Shaft(Drsh=rotor.Rint * 2)
+    test_obj = MachineUD(frame=frame, lam_list=lam_list, shaft=shaft)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = frame.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rint * exp(1j * pi / 4 * 3))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rint",
+        offset_label=(-1.7 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rext, end=stator.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=frame.Rext, end=frame.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Wfra",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    # line = Segment(rotor.Rint, -rotor.Rint)
+    # line.plot(
+    #     fig=fig,
+    #     ax=ax,
+    #     color=ARROW_COLOR,
+    #     linewidth=ARROW_WIDTH,
+    #     label="Drsh",
+    #     offset_label=-1j * W / 15,
+    #     is_arrow=True,
+    #     fontsize=SC_FONT_SIZE,
+    # )
+    # Top magnet arc
+    R = rotor.comp_radius_mec()
+    line = Arc1(
+        begin=R,
+        end=R * exp(1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=True,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+    line = Arc1(
+        begin=R,
+        end=R * exp(-1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=False,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+def draw_rotor_stator_mag(folder: str) -> str:
+    """Draw the dimensions of a machine of inner rotor of surface magnets without shaft; the path of the image."""
+    file_name = "Dimension_Rotor_Stator_mag.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    frame = Frame(Rint=0.8, Rext=1)
+    stator = Lamination(Rint=0.6, Rext=frame.Rint, is_stator=True, is_internal=False)
+    airgap = 0.15
+    rotor = LamSlotMag(
+        Rint=0, Rext=stator.Rint - airgap, is_stator=False, is_internal=True
+    )
+    rotor.slot = SlotM11(Zs=8, W0=pi / 8, W1=pi / 8, H0=0, H1=0.05)
+    lam_list = [rotor, stator]
+    test_obj = MachineUD(frame=frame, lam_list=lam_list)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = frame.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rext, end=stator.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=frame.Rext, end=frame.Rint)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Wfra",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    # Top magnet arc
+    R = rotor.comp_radius_mec()
+    line = Arc1(
+        begin=R,
+        end=R * exp(1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=True,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+    line = Arc1(
+        begin=R,
+        end=R * exp(-1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=False,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+def draw_stator_rotor_mag(folder: str) -> str:
+    """Draw the dimensions of a machine of outer rotor of surface magnets; the path of the image."""
+    file_name = "Dimension_Stator_Rotor_mag.png"
+    file_path = join(folder, file_name)
+    # Machine definition
+    rotor = LamSlotMag(Rint=0.55, Rext=1, is_stator=False, is_internal=False)
+    rotor.slot = SlotM11(Zs=8, W0=pi / 8, W1=pi / 8, H0=0, H1=0.05)
+    airgap = 0.15
+    stator = Lamination(
+        Rint=0, Rext=rotor.Rint - airgap, is_stator=True, is_internal=True
+    )
+    lam_list = [rotor, stator]
+    test_obj = MachineUD(lam_list=lam_list)
+    # Plot
+    (fig, ax, _, _) = init_fig(shape="default")
+    test_obj.plot(
+        fig=fig,
+        ax=ax,
+        is_show_fig=False,
+        save_path=None,
+    )
+    # Figure clean up
+    W = rotor.Rext * 1.1
+    fig = plt.gcf()
+    ax = plt.gca()
+    plt.gca().set_aspect("equal", adjustable="box")
+    ax.set_xlim(-W / 10, W)
+    ax.set_ylim(-W / 10, W)
+    ax.set_title("")
+    ax.set_axis_off()
+    # Add Schematics
+    line = Segment(begin=0, end=rotor.Rext * exp(1j * pi / 2))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rext",
+        offset_label=(0.5 + 2j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=rotor.Rint * exp(1j * 2 * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Rotor.Rint",
+        offset_label=(1 + 1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=0, end=stator.Rext * exp(1j * pi / 6))
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Stator.Rext",
+        offset_label=(1 - 0.1j) * W / 10,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    line = Segment(begin=rotor.Rint, end=stator.Rext)
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=ARROW_COLOR,
+        linewidth=ARROW_WIDTH,
+        label="Airgap",
+        offset_label=-1j * W / 15,
+        is_arrow=True,
+        fontsize=SC_FONT_SIZE,
+    )
+    # Top magnet arc
+    R = rotor.comp_radius_mec()
+    line = Arc1(
+        begin=R,
+        end=R * exp(1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=True,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+    line = Arc1(
+        begin=R,
+        end=R * exp(-1j * pi * 0.9),
+        radius=R,
+        is_trigo_direction=False,
+    )
+    line.plot(
+        fig=fig,
+        ax=ax,
+        color=MAIN_LINE_COLOR,
+        linestyle=MAIN_LINE_STYLE,
+        linewidth=MAIN_LINE_WIDTH,
+    )
+
+    # Save the image
+    fig.savefig(file_path)
+    plt.close(fig)
+    return file_path
+
+
+DRAWINGS = (
+    draw_shaft_rotor_stator,
+    draw_rotor_stator,
+    draw_stator_rotor,
+    draw_shaft_rotor_stator_mag,
+    draw_rotor_stator_mag,
+    draw_stator_rotor_mag,
+)
+"""Functions drawing each image"""
+
+FOLDER = (
+    Path(__file__).resolve().parents[2]
+    / "src/pyleecan/gui/resources/images/MachineSetup/MachineDimension"
+)
+"""Folder of the images in the resources of the GUI"""
+
+
+def main(folder: str | Path = FOLDER) -> list[str]:
+    """Draw every image in the folder; their paths."""
+    return [draw(str(folder)) for draw in DRAWINGS]
+
+
+if __name__ == "__main__":
+    import matplotlib
+
+    matplotlib.use("Agg")
+    for path in main(*sys.argv[1:]):
+        print(path)
