@@ -1,4 +1,4 @@
-"""Generated classes of the import_data sub-package.
+"""Classes of the import_data sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.import_data import Import``.

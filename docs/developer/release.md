@@ -27,6 +27,9 @@ The workflow:
 - `github`: the GitHub release with the wheel, the sdist and the section of the CHANGELOG (marked pre-release for the
   `a`, `b` and `rc` versions).
 
+The published GitHub release starts `.github/workflows/docs.yml`, which builds this documentation (no warning
+allowed) and publishes it on GitHub Pages.
+
 A step which fails stops the next ones: nothing is published by halves. A wrong tag is deleted
 (`git push --delete origin v2.1.0`) and pushed again once fixed; a version published on PyPI can't be replaced, the
 next one fixes it.
@@ -37,5 +40,6 @@ next one fixes it.
   workflow `release.yml`, environment `pypi`.
 - GitHub: in the settings of the repository, an environment `pypi` (reviewers who approve each publication, if
   wanted).
+- GitHub Pages: in the settings of the repository, *Pages*, source *GitHub Actions*.
 - Zenodo: the repository enabled in the GitHub settings of Zenodo; each GitHub release then gets a DOI, described
   by `CITATION.cff`.

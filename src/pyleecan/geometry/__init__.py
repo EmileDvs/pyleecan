@@ -1,4 +1,4 @@
-"""Generated classes of the geometry sub-package.
+"""Classes of the geometry sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.geometry import Arc``.

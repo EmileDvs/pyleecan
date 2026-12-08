@@ -1,4 +1,4 @@
-"""Generated classes of the post sub-package.
+"""Classes of the post sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.post import Post``.

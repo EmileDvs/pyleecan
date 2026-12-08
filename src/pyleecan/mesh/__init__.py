@@ -1,4 +1,4 @@
-"""Generated classes of the mesh sub-package.
+"""Classes of the mesh sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.mesh import ElementMat``.

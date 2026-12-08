@@ -46,4 +46,9 @@ mag = MagFEMM(
 ```
 
 `is_get_meshsolution=True` keeps the mesh and the fields of FEMM in the output
-(`output.mag.meshsolution`), to plot them or to compute the losses.
+(`output.mag.meshsolution`), to plot them. The losses of the magnetic model (`MagFEMM.loss_dict`) do not need it:
+they compute the fields they use.
+
+A result which looks wrong (a torque of the wrong sign, a field without symmetry...): the causes met so far and how to
+find them are in `tools/femm/troubleshooting.md` of the repository, with `tools/femm/fem_file.py`, which reads and
+checks a model file of FEMM.

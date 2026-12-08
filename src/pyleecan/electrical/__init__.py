@@ -1,4 +1,4 @@
-"""Generated classes of the electrical sub-package.
+"""Classes of the electrical sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.electrical import Drive``.

@@ -13,7 +13,7 @@ modules (relative imports) and external packages.
 | Vendored from | https://github.com/Eomys/smoot, 2026-11-01 (commit 43f486b48 of pyleecan; the commit of the fork was not recorded) |
 | License | BSD 3-Clause, [smoot/LICENSE](smoot/LICENSE) |
 | Used by | `OptiBayesAlgSmoot` |
-| Needs | `smt`, `pymoo` (dependency group `optimization`) |
+| Needs | `smt`, `pymoo` (extra `optimization`) |
 
 Local changes: `utils.py` uses the pymoo indicators; the seed of the LHS of smt given as `seed` (`random_state`
 before smt 2.15); modules formatted with

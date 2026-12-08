@@ -1,7 +1,7 @@
 # Pyleecan v2: roadmap
 
 Overview of the change from the legacy, CSV-generated classes to pyleecan v2,
-and text of the v2 pull request. Last update: 2026-11-29.
+and text of the v2 pull request. Last update: 2026-12-08.
 
 | File | Content |
 |---|---|
@@ -106,16 +106,16 @@ Branch `release_v2`. Steps and status: [phase2_release.md](phase2_release.md).
 | Import form, module names, git history procedure | done |
 | Dataclass backend deleted | done |
 | Absolute imports | done |
-| Python 3.11 to 3.14 | done (Windows) |
+| Python 3.11 to 3.14 | done (CI: Windows and Ubuntu, macOS every week) |
 | Switch to the final layout, legacy deleted | done (2026-11-30) |
 | Legacy compatibility layer removed | done |
 | Type hints, GUI validation (from Phase 1) | done |
-| Tests refactored, one configuration file | done; non-regression apart from validation: before the release |
+| Tests refactored, one configuration file | done; non-regression apart from validation: in progress |
 | Data, packaging, executables | done, except the executables |
 | Performance | done |
-| FEMM 5.0, look-up tables (`LUTdqGrid`): before the release | in progress |
-| Documentation, tutorials, migration tool | to do |
-| Use cases (validation and non-regression on the same definitions) | to do |
+| FEMM 5.0, look-up tables (`LUTdq` on a grid): before the release | in progress |
+| Documentation, tutorials, migration tool | in progress (Sphinx documentation and migration tool done) |
+| Use cases (validation and non-regression on the same definitions) | in progress (`pyleecan.use_case`) |
 | Mechanical model (`structural` -> `mechanics` done; modal, vibration, noise): before the release | in progress |
 
 ## What changes for the users

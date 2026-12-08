@@ -1,4 +1,4 @@
-"""Generated classes of the force sub-package.
+"""Classes of the force sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.force import Force``.

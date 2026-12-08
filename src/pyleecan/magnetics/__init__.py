@@ -1,4 +1,4 @@
-"""Generated classes of the magnetics sub-package.
+"""Classes of the magnetics sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.magnetics import MagElmer``.

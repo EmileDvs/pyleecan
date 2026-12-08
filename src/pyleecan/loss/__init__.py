@@ -1,4 +1,4 @@
-"""Generated classes of the loss sub-package.
+"""Classes of the loss sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.loss import Loss``.

@@ -1,4 +1,4 @@
-"""Generated classes of the machine sub-package.
+"""Classes of the machine sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.machine import Bore``.

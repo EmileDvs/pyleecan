@@ -1,4 +1,4 @@
-"""Generated classes of the scidatatool sub-package.
+"""Classes of the scidatatool sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.scidatatool import Data``.

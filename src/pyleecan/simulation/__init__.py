@@ -1,4 +1,4 @@
-"""Generated classes of the simulation sub-package.
+"""Classes of the simulation sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.simulation import Simu1``.

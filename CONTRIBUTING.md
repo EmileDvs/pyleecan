@@ -12,7 +12,7 @@ A security vulnerability is reported privately ([SECURITY.md](SECURITY.md)).
 1. Set up the environment ([developer guide: setup](docs/developer/setup.md)):
 
    ```
-   git clone https://github.com/Eomys/pyleecan
+   git clone <repository>        # Until the release of pyleecan 2, its URL is to be defined (README)
    cd pyleecan
    uv sync --all-extras
    ```

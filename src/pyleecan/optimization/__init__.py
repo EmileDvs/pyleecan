@@ -1,4 +1,4 @@
-"""Generated classes of the optimization sub-package.
+"""Classes of the optimization sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.optimization import OptiBayesAlg``.

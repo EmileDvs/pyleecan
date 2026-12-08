@@ -1,4 +1,4 @@
-"""Generated classes of the output sub-package.
+"""Classes of the output sub-package.
 
 The classes are imported from their module on first access, to avoid import
 cycles: ``from pyleecan.output import LUT``.

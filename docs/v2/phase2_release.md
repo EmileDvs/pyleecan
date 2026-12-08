@@ -32,15 +32,15 @@ the maintainer, 2026-11-30 and 2026-12-02).
 | 6. Carried over from Phase 1 (type hints, GUI validation) | done, except the comparison of the GUI with v1 |
 | 7. Tests and configuration | done, except the skipped tests of FEMM, LUT and Elmer |
 | 8. Data, packaging, executables | done, except the executables |
-| 9. Documentation, migration tool, release | to do |
+| 9. Documentation, migration tool, release | in progress: Sphinx pages, API, migration tool and release workflow done; tutorials, README presentation |
 | 10. Performance (before the release) | done |
 | 11. FEMM 5.0 (before the release) | in progress |
-| 12. Tests: non-regression apart from validation, short (before the release) | to do |
+| 12. Tests: non-regression apart from validation, short (before the release) | in progress: each test checks a value (2026-12-08); the validation cases left |
 | 13. Look-up tables: `LUTdq` on a grid, losses split by model (before the release) | in progress |
 | 14. Use cases: validation and non-regression on the same definitions | in progress (maintainer, 2026-12-02) |
 | 15. Mechanical model: `structural` -> `mechanics` (done), modal, vibration, noise (before the release) | in progress |
 | 16. Unused code: methods, fields, tests never used, deleted or wired (before the release) | to do |
-| 17. Variables possibly unbound: ty `possibly-unresolved-reference` in every package (before the release) | in progress |
+| 17. Variables possibly unbound: ty `possibly-unresolved-reference` in every package (before the release) | done (2026-12-08) |
 | 18. Conventions and standards: lint rules, public API and its stability, project files (before the release) | in progress |
 
 ### Step 0: pydantic backend accepted — done

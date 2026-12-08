@@ -54,8 +54,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
-- [ ] Validation cases (`tests/validation`) listed with what they compare to; their rework and the files of
-      `tests/to_check`: maintainer. The skipped loss cases (`test_femm_jaguar_i_pace`, `test_femm_loss_pmsm_prius`,
+- [ ] Validation cases (`tests/validation`) listed with what they compare to; their rework:
+      maintainer. The skipped loss cases (`test_femm_jaguar_i_pace`, `test_femm_loss_pmsm_prius`,
       `test_loss_dq_prius`, 6 tests) still build `Loss(is_get_meshsolution=..., Tsta=...)`, refused since the loss
       models went to the physical models (2026-12-07): `Electrical.loss_dict` (Joule, `Tsta`) and
       `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again. The magnetic cases
@@ -155,10 +155,6 @@ The tasks are in [phase2_release.md](phase2_release.md) (proposals of the mainta
 (`autosummary`, `napoleon`, PyData theme, MyST optional), marimo, use cases as callable Python objects on generic
 classes shipped with the package, Step 15 before the release.
 
-- [ ] Sphinx pages to bring in line with the README (2026-12-05, left for later by the maintainer):
-      `developer/setup.md` (clone URL "to be defined", setup per system, VS Code, ruff format exclusions now in
-      `pyproject.toml`, ty only), `developer/new_class.md` (outdated; order of the methods: special, public, then private), the docstring convention (Attributes section
-      only, units last).
 - [ ] README: a short presentation and summary of the main use cases and features of pyleecan 2 (the section
       "Origin and Current Status of the Project" of v1 was removed by the maintainer, 2026-12-05), once the use
       cases (Step 14) and the documentation (Step 9) are done.
