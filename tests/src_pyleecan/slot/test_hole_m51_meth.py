@@ -9,7 +9,7 @@ from pyleecan.slot.hole_m51 import HoleM51
 # For AlmostEqual
 DELTA = 1e-4
 
-HoleM51_test = list()
+CASES = list()
 
 test_obj = LamHole(
     Rint=45e-3 / 2, Rext=81.5e-3, is_stator=False, is_internal=True, L1=0.9
@@ -31,7 +31,7 @@ test_obj.hole.append(
         H2=0.0055,
     )
 )
-HoleM51_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "S_exp": 2.917e-4,
@@ -44,21 +44,17 @@ HoleM51_test.append(
 )
 
 
+CHECKED = {
+    "comp_surface": None,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Hole (None:
+not compared)"""
+
+
 class Test_HoleM51_meth:
     """Pytest for holeB51 methods."""
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.hole[0].comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_surface_mag(self, test_dict):
         """Check that the computation of the magnet surface is correct."""
         test_obj = test_dict["test_obj"]
@@ -69,7 +65,7 @@ class Test_HoleM51_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_alpha(self, test_dict):
         """Check that the computation of the alpha is correct."""
         test_obj = test_dict["test_obj"]
@@ -80,7 +76,7 @@ class Test_HoleM51_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_width(self, test_dict):
         """Check that the computation of width is correct."""
         test_obj = test_dict["test_obj"]
@@ -90,7 +86,7 @@ class Test_HoleM51_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_radius(self, test_dict):
         """Check that the computation of the radius is correct."""
         test_obj = test_dict["test_obj"]
@@ -106,7 +102,7 @@ class Test_HoleM51_meth:
         msg = "For Rmax: Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_with_magnet(self, test_dict):
         """Check that the surf list is correct with magnet."""
         test_obj = test_dict["test_obj"]
@@ -137,7 +133,7 @@ class Test_HoleM51_meth:
         assert result[6].label == "Rotor_HoleVoid_R0-T3-S0"
         assert len(result[6].line_list) == 4
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_no_magnet(self, test_dict):
         """Check that the surf list is correct without magnet."""
         test_obj = LamHole.from_object(test_dict["test_obj"])
@@ -153,7 +149,7 @@ class Test_HoleM51_meth:
         assert result[0].label == "Rotor_HoleVoid_R0-T0-S0"
         assert len(result[0].line_list) == 8
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_simplified_parallel(self, test_dict):
         """Check that the build geometry method works."""
 
@@ -183,7 +179,7 @@ class Test_HoleM51_meth:
         with pytest.raises(IndexError):
             a[5].line_list[2]
 
-    @pytest.mark.parametrize("test_dict", HoleM51_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_Z6(self, test_dict):
         """Check if Z6 is different between Zint[0].real > 0 or Zint[1].real > 0."""
 

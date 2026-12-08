@@ -6,7 +6,7 @@ from pyleecan.machine.lam_hole import LamHole
 from pyleecan.slot.hole import Hole
 from pyleecan.slot.hole_m60 import HoleM60
 
-HoleM60_test = list()
+CASES = list()
 # Tests without magnet
 test_obj = LamHole(is_internal=True, Rint=0.021, Rext=0.75, is_stator=False, L1=0.7)
 test_obj.hole = list()
@@ -24,7 +24,7 @@ test_obj.hole.append(
     )
 )
 
-HoleM60_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "no magnet",
@@ -51,7 +51,7 @@ test_obj.hole.append(
     )
 )
 
-HoleM60_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "both magnets",
@@ -79,7 +79,7 @@ test_obj.hole.append(
     )
 )
 
-HoleM60_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "magnet_0",
@@ -107,7 +107,7 @@ test_obj.hole.append(
     )
 )
 
-HoleM60_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "magnet_1",
@@ -123,10 +123,17 @@ HoleM60_test.append(
 DELTA = 1e-4
 
 
+CHECKED = {
+    "comp_surface": DELTA,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Hole (None:
+not compared)"""
+
+
 class Test_HoleM60_meth:
     """Test machine plot hole 60."""
 
-    @pytest.mark.parametrize("test_dict", HoleM60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_schematics(self, test_dict):
         """Check that the schematics is correct."""
         test_obj = test_dict["test_obj"]
@@ -215,7 +222,7 @@ class Test_HoleM60_meth:
             test_obj.hole[0].H0
         )
 
-    @pytest.mark.parametrize("test_dict", HoleM60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_radius(self, test_dict):
         """Check that the computation of the surface is correct."""
         test_obj = test_dict["test_obj"]
@@ -231,23 +238,7 @@ class Test_HoleM60_meth:
         msg = "For Rmax: Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM60_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.hole[0].comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Hole.comp_surface(test_obj.hole[0], lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-    @pytest.mark.parametrize("test_dict", HoleM60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_surface_mag(self, test_dict):
         """Check that the computation of the magnet surface is correct."""
         test_obj = test_dict["test_obj"]
@@ -260,7 +251,7 @@ class Test_HoleM60_meth:
         else:
             assert abs((a - b) - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_has_magnet(self, test_dict):
         """Check that the return of has_magnet if correct."""
         test_obj = test_dict["test_obj"]

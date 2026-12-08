@@ -88,10 +88,11 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     `test_data_nd_axes_request::test_request_sum`), `gmsh` (4), `import_data/test_import_gen_pwm::testDPWM`, `test_import_mesh_unv`, `machine/test_machine_review::
     test_check*` (2). The plots: one figure test per plot method (a file written, its count), the others
     deleted; the computations (`test_hole_lsrpm`): a recorded value.
-  - **Same bodies** (101 groups): the `test_*_meth.py` of `slot` repeat the same tests (`comp_surface`,
-    `comp_height`, `comp_angle_opening`, `build_geometry_active`...) on a `test_dict` per slot: one test per
-    method parametrized on the slots (`slot/conftest.py` or a table of cases), the values kept.
-    `test_hole_m52r_meth` repeats `test_hole_m52_meth` (and `test_comp_surface_r`).
+  - **Same bodies**: the template of the analytical methods (value of the case, numerical method of `Slot` or
+    `Hole`) is in `slot/test_slot_analytical.py` since 2026-12-08 (505 checks, the `CHECKED` table and `CASES`
+    of each `test_*_meth.py`; 170 test methods removed). Left: `build_geometry_active` (17 files, labels and
+    positions of the winding surfaces), `comp_mec_radius` (8 identical); `test_hole_m52r_meth` repeats
+    `test_hole_m52_meth` (and `test_comp_surface_r`).
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
     `test_save_load` and `test_every_class`; the `*_review.py` files left (written during the switch: `core/test_output_review`, `electrical`, `machine`, `mesh`,

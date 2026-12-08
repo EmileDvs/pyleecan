@@ -14,14 +14,14 @@ from pyleecan.slot.slot_w60 import SlotW60
 # For AlmostEqual
 DELTA = 1e-5
 
-slotW60_test = list()
+CASES = list()
 
 # Internal Slot Full winding
 lam = LamSlot(is_internal=True, Rext=0.1325)
 lam.slot = SlotW60(
     Zs=12, W1=25e-3, W2=12.5e-3, H1=20e-3, H2=20e-3, R1=0.1, H3=0, H4=0, W3=0
 )
-slotW60_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.5792e-3,
@@ -44,7 +44,7 @@ lam.slot = SlotW60(
     H4=1e-3,
     W3=2e-3,
 )
-slotW60_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.572921e-3,
@@ -55,51 +55,20 @@ slotW60_test.append(
 )
 
 
+CHECKED = {
+    "comp_angle_active_eq": None,
+    "comp_height": DELTA,
+    "comp_surface": DELTA,
+    "comp_surface_active": None,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Slot (None:
+not compared)"""
+
+
 class Test_SlotW60_meth:
     """Pytest for SlotW60 methods."""
 
-    @pytest.mark.parametrize("test_dict", slotW60_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        b = Slot.comp_surface(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW60_test)
-    def test_comp_surface_active(self, test_dict):
-        """Check that the computation of the winding surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_active(lam=test_obj)
-
-        a = result
-        b = test_dict["SW_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW60_test)
-    def test_comp_height(self, test_dict):
-        """Check that the computation of the height is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_height(lam=test_obj)
-
-        a = result
-        b = test_dict["H_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        b = Slot.comp_height(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_angle_opening(self, test_dict):
         """Check that the computation of the average opening angle iscorrect."""
         test_obj = test_dict["test_obj"]
@@ -110,18 +79,7 @@ class Test_SlotW60_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", slotW60_test)
-    def test_comp_angle_active_eq(self, test_dict):
-        """Check that the computation of the average angle is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_angle_active_eq(lam=test_obj)
-
-        a = result
-        b = test_dict["Aw"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_active_is_stator_true(self, test_dict):
         """Check that the computation of the average angle is correct."""
 
@@ -131,7 +89,7 @@ class Test_SlotW60_meth:
         a = result
         assert "Stator_Winding_R0-T0-S0" == a[0].label
 
-    @pytest.mark.parametrize("test_dict", slotW60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_get_surfaces(self, test_dict):
         """Checks that the surfaces are correct."""
         test_obj = test_dict["test_obj"]
@@ -148,7 +106,7 @@ class Test_SlotW60_meth:
         msg = "Act+Op=" + str(S1) + ", Full=" + str(S2)
         assert abs((S1 - S2) / S1) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", slotW60_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_error(self, test_dict):
         """Check that the ERROR is raised."""
 

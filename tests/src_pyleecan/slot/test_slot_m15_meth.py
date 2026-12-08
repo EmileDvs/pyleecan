@@ -2,18 +2,17 @@ import pytest
 from numpy import angle, pi
 
 from pyleecan.machine.lam_slot_mag import LamSlotMag
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_m15 import SlotM15
 
 mm = 1e-3
 
-Mag15_test = list()
+CASES = list()
 # Internal Slot inset magnet with same top and bottom radius
 lam = LamSlotMag(Rint=40 * mm, Rext=110 * mm, is_internal=True)
 lam.slot = SlotM15(
     Zs=4, W0=80 * pi / 180, H0=10 * mm, H1=20 * mm, W1=100 * mm, Rtopm=100 * mm
 )
-Mag15_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "Rmec": 120 * mm,
@@ -30,7 +29,7 @@ lam = LamSlotMag(Rint=40 * mm, Rext=110 * mm, is_internal=True)
 lam.slot = SlotM15(
     Zs=4, W0=80 * pi / 180, H0=20 * mm, H1=20 * mm, W1=100 * mm, Rtopm=100 * mm
 )
-Mag15_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "Rmec": 110 * mm,
@@ -47,7 +46,7 @@ lam = LamSlotMag(Rint=40 * mm, Rext=100 * mm, is_internal=True)
 lam.slot = SlotM15(
     Zs=4, W0=80 * pi / 180, H0=0 * mm, H1=20 * mm, W1=100 * mm, Rtopm=100 * mm
 )
-Mag15_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "Rmec": 120e-3,
@@ -64,7 +63,7 @@ lam = LamSlotMag(Rint=40 * mm, Rext=100 * mm, is_internal=True)
 lam.slot = SlotM15(
     Zs=4, W0=80 * pi / 180, H0=0 * mm, H1=20 * mm, W1=100 * mm, Rtopm=65 * mm
 )
-Mag15_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "Rmec": 120e-3,
@@ -80,84 +79,21 @@ Mag15_test.append(
 DELTA = 1e-4
 
 
+CHECKED = {
+    "comp_angle_opening": DELTA,
+    "comp_height": DELTA,
+    "comp_height_active": DELTA,
+    "comp_surface": DELTA,
+    "comp_surface_active": DELTA,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Slot (None:
+not compared)"""
+
+
 class Test_Magnet_Type_15_meth:
     """Unittest for MagnetType15 methods."""
 
-    @pytest.mark.parametrize("test_dict", Mag15_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-    @pytest.mark.parametrize("test_dict", Mag15_test)
-    def test_comp_surface_active(self, test_dict):
-        """Check that the computation of the active surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_active(lam=test_obj)
-
-        a = result
-        b = test_dict["SA_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface_active(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-    @pytest.mark.parametrize("test_dict", Mag15_test)
-    def test_comp_height(self, test_dict):
-        """Check that the computation of the height is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_height(lam=test_obj)
-
-        a = result
-        b = test_dict["H_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_height(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-    @pytest.mark.parametrize("test_dict", Mag15_test)
-    def test_comp_height_active(self, test_dict):
-        """Check that the computation of the active height is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_height_active(lam=test_obj)
-
-        a = result
-        b = test_dict["HA_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_height_active(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert a == pytest.approx(b, rel=DELTA), msg
-
-    @pytest.mark.parametrize("test_dict", Mag15_test)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle is correct."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == pytest.approx(test_dict["Ao"], rel=DELTA)
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        assert a == pytest.approx(b, rel=DELTA)
-
-    @pytest.mark.parametrize("test_dict", Mag15_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_width_opening(self, test_dict):
         """Check that the computation of the average opening width is correct."""
         test_obj = test_dict["test_obj"]
@@ -165,14 +101,14 @@ class Test_Magnet_Type_15_meth:
         point_dict = test_obj.slot._comp_point_coordinate(lam=test_obj)
         assert a == pytest.approx(abs(point_dict["Z1"] - point_dict["Z4"]), rel=DELTA)
 
-    @pytest.mark.parametrize("test_dict", Mag15_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_mec_radius(self, test_dict):
         """Check that the computation of the mechanical radius is correct."""
         test_obj = test_dict["test_obj"]
         a = test_obj.comp_radius_mec()
         assert a == pytest.approx(test_dict["Rmec"], rel=DELTA)
 
-    @pytest.mark.parametrize("test_dict", Mag15_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_point_coordinate(self, test_dict):
         """Check that the point coordinates are correct."""
         test_obj = test_dict["test_obj"]

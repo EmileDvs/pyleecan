@@ -9,12 +9,12 @@ from pyleecan.slot.hole_m62 import HoleM62
 DELTA = 1e-4
 
 
-holeM62_test = list()
+CASES = list()
 
 test_obj = LamHole(Rint=0.03, Rext=0.12, is_stator=False, is_internal=True)
 test_obj.hole = list()
 test_obj.hole.append(HoleM62(Zh=4, W0=80e-3, H0=20e-3, H1=30e-3, W0_is_rad=False))
-holeM62_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "all magnet",
@@ -28,7 +28,7 @@ holeM62_test.append(
 test_obj = LamHole(is_internal=True, Rint=0.03, Rext=0.12, is_stator=False)
 test_obj.hole = list()
 test_obj.hole.append(HoleM62(Zh=4, W0=pi / 4, H0=30e-3, H1=10e-3, W0_is_rad=True))
-holeM62_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "carac": "all magnet",
@@ -40,10 +40,17 @@ holeM62_test.append(
 )
 
 
+CHECKED = {
+    "comp_surface": DELTA,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Hole (None:
+not compared)"""
+
+
 class Test_HoleM62_meth:
     """Pytest for holeM62 methods."""
 
-    @pytest.mark.parametrize("test_dict", holeM62_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_schematics(self, test_dict):
         """Check that the schematics is correct."""
         test_obj = test_dict["test_obj"]
@@ -83,23 +90,7 @@ class Test_HoleM62_meth:
                 test_obj.hole[0].W0
             )
 
-    @pytest.mark.parametrize("test_dict", holeM62_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"].model_copy(deep=True)
-        result = test_obj.hole[0].comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = f"Return {a} expected {b}"
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Hole.comp_surface(test_obj.hole[0], lam=test_obj)
-        msg = f"Return {a} expected {b}"
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", holeM62_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_radius(self, test_dict):
         """Check that the computation of the radius is correct."""
         test_obj = test_dict["test_obj"]

@@ -8,7 +8,7 @@ from pyleecan.slot.hole_m53 import HoleM53
 # For AlmostEqual
 DELTA = 1e-6
 
-HoleM53_test = list()
+CASES = list()
 HoleM53_test_error = list()
 
 # Two hole
@@ -19,7 +19,7 @@ test_obj.hole.append(
         Zh=8, H0=0.02, H1=0.001, H2=0.01, H3=0.003, W1=0.005, W2=0, W3=0.01, W4=0.78
     )
 )
-HoleM53_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "S_exp": 3.63836e-4,
@@ -36,7 +36,7 @@ test_obj.hole = list()
 test_obj.hole.append(
     HoleM53(Zh=8, H0=0.02, H1=0.001, H2=0.01, H3=0.003, W1=0, W2=0, W3=0.01, W4=0.78)
 )
-HoleM53_test.append(
+CASES.append(
     {
         "test_obj": test_obj,
         "S_exp": 3.73158e-4,
@@ -65,21 +65,17 @@ HoleM53_test_error.append(
 )
 
 
+CHECKED = {
+    "comp_surface": None,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Hole (None:
+not compared)"""
+
+
 class Test_HoleM53_meth:
     """Pytest for holeB53 methods."""
 
-    @pytest.mark.parametrize("test_dict", HoleM53_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.hole[0].comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", HoleM53_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_surface_mag(self, test_dict):
         """Check that the computation of the magnet surface is correct."""
         test_obj = test_dict["test_obj"]
@@ -90,7 +86,7 @@ class Test_HoleM53_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM53_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_radius(self, test_dict):
         """Check that the computation of the radius is correct."""
         test_obj = test_dict["test_obj"]
@@ -106,7 +102,7 @@ class Test_HoleM53_meth:
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM53_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_W5(self, test_dict):
         """Check that the computation of W5 iscorrect."""
         test_obj = test_dict["test_obj"]
@@ -136,7 +132,7 @@ class Test_HoleM53_meth:
         a = test_obj2.hole[0].comp_W5(lam=test_obj2)
         assert a == pytest.approx(-0.0014380265690122837, rel=1e-12)
 
-    @pytest.mark.parametrize("test_dict", HoleM53_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry(self, test_dict):
         """Check that the build geometry method works."""
 

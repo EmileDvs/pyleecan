@@ -7,42 +7,32 @@ from pyleecan.geometry.arc1 import Arc1
 from pyleecan.geometry.arc3 import Arc3
 from pyleecan.geometry.surf_line import SurfLine
 from pyleecan.machine.lam_hole import LamHole
-from pyleecan.slot.hole import Hole
 from pyleecan.slot.hole_m54 import HoleM54
 
 # For AlmostEqual
 DELTA = 1e-6
 
-HoleM54_test = list()
+CASES = list()
 
 test_obj = LamHole(is_internal=True, is_stator=False, hole=list(), Rext=0.1)
 test_obj.hole = list()
 test_obj.hole.append(HoleM54(Zh=8, W0=pi / 8, H0=30e-3, H1=10e-3, R1=60e-3))
-HoleM54_test.append(
+CASES.append(
     {"test_obj": test_obj, "S_exp": 3.337942194e-4, "Rmin": 0.06, "Rmax": 0.0724515}
 )
+
+
+CHECKED = {
+    "comp_surface": 0.0001,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Hole (None:
+not compared)"""
 
 
 class Test_HoleM54_meth:
     """Pytest for HoleM54 methods."""
 
-    @pytest.mark.parametrize("test_dict", HoleM54_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.hole[0].comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Hole.comp_surface(test_obj.hole[0], lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < 1e-4, msg
-
-    @pytest.mark.parametrize("test_dict", HoleM54_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_radius(self, test_dict):
         """Check that the computation of the radius is correct."""
         test_obj = test_dict["test_obj"]
@@ -58,7 +48,7 @@ class Test_HoleM54_meth:
         msg = "For Rmax: Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 
-    @pytest.mark.parametrize("test_dict", HoleM54_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry(self, test_dict):
         """Check that the surf list is correct."""
         test_obj = LamHole.from_object(test_dict["test_obj"])

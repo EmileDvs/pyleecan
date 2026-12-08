@@ -9,13 +9,13 @@ from pyleecan.slot.slot_w16 import SlotW16
 # For AlmostEqual
 DELTA = 1e-4
 
-slotW16_test = list()
+CASES = list()
 slotW16_wrong_test = list()
 
 # Internal Slot
 lam = LamSlot(is_internal=True, Rext=0.1325)
 lam.slot = SlotW16(Zs=8, H0=5e-3, H2=30e-3, R1=5e-3, W0=pi / 12, W3=10e-3)
-slotW16_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 0.0025082595358334593,
@@ -43,7 +43,7 @@ slotW16_wrong_test.append(
 # Small H0/W0/R1
 lam = LamSlot(is_internal=True, Rint=0.04, Rext=0.0746, is_stator=False)
 lam.slot = SlotW16(Zs=76, H0=0.0008, H2=0.0172, R1=1e-6, W0=0.00001, W3=0.00299)
-slotW16_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 4.128136636064482e-05,
@@ -55,10 +55,21 @@ slotW16_test.append(
 )
 
 
+CHECKED = {
+    "comp_angle_active_eq": None,
+    "comp_height": 1e-05,
+    "comp_surface": 1e-05,
+    "comp_surface_active": None,
+    "comp_surface_opening": (DELTA, 400),
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Slot (None:
+not compared), and its number of points (Ndisc) when given"""
+
+
 class Test_SlotW16_meth:
     """Pytest for SlotW16 methods."""
 
-    @pytest.mark.parametrize("test_dict", slotW16_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_schematics(self, test_dict):
         """Check that the schematics is correct."""
         test_obj = test_dict["test_obj"]
@@ -94,7 +105,7 @@ class Test_SlotW16_meth:
             test_obj.slot.R1
         )
 
-    @pytest.mark.parametrize("test_dict", slotW16_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_active(self, test_dict):
         """Check that the active geometry is correctly split."""
         test_obj = test_dict["test_obj"]
@@ -139,64 +150,7 @@ class Test_SlotW16_meth:
             assert surf_list[3].point_ref.real < surf_list[4].point_ref.real
             assert surf_list[4].point_ref.real < surf_list[5].point_ref.real
 
-    @pytest.mark.parametrize("test_dict", slotW16_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < 1e-5, msg
-
-    @pytest.mark.parametrize("test_dict", slotW16_test)
-    def test_comp_surface_active(self, test_dict):
-        """Check that the computation of the winding surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_active(lam=test_obj)
-
-        a = result
-        b = test_dict["SW_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW16_test)
-    def test_comp_surface_opening(self, test_dict):
-        """Check that the computation of the opening surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_opening(lam=test_obj)
-
-        a = result
-        b = test_dict["SO_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface_opening(test_obj.slot, Ndisc=400, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW16_test)
-    def test_comp_height(self, test_dict):
-        """Check that the computation of the height is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_height(lam=test_obj)
-
-        a = result
-        b = test_dict["H_exp"]
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_height(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < 1e-5, msg
-
-    @pytest.mark.parametrize("test_dict", slotW16_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_angle_opening(self, test_dict):
         """Check that the computation of the average opening angle iscorrect."""
         test_obj = test_dict["test_obj"]
@@ -204,17 +158,6 @@ class Test_SlotW16_meth:
         assert a == test_obj.slot.W0
         # Check that the analytical method returns the same result as the numerical one
         b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotW16_test)
-    def test_comp_angle_active_eq(self, test_dict):
-        """Check that the computation of the average angle is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_angle_active_eq(lam=test_obj)
-
-        a = result
-        b = test_dict["Aw"]
         msg = "Return " + str(a) + " expected " + str(b)
         assert abs((a - b) / a - 0) < DELTA, msg
 

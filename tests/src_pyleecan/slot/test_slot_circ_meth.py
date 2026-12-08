@@ -7,12 +7,12 @@ from pyleecan.slot.slot_circ import SlotCirc
 # For AlmostEqual
 DELTA = 1e-4
 
-slotCirc_test = list()
+CASES = list()
 
 # Internal Slot
 lam = LamSlot(is_internal=True, Rint=0.1325, Rext=0.2)
 lam.slot = SlotCirc(Zs=6, H0=30e-3, W0=12e-3, is_H0_bore=False)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 0.00075558,
@@ -26,7 +26,7 @@ slotCirc_test.append(
 # External Slot
 lam = LamSlot(is_internal=False, Rint=0.1325)
 lam.slot = SlotCirc(Zs=6, H0=30e-3, W0=12e-3, is_H0_bore=False)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 0.00075377,
@@ -40,7 +40,7 @@ slotCirc_test.append(
 # H0 < W0/2 internal
 lam = LamSlot(is_internal=True, Rext=0.0592, Rint=0.0215)
 lam.slot = SlotCirc(Zs=8, H0=0.00021, W0=0.008, is_H0_bore=False)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.8423274e-06,
@@ -54,7 +54,7 @@ slotCirc_test.append(
 # H0 < W0/2 external
 lam = LamSlot(is_internal=False, Rint=0.0592, Rext=0.075)
 lam.slot = SlotCirc(Zs=8, H0=0.00035, W0=0.008, is_H0_bore=False)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.1478116e-06,
@@ -71,7 +71,7 @@ slotCirc_test.append(
 # Internal Slot
 lam = LamSlot(is_internal=True, Rint=0.1325, Rext=0.2)
 lam.slot = SlotCirc(Zs=6, H0=30e-3, W0=12e-3, is_H0_bore=True)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 0.00075132,
@@ -85,7 +85,7 @@ slotCirc_test.append(
 # External Slot
 lam = LamSlot(is_internal=False, Rint=0.1325)
 lam.slot = SlotCirc(Zs=6, H0=30e-3, W0=12e-3, is_H0_bore=True)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 0.0007602278,
@@ -99,7 +99,7 @@ slotCirc_test.append(
 # H0 < W0/2 internal
 lam = LamSlot(is_internal=True, Rext=0.0592, Rint=0.0215)
 lam.slot = SlotCirc(Zs=8, H0=0.00021, W0=0.008, is_H0_bore=True)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.1201928e-06,
@@ -113,7 +113,7 @@ slotCirc_test.append(
 # H0 < W0/2 external
 lam = LamSlot(is_internal=False, Rint=0.0592, Rext=0.075)
 lam.slot = SlotCirc(Zs=8, H0=0.00035, W0=0.008, is_H0_bore=True)
-slotCirc_test.append(
+CASES.append(
     {
         "test_obj": lam,
         "S_exp": 1.874104913e-06,
@@ -127,22 +127,33 @@ slotCirc_test.append(
 ###################
 # Check Convertion should not change geometry
 ###################
-Conv_test = slotCirc_test[0].copy()
+Conv_test = CASES[0].copy()
 Conv_test["test_obj"] = Conv_test["test_obj"].model_copy(deep=True)
 Conv_test["test_obj"].slot.convert_to_H0_bore(lam=Conv_test["test_obj"])
-slotCirc_test.append(Conv_test)
+CASES.append(Conv_test)
 
-Conv_test = slotCirc_test[1].copy()
+Conv_test = CASES[1].copy()
 Conv_test["test_obj"] = Conv_test["test_obj"].model_copy(deep=True)
 Conv_test["test_obj"].slot.convert_to_H0_bore(lam=Conv_test["test_obj"])
-slotCirc_test.append(Conv_test)
+CASES.append(Conv_test)
 
 
 # python -m pytest ./tests/src_pyleecan/slot/test_slot_circ_meth.py
+CHECKED = {
+    "comp_angle_active_eq": None,
+    "comp_angle_opening": DELTA,
+    "comp_height": DELTA,
+    "comp_surface": (DELTA, 400),
+    "comp_surface_active": DELTA,
+}
+"""Methods checked against the cases by test_slot_analytical.py: tolerance of the numerical method of Slot (None:
+not compared), and its number of points (Ndisc) when given"""
+
+
 class Test_SlotCirc_meth:
     """Pytest for SlotCirc methods."""
 
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_schematics(self, test_dict):
         """Check that the schematics is correct."""
         test_obj = test_dict["test_obj"]
@@ -171,7 +182,7 @@ class Test_SlotCirc_meth:
         # Two different computation methods
         assert abs(line_dict["M-2"].get_begin() - point_dict["ZM"]) == pytest.approx(0)
 
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_active(self, test_dict):
         """Check that the active geometry is correctly split."""
         test_obj = test_dict["test_obj"]
@@ -207,41 +218,7 @@ class Test_SlotCirc_meth:
             assert surf_list[3].point_ref.real < surf_list[4].point_ref.real
             assert surf_list[4].point_ref.real < surf_list[5].point_ref.real
 
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
-    def test_comp_surface(self, test_dict):
-        """Check that the computation of the surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface(lam=test_obj)
-
-        a = result
-        b = test_dict["S_exp"]
-        msg = "For Surface: Return " + str(a) + " expected " + str(b)
-        # print(msg)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface(test_obj.slot, Ndisc=400, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
-    def test_comp_surface_active(self, test_dict):
-        """Check that the computation of the winding surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_active(lam=test_obj)
-
-        a = result
-        b = test_dict["SW_exp"]
-        msg = "For Surface active: Return " + str(a) + " expected " + str(b)
-        # print(msg)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface_active(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_surface_opening(self, test_dict):
         """Check that the computation of the opening surface is correct."""
         test_obj = test_dict["test_obj"]
@@ -251,49 +228,6 @@ class Test_SlotCirc_meth:
         # Check that the analytical method returns the same result as the numerical one
         b = Slot.comp_surface_opening(test_obj.slot, Ndisc=400, lam=test_obj)
         assert b == 0
-
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
-    def test_comp_height(self, test_dict):
-        """Check that the computation of the height is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_height(lam=test_obj)
-
-        a = result
-        b = test_dict["H_exp"]
-        msg = "For Height: Return " + str(a) + " expected " + str(b)
-        # print(msg)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_height(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        b = test_dict["Ao"]
-        msg = "For Angle Op: Return " + str(a) + " expected " + str(b)
-        # print(msg)
-        assert abs((a - b) / a - 0) < DELTA, msg
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", slotCirc_test)
-    def test_comp_angle_active_eq(self, test_dict):
-        """Check that the computation of the average angle is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_angle_active_eq(lam=test_obj)
-
-        a = result
-        b = test_dict["Aw"]
-        msg = "For angle active: Return " + str(a) + " expected " + str(b)
-        # print(msg)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     def test_get_surface_X(self):
         """Check that the get_surface_X works when stator = false."""
