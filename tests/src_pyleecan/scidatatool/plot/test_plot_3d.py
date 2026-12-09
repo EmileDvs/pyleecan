@@ -2,8 +2,9 @@
 
 from os.path import join
 
+import matplotlib.pyplot as plt
 import pytest
-from numpy import cos, meshgrid, pi, sin
+from numpy import allclose, cos, linspace, meshgrid, pi, sin
 
 from pyleecan.scidatatool.data_linspace import DataLinspace
 from pyleecan.scidatatool.data_time import DataTime
@@ -68,3 +69,25 @@ def test_normalization(tmp_path):
         save_path=join(tmp_path, "plot_norm_3D.png"),
     )
     assert (tmp_path / "plot_norm_3D.png").is_file()
+
+
+@pytest.mark.parametrize("axes", [("time", "angle"), ("angle", "time")])
+def test_plot_3D_axes_order(axes):
+    """A flat 3D view in either order of the axes: the values follow their axis.
+
+    The image was transposed, or refused with "Axes don't match array shape", when the axes were asked in another
+    order than the field's.
+    """
+    # Field of 11 times and 21 angles whose value is the angle
+    Time = DataLinspace(name="time", unit="s", initial=0, final=2, number=11)
+    Angle = DataLinspace(name="angle", unit="rad", initial=0, final=2 * pi, number=21)
+    angle, _time = meshgrid(Angle.get_values(), Time.get_values())
+    Field = DataTime(name="Field", symbol="Z", axes=[Time, Angle], values=angle)
+
+    # Plot it, then read the image: its values by row of y, the angle along its axis
+    fig, ax = plt.subplots()
+    Field.plot_3D_Data(*axes, is_2D_view=True, fig=fig, ax=ax, is_show_fig=False)
+    image = ax.images[0].get_array()
+    assert image.shape == (21, 11) if axes[0] == "time" else (11, 21)
+    angle_values = image[:, 0] if axes[0] == "time" else image[0, :]
+    assert allclose(angle_values, linspace(0, 2 * pi, 21))

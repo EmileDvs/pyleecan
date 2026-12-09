@@ -3041,6 +3041,10 @@ class DataND(Data):
         else:
             Ydata = result[axes_names[1]]
         Zdata = result[self.symbol]
+        # Order the values as the axes asked, (x, y): get_along gives them in the order of the axes of the field
+        keys = list(result.keys())
+        if Zdata.ndim == 2 and keys.index(axes_names[0]) > keys.index(axes_names[1]):
+            Zdata = Zdata.T
         if Xdata.size == 1:
             Zdata = Zdata[None, ...]
         if Ydata.size == 1:

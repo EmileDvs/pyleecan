@@ -722,6 +722,9 @@ Simulations:
   after an antiperiod; `plot_3D_Data` of components without the annotation delimiter in an FFT, flat shading asked
   and an axis to animate which the data does not have raised `NameError`s; contributions without the overall axes
   are named; the A-weighted dB without frequency axis was computed twice.
+- SciDataTool: the flat 3D view of a field (`plot_3D_Data`, the image of "pcolor") with its axes asked in another
+  order than the field's (`"angle", "time"` on a field of axes time, angle): its values transposed on the axes, or
+  "Axes don't match array shape" when the numbers of points differ; the values are now ordered as the axes asked.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).
