@@ -16,7 +16,7 @@ extend-exclude = [
     "*.fem",
     "*.msh",
     "tests/data/",
-    "docs/v2/",  # The plan, archives frozen
+    "docs/developer/v2/",  # The plan, archives frozen
     "tutorials/webinar/archive/",
     "uv.lock",
 ]

@@ -52,7 +52,7 @@ def pytest_unconfigure(config):
     Python 3.11: the process then ends without the shutdown of Python. After the 8 GUI FEMM tests
     together, Python 3.11 on Linux aborted in its shutdown, the results already written
     (bool_dealloc: a C extension releases True or False once too often while the objects left are
-    freed; not found, docs/v2/backlog.md). True and False are never freed from Python 3.12.
+    freed; not found, docs/developer/v2/backlog.md). True and False are never freed from Python 3.12.
     """
     logging.shutdown()
     shutil.rmtree(USER_DIR, ignore_errors=True)

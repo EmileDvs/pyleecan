@@ -1,7 +1,7 @@
 # Backlog of v2
 
 The tasks left before the release of v2.0.0. The plan is [phase2_release.md](phase2_release.md); what
-v2 changes compared with v1.5.2 is in the [CHANGELOG](../../CHANGELOG.md). The tasks done, with the
+v2 changes compared with v1.5.2 is in the [CHANGELOG](../../../CHANGELOG.md). The tasks done, with the
 findings and the reasons of the decisions, are in [backlog_archive.md](backlog_archive.md) (frozen on
 2026-12-02) and in the git history.
 

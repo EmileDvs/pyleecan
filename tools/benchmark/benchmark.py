@@ -1,4 +1,4 @@
-"""Speed of pyleecan v1 and v2: the same cases on both (docs/v2/phase2_release.md, Step 10).
+"""Speed of pyleecan v1 and v2: the same cases on both (docs/developer/v2/phase2_release.md, Step 10).
 
     python tools/benchmark/benchmark.py                      # pyleecan of the environment
     python benchmark.py --only import --json results.json    # some cases, saved

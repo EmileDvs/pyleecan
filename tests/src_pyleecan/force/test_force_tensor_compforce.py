@@ -30,7 +30,7 @@ def test_element_loop_1element():
     The forces are the divergence of the tensor (f = div T, as for the Maxwell tensor): with M along x and alpha1 +
     alpha2 > 0, they stretch the triangle along M, and the reference forces of the Benchmark have this sign
     (test_comp_force_nodal_benchmark). The analytical values of v1 had the opposite sign: the convention to check in
-    the article (docs/v2/backlog.md).
+    the article (docs/developer/v2/backlog.md).
     """
 
     # Mesh object

@@ -32,8 +32,8 @@ extensions = [
 """Extensions: API from the docstrings, numpy docstrings, Markdown pages"""
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 """Kinds of pages"""
-exclude_patterns = ["_build", "v2"]
-"""Not pages of the site: the plan of v2 (docs/v2)"""
+exclude_patterns = ["_build", "developer/v2"]
+"""Not pages of the site: the plan of v2 (docs/developer/v2)"""
 templates_path = ["_templates"]
 """Templates of the generated API pages"""
 

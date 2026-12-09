@@ -1,11 +1,11 @@
 # Phase 1: comparison of the class backends
 
 Status: **done** (November 2026, branch `switch_to_dataclass`).
-Overview: [roadmap.md](../../docs/v2/roadmap.md). Next: [phase2_release.md](../../docs/v2/phase2_release.md).
-Details, findings and Step 18 report: [backlog.md](../../docs/v2/backlog.md).
+Overview: [roadmap.md](../../docs/developer/v2/roadmap.md). Next: [phase2_release.md](../../docs/developer/v2/phase2_release.md).
+Details, findings and Step 18 report: [backlog.md](../../docs/developer/v2/backlog.md).
 
 **Closed file:** Phase 1 is over and every step is done; this file no longer
-changes. New work goes in [phase2_release.md](../../docs/v2/phase2_release.md).
+changes. New work goes in [phase2_release.md](../../docs/developer/v2/phase2_release.md).
 
 This file was `PLAN.md`: "PLAN.md Step N" in a code comment is Step N below.
 
@@ -18,7 +18,7 @@ serialization, same method results) and compares them:
 
 Result (Step 18, 2026-11-28): pydantic is kept for v2. The type hints and the
 GUI input validation not finished are postponed to
-[Phase 2](../../docs/v2/phase2_release.md#step-6-carried-over-from-phase-1), before the release.
+[Phase 2](../../docs/developer/v2/phase2_release.md#step-6-carried-over-from-phase-1), before the release.
 
 Working rules: one commit per increment; each new generator feature gets small
 unit tests; the older generator tests (`Tests/New/test_*.py`) are run for the
@@ -245,7 +245,7 @@ Creation time with validation (GC on, 2026-11-15): `Segment` 1.8 us (legacy),
       package in the backlog.
 - [x] Fix the legacy bugs found by `ty` (exceptions raised by legacy code:
       NameError, TypeError, UnboundLocalError), in the method generator
-      (`legacy_fixes.py`). See [backlog.md](../../docs/v2/backlog.md#step-5-legacy-bugs).
+      (`legacy_fixes.py`). See [backlog.md](../../docs/developer/v2/backlog.md#step-5-legacy-bugs).
 
 ### Step 6: class-specific functions moved to their class — done
 
@@ -304,7 +304,7 @@ generator pass, before the freeze.
 - [x] Generator pass rewriting the calls (`x.get_logger()` ->
       `get_logger(x)`), with unit tests; `Functions.get_logger` deprecated.
 - [x] Parent fallback and base `get_logger` method kept in Phase 1 (decided
-      2026-11-21); their removal is in [Phase 2](../../docs/v2/phase2_release.md#step-6-carried-over-from-phase-1).
+      2026-11-21); their removal is in [Phase 2](../../docs/developer/v2/phase2_release.md#step-6-carried-over-from-phase-1).
 
 ### Step 10: GUI, first pass (generator) — done
 
@@ -375,7 +375,7 @@ can be automated is left to the frozen steps.
 
 - [x] Review list worked through: `ty` on `Methods_new` 989 -> 287
       diagnostics (2026-11-28). The remaining hints and the stricter checker
-      are postponed to [Phase 2](../../docs/v2/phase2_release.md#step-6-carried-over-from-phase-1) (before the release).
+      are postponed to [Phase 2](../../docs/developer/v2/phase2_release.md#step-6-carried-over-from-phase-1) (before the release).
 - [x] `py.typed` marker (2026-11-22).
 
 ### Step 15: utility functions (frozen) — done
@@ -384,7 +384,7 @@ can be automated is left to the frozen steps.
       decision).
 - [x] Type hints of the utility functions: `ty` on `Functions_new` 510 -> 126
       diagnostics (2026-11-28, vendored code included); the rest is postponed
-      to [Phase 2](../../docs/v2/phase2_release.md#step-6-carried-over-from-phase-1).
+      to [Phase 2](../../docs/developer/v2/phase2_release.md#step-6-carried-over-from-phase-1).
 
 ### Step 16: parent links, second pass (frozen) — done
 
@@ -416,7 +416,7 @@ can be automated is left to the frozen steps.
 - [x] GUI tests hand-maintained (`Tests/New` frozen); a Toyota_Prius edited in
       each GUI saves the same values (Step 18).
 - [x] Closed 2026-11-29 without the input validation on the target model
-      (working copy, errors per field): moved to [Phase 2](../../docs/v2/phase2_release.md#step-6-carried-over-from-phase-1).
+      (working copy, errors per field): moved to [Phase 2](../../docs/developer/v2/phase2_release.md#step-6-carried-over-from-phase-1).
 
 ### Step 18: backend comparison (benchmark) — done
 

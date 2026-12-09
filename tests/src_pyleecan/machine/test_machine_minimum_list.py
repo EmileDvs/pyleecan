@@ -1,6 +1,6 @@
 """Common checks on the minimum list of machines: the most used machine of each type, and an external rotor.
 
-The list is the one of docs/v2/coverage.md. Each machine: valid, its masses the sum of its parts, its symmetric
+The list is the one of docs/developer/v2/coverage.md. Each machine: valid, its masses the sum of its parts, its symmetric
 geometry a part of the whole one, saved and loaded unchanged; with FEMM, the air gap flux density of its angular
 periodicity the one of the whole machine.
 """

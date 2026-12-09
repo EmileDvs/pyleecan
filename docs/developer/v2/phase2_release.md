@@ -1,7 +1,7 @@
 # Phase 2: the pyleecan v2 release
 
 Status: **in progress** (from 2026-11-28, branch `release_v2`).
-Overview: [roadmap.md](roadmap.md). Before: [phase1_benchmark.md](../../tools/benchmark/phase1_benchmark.md).
+Overview: [roadmap.md](roadmap.md). Before: [phase1_benchmark.md](../../../tools/benchmark/phase1_benchmark.md).
 Detailed tasks: [backlog.md](backlog.md#phase-2). Decisions still open:
 [backlog.md](backlog.md#open-decisions-for-the-v2-release).
 
@@ -86,7 +86,7 @@ the maintainer, 2026-11-30 and 2026-12-02).
       machine and material files (known to the users), folders of the user
       directory.
 - [x] Table old -> new of every file prepared (2026-11-29):
-      [names.md](../../tools/migration/names.md), `tools/migration/name_map.csv`; nothing renamed yet,
+      [names.md](../../../tools/migration/names.md), `tools/migration/name_map.csv`; nothing renamed yet,
       names decided.
 - [x] Functions, methods and GUI packages and modules: one mapping old -> new
       name (`name_map.csv`), used for the migration map, the release note and the rename
@@ -823,7 +823,7 @@ use cases of Step 14) and many `.h5` result files (to check the migration tool).
 
 ## Decisions
 
-Decisions shared with Phase 1: [phase1_benchmark.md](../../tools/benchmark/phase1_benchmark.md#decisions).
+Decisions shared with Phase 1: [phase1_benchmark.md](../../../tools/benchmark/phase1_benchmark.md#decisions).
 
 | Decision | Choice |
 |---|---|
@@ -878,7 +878,7 @@ src/pyleecan/
 | SciDataTool classes, methods and functions | `src/pyleecan/scidatatool/` | a pyleecan subpackage sharing the class system |
 | `src/pyleecan/Results` (104 MB), `src/pyleecan/tmp` | outside the package (user folder; `tmp_path` in tests) | could be done earlier: cheap and independent |
 | `src/pyleecan/Data` | `src/pyleecan/library/` (`machine/`, `material/`), read with `importlib.resources` | package data (decided 2026-11-29); library and user files separated, see below |
-| `Doc`, `Tutorials` | `docs/`, `tutorials/` | sub-folders in lowercase; the v2 plan is already in `docs/v2/` |
+| `Doc`, `Tutorials` | `docs/`, `tutorials/` | sub-folders in lowercase; the v2 plan is already in `docs/developer/v2/` |
 | `pytest.ini`, `.pylintrc`, `tox.toml` | `pyproject.toml`, single configuration file (pytest, coverage, tox, ruff, `ty`) | ruff replaces pylint and black (also in `.pre-commit-config.yaml`); see Step 7 |
 | `MANIFEST.in` | deleted | setuptools file, not read by `uv_build`; replaced by `[tool.uv.build-backend]` |
 | `Exe_gen/` | `tools/exe/` | uv-based release script; Windows, Ubuntu and macOS executables (to discuss) |

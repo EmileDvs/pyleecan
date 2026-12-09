@@ -44,7 +44,7 @@ class Test_StressElmer:
     """Test some basic workflow of StressElmer simulations."""
 
     @pytest.mark.skip(
-        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+        reason="StressElmer: boundary labels broken in v1 (docs/developer/v2/backlog.md)"
     )
     def test_StressElmer_HoleM50(self, tmp_path):
         """Test StressElmer simulation with 2 magnets on HoleM50 rotor."""
@@ -69,7 +69,7 @@ class Test_StressElmer:
         simu.run(output=output)
 
     @pytest.mark.skip(
-        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+        reason="StressElmer: boundary labels broken in v1 (docs/developer/v2/backlog.md)"
     )
     def test_StressElmer_HoleM50_no_magnets(self, tmp_path):
         """Test StressElmer simulation without magnets on HoleM50 rotor."""
@@ -97,7 +97,7 @@ class Test_StressElmer:
         simu.run(output=output)
 
     @pytest.mark.skip(
-        reason="StressElmer: boundary labels broken in v1 (docs/v2/backlog.md)"
+        reason="StressElmer: boundary labels broken in v1 (docs/developer/v2/backlog.md)"
     )
     def test_StressElmer_disk(self, tmp_path):
         """Test StressElmer simulation with disc geometry (i.e. slotless rotor)."""

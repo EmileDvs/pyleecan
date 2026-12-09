@@ -230,7 +230,7 @@ possibly-unresolved-reference = "error"
 exclude = [
     "src/pyleecan/gui/**",
     "src/pyleecan/_vendor/**",
-    "docs/v2/**",  # The plan, archives frozen
+    "docs/developer/v2/**",  # The plan, archives frozen
     "tutorials/webinar/archive/**",  # Notebooks of past webinars, frozen
 ]
 

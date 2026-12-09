@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Guide to the pyleecan code base for Claude Code. Keep it up to date when the
-structure changes; the plan stays in `docs/v2/`.
+structure changes; the plan stays in `docs/developer/v2/`.
 
 ## Project
 
@@ -14,15 +14,15 @@ with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
   tutorials in `tutorials/`, until they are converted).
 - Pyleecan v2: the classes are pydantic models, with their methods, written by hand
   (no generator, no CSV). v1 is in the branch `legacy`.
-- Plan: [docs/v2/phase2_release.md](docs/v2/phase2_release.md), overview
-  [docs/v2/roadmap.md](docs/v2/roadmap.md), tasks left [docs/v2/backlog.md](docs/v2/backlog.md) (the `TODO` comments of
-  the package: `docs/v2/todo_comments.md`; a task
-  done leaves it; tasks done until 2026-12-02, with their findings: `docs/v2/backlog_archive.md`,
+- Plan: [docs/developer/v2/phase2_release.md](docs/developer/v2/phase2_release.md), overview
+  [docs/developer/v2/roadmap.md](docs/developer/v2/roadmap.md), tasks left [docs/developer/v2/backlog.md](docs/developer/v2/backlog.md) (the `TODO` comments of
+  the package: `docs/developer/v2/todo_comments.md`; a task
+  done leaves it; tasks done until 2026-12-02, with their findings: `docs/developer/v2/backlog_archive.md`,
   frozen), changes for the users [CHANGELOG.md](CHANGELOG.md).
   Phase 1 is closed: do not edit its report `tools/benchmark/phase1_benchmark.md`. These files name the
   paths of before the switch; old and new paths: `tools/migration/name_map.csv`.
 - Documentation: Sphinx in `docs/` (`conf.py`, pages in Markdown, API generated from the docstrings by
-  `autosummary`; `docs/v2` is not a page), `uv run --group docs sphinx-build -W -j auto docs docs/_build/html`
+  `autosummary`; `docs/developer/v2` is not a page), `uv run --group docs sphinx-build -W -j auto docs docs/_build/html`
   (no warning; CI `docs.yml`, GitHub Pages at a release). A field is described by hand in the `Attributes` section
   of the class docstring only (no docstring below the field: Pylance shows the section when hovering the field, a
   docstring below would show twice), ending with its unit in brackets when it has one (`Slot isthmus width [m]`,
@@ -146,6 +146,6 @@ the v1 imports, `_core/v1_imports.py`; `tests/src_pyleecan/core/test_v1_imports.
   different physical cases (an inline `x if c else y` for a trivial default); no comment repeating the next line.
   No restyling of whole modules apart from a change: a module takes the style when it is next edited, in a commit of
   comments and layout only.
-- A test for each fix or feature; CHANGELOG and `docs/v2` up to date.
+- A test for each fix or feature; CHANGELOG and `docs/developer/v2` up to date.
 - White space or renames of whole files: commit apart, listed in
   `.git-blame-ignore-revs` (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).

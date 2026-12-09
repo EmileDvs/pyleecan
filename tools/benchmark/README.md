@@ -1,7 +1,7 @@
 # Benchmark
 
 `benchmark.py` times pyleecan v1 (branch `legacy`) and v2 with the same cases: see its docstring.
-Results and objectives: Step 10 of `docs/v2/phase2_release.md`.
+Results and objectives: Step 10 of `docs/developer/v2/phase2_release.md`.
 
 `phase1_benchmark.md`: the report of Phase 1 of v2 (the two class backends built, validated against v1 and compared;
 closed, not edited).

@@ -53,4 +53,4 @@ lines on 2026-12-05; every test but the `very_slow` ones, FEMM included: 84 % of
 fails below 70 % (`fail_under` of
 `[tool.coverage.report]` in `pyproject.toml`, on Ubuntu with Python 3.14), raised when the coverage grows. A run of
 a few tests with `--cov` reports the floor as failed: only the whole fast suite is compared with it. The coverage per
-package and the code never run: `docs/v2/coverage.md`.
+package and the code never run: `docs/developer/v2/coverage.md`.

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.0] - Unreleased
 
 Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made is in
-[docs/v2](docs/v2/roadmap.md).
+[docs/developer/v2](docs/developer/v2/roadmap.md).
 
 | | v1 | v2 |
 |---|---|---|
@@ -537,7 +537,7 @@ v2 starts, loads, saves and responds faster; the computation of a simulation is 
 table below are in the work of pyleecan itself (imports, objects, files, plots, GUI); a simulation without FEMM
 takes the same time as in v1. In a study most of the time is spent in FEMM: its gains come from reading the air
 gap flux density at once and from FEMM 5.0 (below), not from the rewrite of the classes. To be measured again on
-use cases before the release (memory and speed, `docs/v2/backlog.md`).
+use cases before the release (memory and speed, `docs/developer/v2/backlog.md`).
 
 Measured on 2026-12-01 (Windows 11, Python 3.14, `tools/benchmark/benchmark.py`); ratio v2 / v1: below 1,
 v2 is faster.
@@ -613,7 +613,7 @@ v2 is faster.
   as the name of a file.
 - **Tests**: about 11000 fast tests (2 min 30 s), run on each push with the short FEMM tests (FEMM 5.0 built on
   Linux); coverage measured (80 % of the lines with all the tests but the very long and Elmer ones,
-  `docs/v2/coverage.md`). The transfer of the airgap surface force to the stator bore (`Force.is_agsf_transfer`) is
+  `docs/developer/v2/coverage.md`). The transfer of the airgap surface force to the stator bore (`Force.is_agsf_transfer`) is
   checked against the force computed at the bore (`force/test_force_agsf_transfer.py`, 4 s with FEMM 5.0); the
   parameter studies of `tests/validation` on it without any check (radius of the airgap, mesh, wavenumbers) are
   deleted. Every class is checked with the same contract (creation, copy, save, load,
@@ -679,7 +679,7 @@ v2 is faster.
   ventilations and bores of the setup pages (`tools/gui/draw_machine_type_images.py`, `draw_dimension_schematics.py`,
   `draw_slot_schematics.py`, in their resource folder; tested), drawn by tests in v1 (in a folder of the tests,
   copied by hand).
-- Guide of the code base (`CLAUDE.md`), migration tool and guide, plan and decisions in `docs/v2`.
+- Guide of the code base (`CLAUDE.md`), migration tool and guide, plan and decisions in `docs/developer/v2`.
 
 ### Bug fixes
 
