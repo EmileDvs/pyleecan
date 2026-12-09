@@ -1,5 +1,6 @@
 from os.path import join
 
+import pytest
 from numpy import pi
 from numpy.testing import assert_almost_equal, assert_array_almost_equal
 
@@ -261,3 +262,19 @@ def test_skew_pattern(tmp_path):
 
     # Toyota_Prius.rotor.skew.plot(is_show_fig=True)
     # Audi_eTron.rotor.skew.plot(is_show_fig=True)
+
+
+def test_skew_default_angle():
+    """A linear skew without angle: one stator slot pitch, centered."""
+    obj = load_machine("SPMSM_001")
+    slot_pitch = 2 * pi / obj.stator.get_Zs()
+    skew = Skew(type_skew="linear", is_step=False)
+    skew.comp_angle(lam=obj.rotor, machine=obj)
+    assert skew.angle_overall == pytest.approx(slot_pitch)
+    assert skew.angle_list == pytest.approx([-slot_pitch / 2, slot_pitch / 2])
+
+    # Compute the pattern again: already computed, no lamination needed
+    angles, z_list = skew.comp_pattern()
+    assert len(angles) == len(z_list) == 2
+    with pytest.raises(ValueError, match="needs lam and machine"):
+        Skew().comp_pattern()

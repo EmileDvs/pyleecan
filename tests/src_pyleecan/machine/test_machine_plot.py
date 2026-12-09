@@ -1,8 +1,10 @@
 """Plot of a machine (Machine.plot)."""
 
 import logging
+from unittest import mock
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from matplotlib.colors import to_rgb
 
@@ -44,3 +46,27 @@ def test_plot_phase_legend():
             )
     assert "Phase +" not in entries and "Stator Phase A" not in entries
     plt.close(fig)
+
+
+@pytest.mark.parametrize("name", ["Toyota_Prius", "Railway_Traction"])
+def test_plot_anim_rotor(name):
+    """Machine.plot_anim_rotor: the animation returned, its frames move the rotor."""
+    obj = load_machine(name)
+    with (
+        mock.patch("matplotlib.animation.FuncAnimation") as anim,
+        mock.patch("matplotlib.pyplot.show"),
+    ):
+        result = obj.plot_anim_rotor(Nframe=4, Tanim=100)
+    assert result is anim.return_value  # Kept by the caller, else it stops
+
+    # Run the first frame: some patches of the rotor move
+    (_fig, update), kwargs = anim.call_args
+    patches = kwargs["init_func"]()
+    before = [patch.get_path().vertices[0].copy() for patch in patches]
+    assert update(0) == patches
+    moved = [
+        not np.allclose(patch.get_path().vertices[0], old)
+        for patch, old in zip(patches, before, strict=True)
+        if hasattr(patch, "set_xy")
+    ]
+    assert any(moved)

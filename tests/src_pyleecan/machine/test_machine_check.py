@@ -17,6 +17,7 @@ from pyleecan.errors import (
     SquirrelCageCheckError,
 )
 from pyleecan.machine import CondType12, LamHole, LamSlot
+from pyleecan.machine.lam_slot_mag import LamSlotMag
 from pyleecan.slot import SlotW28, SlotWLSRPM, VentilationCirc
 
 MACHINES = sorted(library_files("machine"))
@@ -133,3 +134,31 @@ def test_lam_squirrel_cage_mag():
     rotor.hole = []
     with pytest.raises(SquirrelCageCheckError, match="must have a hole"):
         rotor.check()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Toyota_Prius",  # IPMSM
+        "SPMSM_001",
+        "Railway_Traction",
+        "Renault_Zoe",  # WRSM
+        "SynRM_001",
+        "AUDI_eTron",  # CondType22 bars
+    ],
+)
+def test_check_without_shaft(name):
+    """A machine without shaft is valid (the shaft was needed)."""
+    obj = load_machine(name)
+    obj.shaft = None
+    obj.check()
+
+
+def test_check_of_daughter_class():
+    """A class derived from a lamination checks it (infinite recursion before)."""
+
+    class MyLam(LamSlotMag):
+        pass
+
+    obj = load_machine("SPMSM_001")
+    MyLam.from_object(obj.rotor).check()
