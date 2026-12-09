@@ -1279,11 +1279,9 @@ pyleecan.magnetics.MagElmer.import_file: str
 pyleecan.magnetics.MagElmer.is_get_mesh: bool
 pyleecan.magnetics.MagElmer.is_save_FEA: bool
 pyleecan.magnetics.MagElmer.nb_worker: int
-pyleecan.magnetics.MagElmer.rotor_dxf: DXFImport | None
 pyleecan.magnetics.MagElmer.solution_list: list[Literal['B', 'A', 'H', 'J']]
 pyleecan.magnetics.MagElmer.solve_FEA(self, output: Output, sym: int, angle: np.ndarray, time: np.ndarray, angle_rotor: np.ndarray, Is: np.ndarray | None, Ir: np.ndarray | None) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]
 pyleecan.magnetics.MagElmer.solve_slice(self, output: Output, axes_dict: dict[str, Data], Is_val: np.ndarray | None = None, Ir_val: np.ndarray | None = None) -> dict
-pyleecan.magnetics.MagElmer.stator_dxf: DXFImport | None
 pyleecan.magnetics.MagElmer.transform_list: list[Any]
 pyleecan.magnetics.MagFEMM(Magnetics)
 pyleecan.magnetics.MagFEMM.FEMM_dict_enforced: dict[str, Any]

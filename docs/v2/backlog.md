@@ -151,7 +151,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
       with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
       they bring it in).
-- [ ] Parameters never applied: `MagElmer.rotor_dxf` and `stator_dxf` (only `MagFEMM` passes its own on).
 - [ ] Two parameter studies without any check (`test_agsf_rag_variation.py`, `test_compare_rag_var.py`): delete, or
       keep as examples.
 - [ ] `EEC_SCIM._comp_Lm_FEA`: unfinished in v1 (`NotImplementedError`): finish or delete (`EEC_LSRPM` deleted

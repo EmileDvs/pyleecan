@@ -9934,8 +9934,6 @@
     "is_get_mesh",
     "is_save_FEA",
     "transform_list",
-    "rotor_dxf",
-    "stator_dxf",
     "import_file",
     "nb_worker",
     "is_remove_slotS",
@@ -9961,7 +9959,10 @@
     "type_meshsolution"
    ],
    "renamed": {},
-   "removed": []
+   "removed": [
+    "rotor_dxf",
+    "stator_dxf"
+   ]
   },
   "MagFEMM": {
    "class": "MagFEMM",

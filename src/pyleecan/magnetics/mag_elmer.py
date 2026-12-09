@@ -12,7 +12,6 @@ from pyleecan._core.errors import FieldMissingError, NotImplementedYetError
 from pyleecan._core.lazy_modules import meshio
 from pyleecan._core.logger_context import get_logger
 from pyleecan.interfaces.elmer.utils.find_binary import find_binary
-from pyleecan.machine.dxf_import import DXFImport
 from pyleecan.machine.machine_ipmsm import MachineIPMSM
 from pyleecan.machine.machine_sipmsm import MachineSIPMSM
 from pyleecan.machine.utils.labels import (
@@ -92,10 +91,6 @@ class MagElmer(Magnetics):
         To save FEA mesh and solution in a file
     transform_list : list, default []
         List of dictionary to apply transformation on the machine surfaces. Key: label (to select the surface), type (rotate or translate), value (alpha or delta)
-    rotor_dxf : DXFImport or None, default None
-        To use a dxf version of the rotor instead of build_geometry
-    stator_dxf : DXFImport or None, default None
-        To use a dxf version of the rotor instead of build_geometry
     import_file : str, default ""
         To import an existing simulation file
     nb_worker : int, default 1
@@ -120,8 +115,6 @@ class MagElmer(Magnetics):
     is_get_mesh: bool = False
     is_save_FEA: bool = False
     transform_list: list[Any] = Field(default_factory=list)
-    rotor_dxf: DXFImport | None = None
-    stator_dxf: DXFImport | None = None
     import_file: str = ""
     nb_worker: int = 1
     solution_list: list[ElmerSolutionLabel] = Field(default=["B", "A", "H", "J"])
