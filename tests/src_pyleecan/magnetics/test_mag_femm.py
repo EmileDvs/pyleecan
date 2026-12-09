@@ -181,7 +181,7 @@ def test_type_torque():
 def test_synrm_torque(Phi0, expected):
     """Mean torque of SynRM_001 (reluctance torque only) against Syr-e r29 within 5 %.
 
-    Same machine and current as tests/validation/test_femm_torque.py (its curve of 16 current angles): 28.69 A peak,
+    Same machine and current as the torque curve of v1 (16 current angles): 28.69 A peak,
     1/6 of a revolution (the period of the ripple), 3 time steps; FEMM 5.0 gives 3 to 4 % less.
     """
     machine = load_machine("SynRM_001")

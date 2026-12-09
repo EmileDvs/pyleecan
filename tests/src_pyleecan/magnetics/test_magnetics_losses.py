@@ -292,8 +292,8 @@ def test_femm_losses_time_domain():
     """Losses of the Toyota Prius computed over time (is_time_domain, not validated yet).
 
     Every model gives its losses over time on the time axis of the magnetic model; the Joule losses match the ones of
-    the frequency domain (within 2 %: the current sampled on 16 time steps). The validation of the others:
-    tests/validation/test_femm_loss_pmsm_prius.py (work in progress).
+    the frequency domain (within 2 %: the current sampled on 16 time steps). The validation of the others: to do
+    (docs/v2/backlog.md, losses over time).
     """
     machine = load_machine("Toyota_Prius")
     simu = Simu1(name="losses_time", machine=machine)

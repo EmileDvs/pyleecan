@@ -87,7 +87,7 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
   `core`, `_vendor` -> `vendor`), `tools/` (mirror of `tools/`), `tutorials/`, `docs/` (the Python blocks of the
   pages, run in order), `conventions/` (rules over the whole code), `packaging/` (the wheel), `data/`; apart: `to_check/`
   (tests to classify, when there are some).
-- Validation cases (2026-12-09; `tests/validation` being dissolved): a case validating a model goes to the test module of
+- Validation cases (2026-12-09; no `tests/validation`): a case validating a model goes to the test module of
   that model, with an assert against its reference (publication, other code, analytical); a case showing the features
   goes to a tutorial (marimo); a case giving physical insight into a model, its limits, goes to a marimo notebook
   documenting it (`docs/models/`). A case is written as a use case with its references (`Reference`, `check()`) or

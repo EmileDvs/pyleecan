@@ -66,26 +66,27 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       far from the front. Deleted; a case with enough iterations to show the optimization, with its spread (the fit of
       the surrogate models of smt differs between runs even with `random_state`). NSGA-II:
       `optimization/test_opti_gen_alg_nsga2_deap.py`.
-- [ ] **FEMM against the subdomain model of MANATEE for `SIPMSM_001`** (armature load, inset magnets;
-      `tests/validation/test_femm_compare.py`, 2026-12-09): no input fits. Over the rotor positions (the field of FEMM
-      repeats every 60 degrees), the angle origins, signs and directions, the largest difference stays 40 % of the
-      largest value: spikes where the iron between the magnets (air gap 1 mm, 8 mm above the 7 mm magnets) faces a
-      tooth tip, at other angles in FEMM; the harmonics 1 to 12 near those of MANATEE at 75 degrees except the 3rd
-      (0.041 T against 0.063). The geometry of the machine of the article (Rahideh 2012) to check. `SPMSM_003` (load)
-      and `SPMSM_015` (no load) fitted by their inputs and moved to `magnetics/test_mag_femm_compare.py`: phases B and
-      C swapped in the currents of `SPMSM_003`, the rotor of `SPMSM_015` at 0 given as one period (2 pi / 9).
+- [ ] **FEMM against the subdomain model of MANATEE for `SIPMSM_001`** (armature load, inset magnets; case of v1
+      deleted 2026-12-09 with its data `EM_SIPMSM_AL_001_MANATEE_SDM.mat`, in the history of git): no input fitted.
+      Over the rotor positions (the field of FEMM repeats every 60 degrees), the angle origins, signs and directions,
+      the largest difference stayed 40 % of the largest value (58 to 73 % at the rotor angles of v1): spikes where the
+      iron between the magnets (air gap 1 mm, 8 mm above the 7 mm magnets) faces a tooth tip, at other angles and
+      heights in FEMM; the harmonics 1 to 12 near those of MANATEE at 75 degrees except the 3rd (0.041 T against
+      0.063). The machine and the settings are the ones of the case of 2019 (no loss in the conversions). To redo with
+      the parameters of the article (A. Rahideh and T. Korakianitis, IEEE Trans. Magn. 48(10), 2012; not open
+      access): its geometry against `SIPMSM_001` (slot opening, magnet arc), then a use case in
+      `magnetics/test_mag_femm_compare.py`. `SPMSM_003` (load) and `SPMSM_015` (no load) fitted by their inputs and
+      moved there: phases B and C swapped in the currents of `SPMSM_003`, the rotor of `SPMSM_015` at 0 given as one
+      period (2 pi / 9).
 - [ ] `angle_rotor_initial=0` (2026-12-09): the default of v2, replaced by `comp_angle_rotor_initial()`, where v1
       (default None) put the rotor at 0: code of v1 giving 0 gets another rotor position, silently (the cases of
       MANATEE). A None default again, or the migration tool to flag it.
 - [ ] `Magnetics.angle_stator_shift` and `angle_rotor_shift` (2026-12-09): public fields, but `Magnetics.run`
       overwrites them with the skew angles of the slices (0 without skew): a value given (`angle_stator_shift=-pi / 6`
       of the SIPMSM case of v1) is ignored. Private fields, or an input applied on top of the skew.
-- [ ] `tests/validation` dissolved (2026-12-09, rule in CLAUDE.md and docs/developer/tests.md): each case moved to the test
-      module of its model as a use case with references, to a tutorial, or to a notebook of `docs/models`
-      (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), or deleted. Left: `test_femm_compare.py` (`SIPMSM_001`
-      against MANATEE, item above; `test_force_tensor.py` moved to `force/test_force_tensor_compforce.py`, the two
-      SPMSMs to `magnetics/test_mag_femm_compare.py`, 2026-12-09); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
-      run by a test (they are run by hand today, 2026-12-09).
+- [ ] The notebooks of `docs/models` (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`; the cases of
+      `tests/validation` giving insight into a model, the folder dissolved 2026-12-09): published by Sphinx (export of
+      marimo) and run by a test (they are run by hand today).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
       explain (`tools/femm/troubleshooting.md`, "Open").
@@ -108,8 +109,8 @@ with FEMM 5.0, `OutElec.Pj_losses` after the losses split between the electrical
 Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 
 - [ ] **Losses over time** (`LossModel.is_time_domain`, 2026-12-09, maintainer): to validate against the frequency
-      domain (`tests/validation/test_femm_loss_pmsm_prius.py::test_loss_time_domain_Prius`, skipped "work in
-      progress"; Prius at 1200 rpm, Steinmetz: stator core 10.8 kW over time for 0.29 kW, the Joule losses equal).
+      domain (the case of v1, skipped "work in progress", deleted 2026-12-09;
+      Prius at 1200 rpm, Steinmetz: stator core 10.8 kW over time for 0.29 kW, the Joule losses equal).
       The cores (Steinmetz, Bertotti: `comp_loss_time`), the proximity and magnet losses to check; then the
       magnetic model could add `"H"` to its solutions when a core model computes over time.
 - [ ] **`UseCaseLUTslip`** (`use_case/use_case_lut_slip.py`, maintainer 2026-12-09): the calculation of a `LUTslip`,
@@ -122,8 +123,8 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   `Lm_table` times 10) to set from the machine (with the decision on `OutElec` and the `EEC_SCIM` solve), then the
   parameters as references. v1 printed the losses, asserted nothing.
 - **Validation case: losses between the points of a coarse table** (2026-12-07; postponed by the maintainer: a
-  validation case in `tests/validation/`, not a fix). `MagLUTdq` gives the losses of FEMM at the points of the
-  table; between them, on the 5 x 5 table of `tests/validation/test_efficiency_map.py` (Prius, 229 Arms; at -117.7,
+  validation case, not a fix). `MagLUTdq` gives the losses of FEMM at the points of the
+  table; between them, on the 5 x 5 table of the efficiency map case of v1 (Prius, 229 Arms; at -117.7,
   18.9 Arms and 6000 rpm, 40 time steps), the stator core losses of FEMM are 1287 W, 883 W from the interpolated mesh
   solution ("mesh", -31 %), 1504 W from the interpolated loss coefficients ("coeff", +17 %). The case: the methods
   ("mesh", "coeff", spline interpolation of the coefficients) against FEMM, by the coarseness of the dq grid and the
