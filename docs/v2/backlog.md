@@ -66,18 +66,25 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       far from the front. Deleted; a case with enough iterations to show the optimization, with its spread (the fit of
       the surrogate models of smt differs between runs even with `random_state`). NSGA-II:
       `optimization/test_opti_gen_alg_nsga2_deap.py`.
-- [ ] **FEMM against the analytical models of MANATEE for three PMSMs** (`tests/validation/test_femm_compare.py`,
-      2026-12-09, found when they were made use cases: only plotted before): the airgap flux density differs by 72 to
-      209 % (largest difference over the largest value): `SIPMSM_001` (armature load), `SPMSM_003` (load), `SPMSM_015`
-      (open circuit, external rotor). For `SPMSM_015` the angles given to `InputCurrent` (2043 points over 2 x 2 pi / 9)
-      are read as if they covered the circumference: its period has 227 points over 0.155 rad instead of 0.698, and the
-      curve is shifted (rotor position?). The others give `Na_tot`: their stator shift, rotor position or time steps to
-      check against MANATEE. Then they join `magnetics/test_mag_femm_compare.py` (the SCIM and the Prius there).
+- [ ] **FEMM against the subdomain model of MANATEE for `SIPMSM_001`** (armature load, inset magnets;
+      `tests/validation/test_femm_compare.py`, 2026-12-09): no input fits. Over the rotor positions (the field of FEMM
+      repeats every 60 degrees), the angle origins, signs and directions, the largest difference stays 40 % of the
+      largest value: spikes where the iron between the magnets (air gap 1 mm, 8 mm above the 7 mm magnets) faces a
+      tooth tip, at other angles in FEMM; the harmonics 1 to 12 near those of MANATEE at 75 degrees except the 3rd
+      (0.041 T against 0.063). The geometry of the machine of the article (Rahideh 2012) to check. `SPMSM_003` (load)
+      and `SPMSM_015` (no load) fitted by their inputs and moved to `magnetics/test_mag_femm_compare.py`: phases B and
+      C swapped in the currents of `SPMSM_003`, the rotor of `SPMSM_015` at 0 given as one period (2 pi / 9).
+- [ ] `angle_rotor_initial=0` (2026-12-09): the default of v2, replaced by `comp_angle_rotor_initial()`, where v1
+      (default None) put the rotor at 0: code of v1 giving 0 gets another rotor position, silently (the cases of
+      MANATEE). A None default again, or the migration tool to flag it.
+- [ ] `Magnetics.angle_stator_shift` and `angle_rotor_shift` (2026-12-09): public fields, but `Magnetics.run`
+      overwrites them with the skew angles of the slices (0 without skew): a value given (`angle_stator_shift=-pi / 6`
+      of the SIPMSM case of v1) is ignored. Private fields, or an input applied on top of the skew.
 - [ ] `tests/validation` dissolved (2026-12-09, rule in CLAUDE.md and docs/developer/tests.md): each case moved to the test
       module of its model as a use case with references, to a tutorial, or to a notebook of `docs/models`
-      (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), or deleted. Left: `test_femm_compare.py` (three PMSMs
-      against MANATEE, item above; `test_force_tensor.py` moved to `force/test_force_tensor_compforce.py`,
-      2026-12-09); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
+      (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), or deleted. Left: `test_femm_compare.py` (`SIPMSM_001`
+      against MANATEE, item above; `test_force_tensor.py` moved to `force/test_force_tensor_compforce.py`, the two
+      SPMSMs to `magnetics/test_mag_femm_compare.py`, 2026-12-09); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
       run by a test (they are run by hand today, 2026-12-09).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
