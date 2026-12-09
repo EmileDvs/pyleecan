@@ -8,7 +8,6 @@
 | `conventions/` | rules over the whole code (layout, docstrings, imports, names) |
 | `docs/` | the code of the pages of this documentation |
 | `tools/`, `tutorials/`, `packaging/` | the tools (the images of the GUI drawn by `tools/gui` included), the tutorials, the wheel |
-| `validation/` | long comparisons with publications or other codes, run on demand |
 | `data/` | files and helpers of the tests (`from tests.data import TEST_DATA_DIR`) |
 
 A test module is named after the module it tests: `test_<module>[_<feature>].py`
@@ -30,6 +29,10 @@ FEMM 5.0.
 - No window: the tests run with `MPLBACKEND=Agg` and `QT_QPA_PLATFORM=offscreen` (set by `tests/conftest.py`).
 - The tests write in `tmp_path`, never in the repository; the folder of the user is a temporary one.
 - A fix comes with the test which failed before it.
+- A validation case (a comparison with a publication, another code or an analytical solution) goes to the test module
+  of the model it validates, with an assert against the reference; a case showing the features of pyleecan is a
+  tutorial (marimo notebook, `tutorials/`); a case giving physical insight into a model, its limits, is a marimo
+  notebook documenting the model (`docs/models/`). Figures alone, or the values of an earlier run, are not a validation.
 - A test marked `xfail` which passes fails (`xfail_strict`): the mark is removed.
 - In parallel: `-n auto` (pytest-xdist, as the CI; 1 min instead of 2.5 for the fast tests); not for the FEMM tests
   (one FEMM per process).
