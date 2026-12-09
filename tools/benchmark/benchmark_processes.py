@@ -2,7 +2,7 @@
 
 The MTPA of the Toyota Prius with all its magnetic losses (``UseCaseMTPA``, ``type_loss="all"``) on the table of the
 efficiency map tutorial (``docs/use_cases/efficiency_map.py``, which computes it with FEMM into
-``<USER_DIR>/tutorials/LUT_Prius_losses.json``), 7 load rates by speed:
+``<USER_DIR>/use_cases/LUT_Prius_losses.json``), 7 load rates by speed:
 
     python tools/benchmark/benchmark_processes.py                       # 350 points, 1, 4, 6 and 8 processes
     python tools/benchmark/benchmark_processes.py --speeds 10 --workers 1 4
@@ -42,7 +42,7 @@ def default_lut():
     """Table of the efficiency map tutorial, in the folder of the user."""
     from pyleecan import USER_DIR
 
-    return Path(USER_DIR) / "tutorials" / "LUT_Prius_losses.json"
+    return Path(USER_DIR) / "use_cases" / "LUT_Prius_losses.json"
 
 
 def mtpa_case(lut, n_speed, nb_worker):

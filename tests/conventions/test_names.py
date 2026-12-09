@@ -13,7 +13,7 @@ KEPT = re.compile(r"src/pyleecan/gui/resources/images/")
 
 
 def tracked_files():
-    command = ["git", "ls-files", "src", "tests", "docs", "tutorials", "tools"]
+    command = ["git", "ls-files", "src", "tests", "docs", "tools"]
     result = subprocess.run(
         command, check=False, cwd=ROOT, capture_output=True, text=True
     )

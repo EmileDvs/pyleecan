@@ -26,7 +26,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
       - run: uv sync --locked --all-extras --python 3.11
       - run: uv run --no-sync ruff check  # The version of uv.lock, the one of pre-commit
-      - run: uv run --no-sync ruff format --check src/pyleecan tests tools docs tutorials  # GUI, vendored code and archives excluded in pyproject.toml
+      - run: uv run --no-sync ruff format --check src/pyleecan tests tools docs  # GUI, vendored code and the plan excluded in pyproject.toml
       - run: uv run --no-sync ty check
       - run: uvx cffconvert --validate  # CITATION.cff
       - run: uvx typos@1.53.0  # Spelling (_typos.toml)

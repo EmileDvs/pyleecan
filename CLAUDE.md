@@ -10,8 +10,7 @@ electrical machine design and simulation (machines, slots, windings, magnetics
 with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
 
 - Python 3.11 to 3.14 (tests: `uvx --with tox-uv tox -e 3.11`), managed with `uv` (`uv.lock`), build backend `uv_build`.
-- Source in `src/pyleecan/`, tests in `tests/`, documentation and its notebooks in `docs/` (the old Jupyter
-  tutorials in `tutorials/`, until they are converted).
+- Source in `src/pyleecan/`, tests in `tests/`, documentation and its notebooks (marimo) in `docs/`.
 - Pyleecan v2: the classes are pydantic models, with their methods, written by hand
   (no generator, no CSV). v1 is in the branch `legacy`.
 - Plan: [docs/developer/v2/phase2_release.md](docs/developer/v2/phase2_release.md), overview
@@ -110,7 +109,7 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
   (`from tests.data import REPO_DIR, TEST_DATA_DIR`), shared winding matrices `tests/data/windings.py`, modules
   checked by the conventions `tests/conventions/modules.py`. `conftest.py` stays at the root of the repository (it applies to
   every test, the notebooks of `docs/` included).
-- Lint: `uv run ruff check` (the ruff of `uv.lock`, also in pre-commit and the CI) (no warning; the rules in `[tool.ruff.lint]` of `pyproject.toml`, listed in the CHANGELOG, "Code quality": a new rule is added there too), `ruff format` (not the GUI; the notebooks of the tutorials formatted, not linted); spelling: `uvx typos` (`_typos.toml`: the misspelled public names and the domain words allowed; pre-commit and the CI); types: `uv run ty check`
+- Lint: `uv run ruff check` (the ruff of `uv.lock`, also in pre-commit and the CI) (no warning; the rules in `[tool.ruff.lint]` of `pyproject.toml`, listed in the CHANGELOG, "Code quality": a new rule is added there too), `ruff format` (not the GUI; the notebooks of `docs/` formatted and linted); spelling: `uvx typos` (`_typos.toml`: the misspelled public names and the domain words allowed; pre-commit and the CI); types: `uv run ty check`
   (no error; `_vendor` and the `ui_*` modules excluded, `[tool.ty.src]` of `pyproject.toml`). ty is the only type
   checker (not pyright/Pylance); `possibly-unresolved-reference` is an error in the whole package (Step 17).
 

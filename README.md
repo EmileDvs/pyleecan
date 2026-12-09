@@ -174,7 +174,7 @@ migrate v1 code, the `pyleecan-migrate` tool of [tools/migration](tools/migratio
    variable in the folders of a workspace: the file is written on each computer and not committed (`*.code-workspace`
    is ignored by Git in the repository). `--force` replaces it.
 2. **Install the extensions**: VS Code proposes the ones recommended by the repository (`.vscode/extensions.json`:
-   Ruff, ty, Python, and marimo for the notebooks of the tutorials, opened as notebooks in the editor); otherwise type
+   Ruff, ty, Python, and marimo for the notebooks of the documentation, opened as notebooks in the editor); otherwise type
    `@recommended` in the Extensions view. For your own project, install them by name.
 3. **Select the Python of the project**: Ctrl+Shift+P (Cmd+Shift+P on macOS) > "Python: Select Interpreter" > the one
    of `.venv` (created by `uv sync` or `uv add`).
@@ -200,7 +200,8 @@ migrate v1 code, the `pyleecan-migrate` tool of [tools/migration](tools/migratio
 
 ## Documentation / Website
 Website and documentation: to be defined. Meanwhile the documentation can be built from [docs](docs) (see
-[docs/developer/setup.md](docs/developer/setup.md)), and the [tutorials](tutorials) show the main features.
+[docs/developer/setup.md](docs/developer/setup.md)), and its notebooks show the main features: [getting started](docs/getting_started), [use cases](docs/use_cases),
+[how-tos](docs/how_to), [explanations](docs/explanation).
 
 ## Contact
 You can contact us:

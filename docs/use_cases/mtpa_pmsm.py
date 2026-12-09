@@ -126,7 +126,7 @@ def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count):
         # Coarser grid and fewer time steps at the fidelity "fast"
         fast={"n_Id": 3, "n_Iq": 3, "Nt_tot": 8},
         # Table saved in the folder of the user, loaded again on the next runs
-        save_path=f"{USER_DIR}/tutorials/LUT_Prius.json",
+        save_path=f"{USER_DIR}/use_cases/LUT_Prius.json",
         is_reuse_output=True,
     )
     return (lut_case,)

@@ -225,8 +225,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   libraries were required in v1: `pip install pyleecan` is now enough to compute and plot with matplotlib in
   scripts, without the GUI and VTK (hundreds of MB). Every module imports without them except the GUI, FEMM and
   PyVista ones, whose error names the extra (tested).
-- Dependency groups `notebook` (marimo, the notebooks of the tutorials) and `jupyter` (the old `.ipynb`
-  tutorials, until they are converted to marimo).
+- Dependency group `notebook` (marimo, the notebooks of the documentation). The tutorials (Jupyter notebooks of
+  v1, and the webinars) are marimo notebooks of the documentation, by kind: `docs/getting_started`, `docs/use_cases`,
+  `docs/how_to`, `docs/explanation`; each one tested by pytest on its cells `test_*`.
 
 ### Changed
 

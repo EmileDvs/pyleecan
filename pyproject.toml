@@ -143,14 +143,6 @@ docs = [
 ]
 # Notebooks of the documentation (marimo): uv run --group notebook marimo edit docs/<kind>/<name>.py
 notebook = ["marimo>=0.26.1"]
-# Old tutorials (.ipynb), until they are converted to marimo: uv run --group jupyter ...
-jupyter = [
-    "ipykernel>=7.4.0",
-    "ipympl>=0.10.0",
-    "ipython>=9.17.1",
-    "nbconvert>=7.17.2",
-    "pyvista[jupyter]>=0.49.1",
-]
 
 [tool.marimo.runtime]
 # Changed modules reloaded, the cells using them marked stale (rerun by hand: no simulation started on save);
@@ -237,7 +229,6 @@ exclude = [
     "src/pyleecan/gui/**",
     "src/pyleecan/_vendor/**",
     "docs/developer/v2/**",  # The plan, archives frozen
-    "tutorials/webinar/archive/**",  # Notebooks of past webinars, frozen
 ]
 
 [tool.ruff.lint]
@@ -303,6 +294,6 @@ ban-relative-imports = "all"
 "src/pyleecan/_vendor/**" = ["TID252", "D", "F811", "F841", "E7", "B", "PLW2901", "RUF012", "RUF059", "T201", "BLE001", "I", "UP", "TRY002"]  # Vendored code: self-contained, edited as little as possible
 "**/ui_*.py" = ["D", "F811", "F841", "E7", "I", "UP"]  # Compiled from the .ui files
 "src/pyleecan/gui/**" = ["BLE001"]  # The GUI shows the error of any computation (dialog, "?") instead of stopping
-"{tutorials,docs/getting_started,docs/use_cases,docs/how_to,docs/explanation}/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
+"docs/{getting_started,use_cases,how_to,explanation}/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
 "{tests,tools}/**" = ["T201"]  # Prints of the tests and of the command line tools
 "!{src/pyleecan/use_case,tests/src_pyleecan/use_case}/**" = ["N802", "N803", "N806"]  # Lowercase names: new modules
