@@ -11,7 +11,7 @@ uv run pytest tests/src_pyleecan/slot
 
 | Task | Command |
 |---|---|
-| fast tests (as the CI) | `uv run pytest -m "not slow and not very_slow and not femm and not elmer"` |
+| fast tests (as the CI) | `uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto` |
 | one Python version | `uvx --with tox-uv tox -e 3.11` |
 | lint, format | `uv run ruff check`, `uv run ruff format` (the ruff of `uv.lock`; the GUI and the vendored code are not formatted, `[tool.ruff.format]` of `pyproject.toml`; the notebooks of the tutorials are formatted, not linted) |
 | checks before each commit | `uvx pre-commit install` (ruff, TOML, YAML, end of files); convention tests: `uvx pre-commit run --hook-stage manual` |

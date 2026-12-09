@@ -127,6 +127,7 @@ dev = [
     "pytest-cov>=6",
     "pytest-qt>=4.4",
     "pytest-timeout>=2.3",
+    "pytest-xdist>=3.6",
     "ruff>=0.17.6",
     "ty>=0.0.88",
 ]
@@ -156,6 +157,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
 timeout = 3600  # A test waiting for a window
+xfail_strict = true  # A test marked xfail which passes fails: the mark to remove
 filterwarnings = [
     "error:::pyleecan",  # Not the warnings of the other libraries
     "error:::tests",
@@ -177,11 +179,13 @@ markers = [
 
 [tool.coverage.run]
 source = ["pyleecan"]
+branch = true  # The branches of the if/else, not only the lines
 omit = ["*/gui/resources/*", "*/ui_*.py"]
 
 [tool.coverage.report]
-# Floor of the fast tests (74 % on 2026-12-05), checked by the CI (Ubuntu, Python 3.14); raised with the coverage
-fail_under = 72
+# Floor of the fast tests (lines and branches: 72 % on 2026-12-09, 74 % of the lines on 2026-12-05), checked by the
+# CI (Ubuntu, Python 3.14); raised with the coverage
+fail_under = 70
 
 [tool.tox]
 requires = ["tox>=4.21", "tox-uv>=1.11"]

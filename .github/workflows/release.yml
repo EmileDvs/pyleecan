@@ -16,8 +16,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+        with:
+          enable-cache: false  # The workflow publishes: no cache written by another run
       - name: Release notes (tag = version of pyproject.toml, section of the CHANGELOG, dated for a release)
         run: uv run --no-project --with packaging python tools/release/release_notes.py "$GITHUB_REF_NAME" > notes.md
       - name: Tests (fast, as the CI)
@@ -35,7 +39,7 @@ jobs:
           uv venv /tmp/clean --python 3.11
           uv pip install --python /tmp/clean dist/*.whl
           /tmp/clean/bin/python tools/release/check_wheel.py "${GITHUB_REF_NAME#v}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: release
           path: |
@@ -53,10 +57,12 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: release
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+        with:
+          enable-cache: false  # The workflow publishes: no cache written by another run
       - run: uv publish --trusted-publishing always dist/*
 
   github:
@@ -66,7 +72,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
           name: release
       - name: GitHub release (pre-release for a, b, rc versions)

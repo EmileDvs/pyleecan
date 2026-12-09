@@ -30,15 +30,19 @@ FEMM 5.0.
 - No window: the tests run with `MPLBACKEND=Agg` and `QT_QPA_PLATFORM=offscreen` (set by `tests/conftest.py`).
 - The tests write in `tmp_path`, never in the repository; the folder of the user is a temporary one.
 - A fix comes with the test which failed before it.
+- A test marked `xfail` which passes fails (`xfail_strict`): the mark is removed.
+- In parallel: `-n auto` (pytest-xdist, as the CI; 1 min instead of 2.5 for the fast tests); not for the FEMM tests
+  (one FEMM per process).
 
 ## Coverage
 
 ```
-uv run pytest -m "not slow and not very_slow and not femm and not elmer" --cov=pyleecan --cov-report=html
+uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto --cov=pyleecan --cov-report=html
 ```
 
-The fast tests cover 74 % of the lines (2026-12-05; every test but the `very_slow` ones, FEMM included: 84 %,
-2026-12-08); the CI fails below 72 % (`fail_under` of
+The coverage counts the lines and the branches (`branch = true`). The fast tests cover 72 % (2026-12-09; 74 % of the
+lines on 2026-12-05; every test but the `very_slow` ones, FEMM included: 84 % of the lines, 2026-12-08); the CI
+fails below 70 % (`fail_under` of
 `[tool.coverage.report]` in `pyproject.toml`, on Ubuntu with Python 3.14), raised when the coverage grows. A run of
 a few tests with `--cov` reports the floor as failed: only the whole fast suite is compared with it. The coverage per
 package and the code never run: `docs/v2/coverage.md`.

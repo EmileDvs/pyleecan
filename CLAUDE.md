@@ -79,7 +79,7 @@ with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
 ```
 uv sync --all-extras
 uv run pytest tests/src_pyleecan/core tests/src_pyleecan/slot tests/src_pyleecan/machine
-uv run pytest -m "not slow and not very_slow and not femm and not elmer"   # fast tests (CI)
+uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto   # fast tests (CI), in parallel
 ```
 
 - Layout: `tests/` mirrors the repository: `src_pyleecan/<package>` (mirror of `src/pyleecan`: unit and

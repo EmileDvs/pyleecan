@@ -13,6 +13,10 @@ concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: true
 
+# The token of the jobs: read the repository only (deploy: its own rights)
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,8 +25,12 @@ jobs:
       MPLBACKEND: Agg
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7.6.0
+        with:
+          enable-cache: false  # The workflow publishes: no cache written by another run
       - name: Libraries of Qt and OpenGL (modules imported by the API pages)
         run: |
           sudo apt-get update
@@ -30,7 +38,7 @@ jobs:
       - run: uv sync --locked --all-extras --group docs --python 3.14
       - run: uv run --no-sync sphinx-build -W --keep-going -j auto docs docs/_build/html
       - if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b  # v4.0.0
         with:
           path: docs/_build/html
 
@@ -46,4 +54,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5
