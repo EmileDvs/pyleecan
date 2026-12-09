@@ -92,7 +92,8 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
   `core`, `_vendor` -> `vendor`), `tools/` (mirror of `tools/`), `docs/` (the Python blocks of the
   pages, run in order), `conventions/` (rules over the whole code), `packaging/` (the wheel), `data/`; apart: `to_check/`
   (tests to classify, when there are some). The marimo notebooks of `docs/` are tested by
-  pytest on their own `test_` cells, not from `tests/`.
+  pytest on their own `test_` cells, not from `tests/` (`docs/conftest.py` collects them, `femm` when they use FEMM;
+  `testpaths` holds `docs`): a `test_` cell runs the use case of the notebook at the fidelity `"fast"` and checks it.
 - Validation cases (2026-12-09; no `tests/validation`): a case validating a model goes to the test module of
   that model, with an assert against its reference (publication, other code, analytical); a case showing the features
   goes to a use case notebook (`docs/use_cases/`); a case giving physical insight into a model, its limits, goes to a marimo notebook
@@ -103,12 +104,12 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
 - Markers: `slow` (5 s), `very_slow` (1 min), `femm`, `gmsh`, `elmer` (skipped without the tool),
   `gui`. The `very_slow` and `femm` tests are not the usual scope (the short `femm` ones run in the CI, Linux,
   FEMM 5.0 built from its sources).
-- No window, and the folder of the user is a temporary one (`tests/conftest.py`). The tests write
+- No window, and the folder of the user is a temporary one (`conftest.py` of the root). The tests write
   in `tmp_path` (kept for the last 3 runs in the temporary folder), never in the repository.
 - Every class: `tests/conventions/test_every_class.py`. Paths in `tests/data/__init__.py`
   (`from tests.data import REPO_DIR, TEST_DATA_DIR`), shared winding matrices `tests/data/windings.py`, modules
-  checked by the conventions `tests/conventions/modules.py`. `tests/conftest.py` stays at the root (it applies to
-  every test).
+  checked by the conventions `tests/conventions/modules.py`. `conftest.py` stays at the root of the repository (it applies to
+  every test, the notebooks of `docs/` included).
 - Lint: `uv run ruff check` (the ruff of `uv.lock`, also in pre-commit and the CI) (no warning; the rules in `[tool.ruff.lint]` of `pyproject.toml`, listed in the CHANGELOG, "Code quality": a new rule is added there too), `ruff format` (not the GUI; the notebooks of the tutorials formatted, not linted); spelling: `uvx typos` (`_typos.toml`: the misspelled public names and the domain words allowed; pre-commit and the CI); types: `uv run ty check`
   (no error; `_vendor` and the `ui_*` modules excluded, `[tool.ty.src]` of `pyproject.toml`). ty is the only type
   checker (not pyright/Pylance); `possibly-unresolved-reference` is an error in the whole package (Step 17).

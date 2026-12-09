@@ -123,6 +123,7 @@ dev = [
     "debugpy>=1.8.22",
     "h5py>=3.11",
     "hypothesis>=6.170.0",
+    "marimo>=0.26.1",  # The notebooks of the documentation are tested
     "pytest>=8.4",
     "pytest-cov>=6",
     "pytest-qt>=4.4",
@@ -153,7 +154,7 @@ jupyter = [
 auto_reload = "lazy"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "docs"]  # docs: the test cells of the marimo notebooks (docs/conftest.py)
 pythonpath = ["."]
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
 timeout = 3600  # A test waiting for a window
@@ -162,6 +163,7 @@ filterwarnings = [
     "error:::pyleecan",  # Not the warnings of the other libraries
     "error:::tests",
     "ignore:FigureCanvasAgg is non-interactive",  # No window in the tests
+    "ignore:'asyncio[.].*' is deprecated:DeprecationWarning:marimo",  # marimo on Windows, Python 3.14
     "ignore:Tight layout not applied",
     "ignore:Creating legend with loc",  # Depends on the speed of the computer
     # Impossible dimensions: the result is NaN, refused by the checks

@@ -151,7 +151,7 @@ jobs:
           uv run --no-sync python -c "from pyleecan.interfaces.femm.femm5_handler import find_femm5; path = find_femm5(); print(path); assert path"
           ~/.local/opt/femm-qt/femm_headless --version
       # Two runs: in one, Python 3.11 aborted at its exit after the GUI tests (bool_dealloc, see
-      # pytest_unconfigure in tests/conftest.py)
+      # pytest_unconfigure in conftest.py)
       - name: Tests without the GUI
         run: |
           set -o pipefail

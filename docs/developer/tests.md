@@ -11,7 +11,8 @@
 | `data/` | files and helpers of the tests (`from tests.data import TEST_DATA_DIR`) |
 
 The notebooks of the documentation (marimo, `docs/getting_started`, `docs/use_cases`, `docs/how_to`, `docs/explanation`) are tested by pytest on
-their own `test_` cells, not from `tests/`.
+their own `test_` cells, not from `tests/`: `docs/conftest.py` collects them (marked `femm` when they use FEMM), and a
+`test_` cell runs the use case of the notebook at the fidelity `"fast"` and checks it.
 
 A test module is named after the module it tests: `test_<module>[_<feature>].py`
 (`magnetics/test_mag_femm_parallel.py`).
@@ -29,7 +30,7 @@ FEMM 5.0.
 
 ## Rules
 
-- No window: the tests run with `MPLBACKEND=Agg` and `QT_QPA_PLATFORM=offscreen` (set by `tests/conftest.py`).
+- No window: the tests run with `MPLBACKEND=Agg` and `QT_QPA_PLATFORM=offscreen` (set by the `conftest.py` of the root).
 - The tests write in `tmp_path`, never in the repository; the folder of the user is a temporary one.
 - A fix comes with the test which failed before it.
 - A validation case (a comparison with a publication, another code or an analytical solution) goes to the test module

@@ -12,7 +12,7 @@ from pyleecan.interfaces.femm import femm_handler
 from pyleecan.interfaces.femm.femm_handler import _FEMMHandler
 
 OPENFEMM_42 = _FEMMHandler.openfemm
-"""Method of the class, before the fixture which forbids starting FEMM (tests/conftest.py)"""
+"""Method of the class, before the fixture which forbids starting FEMM (conftest.py of the root)"""
 
 
 def test_femm42_windows_only(monkeypatch):
