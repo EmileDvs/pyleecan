@@ -869,12 +869,10 @@ def test_fft2_interp():
     assert result["X"].shape == (40, 50)
 
 
-def test_fft1d_non_uniform(per_a=2, is_apera=True, is_add_zero_freq=False):
-    """Non uniform fft1d.
-
-    TODO: solve bug for a single frequency vector.
-    """
-    # %%
+@pytest.mark.parametrize("is_add_zero_freq", [False, True])
+@pytest.mark.parametrize("is_apera", [True, False])
+def test_fft1d_non_uniform(is_apera, is_add_zero_freq, per_a=2):
+    """Non uniform fft1d: one frequency, with or without the zero frequency."""
     f = 50
     Na = 4 * 10
     slip = 0.01
@@ -943,9 +941,6 @@ def test_fft1d_non_uniform(per_a=2, is_apera=True, is_add_zero_freq=False):
 
     val_check = A0 * np.cos(2 * np.pi * slip * f * Time.get_values())
     assert_array_almost_equal(val_time.values[:, 0], val_check)
-
-    # test_fft1d_non_uniform(is_add_zero_freq=False)
-    # test_fft2_interp()
 
 
 @pytest.mark.parametrize("number", [8, 9])

@@ -16,8 +16,8 @@ def test_slice():
 
     # Extract data by axis value
     # 'X=1'
-    # result = Field.get_along("X=1", "Y")
-    # assert_array_almost_equal(field[1, :], result["Z"])
+    result = Field.get_along("time=1", "Y")
+    assert_array_almost_equal(field[1, :], result["Z"])
 
     # 'X=20' (out of bounds)
     result = Field.get_along("time=20", "Y")
@@ -28,10 +28,14 @@ def test_slice():
     expected = field[0:2, :]
     assert_array_almost_equal(expected, result["Z"])
 
-    # 'X<2' #TODO result in an error
+    # 'X<2' (bound included, as the intervals)
     result = Field.get_along("time<2", "Y")
-    expected = field[0:2, :]
-    # assert_array_almost_equal(expected, result["Z"])
+    assert_array_almost_equal(result["time"], [0, 1, 2])
+    assert_array_almost_equal(field[0:3, :], result["Z"])
+
+    # 'X>8' (bound included)
+    result = Field.get_along("time>8", "Y")
+    assert_array_almost_equal(field[8:, :], result["Z"])
 
     # Extract data by operator
     # mean value 'Y=mean' (arithmetic)

@@ -1099,14 +1099,14 @@ is_on_line_list.append(
     }
 )
 
-# # 7 Check at the center of the arc
-# is_on_line_list.append(
-#     {
-#         "arc": Arc1(begin=1+1j, end=-1 -1j, radius=-1, is_trigo_direction=False),
-#         "Z": 0+0j,  # First point of cutting line             TODO
-#         "result": True,
-#     }
-# )
+# 7 Check the center of a half circle: not on the arc
+is_on_line_list.append(
+    {
+        "arc": Arc1(begin=1 + 1j, end=-1 - 1j, radius=2**0.5, is_trigo_direction=True),
+        "Z": 0,
+        "result": False,
+    }
+)
 
 
 @pytest.mark.parametrize("test_dict", is_on_line_list)

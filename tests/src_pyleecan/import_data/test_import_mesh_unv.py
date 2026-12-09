@@ -1,4 +1,4 @@
-# TODO: debug mesh with mix of elements (not handled in pyuff)
+"""ImportMeshUnv: meshes of UNV files, triangles, quadrangles or both."""
 
 from os.path import basename, join, splitext
 

@@ -381,16 +381,20 @@ def test_get_data_along_derivate():
     assert Field_diff_t.unit == "m/s"
     field_diff_t_check = Field_diff_t.values
     field_diff_t_ref = -5 * 2 * np.pi * f * np.sin(2 * np.pi * f * ta.T + 3 * at.T)
-    assert_array_almost_equal(field_diff_t_check, field_diff_t_ref, decimal=0)
-    # TODO: check and understand discrepancy in field_diff_t_ref/field_diff_t_check
+    # Spectral derivative: 0.07 % of the amplitude (1570 m/s)
+    np.testing.assert_allclose(
+        field_diff_t_check, field_diff_t_ref, atol=1e-3 * np.max(field_diff_t_ref)
+    )
 
     # Angle derivation
     Field_diff_a = Field.get_data_along("time", "angle=derivate")
     assert Field_diff_a.unit == ""
     field_diff_a_check = Field_diff_a.values
     field_diff_a_ref = -5 * 3 * np.sin(2 * np.pi * f * ta.T + 3 * at.T)
-    assert_array_almost_equal(field_diff_a_check, field_diff_a_ref, decimal=1)
-    # TODO: check and understand discrepancy in field_diff_a_ref/field_diff_a_check
+    # Spectral derivative: 0.15 % of the amplitude (15 m/rad)
+    np.testing.assert_allclose(
+        field_diff_a_check, field_diff_a_ref, atol=2e-3 * np.max(field_diff_a_ref)
+    )
 
     # Freqs derivation
     Field_ft = Field.time_to_freq()

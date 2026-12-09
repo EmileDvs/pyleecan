@@ -1,8 +1,10 @@
 import pytest
 
+from pyleecan.machine.cond_type12 import CondType12
 from pyleecan.machine.lam_slot import LamSlot
 from pyleecan.machine.lam_slot_wind import LamSlotWind
 from pyleecan.machine.winding import Winding
+from pyleecan.slot.slot_w22 import SlotW22
 
 
 class TestLamSlotWind:
@@ -30,14 +32,15 @@ class TestLamSlotWind:
 
         assert setup.get_name_phase() == ["A", "B", "C"]
 
-    # def test_comp_output_geo(self, setup):
-    #     """Check that the comp_output_geo function can raise an error"""
-    #     setup.slot = None
-    #     result = setup.comp_output_geo()
-    #     assert result.S_slot == 0
-    #     assert result.S_slot_wind == 0                TODO
-
-    #     setup.slot = SlotW22(H0=0.001, H2=0.01, W0=0.1, W2=0.2)
-
-    #     assert setup.comp_output_geo().S_slot == 0
-    #     assert setup.comp_output_geo().S_slot_wind == 0
+    def test_comp_output_geo(self, setup):
+        """The surfaces of the slot and of its winding area."""
+        setup.slot = SlotW22(Zs=12, H0=0.001, H2=0.01, W0=0.1, W2=0.2)
+        setup.winding = Winding(
+            qs=3, p=2, Nlayer=1, Npcp=1, Ntcoil=10, conductor=CondType12(Wwire=1e-3)
+        )
+        result = setup.comp_output_geo()
+        assert result.S_slot == pytest.approx(setup.slot.comp_surface(lam=setup))
+        assert result.S_slot_wind == pytest.approx(
+            setup.slot.comp_surface_active(lam=setup)
+        )
+        assert 0 < result.S_slot_wind < result.S_slot

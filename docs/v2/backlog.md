@@ -77,12 +77,6 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_array`, `core/test_pyleecan_model_copy` (`test_copy_out`, docstring "the compare method") next to
     `core/test_saver_load` and `conventions/test_every_class` (the `*_review.py` files of the switch split on 2026-12-08 and 09).
-  - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
-    `mechanics/test_stress_elmer` (3 skipped):
-    finish or delete;
-    `TODO`s left in the tests (`test_get_data_along` 2 discrepancies, `test_slice` `'X<2'` error,
-    `test_import_mesh_unv` mixed elements, `test_lam_slot_wind_meth` assert commented, `test_elmer_result_load_data`,
-    `test_struct_elmer`): solved or turned into tasks.
 
 ## Step 13: look-up tables
 
