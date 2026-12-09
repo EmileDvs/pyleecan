@@ -736,6 +736,9 @@ Simulations:
 - SciDataTool: the flat 3D view of a field (`plot_3D_Data`, the image of "pcolor") with its axes asked in another
   order than the field's (`"angle", "time"` on a field of axes time, angle): its values transposed on the axes, or
   "Axes don't match array shape" when the numbers of points differ; the values are now ordered as the axes asked.
+- SciDataTool: the spectrum of a field along one axis, the others sliced at their default value
+  (`Field.get_magnitude_along("freqs>0")` on a field over angle and time): `IndexError` (the frequency axis read at its
+  index in the values in the list of the axes asked); the frequency axis is now found by its index.
 - `LamSquirrelCage.plot_schematics_scr` with the main lines and without the schematics: a `NameError`.
 - Bore with a slot or notch whose lines do not cross the bore line at their end: a `ValueError` naming it (was an
   `IndexError`).

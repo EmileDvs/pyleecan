@@ -974,3 +974,37 @@ def test_rect_window():
     times = dt * np.arange(n_samples)
     expected = np.exp(-2j * np.pi * np.outer(freqs, times)).mean(axis=1)
     np.testing.assert_allclose(rect_window(freqs, n_samples, dt), expected)
+
+
+def test_fft_of_one_axis_asked():
+    """The spectrum over time of a field of two axes, the other one sliced at its default value.
+
+    comp_fftn read the frequency axis at its index in the values (1, the field over angle and time) in the list of the
+    axes asked (one axis): IndexError, the same in SciDataTool.
+    """
+    from pyleecan.scidatatool import DataLinspace, DataTime
+
+    # Wave of 50 Hz and amplitude 5, over one period and the circumference
+    Time = DataLinspace(
+        name="time", unit="s", initial=0, final=0.02, number=10, include_endpoint=False
+    )
+    Angle = DataLinspace(
+        name="angle",
+        unit="rad",
+        initial=0,
+        final=2 * np.pi,
+        number=20,
+        include_endpoint=False,
+    )
+    ta, at = np.meshgrid(Time.get_values(), Angle.get_values())
+    Field = DataTime(
+        name="F",
+        symbol="X",
+        axes=[Angle, Time],
+        values=5 * np.cos(2 * np.pi * 50 * ta + 3 * at),
+    )
+
+    # The magnitude at 50 Hz is the amplitude, the angle sliced or not asked
+    for args in (("freqs>0",), ("freqs", "angle[3]")):
+        result = Field.get_magnitude_along(*args)
+        assert np.isclose(result["X"][np.argmin(abs(result["freqs"] - 50))], 5), args

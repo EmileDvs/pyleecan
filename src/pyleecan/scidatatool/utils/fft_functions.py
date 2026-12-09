@@ -293,11 +293,13 @@ def comp_fftn(values: np.ndarray, axes_list, is_real: bool = True):
         size = np.array(shape).prod()
         if is_onereal:
             values_FT = np.fft.rfftn(values, axes=axes)
-            # Do not multiply constant component by 2 (f=0)
-            if axes_list[axes[-1]].corr_values is not None:
-                freqs = axes_list[axes[-1]].corr_values
+            # Do not multiply constant component by 2 (f=0): the frequency axis, by its index in the values (the axes
+            # asked are fewer than the dimensions when the others are sliced)
+            freq_axis = next(axis for axis in axes_list if axis.index == axes[-1])
+            if freq_axis.corr_values is not None:
+                freqs = freq_axis.corr_values
             else:
-                freqs = axes_list[axes[-1]].values
+                freqs = freq_axis.values
             if freqs[0] == 0:
                 slice_0 = np.take(values_FT, 0, axis=axes[-1])
                 slice_0 *= 0.5
