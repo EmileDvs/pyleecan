@@ -2242,6 +2242,7 @@ pyleecan.simulation.ParamExplorerSet.get_max(self) -> float | None
 pyleecan.simulation.ParamExplorerSet.get_min(self) -> float | None
 pyleecan.simulation.ParamExplorerSet.get_value(self) -> list
 pyleecan.simulation.ParamExplorerSet.value: list[Any]
+pyleecan.simulation.ParamExplorerSet.value_labels: list[str]
 pyleecan.simulation.Simu1(Simulation)
 pyleecan.simulation.Simu1.elec: Electrical | None
 pyleecan.simulation.Simu1.force: Force | None

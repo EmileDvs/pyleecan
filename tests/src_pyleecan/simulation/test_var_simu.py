@@ -1,11 +1,19 @@
-"""VarSimu: the default data keepers of a multi-simulation."""
+"""VarSimu: the default data keepers of a multi-simulation, the log of its steps."""
+
+import logging
 
 from pyleecan import load_machine
 from pyleecan.electrical import Electrical
 from pyleecan.loss import LossModelJoule, LossModelSteinmetz, LossModelWindagePyrhonen
 from pyleecan.magnetics import MagFEMM
 from pyleecan.mechanics import Mechanics
-from pyleecan.simulation import InputCurrent, OPdq, Simu1, VarLoadCurrent
+from pyleecan.simulation import (
+    InputCurrent,
+    OPdq,
+    ParamExplorerSet,
+    Simu1,
+    VarLoadCurrent,
+)
 
 
 def simulation(**models):
@@ -49,3 +57,25 @@ def test_no_loss_datakeepers():
     var_simu = VarLoadCurrent()
     var_simu.gen_datakeeper_list(simulation(mag=MagFEMM()))
     assert "P_{in}" not in [keeper.symbol for keeper in var_simu.datakeeper_list]
+
+
+def test_log_step_labels(caplog):
+    """A variant of a use case is logged by its label, not by its changes (whole machines)."""
+    machines = [load_machine("Toyota_Prius"), load_machine("BMW_i3")]
+    explorer = ParamExplorerSet(
+        name="machine",
+        symbol="machine",
+        value=[[{"machine": machine}] for machine in machines],
+        value_labels=["Toyota_Prius", "BMW_i3"],
+    )
+    logger = logging.getLogger("test_log_step_labels")
+    with caplog.at_level(logging.INFO, logger="test_log_step_labels"):
+        VarLoadCurrent.log_step_simu(1, 2, [explorer], logger, layer=1)
+    assert caplog.messages == ["Running simulation 2/2 with machine=BMW_i3"]
+
+    # Without labels: the values themselves
+    caplog.clear()
+    explorer = ParamExplorerSet(name="Kmesh", symbol="Kmesh", value=[0.5, 2.0])
+    with caplog.at_level(logging.INFO, logger="test_log_step_labels"):
+        VarLoadCurrent.log_step_simu(0, 2, [explorer], logger, layer=1)
+    assert caplog.messages == ["Running simulation 1/2 with Kmesh=0.5"]

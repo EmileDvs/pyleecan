@@ -293,7 +293,13 @@ class UseCase(PyleecanModel):
             ]
             apply_changes(simu, values[0])
             explorers.append(
-                ParamExplorerSet(name=axis, symbol=axis, setter=SETTER, value=values)
+                ParamExplorerSet(
+                    name=axis,
+                    symbol=axis,
+                    setter=SETTER,
+                    value=values,
+                    value_labels=list(variants),
+                )
             )
         simu.var_simu = VarParamSweep(
             name=self.name,

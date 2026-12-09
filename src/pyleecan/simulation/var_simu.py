@@ -169,7 +169,7 @@ class VarSimu(PyleecanModel):
                 self.get_force_datakeeper(symbol_list, is_multi=is_multi)
             )
         # Losses of the loss models of the physical models (by name), or of a Loss object
-        loss_names = [
+        loss_names: list[str] = [
             name
             for model in (ref_simu.elec, ref_simu.mag, ref_simu.mech)
             if model is not None
@@ -678,7 +678,11 @@ class VarSimu(PyleecanModel):
         msg += "Running simulation " + str(index + 1) + "/" + str(nb_simu) + " with "
         for param_exp in paramexplorer_list:
             value = param_exp.get_value()[index]
-            if isinstance(value, InputCurrent):
+            labels = getattr(param_exp, "value_labels", [])
+            if labels:
+                # Label of the value (a variant of a use case: its changes may hold whole objects)
+                msg += param_exp.symbol + "=" + labels[index] + ", "
+            elif isinstance(value, InputCurrent):
                 msg += "N0=" + format(value.OP.N0, ".6g") + " [rpm]"
                 if value.OP.Id_ref is not None and value.OP.Iq_ref is not None:
                     msg += ", Id=" + format(value.OP.Id_ref, ".4g") + " [Arms]"

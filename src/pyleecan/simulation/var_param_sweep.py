@@ -81,6 +81,7 @@ class VarParamSweep(VarParam):
         # Build the list
         setter_list = []  # Store ParamExplorer setters
         params_value_dict = {}  # Store parameter value list per ParamExplorer
+        params_label_dict = {}  # Store the labels of the values per ParamExplorer (when it has some)
         params_symbol_list = []  # Store ParamExplorer symbols
         params_value_list = []  # Store ParamExplorer values to perform cartesian product
         multisim_shape = []
@@ -90,6 +91,7 @@ class VarParamSweep(VarParam):
         for param_explorer in self.paramexplorer_list:
             n_param += 1
             params_value_dict[param_explorer.symbol] = []
+            params_label_dict[param_explorer.symbol] = []
             params_symbol_list.append(param_explorer.symbol)
             if param_explorer.setter is None:
                 raise ParamExplorerError("ParamExplorer.setter must be defined")
@@ -106,16 +108,29 @@ class VarParamSweep(VarParam):
         }
 
         # Cartesian product to generate every simulation
-        for simu_param_values in itertools.product(*params_value_list):
+        label_list = [
+            getattr(param_explorer, "value_labels", [])
+            for param_explorer in self.paramexplorer_list
+        ]
+        for simu_indices in itertools.product(
+            *[range(len(v)) for v in params_value_list]
+        ):
             # Generate the simulation
             new_simu = self.copy_simu(ref_simu)
 
             # Edit it using setter
-            for setter, value, symbol in zip(
-                setter_list, simu_param_values, params_symbol_list, strict=True
+            for setter, values, labels, symbol, index in zip(
+                setter_list,
+                params_value_list,
+                label_list,
+                params_symbol_list,
+                simu_indices,
+                strict=True,
             ):
-                params_value_dict[symbol].append(value)
-                setter(new_simu, value)
+                params_value_dict[symbol].append(values[index])
+                if labels:
+                    params_label_dict[symbol].append(labels[index])
+                setter(new_simu, values[index])
 
             # Add the simulation
             multisim_dict["simulation_list"].append(new_simu)
@@ -131,6 +146,9 @@ class VarParamSweep(VarParam):
                 ParamExplorerSet.from_object(param_explorer)
             )
             multisim_dict["paramexplorer_list"][-1].value = params_value_dict[
+                param_explorer.symbol
+            ]
+            multisim_dict["paramexplorer_list"][-1].value_labels = params_label_dict[
                 param_explorer.symbol
             ]
 

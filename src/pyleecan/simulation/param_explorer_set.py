@@ -14,9 +14,12 @@ class ParamExplorerSet(ParamExplorer):
     ----------
     value : list, default []
         List containing the different parameter values to explore
+    value_labels : [str], default []
+        Labels of the values in the log of the multi-simulation (the variants of a use case); []: the values
     """
 
     value: list[Any] = Field(default_factory=list)
+    value_labels: list[str] = Field(default_factory=list)
 
     def get_max(self) -> float | None:
         """Return the maximum value of the ParamExplorer.

@@ -682,6 +682,9 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- The log of a parameter sweep over objects (the variants of a use case: whole machines) wrote their whole
+  description at each simulation (and failed on the console with a character outside its encoding): the variants are
+  logged by their label (`ParamExplorerSet.value_labels`, expanded with the product of the axes).
 - A multi-simulation (`VarLoadCurrent`...) kept the losses, powers and efficiency of its points only with a `Loss`
   object: also with the loss models of the electrical, magnetic and mechanical models (`loss_dict`), one keeper per
   loss name (windage included).
