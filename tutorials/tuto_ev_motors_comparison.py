@@ -44,10 +44,17 @@ def _():
     from pyleecan.electrical import Electrical
     from pyleecan.machine import MachineIPMSM
     from pyleecan.magnetics import MagFEMM
-    from pyleecan.simulation import InputCurrent, OPdq, OPMatrix, VarLoadCurrent
+    from pyleecan.simulation import (
+        DataKeeper,
+        InputCurrent,
+        OPdq,
+        OPMatrix,
+        VarLoadCurrent,
+    )
     from pyleecan.use_case import UseCaseSimu
 
     return (
+        DataKeeper,
         Electrical,
         InputCurrent,
         MachineIPMSM,
@@ -123,6 +130,7 @@ def _(DRIVES, MachineIPMSM, load_machine, mo):
 @app.cell
 def _(
     DRIVES,
+    DataKeeper,
     Electrical,
     InputCurrent,
     MagFEMM,
@@ -180,7 +188,18 @@ def _(
             # Stator winding temperature [degC]
             elec=Electrical(Tsta=120),
             mag=MagFEMM(is_periodicity_a=True, is_periodicity_t=True),
-            var_simu=VarLoadCurrent(OP_matrix=get_op_matrix(DRIVES[first]["Irms_max"])),
+            # Operating points, and the current angle kept for the plots (x axis)
+            var_simu=VarLoadCurrent(
+                OP_matrix=get_op_matrix(DRIVES[first]["Irms_max"]),
+                datakeeper_list=[
+                    DataKeeper(
+                        name="Current angle",
+                        symbol="Phi0",
+                        unit="deg",
+                        keeper="lambda output: __import__('numpy').degrees(output.elec.OP.get_I0_Phi0()['Phi0'])",
+                    )
+                ],
+            ),
             # FEMM simulations in parallel on every processor
             nb_worker=cpu_count(),
             # Fewer time steps at the fidelity "fast"
@@ -211,7 +230,7 @@ def _(mo):
 
 
 @app.cell
-def _(fidelity, get_results, make_use_case, mo, np, run_button, selection, set_results):
+def _(fidelity, get_results, make_use_case, mo, run_button, selection, set_results):
     # Wait for the button and a selection
     mo.stop(
         not run_button.value or not selection.value,
@@ -223,16 +242,11 @@ def _(fidelity, get_results, make_use_case, mo, np, run_button, selection, set_r
     # Run the machines selected (one variant each, in a parameter sweep)
     result = make_use_case(selection.value)(fidelity=fidelity.value)
 
-    # Keep the values of the operating points of each machine
-    new_results = {}
-    for _index, _name in enumerate(result.variants):
-        _xoutput = result.output.get_output(_index)
-        _values = {
-            symbol: np.array(_xoutput[symbol].result, dtype=float)
-            for symbol in _xoutput.keys()
-        }
-        _values["fidelity"] = fidelity.value
-        new_results[_name] = _values
+    # Keep the multi-simulation of the operating points of each machine (XOutput)
+    new_results = {
+        _name: {"xoutput": result.output.get_output(_index), "fidelity": fidelity.value}
+        for _index, _name in enumerate(result.variants)
+    }
     set_results({**get_results(), **new_results})
     return
 
@@ -264,21 +278,52 @@ def _(mo):
 
 
 @app.cell
-def _(N0_LIST, np, plt, results):
-    # Plot the torque against the current angle at the first speed
-    fig_angle, ax_angle = plt.subplots(figsize=(8, 4.5))
-    for _name, _values in results.items():
-        _is_speed = _values["N0"] == N0_LIST[0]
-        _Phi0 = np.degrees(np.angle(_values["Id"] + 1j * _values["Iq"]))
-        ax_angle.plot(_Phi0[_is_speed], _values["Tem_av"][_is_speed], "o-", label=_name)
-    ax_angle.set(
-        xlabel="Current angle [°]",
-        ylabel="Torque [N.m]",
+def _(N0_LIST, PHI0_LIST, results):
+    # Plot the torque against the current angle at the first speed, one curve per machine (XOutput.plot_compare);
+    # the points of the first speed come first in each multi-simulation
+    xoutputs = [values["xoutput"] for values in results.values()]
+    fig_angle, _ = xoutputs[0].plot_compare(
+        xoutputs[1:],
+        "Phi0",
+        "Tem_av",
+        idx=slice(0, len(PHI0_LIST)),
+        legends=list(results),
         title=f"Torque at the maximum current, {N0_LIST[0]:.0f} rpm",
+        is_show_fig=False,
     )
-    ax_angle.grid(True)
-    ax_angle.legend()
     fig_angle
+    return (xoutputs,)
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    The efficiency at each speed against the current angle: the losses of the operating points against their output
+    power. The Joule losses depend on the current only; the core losses grow with the speed (frequency) and change
+    with the flux (lower in flux weakening, at the larger angles).
+    """)
+    return
+
+
+@app.cell
+def _(N0_LIST, PHI0_LIST, plt, results, xoutputs):
+    # Plot the efficiency against the current angle at each speed
+    fig_eff, axes_eff = plt.subplots(1, len(N0_LIST), figsize=(13, 4.5), sharey=True)
+    for _i, (_ax, _N0) in enumerate(zip(axes_eff, N0_LIST, strict=True)):
+        _points = slice(_i * len(PHI0_LIST), (_i + 1) * len(PHI0_LIST))
+        xoutputs[0].plot_compare(
+            xoutputs[1:],
+            "Phi0",
+            r"\eta",
+            idx=_points,
+            legends=list(results),
+            title=f"Efficiency at the maximum current, {_N0:.0f} rpm",
+            fig=fig_eff,
+            ax=_ax,
+            is_show_fig=False,
+        )
+    fig_eff.tight_layout()
+    fig_eff
     return
 
 
@@ -305,18 +350,22 @@ def _(N0_LIST, np, results):
         "L_{mag}": "Magnets",
     }
 
-    # Operating point of the largest torque of each machine at each speed
+    # Operating point of the largest torque of each machine at each speed (values of its data keepers)
     mtpa_points = []
-    for _name, _values in results.items():
+    for _name, _result in results.items():
+        _xoutput = _result["xoutput"]
+        _values = {
+            symbol: np.array(_xoutput[symbol].result, dtype=float)
+            for symbol in _xoutput.keys()
+        }
         for _N0 in N0_LIST:
             _indices = np.flatnonzero(_values["N0"] == _N0)
             _i = _indices[np.nanargmax(_values["Tem_av"][_indices])]
-            _Phi0 = np.degrees(np.angle(_values["Id"][_i] + 1j * _values["Iq"][_i]))
             mtpa_points.append(
                 {
                     "Machine": _name,
                     "Speed [rpm]": round(_N0),
-                    "Current angle [°]": round(float(_Phi0)),
+                    "Current angle [°]": round(float(_values["Phi0"][_i])),
                     "Torque [N.m]": round(float(_values["Tem_av"][_i]), 1),
                     "Output power [kW]": round(float(_values["P_{out}"][_i]) / 1e3, 1),
                     "Efficiency [%]": round(float(_values["\\eta"][_i]), 2),
