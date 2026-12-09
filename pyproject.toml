@@ -221,14 +221,17 @@ exclude = [
 # A variable set in some branches only (an if / elif without else...): off by default in ty
 possibly-unresolved-reference = "error"
 
-[tool.ruff]
-exclude = ["*.ipynb"]
-
 [tool.ruff.format]
 # Not formatted: the GUI (modules compiled from the .ui files, hand-written ones close to them) and the vendored code
-exclude = ["src/pyleecan/gui/**", "src/pyleecan/_vendor/**", "docs/v2/**"]  # docs/v2: the plan, archives frozen
+exclude = [
+    "src/pyleecan/gui/**",
+    "src/pyleecan/_vendor/**",
+    "docs/v2/**",  # The plan, archives frozen
+    "tutorials/webinar/archive/**",  # Notebooks of past webinars, frozen
+]
 
 [tool.ruff.lint]
+exclude = ["*.ipynb"]  # The notebooks formatted only: their cells are examples for the users
 select = [
     "E9",  # Syntax
     "N999",  # Module names in lowercase
