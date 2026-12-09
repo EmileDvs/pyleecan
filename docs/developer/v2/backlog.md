@@ -53,6 +53,11 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       PMSM, the rotor otherwise): the rate 36/28 of the SCIM of the tutorial (36 stator slots, 28 bars) gives 16.5 deg
       (36/28 rotor pitches), one rotor pitch (12.9 deg) with the description. Which one is meant? Then the code or the
       description, and `docs/how_to/skew.py` (it says what the code does).
+- [ ] **A two-sided spectrum back to time** (2026-12-09, converting the tutorial of the data objects): `DataFreq` of
+      the frequencies -100 to 100 Hz with 3 + 5j at -50 Hz and 3 - 5j at 50 Hz: `freq_to_time` gives 8 times over 40 ms,
+      a signal of 25 Hz with a zero every other time (6, 0, -10, 0, -6...); the one-sided spectrum (0, 50, 100 Hz,
+      3 - 5j at 50 Hz) gives 3 cos + 5 sin of 50 Hz over 20 ms. The same in SciDataTool (v1). The tutorial of v1 used the
+      two-sided one: a two-sided spectrum to support, or to refuse with a message?
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
