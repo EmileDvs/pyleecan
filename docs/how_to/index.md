@@ -18,3 +18,4 @@ Notebooks (marimo; open one with `uv run --group notebook marimo edit docs/how_t
 |---|---|
 | `skew.py` | Skew a lamination: the kinds of skew, continuous or in steps, their angles |
 | `data_create.py` | Create data objects: axes and fields, periodicities, patterns, frequency domain, normalizations, components and vector fields |
+| `data_slices.py` | Extract slices of a field: the syntax of the axes asked, spectra, normalizations |
