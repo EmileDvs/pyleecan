@@ -5,7 +5,7 @@ and text of the v2 pull request. Last update: 2026-12-08.
 
 | File | Content |
 |---|---|
-| [phase1_benchmark.md](phase1_benchmark.md) | Phase 1: two candidate class backends built, validated against legacy and compared |
+| [phase1_benchmark.md](../../tools/benchmark/phase1_benchmark.md) | Phase 1: two candidate class backends built, validated against legacy and compared |
 | [phase2_release.md](phase2_release.md) | Phase 2: the v2 release with the chosen backend (pydantic), steps and status |
 | [backlog.md](backlog.md) | detailed tasks, findings and open decisions |
 | [CHANGELOG.md](../../CHANGELOG.md) | what changes, in release-note form |
@@ -72,7 +72,7 @@ classes, with their own setters, type checks, serialization and parent links:
 One generator built both backends from the legacy sources: `Classes_new`
 (dataclass + dacite) and `Classes_pydantic`. Both give the same results as
 legacy on the migrated tests; the 37 machine files load and save with each.
-Steps and report: [phase1_benchmark.md](phase1_benchmark.md) and the
+Steps and report: [phase1_benchmark.md](../../tools/benchmark/phase1_benchmark.md) and the
 [Step 18 report](backlog.md#step-18-report-2026-11-28-recommendation-accepted).
 
 Time as a ratio to legacy (legacy = 1). The dataclass and first pydantic

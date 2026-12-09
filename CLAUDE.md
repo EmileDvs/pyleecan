@@ -19,7 +19,7 @@ with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
   the package: `docs/v2/todo_comments.md`; a task
   done leaves it; tasks done until 2026-12-02, with their findings: `docs/v2/backlog_archive.md`,
   frozen), changes for the users [CHANGELOG.md](CHANGELOG.md).
-  Phase 1 is closed: do not edit `docs/v2/phase1_benchmark.md`. These files name the
+  Phase 1 is closed: do not edit its report `tools/benchmark/phase1_benchmark.md`. These files name the
   paths of before the switch; old and new paths: `tools/migration/name_map.csv`.
 - Documentation: Sphinx in `docs/` (`conf.py`, pages in Markdown, API generated from the docstrings by
   `autosummary`; `docs/v2` is not a page), `uv run --group docs sphinx-build -W -j auto docs docs/_build/html`
