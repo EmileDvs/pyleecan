@@ -22,15 +22,15 @@ def mtpa_case(name):
     """MTPA of a machine of the library at 25 A/mm2 in its conductors, from its 5 x 5 table."""
     machine = load_machine(name)
     winding = machine.stator.winding
-    Irms_max = 25e6 * winding.conductor.comp_surface_active() * winding.Npcp
+    irms_max = 25e6 * winding.conductor.comp_surface_active() * winding.Npcp
     lut_case = UseCaseLUTdq(
         name="LUT_" + name,
         machines=[name],
-        Id_min=-Irms_max,
+        Id_min=-irms_max,
         Id_max=0,
         n_Id=5,
         Iq_min=0,
-        Iq_max=Irms_max,
+        Iq_max=irms_max,
         n_Iq=5,
         Nt_tot=32,
         Na_tot=1600,
@@ -42,7 +42,7 @@ def mtpa_case(name):
         N0=np.linspace(50, 18000, 10),
         load_rate=np.array([0, 1.0]),
         Urms_max=URMS_MAX,
-        Irms_max=Irms_max,
+        Irms_max=irms_max,
         type_loss="joule",
     )
 
@@ -50,17 +50,17 @@ def mtpa_case(name):
 @pytest.mark.slow
 @pytest.mark.femm
 @pytest.mark.parametrize(
-    ("name", "Tem_min_max"),
+    ("name", "tem_min_max"),
     [
         ("Stellantis_IPMSM_test", (145.6, 43.4)),
         ("Stellantis_IPMSM_test_doubleV", (141.8, 57.3)),
     ],
 )
-def test_ElecLUTdq_solve_MTPA(name, Tem_min_max):
+def test_mtpa(name, tem_min_max):
     """MTPA curve of each machine: no torque at no load, the limits at full load.
 
     No torque at no load; at full load: the current limit at low speed, then the voltage limit, the torque decreasing
-    with the speed (its values at 50 and 18000 rpm in Tem_min_max [N.m]).
+    with the speed (its values at 50 and 18000 rpm in tem_min_max [N.m]).
     """
     case = mtpa_case(name)
     values = case().values
@@ -73,4 +73,4 @@ def test_ElecLUTdq_solve_MTPA(name, Tem_min_max):
     assert np.all(full["U0"] <= URMS_MAX * (1 + 1e-4))
     assert full["U0"][-1] == pytest.approx(URMS_MAX, rel=1e-4)
     assert np.all(np.diff(full["Tem_av"]) <= 1e-6)
-    np.testing.assert_allclose(full["Tem_av"][[0, -1]], Tem_min_max, rtol=0.01)
+    np.testing.assert_allclose(full["Tem_av"][[0, -1]], tem_min_max, rtol=0.01)
