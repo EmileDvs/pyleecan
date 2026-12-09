@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_array_almost_equal
 
+from pyleecan._core.errors import AxisError
 from pyleecan.scidatatool.data_1d import Data1D
 from pyleecan.scidatatool.data_linspace import DataLinspace
 from pyleecan.scidatatool.data_pattern import DataPattern
@@ -384,3 +385,101 @@ def test_has_period_pattern():
     """A pattern has no period."""
     slices = DataPattern(name="slice", unit="m", values=np.array([0.0]))
     assert slices.has_period() is False
+
+
+def test_change_periodicity_whole():
+    """A field on one period of time (Data1D) and angle (DataLinspace) is set on the whole axes: same values."""
+    Time = Data1D(
+        name="time",
+        unit="s",
+        values=np.linspace(0, 0.25, 5, endpoint=False),
+        symmetries={"period": 4},
+    )
+    Angle = DataLinspace(
+        name="angle",
+        unit="rad",
+        initial=0,
+        final=np.pi,
+        number=8,
+        include_endpoint=False,
+        symmetries={"period": 2},
+    )
+    xangle, xtime = np.meshgrid(
+        Angle.get_values(is_smallestperiod=True),
+        Time.get_values(is_smallestperiod=True),
+    )
+    field = DataTime(
+        name="field",
+        symbol="X",
+        unit="T",
+        axes=[Time, Angle],
+        values=np.cos(2 * xangle - 8 * np.pi * xtime),
+    )
+
+    field_new, axes_new, arg_list = field.change_periodicity(per_a_new=1, per_t_new=1)
+    assert arg_list == ["time[oneperiod]", "angle[oneperiod]"]
+    assert [axis.symmetries for axis in axes_new] == [{}, {}]
+    assert field_new.values.shape == (20, 16)
+    assert_array_almost_equal(
+        field_new.get_along("time", "angle")["X"], field.get_along("time", "angle")["X"]
+    )
+    assert_array_almost_equal(
+        axes_new[0].get_values(), np.linspace(0, 1, 20, endpoint=False)
+    )
+
+
+@pytest.mark.parametrize(
+    "is_aper_a_new, symmetries, length",
+    [(None, {"antiperiod": 4}, 8), (False, {"period": 2}, 16)],
+)
+def test_change_periodicity_antiperiod(is_aper_a_new, symmetries, length):
+    """The anti-periodicity of an axis is kept for the same period, or dropped: values on the whole period."""
+    Time = DataLinspace(
+        name="time", unit="s", initial=0, final=1, number=4, include_endpoint=False
+    )
+    Angle = DataLinspace(
+        name="angle",
+        unit="rad",
+        initial=0,
+        final=np.pi / 2,
+        number=8,
+        include_endpoint=False,
+        symmetries={"antiperiod": 4},
+    )
+    xangle, _ = np.meshgrid(Angle.get_values(is_smallestperiod=True), Time.get_values())
+    field = DataTime(
+        name="field",
+        symbol="X",
+        unit="T",
+        axes=[Time, Angle],
+        values=np.cos(2 * xangle),
+    )
+
+    field_new, _, _ = field.change_periodicity(
+        per_a_new=2, per_t_new=1, is_aper_a_new=is_aper_a_new
+    )
+    assert field_new.axes[1].symmetries == symmetries
+    assert field_new.values.shape == (4, length)
+    assert_array_almost_equal(
+        field_new.get_along("time", "angle")["X"], field.get_along("time", "angle")["X"]
+    )
+
+
+def test_change_periodicity_check():
+    """A copy when nothing changes; a new periodicity which does not divide the one of the axis is refused."""
+    Angle = DataLinspace(
+        name="angle",
+        unit="rad",
+        initial=0,
+        final=np.pi,
+        number=8,
+        include_endpoint=False,
+        symmetries={"period": 2},
+    )
+    field = DataTime(
+        name="field", symbol="X", unit="T", axes=[Angle], values=np.arange(8.0)
+    )
+    field_new, _, _ = field.change_periodicity(per_a_new=2, per_t_new=1)
+    assert field_new == field and field_new is not field
+    with pytest.raises(AxisError, match="must divide"):
+        field.change_periodicity(per_a_new=3, per_t_new=1)

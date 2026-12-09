@@ -111,8 +111,8 @@ The 37 others, sorted with the maintainer (Step 16, 2026-12-09):
   `SidebarWindow.close_application`, `ObjectItem.clearChildren`.
 - Not unused: `Data._set_normalizations`, `DataND._set_values` (custom setters, called by name by
   `_core/custom_setters.py`), `CheckableComboBox.timerEvent` (Qt override), `qCleanupResources` (generated).
-- To decide (features never tested): `VectorField.change_periodicity` (151 lines),
-  `DataND.compare_magnitude_along`, `DataND.compare_phase_along` (70 each), `OutMag.get_demag`,
+- Implemented in `DataND` and tested (2026-12-09): `VectorField.change_periodicity` (calls `DataND.change_periodicity`).
+- To decide (features never tested): `DataND.compare_magnitude_along`, `DataND.compare_phase_along` (70 each), `OutMag.get_demag`,
   `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
 
 Used by the tests only (34, public methods mostly): `DriveWave.get_wave`,

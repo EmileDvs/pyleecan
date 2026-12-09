@@ -40,6 +40,13 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Change of periodicity of a field** (`DataND.change_periodicity`, called by `VectorField.change_periodicity` on each
+  component, the axes computed once): the time and angle axes set on fewer periodicities (one period repeated), before a
+  change of referential, as `change_referential`. Example: the airgap flux density of a fractional-slot machine taken
+  from the stator side to the rotor side (time axis extended until the rotor has turned of an angle period, then
+  `change_referential(N0)`). `VectorField.change_periodicity` keeps the components (it converted them to radial,
+  tangential and axial, wrong for x and y components) and a new periodicity which does not divide the one of the axis is
+  refused (`AxisError`).
 - **Multi-simulations in processes** (`VarSimu.nb_worker`; by default one process per physical core when the
   simulations would take more than 5 s one after the other, estimated from the reference simulation, else one after
   the other as in v1; `1`: one after the other): the

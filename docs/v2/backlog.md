@@ -149,7 +149,7 @@ Each item deleted, or wired and tested when it is a feature to keep (Step 16 of 
 the fields accepting None (2026-12-05) and before.
 
 - [ ] [coverage.md](coverage.md): of the 37 functions never used, tested or deleted 2026-12-09; left to decide (keep
-      and test, or delete): `VectorField.change_periodicity`, `DataND.compare_magnitude_along` and
+      and test, or delete): `DataND.compare_magnitude_along` and
       `compare_phase_along`, `OutMag.get_demag`, `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
 - [ ] Fields never computed nor read: `OutElec.Arms`, `OutElec.Erms`, `OutLossModel.loss_data`,
       `DataKeeper.physic`.

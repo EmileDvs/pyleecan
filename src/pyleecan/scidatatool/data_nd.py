@@ -114,6 +114,121 @@ class DataND(Data):
 
         def time_to_freq(self, *args: Any, **kwargs: Any) -> Any: ...
 
+    def change_periodicity(
+        self,
+        per_a_new: int,
+        per_t_new: int,
+        is_aper_a_new: bool | None = None,
+        is_aper_t_new: bool = False,
+        axes_list_new: list[Data] | None = None,
+        arg_list: list[str] | None = None,
+    ) -> tuple[DataND, list[Data], list[str]]:
+        """Change the (anti-)periodicities of the time and angle axes of a SciDataTool DataND object.
+
+        The values of one period of the axis are repeated over the new period: `per_a_new=1` gives the field on the
+        whole circumference, for a referential change of a machine whose periodicities differ between the stator
+        and the rotor. The anti-periodicity is kept when the period is unchanged (`is_aper_a_new`), dropped
+        otherwise. The other axes are kept.
+
+        Parameters
+        ----------
+        per_a_new : int
+            New number of space periodicities over 2*pi (divides the one of the angle axis)
+        per_t_new : int
+            New number of time periodicities over the time axis (divides the one of the time axis)
+        is_aper_a_new : bool
+            True to keep the spatial anti-periodicity (None: kept if the angle axis has one)
+        is_aper_t_new : bool
+            True to keep the time anti-periodicity
+        axes_list_new : [Data]
+            Axes of the new object, computed by a call on another field of the same axes (the components of a
+            VectorField), or None
+        arg_list : [str]
+            Arguments of get_along on one period of the axes, as axes_list_new
+
+        Returns
+        -------
+        data_new : DataND
+            a DataND object with the new periodicities
+        axes_list_new : [Data]
+            Axes of data_new
+        arg_list : [str]
+            Arguments of get_along on one period of the axes
+
+        """
+        # Local import: avoids circular imports
+        from pyleecan.scidatatool.data_pattern import DataPattern
+
+        # Compute the number of repetitions of one period of the time and angle axes
+        axes_list = self.get_axes()
+        Nrep_dict = {}  # number of repetitions by axis name
+        is_aper_dict = {}  # anti-periodicity kept by axis name
+        is_changed = {}  # axis changed (period or anti-periodicity) by axis name
+        for name, per_new, is_aper_new in (
+            ("time", per_t_new, is_aper_t_new),
+            ("angle", per_a_new, is_aper_a_new),
+        ):
+            axis = next((axis for axis in axes_list if axis.name == name), None)
+            if axis is None:
+                continue
+            per, is_aper = axis.get_periodicity()
+            per = per // 2 if is_aper else per
+            if per_new < 1 or per % per_new != 0:
+                raise AxisError(
+                    f"The new periodicity of the {name} axis ({per_new}) must divide its periodicity ({per})"
+                )
+            Nrep_dict[name] = per // per_new
+
+            # Keep the anti-periodicity of the axis only if the period does not change
+            is_aper_dict[name] = (
+                is_aper
+                and Nrep_dict[name] == 1
+                and (is_aper_new is None or is_aper_new)
+            )
+            is_changed[name] = Nrep_dict[name] > 1 or is_aper != is_aper_dict[name]
+
+        # Return a copy when no axis changes (same period, anti-periodicity kept)
+        if not any(is_changed.values()):
+            return self.model_copy(deep=True), axes_list_new or [], arg_list or []
+
+        # Get the values on one period (or anti-period kept) of the time and angle axes
+        if not arg_list:
+            arg_list = []
+            for axis in axes_list:
+                if axis.name in Nrep_dict:
+                    period = (
+                        "smallestperiod" if is_aper_dict[axis.name] else "oneperiod"
+                    )
+                    arg_list.append(f"{axis.name}[{period}]")
+                elif isinstance(axis, DataPattern):
+                    arg_list.append(f"{axis.name}[smallestpattern]")
+                else:
+                    arg_list.append(axis.name)
+        result = self.get_along(*arg_list, is_squeeze=False)
+
+        # Repeat the values of the changed axes over their new period
+        if not axes_list_new:
+            axes_list_new = []
+            for axis in axes_list:
+                axis_new = axis.model_copy(deep=True)
+                if is_changed.get(axis.name, False):
+                    _repeat_axis(axis_new, result[axis.name], Nrep_dict[axis.name])
+                axes_list_new.append(axis_new)
+        reps = [Nrep_dict.get(axis.name, 1) for axis in axes_list]
+        values_new = np.tile(result[self.symbol], reps)
+
+        # Create the data with the new periodicities
+        data_new = type(self)(
+            name=self.name,
+            symbol=self.symbol,
+            unit=self.unit,
+            axes=axes_list_new,
+            values=values_new,
+            normalizations=self.normalizations.copy(),
+            is_real=self.is_real,
+        )
+        return data_new, axes_list_new, arg_list
+
     def change_referential(
         self,
         rotation_speed: float,
@@ -4305,3 +4420,37 @@ class DataND(Data):
             value = np.squeeze(value)
         value = check_dimensions(value, self.axes)
         self.values = value
+
+
+def _repeat_axis(axis: Data, values: np.ndarray, Nrep: int) -> None:
+    """Set an axis on Nrep repetitions of the values of one of its periods (anti-periodicity dropped).
+
+    Parameters
+    ----------
+    axis : Data
+        Axis to change (DataLinspace or Data1D), in place
+    values : ndarray
+        Values of the axis on one period
+    Nrep : int
+        Number of repetitions of the period
+
+    """
+    # Local import: avoids circular imports
+    from pyleecan.scidatatool.data_linspace import DataLinspace
+
+    # Compute the length of one period of the axis (regular step)
+    period = values[-1] + values[1] - values[0] - values[0]
+    per, is_aper = axis.get_periodicity()
+    per = per // 2 if is_aper else per
+
+    # Set the new period (the anti-periodicity is not kept)
+    axis.symmetries = {"period": per // Nrep} if per // Nrep > 1 else {}
+
+    # Repeat the values of the period
+    if isinstance(axis, DataLinspace):
+        axis.initial = values[0]
+        axis.final = values[0] + Nrep * period
+        axis.number = Nrep * len(values)
+        axis.include_endpoint = False
+    else:
+        axis.values = np.concatenate([values + k * period for k in range(Nrep)])
