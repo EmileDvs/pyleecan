@@ -1051,7 +1051,7 @@
   },
   "pyleecan.Classes.LossModelWinding": {
    "LossModelWinding": {
-    "to": "pyleecan.loss:LossModelWinding"
+    "removed": "the Joule losses of the stator winding are computed by LossModelJoule (Electrical.loss_dict, Electrical.get_loss_models)"
    }
   },
   "pyleecan.Classes.Machine": {
@@ -9662,22 +9662,6 @@
    "renamed": {},
    "removed": []
   },
-  "LossModelWinding": {
-   "class": "LossModelWinding",
-   "module": "pyleecan.loss.loss_model_winding",
-   "package": "pyleecan.loss",
-   "mothers": [
-    "LossModel"
-   ],
-   "parameters": [
-    "type_skin_effect",
-    "name",
-    "group",
-    "coeff_dict"
-   ],
-   "renamed": {},
-   "removed": []
-  },
   "Machine": {
    "class": "Machine",
    "module": "pyleecan.machine.machine",
@@ -14293,20 +14277,6 @@
    },
    "comp_loss_value": {
     "added": [
-     "output"
-    ]
-   }
-  },
-  "LossModelWinding": {
-   "comp_coeff": {
-    "added": [
-     "simu"
-    ]
-   },
-   "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
      "output"
     ]
    }

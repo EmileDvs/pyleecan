@@ -719,10 +719,6 @@ pyleecan.loss.LossModelWindagePyrhonen(LossModel)
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss(self, *, Tsta: float, Trot: float, output: Output) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss_time(self, axes_dict: dict[str, Data], is_mirror: bool, *, Tsta: float, Trot: float, output: Output) -> tuple[np.ndarray, dict[str, np.ndarray]]
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss_value(self, *, output: Output) -> float
-pyleecan.loss.LossModelWinding(LossModel)
-pyleecan.loss.LossModelWinding.comp_coeff(self, T_op: float = 20, T_ref: float = 20, *, simu: Simulation) -> float
-pyleecan.loss.LossModelWinding.comp_loss(self, *, Tsta: float, Trot: float, output: Output) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]
-pyleecan.loss.LossModelWinding.type_skin_effect: int
 pyleecan.machine
 pyleecan.machine.Bore(PyleecanModel)
 pyleecan.machine.Bore.alpha: float

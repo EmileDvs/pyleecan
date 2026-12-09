@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from pyleecan.loss.loss_model_proximity import LossModelProximity
     from pyleecan.loss.loss_model_steinmetz import LossModelSteinmetz
     from pyleecan.loss.loss_model_windage_pyrhonen import LossModelWindagePyrhonen
-    from pyleecan.loss.loss_model_winding import LossModelWinding
 
 __all__ = [
     "Loss",
@@ -28,7 +27,6 @@ __all__ = [
     "LossModelProximity",
     "LossModelSteinmetz",
     "LossModelWindagePyrhonen",
-    "LossModelWinding",
 ]
 
 __getattr__, __dir__ = lazy_classes(
@@ -42,6 +40,5 @@ __getattr__, __dir__ = lazy_classes(
         "LossModelProximity": "loss_model_proximity",
         "LossModelSteinmetz": "loss_model_steinmetz",
         "LossModelWindagePyrhonen": "loss_model_windage_pyrhonen",
-        "LossModelWinding": "loss_model_winding",
     },
 )

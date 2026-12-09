@@ -354,7 +354,7 @@
 "LossModelWindagePyrhonen": "from pyleecan.loss import LossModelWindagePyrhonen"
 },
 "pyleecan.Classes.LossModelWinding": {
-"LossModelWinding": "from pyleecan.loss import LossModelWinding"
+"LossModelWinding": "removed, the Joule losses of the stator winding are computed by LossModelJoule (Electrical.loss_dict, Electrical.get_loss_models)"
 },
 "pyleecan.Classes.Machine": {
 "Machine": "from pyleecan.machine import Machine"

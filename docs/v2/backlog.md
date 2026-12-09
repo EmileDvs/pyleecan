@@ -49,8 +49,8 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 The tasks are in [phase2_release.md](phase2_release.md). Left for the next session (2026-12-02):
 
 - [ ] Gaps of [coverage.md](coverage.md): machine types without a library machine (`MachineDFIM`, `MachineSRM`,
-      `MachineUD`); the 6 `comp_loss_time` of the loss models (about 220 lines, never called since `LossFEA` was
-      removed) and `LossModelWinding` (used nowhere): to delete, or to call from the loss models.
+      `MachineUD`); the `comp_loss_time` of the loss models: see Step 13 (option of the time
+      domain).
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
