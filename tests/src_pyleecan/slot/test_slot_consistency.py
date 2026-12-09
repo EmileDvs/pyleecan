@@ -134,16 +134,7 @@ def test_surface_opening(cls):
 
 
 WINDING_SLOTS = [
-    pytest.param(
-        cls,
-        marks=pytest.mark.xfail(
-            reason="SlotW62: its opening is the whole outline, the windings inside not cut out (backlog)",
-            strict=True,
-        ),
-        id=cls.__name__,
-    )
-    if cls.__name__ == "SlotW62"
-    else pytest.param(cls, id=cls.__name__)
+    pytest.param(cls, id=cls.__name__)
     for cls in CLASSES
     if issubclass(cls, Slot)
     and hasattr(cls, "get_surface_active")

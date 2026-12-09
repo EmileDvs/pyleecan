@@ -421,14 +421,21 @@ class SlotW62(Slot):
             list of surfaces objects
         """
 
-        # Create curve list
+        # Create the outline of the slot, with a keyhole around each winding: from the corner of the pole to the
+        # winding, around it the other way, and back (the windings out of the opening, a surface without holes)
         line_dict = self._comp_line_dict(lam=lam)
+        point_dict = self._comp_point_coordinate(lam=lam)
+        outline = [point_dict[f"Z{k}"] for k in range(1, 9)]
+        keyhole_3 = _keyhole(point_dict["Z3"], point_dict, "", _signed_area(outline))
+        keyhole_6 = _keyhole(point_dict["Z6"], point_dict, "s", _signed_area(outline))
         curve_list: list[Line] = [
             line_dict["1-2"],
             line_dict["2-3"],
+            *keyhole_3,
             line_dict["3-4"],
             line_dict["4-5"],
             line_dict["5-6"],
+            *keyhole_6,
             line_dict["6-7"],
             line_dict["7-8"],
             line_dict["8-1"],
@@ -943,3 +950,46 @@ class SlotW62(Slot):
         point_dict["Zw4s"] = Zw4s
 
         return point_dict
+
+
+def _keyhole(
+    corner: complex, point_dict: dict, suffix: str, outline_area: float
+) -> list[Segment]:
+    """Lines from a corner of the pole around a winding and back: the winding cut out of the opening.
+
+    Parameters
+    ----------
+    corner : complex
+        Corner of the pole (Z3, or Z6 for the winding of the other side)
+    point_dict : dict
+        Points of the slot (_comp_point_coordinate)
+    suffix : str
+        "" for the winding of Z3, "s" for its symmetric one
+    outline_area : float
+        Signed area of the outline of the slot (its direction: positive counterclockwise)
+
+    Returns
+    -------
+    lines : list
+        Segment to the winding, the 4 sides of the winding (the other way round than the outline), segment back
+        (no segments to the winding when it touches the corner: W3 = H3 = 0)
+    """
+    Zw = [point_dict[f"Zw{k}{suffix}"] for k in (1, 2, 3, 4)]
+
+    # Turn around the winding the other way round than the outline of the slot (signed areas of opposite signs)
+    if (_signed_area(Zw) > 0) == (outline_area > 0):
+        Zw = [Zw[0], Zw[3], Zw[2], Zw[1]]
+    sides = [Segment(begin=Zw[k], end=Zw[(k + 1) % 4]) for k in range(4)]
+
+    # Join the corner of the pole to the winding, unless the winding touches it
+    if abs(Zw[0] - corner) <= 1e-9 * abs(corner):
+        return sides
+    return [Segment(begin=corner, end=Zw[0]), *sides, Segment(begin=Zw[0], end=corner)]
+
+
+def _signed_area(points: list[complex]) -> float:
+    """Signed area of a polygon (shoelace formula): positive when its points turn counterclockwise."""
+    return 0.5 * sum(
+        (points[k].conjugate() * points[(k + 1) % len(points)]).imag
+        for k in range(len(points))
+    )

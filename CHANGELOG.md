@@ -798,6 +798,10 @@ Machine, slots and windings:
 - `Slot19.comp_surface` took the height `H0` for the trapezoid between the chords of its two arcs (0.5 % too small)
   and the signs of an outward slot for an inward one: the distance of the chords, the segments by orientation (the
   surface of the discretized lines within 1e-8).
+- `SlotW62.get_surface_opening` was the whole outline of the slot, the two windings inside it included: the opening
+  surface, the wedges and the closing surfaces of the lamination counted the windings twice (0.0012 m2 of 0.0060 m2
+  on its test case). The windings are now cut out of the opening (a keyhole from each corner of the pole, not drawn
+  in FEMM: the FEMM model is unchanged); opening and windings make the slot.
 - `HoleMag.comp_mass_magnet_id` returned the volume of the magnet (no density): its mass now, the one summed by
   `comp_mass_magnets`.
 - MTPA below full load (`solve_MTPA` of v1): the torque asked was computed again on each refined grid (the maximum

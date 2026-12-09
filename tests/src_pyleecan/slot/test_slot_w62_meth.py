@@ -198,6 +198,15 @@ class Test_SlotW62_meth:
             assert a == b, msg
 
     @pytest.mark.parametrize("test_dict", CASES)
+    def test_get_surface_opening(self, test_dict):
+        """Check that the opening is the slot without its two windings (it counted them before)."""
+        lam = test_dict["test_obj"]
+        opening = lam.slot.get_surface_opening(lam=lam)[0].comp_surface()
+        assert opening == pytest.approx(
+            test_dict["S_exp"] - test_dict["SW_exp"], rel=1e-5
+        )
+
+    @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_angle_active_eq(self, test_dict):
         """Check that the computation of the average angle is correct."""
         test_obj = test_dict["test_obj"]

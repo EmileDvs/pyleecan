@@ -196,10 +196,6 @@ the fields accepting None (2026-12-05) and before.
       accepted as a slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its
       schematics never; the shapes of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused,
       though a magnet slot of `H1` or `W1` of 0 draws on its schematics only (refused as a slot, not as a notch?).
-- [ ] `SlotW62.get_surface_opening` (2026-12-09, `slot/test_slot_consistency.py`, xfail): the opening is the whole
-      outline of the slot, the two winding rectangles inside not cut out: the surfaces computed from the opening count
-      the windings twice (0.0012 m2 of 0.0060 m2 on its test case); FEMM draws it right (the lines of the windings
-      split the region). The opening to build without the windings, as SlotW60 and SlotW61.
 - [ ] `BoreFlower` with a small `Rarc` (2026-12-09, found by the test of `Bore.comp_Rmax`): the flower arcs are only
       right for `Rarc` near the bore radius (0.8 Rbo: tips on Rbo); its default 0.01 m on a bore of 20 mm or more gives
       NaN points (`comp_flower_arc`: square root of a negative number), 0.05 m on 100 mm points inside 38 mm. A check
