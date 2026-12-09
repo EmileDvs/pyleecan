@@ -592,7 +592,7 @@ class Output(PyleecanModel):
 
     def plot_B_mesh(
         self,
-        *args: str | tuple,
+        *args: str,
         indices: list | None = None,
         is_surf: bool = False,
         is_radial: bool = False,

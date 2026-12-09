@@ -362,6 +362,11 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   `Segment.split_line` raise on an unexpected number of intersections (returned None). `OptiSolver.solve` and
   `check_optimization_input` declared (in the daughter classes). `XOutput.plot_pareto`, `plot_generation` and the
   `plot_pareto` of the solvers return their axes when an axes is given, None else (as before, now typed).
+- The queries of the data (`get_along`, `get_magnitude_along`, `get_phase_along`, `get_harmonics`, `get_axes`,
+  `plot_2D_Data`, `plot_3D_Data`, `compare_along`..., of `DataND`, `DataDual`, `VectorField`; `get_field` of
+  `SolutionMat` and `SolutionVector`) take the names of the axes one by one: `get_along("time", "angle")`. One
+  tuple of names, `get_along(("time", "angle"))`, accepted by SciDataTool, is refused (unpack it:
+  `get_along(*names)`); the names are typed `str`.
 
 ### Removed
 

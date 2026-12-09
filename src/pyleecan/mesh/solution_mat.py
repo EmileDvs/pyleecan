@@ -84,9 +84,6 @@ class SolutionMat(Solution):
         """
         if args is None:
             args = {}
-        else:
-            if len(args) == 1 and type(args[0]) is tuple:
-                args = args[0]
 
         field_new = self.field.copy()
 

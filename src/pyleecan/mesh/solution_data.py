@@ -173,7 +173,7 @@ class SolutionData(Solution):
         symbol = self.field.symbol
 
         if len(args) == 0:
-            field_dict = self.field.get_along(tuple(axname), is_squeeze=is_squeeze)
+            field_dict = self.field.get_along(*axname, is_squeeze=is_squeeze)
         else:
             field_dict = self.field.get_along(*args, is_squeeze=is_squeeze)
 

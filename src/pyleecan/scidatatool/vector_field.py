@@ -332,7 +332,7 @@ class VectorField(PyleecanModel):
 
         return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
-    def get_axes(self, *args: str | tuple) -> list:
+    def get_axes(self, *args: str) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -361,7 +361,7 @@ class VectorField(PyleecanModel):
     def get_harm_rphiz_along(
         self,
         N_harm: int,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -388,8 +388,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if "comp_x" in self.components.keys() and "comp_y" in self.components.keys():
             # Extract first along whole "angle" axis
@@ -425,7 +423,7 @@ class VectorField(PyleecanModel):
                 self.components["tangential"] = Datay
                 resultr = self.components["radial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -433,7 +431,7 @@ class VectorField(PyleecanModel):
                 field_r = resultr[self.components["radial"].symbol]
                 resultt = self.components["tangential"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -446,7 +444,7 @@ class VectorField(PyleecanModel):
                 # Need return dict to initialize results
                 resultr = self.components["comp_x"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -455,7 +453,7 @@ class VectorField(PyleecanModel):
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -464,7 +462,7 @@ class VectorField(PyleecanModel):
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -477,25 +475,25 @@ class VectorField(PyleecanModel):
 
         elif "tangential" in self.components.keys():
             resultphi = self.components["tangential"].get_harmonics(
-                N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_t = resultphi[self.components["tangential"].symbol]
             shape = field_t.shape
             if "radial" in self.components.keys():
                 resultr = self.components["radial"].get_harmonics(
-                    N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_r = resultphi[self.components["radial"].symbol]
             else:
                 field_r = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_harmonics(
-                    N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_harmonics(
-                    N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["comp_z"].symbol]
             else:
@@ -505,7 +503,7 @@ class VectorField(PyleecanModel):
 
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_harmonics(
-                N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["axial"].symbol]
             shape = field_z.shape
@@ -516,7 +514,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_z" in self.components.keys():
             resultz = self.components["z"].get_harmonics(
-                N_harm, args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                N_harm, *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["comp_z"].symbol]
             shape = field_z.shape
@@ -539,7 +537,7 @@ class VectorField(PyleecanModel):
     def get_harm_xyz_along(
         self,
         N_harm: int,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -566,8 +564,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if (
             "radial" in self.components.keys()
@@ -606,7 +602,7 @@ class VectorField(PyleecanModel):
                 self.components["comp_y"] = Dataphi
                 resultx = self.components["comp_x"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -614,7 +610,7 @@ class VectorField(PyleecanModel):
                 field_x = resultx[self.components["comp_x"].symbol]
                 resulty = self.components["comp_y"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -627,7 +623,7 @@ class VectorField(PyleecanModel):
                 # Need return dict to initialize results
                 resultx = self.components["radial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -636,7 +632,7 @@ class VectorField(PyleecanModel):
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -645,7 +641,7 @@ class VectorField(PyleecanModel):
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -660,7 +656,7 @@ class VectorField(PyleecanModel):
         elif "comp_x" in self.components.keys():
             resultx = self.components["comp_x"].get_harmonics(
                 N_harm,
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -670,7 +666,7 @@ class VectorField(PyleecanModel):
             if "comp_y" in self.components.keys():
                 resulty = self.components["comp_y"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -681,7 +677,7 @@ class VectorField(PyleecanModel):
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -690,7 +686,7 @@ class VectorField(PyleecanModel):
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -704,7 +700,7 @@ class VectorField(PyleecanModel):
         elif "comp_y" in self.components.keys():
             resulty = self.components["comp_y"].get_harmonics(
                 N_harm,
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -714,7 +710,7 @@ class VectorField(PyleecanModel):
             if "comp_x" in self.components.keys():
                 resultx = self.components["comp_x"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -725,7 +721,7 @@ class VectorField(PyleecanModel):
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -734,7 +730,7 @@ class VectorField(PyleecanModel):
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_harmonics(
                     N_harm,
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -748,7 +744,7 @@ class VectorField(PyleecanModel):
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_harmonics(
                 N_harm,
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -763,7 +759,7 @@ class VectorField(PyleecanModel):
         elif "comp_z" in self.components.keys():
             resultz = self.components["comp_z"].get_harmonics(
                 N_harm,
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -788,7 +784,7 @@ class VectorField(PyleecanModel):
 
     def get_mag_rphiz_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -813,8 +809,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if "comp_x" in self.components.keys() and "comp_y" in self.components.keys():
             # Extract first along whole "angle" axis
@@ -849,14 +843,14 @@ class VectorField(PyleecanModel):
                 self.components["radial"] = Datax
                 self.components["tangential"] = Datay
                 resultr = self.components["radial"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
                 )
                 field_r = resultr[self.components["radial"].symbol]
                 resultt = self.components["tangential"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -868,7 +862,7 @@ class VectorField(PyleecanModel):
             else:
                 # Need return dict to initialize results
                 resultr = self.components["comp_x"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -876,7 +870,7 @@ class VectorField(PyleecanModel):
             # Add axial component
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -884,7 +878,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -897,25 +891,25 @@ class VectorField(PyleecanModel):
 
         elif "radial" in self.components.keys():
             resultr = self.components["radial"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_r = resultr[self.components["radial"].symbol]
             shape = field_r.shape
             if "tangential" in self.components.keys():
                 resultphi = self.components["tangential"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_t = resultphi[self.components["tangential"].symbol]
             else:
                 field_t = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["comp_z"].symbol]
             else:
@@ -925,25 +919,25 @@ class VectorField(PyleecanModel):
 
         elif "tangential" in self.components.keys():
             resultphi = self.components["tangential"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_t = resultphi[self.components["tangential"].symbol]
             shape = field_t.shape
             if "radial" in self.components.keys():
                 resultr = self.components["radial"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_r = resultphi[self.components["radial"].symbol]
             else:
                 field_r = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["comp_z"].symbol]
             else:
@@ -953,7 +947,7 @@ class VectorField(PyleecanModel):
 
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["axial"].symbol]
             shape = field_z.shape
@@ -964,7 +958,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_z" in self.components.keys():
             resultz = self.components["comp_z"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["comp_z"].symbol]
             shape = field_z.shape
@@ -986,7 +980,7 @@ class VectorField(PyleecanModel):
 
     def get_mag_xyz_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1011,8 +1005,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if (
             "radial" in self.components.keys()
@@ -1050,14 +1042,14 @@ class VectorField(PyleecanModel):
                 self.components["comp_x"] = Datar
                 self.components["comp_y"] = Dataphi
                 resultx = self.components["comp_x"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
                 )
                 field_x = resultx[self.components["comp_x"].symbol]
                 resulty = self.components["comp_y"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1069,7 +1061,7 @@ class VectorField(PyleecanModel):
             else:
                 # Need return dict to initialize results
                 resultx = self.components["radial"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1077,7 +1069,7 @@ class VectorField(PyleecanModel):
             # Add axial component
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1085,7 +1077,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1099,25 +1091,25 @@ class VectorField(PyleecanModel):
 
         elif "comp_x" in self.components.keys():
             resultx = self.components["comp_x"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_x = resultx[self.components["comp_x"].symbol]
             shape = field_x.shape
             if "comp_y" in self.components.keys():
                 resulty = self.components["comp_y"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_y = resulty[self.components["comp_y"].symbol]
             else:
                 field_y = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["comp_z"].symbol]
             else:
@@ -1127,25 +1119,25 @@ class VectorField(PyleecanModel):
 
         elif "comp_y" in self.components.keys():
             resulty = self.components["comp_y"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_y = resulty[self.components["comp_y"].symbol]
             shape = field_y.shape
             if "comp_x" in self.components.keys():
                 resultx = self.components["comp_x"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_x = resultx[self.components["comp_x"].symbol]
             else:
                 field_x = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_magnitude_along(
-                    args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                    *args, unit=unit, is_norm=is_norm, axis_data=axis_data
                 )
                 field_z = resultz[self.components["comp_z"].symbol]
             else:
@@ -1155,7 +1147,7 @@ class VectorField(PyleecanModel):
 
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["axial"].symbol]
             shape = field_z.shape
@@ -1166,7 +1158,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_z" in self.components.keys():
             resultz = self.components["comp_z"].get_magnitude_along(
-                args, unit=unit, is_norm=is_norm, axis_data=axis_data
+                *args, unit=unit, is_norm=is_norm, axis_data=axis_data
             )
             field_z = resultz[self.components["comp_z"].symbol]
             shape = field_z.shape
@@ -1188,7 +1180,7 @@ class VectorField(PyleecanModel):
 
     def get_rphiz_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1216,8 +1208,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if "comp_x" in self.components.keys() and "comp_y" in self.components.keys():
             # Extract first along whole or smallest period "angle" axis
@@ -1258,7 +1248,7 @@ class VectorField(PyleecanModel):
                 self.components["radial"] = Datax
                 self.components["tangential"] = Datay
                 resultr = self.components["radial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1266,7 +1256,7 @@ class VectorField(PyleecanModel):
                 )
                 field_r = resultr[self.components["radial"].symbol]
                 resultt = self.components["tangential"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1279,7 +1269,7 @@ class VectorField(PyleecanModel):
             else:
                 # Need return dict to initialize results
                 resultr = self.components["comp_x"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1288,7 +1278,7 @@ class VectorField(PyleecanModel):
             # Add axial component
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1297,7 +1287,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1311,7 +1301,7 @@ class VectorField(PyleecanModel):
 
         elif "radial" in self.components.keys():
             resultr = self.components["radial"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1321,7 +1311,7 @@ class VectorField(PyleecanModel):
             shape = field_r.shape
             if "tangential" in self.components.keys():
                 resultphi = self.components["tangential"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1332,7 +1322,7 @@ class VectorField(PyleecanModel):
                 field_c = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1341,7 +1331,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1355,7 +1345,7 @@ class VectorField(PyleecanModel):
 
         elif "tangential" in self.components.keys():
             resultphi = self.components["tangential"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1365,7 +1355,7 @@ class VectorField(PyleecanModel):
             shape = field_c.shape
             if "radial" in self.components.keys():
                 resultr = self.components["radial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1376,7 +1366,7 @@ class VectorField(PyleecanModel):
                 field_r = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1385,7 +1375,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1399,7 +1389,7 @@ class VectorField(PyleecanModel):
 
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1414,7 +1404,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_z" in self.components.keys():
             resultz = self.components["comp_z"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1440,7 +1430,7 @@ class VectorField(PyleecanModel):
 
     def get_vectorfield_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1476,7 +1466,7 @@ class VectorField(PyleecanModel):
 
     def get_xyz_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1504,8 +1494,6 @@ class VectorField(PyleecanModel):
 
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         if "radial" in self.components.keys() or "tangential" in self.components.keys():
             # Extract first along whole or smallest period "angle" axis
@@ -1553,7 +1541,7 @@ class VectorField(PyleecanModel):
                 self.components["comp_x"] = Datar
                 self.components["comp_y"] = Dataphi
                 resultx = self.components["comp_x"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1561,7 +1549,7 @@ class VectorField(PyleecanModel):
                 )
                 field_x = resultx[self.components["comp_x"].symbol]
                 resulty = self.components["comp_y"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1574,7 +1562,7 @@ class VectorField(PyleecanModel):
             else:
                 # Need return dict to initialize results
                 resultx = self.components["radial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1583,7 +1571,7 @@ class VectorField(PyleecanModel):
             # Add axial component
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1592,7 +1580,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1607,7 +1595,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_x" in self.components.keys():
             resultx = self.components["comp_x"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1617,7 +1605,7 @@ class VectorField(PyleecanModel):
             shape = field_x.shape
             if "comp_y" in self.components.keys():
                 resulty = self.components["comp_y"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1628,7 +1616,7 @@ class VectorField(PyleecanModel):
                 field_y = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1637,7 +1625,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1651,7 +1639,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_y" in self.components.keys():
             resulty = self.components["comp_y"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1661,7 +1649,7 @@ class VectorField(PyleecanModel):
             shape = field_y.shape
             if "comp_x" in self.components.keys():
                 resultx = self.components["comp_x"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1672,7 +1660,7 @@ class VectorField(PyleecanModel):
                 field_x = np.zeros(shape)
             if "axial" in self.components.keys():
                 resultz = self.components["axial"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1681,7 +1669,7 @@ class VectorField(PyleecanModel):
                 field_z = resultz[self.components["axial"].symbol]
             elif "comp_z" in self.components.keys():
                 resultz = self.components["comp_z"].get_along(
-                    args,
+                    *args,
                     unit=unit,
                     is_norm=is_norm,
                     axis_data=axis_data,
@@ -1695,7 +1683,7 @@ class VectorField(PyleecanModel):
 
         elif "axial" in self.components.keys():
             resultz = self.components["axial"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1710,7 +1698,7 @@ class VectorField(PyleecanModel):
 
         elif "comp_z" in self.components.keys():
             resultz = self.components["comp_z"].get_along(
-                args,
+                *args,
                 unit=unit,
                 is_norm=is_norm,
                 axis_data=axis_data,
@@ -1736,7 +1724,7 @@ class VectorField(PyleecanModel):
 
     def plot_2D_Data(
         self,
-        *arg_list: str | tuple,
+        *arg_list: str,
         axis_data: dict | None = None,
         radius: float | None = None,
         is_norm: bool = False,
@@ -1880,7 +1868,7 @@ class VectorField(PyleecanModel):
             if component_list is None:
                 title = "Total " + self.name
                 result = self.get_xyz_along(
-                    arg_list,
+                    *arg_list,
                     axis_data=axis_data,
                     unit=unit,
                     is_norm=is_norm,
@@ -1903,7 +1891,7 @@ class VectorField(PyleecanModel):
                 if component_list[0] in ["comp_x", "comp_y"]:
                     vecfield = self.to_xyz()
                     result = vecfield.components[component_list[0]].get_along(
-                        arg_list,
+                        *arg_list,
                         axis_data=axis_data,
                         unit=unit,
                         is_norm=is_norm,
@@ -1926,7 +1914,7 @@ class VectorField(PyleecanModel):
                 else:
                     vecfield = self.to_rphiz()
                     result = vecfield.components[component_list[0]].get_along(
-                        arg_list,
+                        *arg_list,
                         axis_data=axis_data,
                         unit=unit,
                         is_norm=is_norm,
@@ -2067,7 +2055,7 @@ class VectorField(PyleecanModel):
                     save_path_comp = save_path
 
                 self.components[comp].plot_2D_Data(
-                    arg_list,
+                    *arg_list,
                     axis_data=axis_data,
                     is_norm=is_norm,
                     unit=unit,
@@ -2105,7 +2093,7 @@ class VectorField(PyleecanModel):
     def plot_2D_Data_Animated(
         self,
         animated_axis: str,
-        *arg_list: str | tuple,
+        *arg_list: str,
         nb_frames: int = 50,
         fps: int = 10,
         axis_data: dict | None = None,
@@ -2435,7 +2423,7 @@ class VectorField(PyleecanModel):
 
     def plot_3D_Data(
         self,
-        *arg_list: str | tuple,
+        *arg_list: str,
         axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
@@ -2550,7 +2538,7 @@ class VectorField(PyleecanModel):
                 save_path_comp = save_path
 
             self.components[comp].plot_3D_Data(
-                arg_list,
+                *arg_list,
                 axis_data=axis_data,
                 is_norm=is_norm,
                 unit=unit,

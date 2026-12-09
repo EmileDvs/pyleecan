@@ -382,7 +382,7 @@ class DataND(Data):
 
     def compare_along(
         self,
-        *args: str | tuple,
+        *args: str,
         data_list: list | None = None,
         unit: str = "SI",
         is_norm: bool = False,
@@ -407,10 +407,10 @@ class DataND(Data):
         if data_list is None:
             data_list = []
         if data_list == []:
-            return self.get_along(args, unit=unit, is_norm=is_norm)
+            return self.get_along(*args, unit=unit, is_norm=is_norm)
         else:
             # Extract requested axes + field values
-            results = self.get_along(args, unit=unit, is_norm=is_norm)
+            results = self.get_along(*args, unit=unit, is_norm=is_norm)
             values = results.pop(self.symbol)
             axes_list = results.pop("axes_list")
             axes_dict_other = results.pop("axes_dict_other")
@@ -419,7 +419,7 @@ class DataND(Data):
             data_values = []
             return_dict = {}
             for data in data_list:
-                results = data.get_along(args, unit=unit, is_norm=is_norm)
+                results = data.get_along(*args, unit=unit, is_norm=is_norm)
                 data_values.append(results.pop(data.symbol))
                 data_axis_values.append(results)
             # Get the common bases
@@ -459,7 +459,7 @@ class DataND(Data):
 
     def compare_magnitude_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         data_list: list | None = None,
         is_norm: bool = False,
@@ -484,10 +484,10 @@ class DataND(Data):
         if data_list is None:
             data_list = []
         if data_list == []:
-            return self.get_magnitude_along(args, unit=unit, is_norm=is_norm)
+            return self.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
         else:
             # Extract requested axes + field values
-            results = self.get_magnitude_along(args, unit=unit, is_norm=is_norm)
+            results = self.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
             values = results.pop(self.symbol)
             axes_list = results.pop("axes_list")
             axes_dict_other = results.pop("axes_dict_other")
@@ -496,7 +496,7 @@ class DataND(Data):
             data_values = []
             return_dict = {}
             for data in data_list:
-                results = data.get_magnitude_along(args, unit=unit, is_norm=is_norm)
+                results = data.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
                 data_values.append(results.pop(data.symbol))
                 data_axis_values.append(results)
             # Get the common bases
@@ -536,7 +536,7 @@ class DataND(Data):
 
     def compare_phase_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         data_list: list | None = None,
         is_norm: bool = False,
@@ -561,10 +561,10 @@ class DataND(Data):
         if data_list is None:
             data_list = []
         if data_list == []:
-            return self.get_phase_along(args, unit=unit, is_norm=is_norm)
+            return self.get_phase_along(*args, unit=unit, is_norm=is_norm)
         else:
             # Extract requested axes + field values
-            results = self.get_phase_along(args, unit=unit, is_norm=is_norm)
+            results = self.get_phase_along(*args, unit=unit, is_norm=is_norm)
             values = results.pop(self.symbol)
             axes_list = results.pop("axes_list")
             axes_dict_other = results.pop("axes_dict_other")
@@ -573,7 +573,7 @@ class DataND(Data):
             data_values = []
             return_dict = {}
             for data in data_list:
-                results = data.get_phase_along(args, unit=unit, is_norm=is_norm)
+                results = data.get_phase_along(*args, unit=unit, is_norm=is_norm)
                 data_values.append(results.pop(data.symbol))
                 data_axis_values.append(results)
             # Get the common bases
@@ -613,7 +613,7 @@ class DataND(Data):
 
     def export_along(
         self,
-        *args: str | tuple,
+        *args: str,
         is_2D: bool = True,
         unit: str = "SI",
         save_path: str,
@@ -1057,7 +1057,7 @@ class DataND(Data):
 
     def get_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1101,8 +1101,6 @@ class DataND(Data):
         # Read the axes input in args
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         # Fix axes order
         args = fix_axes_order([axis.name for axis in self.get_axes()], args)
@@ -1183,7 +1181,7 @@ class DataND(Data):
         return_dict["axes_dict_other"] = axes_dict_other
         return return_dict
 
-    def get_axes(self, *args: str | tuple) -> list:
+    def get_axes(self, *args: str) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -1211,7 +1209,7 @@ class DataND(Data):
 
     def get_data_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1335,7 +1333,7 @@ class DataND(Data):
     def get_harmonics(
         self,
         N_harm: int,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1362,10 +1360,8 @@ class DataND(Data):
         -------
         list of 1Darray of axes values, ndarray of magnitude of FT
         """
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
         return_dict = self.get_magnitude_along(
-            args, unit=unit, is_norm=is_norm, axis_data=axis_data
+            *args, unit=unit, is_norm=is_norm, axis_data=axis_data
         )
         values = return_dict[self.symbol]
 
@@ -1414,7 +1410,7 @@ class DataND(Data):
 
     def get_magnitude_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1447,8 +1443,6 @@ class DataND(Data):
         """
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
 
         # Fix axes order
         args = fix_axes_order([axis.name for axis in self.get_axes()], args)
@@ -1687,7 +1681,7 @@ class DataND(Data):
 
     def get_phase_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1711,9 +1705,7 @@ class DataND(Data):
         """
         if axis_data is None:
             axis_data = {}
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]  # if called from another script with *args
-        return_dict = self.get_along(args, axis_data=axis_data)
+        return_dict = self.get_along(*args, axis_data=axis_data)
         values = return_dict[self.symbol]
         # Compute magnitude
         values = np.angle(values)
@@ -1817,7 +1809,7 @@ class DataND(Data):
 
     def plot_2D_Data(
         self,
-        *arg_list: str | tuple,
+        *arg_list: str,
         axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
@@ -1970,8 +1962,6 @@ class DataND(Data):
             data_list = []
         if overall_axes is None:
             overall_axes = []
-        if len(arg_list) == 1 and type(arg_list[0]) is tuple:
-            arg_list = arg_list[0]
 
         axes_names = [
             axis.name for axis in read_input_strings(arg_list, axis_data=axis_data)
@@ -2844,7 +2834,7 @@ class DataND(Data):
 
     def plot_3D_Data(
         self,
-        *arg_list: str | tuple,
+        *arg_list: str,
         axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
@@ -2985,9 +2975,6 @@ class DataND(Data):
 
         # Local import: avoids circular imports
         from pyleecan.scidatatool.data_pattern import DataPattern
-
-        if len(arg_list) == 1 and type(arg_list[0]) is tuple:
-            arg_list = arg_list[0]  # if called from another script with *arg_list
 
         axes_names = [
             axis.name for axis in read_input_strings(arg_list, axis_data=axis_data)

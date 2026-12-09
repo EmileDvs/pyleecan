@@ -61,7 +61,7 @@ class DataDual(DataND):
 
     def get_along(
         self,
-        *args: str | tuple,
+        *args: str,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -118,7 +118,7 @@ class DataDual(DataND):
             interp_method=interp_method,
         )
 
-    def get_axes(self, *args: str | tuple) -> list:
+    def get_axes(self, *args: str) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -144,11 +144,9 @@ class DataDual(DataND):
         return axes_list
 
     @staticmethod
-    def is_freq(*args: str | tuple) -> bool:
+    def is_freq(*args: str) -> bool:
         """Determine if input args require FreqPart."""
         is_freq = False
-        if len(args) == 1 and type(args[0]) is tuple:
-            args = args[0]
         for arg in args:
             if "freqs" in arg or "wavenumber" in arg:
                 is_freq = True

@@ -110,7 +110,7 @@ class SolutionVector(Solution):
 
         return solution
 
-    def get_axes_list(self, *args: str | tuple) -> tuple[list, list]:
+    def get_axes_list(self, *args: str) -> tuple[list, list]:
         """Get the axis of variables stored in Solution.
 
         Parameters
@@ -151,7 +151,7 @@ class SolutionVector(Solution):
 
     def get_field(
         self,
-        *args: str | tuple,
+        *args: str,
         is_squeeze: bool = False,
         node: np.ndarray | None = None,
         is_rthetaz: bool = False,
@@ -175,8 +175,6 @@ class SolutionVector(Solution):
             an array of field values
 
         """
-        # if len(args) == 1 and type(args[0]) == tuple:
-        #     args = args[0]
 
         if is_squeeze:
             axname, _axsize = self.get_axes_list(*args)
@@ -188,7 +186,7 @@ class SolutionVector(Solution):
 
         field_list = []
         if "comp_x" in components:
-            results = self.field.get_xyz_along(args, is_squeeze=is_squeeze)
+            results = self.field.get_xyz_along(*args, is_squeeze=is_squeeze)
 
             if "comp_x" in results:
                 field_list.append(results["comp_x"])
@@ -200,7 +198,7 @@ class SolutionVector(Solution):
                 field_list.append(results["comp_z"])
 
         else:
-            results = self.field.get_rphiz_along(args, is_squeeze=is_squeeze)
+            results = self.field.get_rphiz_along(*args, is_squeeze=is_squeeze)
 
             if "radial" in results:
                 field_list.append(results["radial"])
