@@ -29,6 +29,7 @@ jobs:
       - run: uv run --no-sync ruff format --check src/pyleecan tests tools docs tutorials  # GUI, vendored code and archives excluded in pyproject.toml
       - run: uv run --no-sync ty check
       - run: uvx cffconvert --validate  # CITATION.cff
+      - run: uvx typos@1.53.0  # Spelling (_typos.toml)
       - run: uvx zizmor@1.33.1 --offline .github/workflows  # Audit of the workflows (pinned actions, token rights)
 
   fast:

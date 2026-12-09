@@ -601,6 +601,9 @@ v2 is faster.
   `xfail` which passes fails (`xfail_strict`).
 - **Workflows hardened**: actions pinned by their commit (updated by Dependabot), token of the jobs read only,
   credentials not kept by the checkout, no cache in the workflows which publish; audited by zizmor in the CI.
+- **Spelling checked** (typos, `_typos.toml`, in pre-commit and the CI): about 600 typos fixed in the comments,
+  docstrings and messages; the misspelled public names kept (`ConvertionError`, `S16OutterError`,
+  `SLSRPMOutterError`, `UnknowInitDictKeyError`: renamed after a deprecation).
 - **pre-commit** (`uvx pre-commit install`): ruff (the version of `uv.lock`, the one of the CI, tested), TOML, YAML,
   conflict markers and end of files before each commit; the convention tests on demand.
 - **One configuration file** (`pyproject.toml`): build (`uv`), dependencies locked (`uv.lock`),

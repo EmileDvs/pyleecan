@@ -1,0 +1,64 @@
+# Spelling of the code, comments and documentation (typos, in pre-commit and the CI)
+[files]
+extend-exclude = [
+    "src/pyleecan/_vendor/",  # Vendored code, edited as little as possible
+    "src/pyleecan/library/",  # Machines and materials (data)
+    "src/pyleecan/gui/resources/",
+    "**/ui_*.py",  # Compiled from the .ui files
+    "*.ui",
+    "*.json",
+    "*.csv",
+    "*.ipynb",  # Outputs of the cells
+    "*.svg",
+    "*.vtu",
+    "*.unv",
+    "*.dxf",
+    "*.fem",
+    "*.msh",
+    "tests/data/",
+    "docs/v2/",  # The plan, archives frozen
+    "tutorials/webinar/archive/",
+    "uv.lock",
+]
+
+[default]
+# Identifiers kept (public names: renamed after a deprecation only)
+extend-ignore-identifiers-re = [
+    "ConvertionError",
+    "S16OutterError",
+    "SLSRPMOutterError",
+    "UnknowInitDictKeyError",
+    "typeSlotShanged",
+    "update_lenght",
+    "elem_lenght",
+    "\\w*_?[Ll]enght\\w*",
+    "is_colinear",
+    "nav_ther",
+    "patch_cpy",
+    "writeable",
+]
+
+# Misspelled on purpose: an unknown section of a docstring (tests/conventions/test_docstrings.py)
+extend-ignore-re = ["Paramaters"]
+
+[default.extend-words]
+# Names of the domain and of the code (not typos)
+nd = "nd"  # DataND, data_nd: N-dimensional data
+harc = "harc"  # Height of an arc
+lew = "lew"  # Lewout: end winding length
+rin = "rin"  # Internal radius
+scond = "scond"  # Surface of a conductor
+sring = "sring"  # Surface of a ring
+vas = "vas"  # Voltage between phases a and s
+matc = "matc"  # Expressions of Elmer (MATC)
+smoot = "smoot"  # Vendored library
+siz = "siz"
+fo = "fo"
+indx = "indx"
+datas = "datas"
+datatime = "datatime"  # DataTime in a name
+thi = "thi"
+tme = "tme"
+ba = "ba"  # dBA
+sur = "sur"  # SurRing
+vertice = "vertice"  # get_vertice

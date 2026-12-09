@@ -1,8 +1,4 @@
-# exclude .gitignore and similar from the generated tarball
-.git*           export-ignore
-# exclude Tests
-/tests/  export-ignore
-# exclude Tutorials
-/tutorials/   export-ignore
+# Text files stored with LF in the repository (checked out with the line endings of the platform)
+* text=auto
 # Shell scripts run on Linux: LF even in a Windows clone
 *.sh text eol=lf
