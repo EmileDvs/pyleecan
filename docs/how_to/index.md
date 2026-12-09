@@ -20,3 +20,4 @@ Notebooks (marimo; open one with `uv run --group notebook marimo edit docs/how_t
 | `data_create.py` | Create data objects: axes and fields, periodicities, patterns, frequency domain, normalizations, components and vector fields |
 | `data_slices.py` | Extract slices of a field: the syntax of the axes asked, spectra, normalizations |
 | `data_plot.py` | Plot a field: along one or two axes, periods, components, slices, spectra, units, comparisons, pattern axes |
+| `data_omp.py` | Recover a signal from a few samples by the Orthogonal Matching Pursuit (the extra `omp`) |
