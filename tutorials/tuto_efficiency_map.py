@@ -16,7 +16,8 @@ def _(mo):
     mo.md(r"""
     # Efficiency map of a PMSM
 
-    The efficiency and losses of the Toyota Prius in the torque-speed plane, in two use cases:
+    The efficiency and losses of a traction machine of the library in the torque-speed plane (the Toyota Prius, the
+    Jaguar I-Pace, the Tesla Model 3, the BMW i3 or a Stellantis IPMSM: choose it below), in three use cases:
 
     1. **`UseCaseLUTdq`**: the look-up table of the machine, one magnetic simulation (FEMM) per (Id, Iq) of a grid
        of currents, with its mesh solutions and magnetic losses (`is_get_meshsolution`, `is_loss`).
@@ -29,7 +30,7 @@ def _(mo):
        speed, the torques `Tem_av_ref` or the currents `Id` and `Iq`.
 
     A use case is called at a fidelity: `"full"` (the settings of the study, a few minutes with FEMM) or `"fast"` (a
-    coarse grid, fewer time steps and speeds, to check the workflow). Run it from the terminal with
+    coarse grid, fewer time steps and speeds, to check the workflow); one machine is studied at a time. Run it from the terminal with
     `uv run --group notebook marimo edit tutorials/tuto_efficiency_map.py`.
     """)
     return
@@ -60,31 +61,59 @@ def _():
 @app.cell
 def _(mo):
     mo.md(r"""
-    ## The limits of the drive
+    ## The machine and the limits of its drive
 
-    A maximum RMS phase voltage, and a maximum current density in the stator conductors, which gives the maximum
-    RMS phase current (density × conductor area of a parallel path × number of parallel paths). The settings of the
-    efficiency map of "Electromagnetic Analysis and Design Methodology for Permanent Magnet Motors Using
-    MotorAnalysis-PM Software" (https://www.mdpi.com/2075-1702/7/4/75).
+    Each machine has the limits of its own drive: the DC bus voltage `Vdc`, the maximum RMS phase current `Irms_max`
+    and the maximum speed `N_max` (the published one of the vehicle; the Stellantis machine, a test machine, has none:
+    12000 rpm). The maximum RMS phase voltage is the one of a space vector modulation without overmodulation,
+    `Vdc / sqrt(6)`. For the moment every drive has a 400 V bus and 250 Arms: change them in the cell below.
     """)
     return
 
 
 @app.cell
-def _(MachineIPMSM, load_machine, mo):
+def _():
+    # Drive of each machine: DC bus voltage [V], maximum RMS phase current [Arms], maximum speed [rpm]
+    DRIVES = {
+        "Toyota_Prius": {"Vdc": 400, "Irms_max": 250, "N_max": 6000},
+        "Jaguar_I_Pace": {"Vdc": 400, "Irms_max": 250, "N_max": 13000},
+        "Tesla_model_3": {"Vdc": 400, "Irms_max": 250, "N_max": 18000},
+        "BMW_i3": {"Vdc": 400, "Irms_max": 250, "N_max": 11400},
+        "Stellantis_IPMSM_test": {"Vdc": 400, "Irms_max": 250, "N_max": 12000},
+    }
+    return (DRIVES,)
+
+
+@app.cell
+def _(DRIVES, mo):
+    # Choice of the machine
+    machine_name = mo.ui.dropdown(
+        options=list(DRIVES), value="Toyota_Prius", label="Machine"
+    )
+    machine_name
+    return (machine_name,)
+
+
+@app.cell
+def _(DRIVES, MachineIPMSM, load_machine, machine_name, mo, np):
     # Load the machine of the library (the class types the machine)
-    machine = load_machine("Toyota_Prius", MachineIPMSM)
-    winding = machine.stator.winding
+    name = machine_name.value
+    machine = load_machine(name, MachineIPMSM)
+    drive = DRIVES[name]
 
-    # Maximum RMS phase voltage [Vrms]
-    Urms_max = 153
-    # Maximum current density [A/m2]
-    Jrms_max = 27e6
+    # Maximum RMS phase voltage of a space vector modulation [Vrms]
+    Urms_max = drive["Vdc"] / np.sqrt(6)
     # Maximum RMS phase current [Arms]
-    Irms_max = Jrms_max * winding.conductor.comp_surface_active() * winding.Npcp
+    Irms_max = drive["Irms_max"]
+    # Maximum speed [rpm]
+    N_max = drive["N_max"]
 
-    mo.md(f"Urms_max = **{Urms_max} Vrms**, Irms_max = **{Irms_max:.1f} Arms**")
-    return Irms_max, Urms_max
+    mo.md(
+        f"**{name}**: {2 * machine.stator.get_pole_pair_number()} poles, {machine.stator.get_Zs()} slots, "
+        f"{'skewed' if machine.rotor.skew is not None else 'straight'} rotor; "
+        f"Urms_max = **{Urms_max:.1f} Vrms**, Irms_max = **{Irms_max:.0f} Arms**, N_max = **{N_max} rpm**"
+    )
+    return Irms_max, N_max, Urms_max, name
 
 
 @app.cell
@@ -102,11 +131,11 @@ def _(mo):
 
 
 @app.cell
-def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count):
+def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count, name):
     lut_case = UseCaseLUTdq(
-        name="LUT_Prius_losses",
-        description="Look-up table of the Toyota Prius on a 5 x 5 grid of dq currents, with its losses (FEMM)",
-        machines=["Toyota_Prius"],
+        name=f"LUT_{name}_losses",
+        description=f"Look-up table of {name} on a 5 x 5 grid of dq currents, with its losses (FEMM)",
+        machines=[name],
         # Grid of currents: Id from -Irms_max to 0 (flux weakening), Iq from 0 to Irms_max (motor)
         Id_min=-Irms_max,
         Id_max=0,
@@ -125,21 +154,21 @@ def _(Irms_max, USER_DIR, UseCaseLUTdq, cpu_count):
         # Coarser grid and fewer time steps at the fidelity "fast"
         fast={"n_Id": 3, "n_Iq": 3, "Nt_tot": 16},
         # Table saved in the folder of the user, loaded again on the next runs
-        save_path=f"{USER_DIR}/tutorials/LUT_Prius_losses.json",
+        save_path=f"{USER_DIR}/tutorials/LUT_{name}_losses.json",
         is_reuse_output=True,
     )
     return (lut_case,)
 
 
 @app.cell
-def _(Irms_max, Urms_max, UseCaseMTPA, lut_case, np):
+def _(Irms_max, N_max, Urms_max, UseCaseMTPA, lut_case, name, np):
     mtpa_case = UseCaseMTPA(
-        name="MTPA_Prius",
-        description="MTPA of the Toyota Prius from 500 to 6000 rpm, at 7 load rates, with its losses",
+        name=f"MTPA_{name}",
+        description=f"MTPA of {name} from 500 to {N_max} rpm, at 7 load rates, with its losses",
         # Look-up table of the machine (computed first, or loaded)
         lut_case=lut_case,
         # Speeds [rpm] and load rates (fractions of the largest torque at each speed)
-        N0=np.linspace(500, 6000, 50),
+        N0=np.linspace(500, N_max, 50),
         load_rate=np.linspace(1 / 7, 1, 7),
         # Limits of the drive
         Urms_max=Urms_max,
@@ -150,20 +179,20 @@ def _(Irms_max, Urms_max, UseCaseMTPA, lut_case, np):
         # losses too (on the mesh solutions of the table)
         type_loss="all",
         # Fewer speeds and load rates at the fidelity "fast"
-        fast={"N0": np.linspace(500, 6000, 12), "load_rate": np.linspace(0.25, 1, 4)},
+        fast={"N0": np.linspace(500, N_max, 12), "load_rate": np.linspace(0.25, 1, 4)},
     )
     return (mtpa_case,)
 
 
 @app.cell
-def _(UseCaseEfficiencyMap, mtpa_case, np):
+def _(N_max, UseCaseEfficiencyMap, mtpa_case, name, np):
     map_case = UseCaseEfficiencyMap(
-        name="Efficiency_map_Prius",
-        description="Efficiency map of the Toyota Prius on the points of its MTPA",
+        name=f"Efficiency_map_{name}",
+        description=f"Efficiency map of {name} on the points of its MTPA",
         # Operating points of the map: the ones of the MTPA (run first, the table before it)
         mtpa_case=mtpa_case,
-        # Speeds of the maps of the dq plane [rpm], on 50 x 50 currents
-        N0_dq=np.array([1200.0, 5000.0]),
+        # Speeds of the maps of the dq plane [rpm] (a fifth and four fifths of the maximum speed), on 50 x 50 currents
+        N0_dq=np.round(np.array([0.2, 0.8]) * N_max, -2),
         n_dq=50,
     )
     return (map_case,)
@@ -274,7 +303,7 @@ def _(mo):
 
     At the speeds `N0_dq`, the quantities of the table on a grid of currents (`ElecLUTdq.comp_dq_values`): torque,
     voltage, losses, efficiency. Only the feasible currents are shown, within the current limit and the voltage
-    limit (dashed lines). At 5000 rpm the voltage limit leaves only the currents of the flux weakening.
+    limit (dashed lines). At high speed the voltage limit leaves only the currents of the flux weakening.
     """)
     return
 
