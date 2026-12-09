@@ -125,7 +125,8 @@ class pv_plotter_pyleecan:
                     algorithm="geometry", pass_pointid=False, pass_cellid=False
                 )
                 centers2 = surf.cell_centers()
-                centers2.vectors = surf["field_to_plot"]
+                centers2.point_data["field_to_plot"] = surf.cell_data["field_to_plot"]
+                centers2.set_active_vectors("field_to_plot", "point")
                 arrows_plt = centers2.arrows
 
         else:

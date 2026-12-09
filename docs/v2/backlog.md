@@ -62,9 +62,6 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       without a check (`test_femm_skew`, `test_compare_kmesh`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
       only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
       since 2026-12-08): a check, or deleted.
-- [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
-      `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
-      `elmer`, `gmsh`, `pyvista` (no test of its own).
 - [ ] `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
       delete or apply.
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry

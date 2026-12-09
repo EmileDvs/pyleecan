@@ -78,7 +78,9 @@ class ElmerResultsVTU(Elmer):
         for key, value in pt_data.items():
             # check if value should be stored
             if key in self.store_dict.keys():
-                siz = value.shape[1]
+                # Read a scalar field as one component (1D array without NumberOfComponents)
+                values = value.reshape(value.shape[0], -1)
+                siz = values.shape[1]
                 # only regard max. 3 components
                 if siz > 3:
                     get_logger(self).warning(
@@ -105,7 +107,7 @@ class ElmerResultsVTU(Elmer):
                         unit=self.store_dict[key]["unit"],
                         symbol=self.store_dict[key]["symbol"] + ext,
                         axes=[Indices],
-                        values=value[:, i],
+                        values=values[:, i],
                         normalizations={
                             "ref": NormRef(ref=self.store_dict[key]["norm"])
                         },

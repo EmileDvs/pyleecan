@@ -814,6 +814,8 @@ Machine, slots and windings:
 - `MeshSolution.replace_solution`: infinite recursion; `MeshVTK.convert` to `MeshVTK`;
   `SliceModel.plot`.
 - A class derived from `DataDual` (`get_along`) or `VarParamSweep` (`check_param`): infinite recursion.
+- `ElmerResultsVTU.build_meshsolution`: a scalar field read as a 1D array (`IndexError`); `MeshSolution.plot_glyph` of a
+  field on the nodes with the arrows on the elements (attribute `vectors` refused by PyVista).
 - FEMM handler: `callfemm_noeval` (`TypeError`).
 - `get_data_along("time=antiderivate")` of an anti-periodic signal: an offset (the mean over half a period) and
   a wrong first value (the integral over the half period); the antiderivative is now anti-periodic too.
