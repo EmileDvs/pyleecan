@@ -90,7 +90,8 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
 - Validation cases (2026-12-09; `tests/validation` being dissolved): a case validating a model goes to the test module of
   that model, with an assert against its reference (publication, other code, analytical); a case showing the features
   goes to a tutorial (marimo); a case giving physical insight into a model, its limits, goes to a marimo notebook
-  documenting it (`docs/models/`). Figures only, or values of an earlier run, are not a validation.
+  documenting it (`docs/models/`). A case is written as a use case with its references (`Reference`, `check()`) or
+  its variants (`compare_variants`, `check_variants`), not hand-written asserts. Figures only, or values of an earlier run, are not a validation.
 - Names: `test_<module>[_<feature>].py`, after the module tested (`magnetics/test_mag_femm_parallel.py`,
   `scidatatool/utils/test_fft_functions.py`; `tests/conventions/test_test_names.py`).
 - Markers: `slow` (5 s), `very_slow` (1 min), `femm`, `gmsh`, `elmer` (skipped without the tool),

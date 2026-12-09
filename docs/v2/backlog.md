@@ -54,6 +54,13 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
+- [ ] **FEMM against the analytical models of MANATEE for three PMSMs** (`tests/validation/test_femm_compare.py`,
+      2026-12-09, found when they were made use cases: only plotted before): the airgap flux density differs by 72 to
+      209 % (largest difference over the largest value): `SIPMSM_001` (armature load), `SPMSM_003` (load), `SPMSM_015`
+      (open circuit, external rotor). For `SPMSM_015` the angles given to `InputCurrent` (2043 points over 2 x 2 pi / 9)
+      are read as if they covered the circumference: its period has 227 points over 0.155 rad instead of 0.698, and the
+      curve is shifted (rotor position?). The others give `Na_tot`: their stator shift, rotor position or time steps to
+      check against MANATEE. Then they join `magnetics/test_mag_femm_compare.py` (the SCIM and the Prius there).
 - [ ] Validation cases (`tests/validation`) listed with what they compare to; their rework:
       maintainer. The skipped loss cases (Prius, Jaguar I-Pace: losses printed, nothing compared) were deleted
       2026-12-09: the tutorials `tuto_ev_motors_comparison.py` and `tuto_efficiency_map.py` compute these losses. The magnetic cases

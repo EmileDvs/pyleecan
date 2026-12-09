@@ -33,6 +33,8 @@ FEMM 5.0.
   of the model it validates, with an assert against the reference; a case showing the features of pyleecan is a
   tutorial (marimo notebook, `tutorials/`); a case giving physical insight into a model, its limits, is a marimo
   notebook documenting the model (`docs/models/`). Figures alone, or the values of an earlier run, are not a validation.
+  A case is written as a use case with its references (`Reference`: value, tolerances, source; `check()`) or its
+  variants (`compare_variants`, `check_variants`), rather than hand-written asserts.
 - A test marked `xfail` which passes fails (`xfail_strict`): the mark is removed.
 - In parallel: `-n auto` (pytest-xdist, as the CI; 1 min instead of 2.5 for the fast tests); not for the FEMM tests
   (one FEMM per process).
