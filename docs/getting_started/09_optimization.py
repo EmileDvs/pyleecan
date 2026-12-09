@@ -24,7 +24,6 @@ def _(mo):
 
     Run it from the terminal with `uv run --group notebook marimo edit docs/getting_started/09_optimization.py`.
     """)
-    return
 
 
 @app.cell
@@ -73,7 +72,6 @@ def _(mo):
     **Constraints** (`OptiConstraint`): a value read in the output compared with a limit (`"<="`, `"=="`...): here the
     peak-to-peak torque ripple below 700 N.m.
     """)
-    return
 
 
 @app.cell
@@ -139,12 +137,11 @@ def _(mo):
     ## The solver and the use case
 
     The solver is separate from the problem: `OptiGenAlgNsga2Deap` solves it with the genetic algorithm NSGA-II (K. Deb
-    et al., IEEE Trans. Evol. Comput. 6(2), 2002), from a population (`size_pop`) over generations (`nb_gen`), with the
+    et al., IEEE Transactions on Evolutionary Computation 6(2), 2002), from a population (`size_pop`) over generations (`nb_gen`), with the
     probabilities of crossover (`p_cross`) and mutation (`p_mutate`); `OptiBayesAlgSmoot` with a Bayesian optimization
     (see the use case of the optimization of an SCIM). The simulation of an individual: the Prius at -100 + 200j Arms
     and 2000 rpm, a coarse mesh.
     """)
-    return
 
 
 @app.cell
@@ -217,7 +214,6 @@ def _(mo):
     generation (`ngen`). `plot_generation` plots the individuals, `plot_pareto` the Pareto front, in the space of the
     objectives or of the design variables (the symbols of either).
     """)
-    return
 
 
 @app.cell
@@ -234,7 +230,6 @@ def _(plt, xoutput):
     xoutput.plot_pareto(x_symbol="SW0", y_symbol="Rext", ax=axs[1, 1], solver=solver)
     fig_opti.tight_layout()
     fig_opti
-    return
 
 
 @app.cell
@@ -248,7 +243,6 @@ def test_optimization(use_case):
         == len(xoutput_fast["Tem_av"].result)
         == len(xoutput_fast["Tem_h1"].result)
     )
-    return
 
 
 if __name__ == "__main__":

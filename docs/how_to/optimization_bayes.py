@@ -28,7 +28,6 @@ def _(mo):
 
     Run it from the terminal with `uv run --group notebook marimo edit docs/how_to/optimization_bayes.py`.
     """)
-    return
 
 
 @app.cell
@@ -154,7 +153,6 @@ def _(mo):
     | `nb_gen`, `size_pop` | Generations and population of NSGA-II on the surrogates | 100, 40 |
     | `random_state` | Seed of the random draws (`None`: different at each run) | None |
     """)
-    return
 
 
 @app.cell
@@ -179,10 +177,9 @@ def _(OptiBayesAlgSmoot, mo, np, run_button, size, zdt3_problem):
         else {"nb_start": 30, "nb_iter": 2, "nb_gen": 20, "size_pop": 20}
     )
     np.random.seed(0)  # The first points of the design variables (get_value)
-    xoutput = OptiBayesAlgSmoot(
-        problem=zdt3_problem(), random_state=0, **settings
-    ).solve()
-    return (xoutput,)
+    solver = OptiBayesAlgSmoot(problem=zdt3_problem(), random_state=0, **settings)
+    xoutput = solver.solve()
+    return solver, xoutput
 
 
 @app.cell(hide_code=True)
@@ -193,11 +190,10 @@ def _(mo):
     The output (`XOutput`) keeps the points evaluated, their objectives and generation; `plot_pareto` plots the Pareto
     front of the solver, here against the analytical front of ZDT3.
     """)
-    return
 
 
 @app.cell
-def _(plt, xoutput, zdt3_front):
+def _(plt, solver, xoutput, zdt3_front):
     # Plot the Pareto front found against the analytical one
     front = zdt3_front()
     fig_pareto, ax_pareto = plt.subplots()
@@ -208,11 +204,10 @@ def _(plt, xoutput, zdt3_front):
         x_symbol="obj1",
         y_symbol="obj2",
         ax=ax_pareto,
-        solver=xoutput.simu.var_simu.solver,
+        solver=solver,  # The Pareto front of the solver
     )
     ax_pareto.legend()
     fig_pareto
-    return
 
 
 @app.cell
@@ -231,7 +226,6 @@ def test_bayes_zdt3(OptiBayesAlgSmoot, np, zdt3_problem):
     assert len(f1) == len(result["obj2"].result) > 0
     pareto = result.get_pareto_index()
     assert len(pareto) > 0 and np.all((f1[pareto] >= 0) & (f1[pareto] <= 1))
-    return
 
 
 if __name__ == "__main__":
