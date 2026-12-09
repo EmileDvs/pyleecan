@@ -32,7 +32,7 @@ def _(mo):
     2. **A SynRM** (`SynRM_001`, of the Syr-e r29 software): the AGSF of a slotted machine with currents, in space and
        in time.
 
-    Run it from the terminal with `uv run --group notebook marimo edit docs/models/airgap_surface_force.py`.
+    Run it from the terminal with `uv run --group notebook marimo edit docs/explanation/airgap_surface_force.py`.
     """)
     return
 

@@ -32,7 +32,7 @@ def _(mo):
     The low-field part of the curve (its initial permeability) matters little: the reluctance of the airgap dominates.
     The saturation knee sets the flux of the teeth and yokes, more at high current.
 
-    Run it from the terminal with `uv run --group notebook marimo edit docs/models/bh_curve_models.py`.
+    Run it from the terminal with `uv run --group notebook marimo edit docs/explanation/bh_curve_models.py`.
     """)
     return
 

@@ -31,10 +31,11 @@ with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
   `_core/class_info.py`) and keeps the descriptions (checked by `tests/conventions/test_attributes_sections.py`).
   At run time the descriptions (GUI help texts, `ClassInfo`) are read from this section
   (`_core/docstring_sections.py`), not from the source. Pages written by hand: `getting_started/`,
-  `how_to/`, `developer/`; their code runs in `tests/docs/test_pages.py`. Four kinds (Diataxis), one folder
+  `how_to/`, `developer/`; their code runs in `tests/docs/test_pages.py`. Five kinds (Diataxis), one folder
   each, Markdown pages and marimo notebooks side by side (2026-12-09): `getting_started/` (learning path, in order),
   `use_cases/` (complete studies), `how_to/` (one task: a Markdown page, a notebook when the reader should try
-  values), `models/` (models and methods: insight and limits); the reference is the API (`api.md`).
+  values), `explanation/` (models, methods and workflows: insight and limits), `reference/` (to look up: the API
+  `api.md`, the conventions of signs, frames and units `conventions.md`).
 
 ## Package layout (`src/pyleecan/`)
 
@@ -95,7 +96,7 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
 - Validation cases (2026-12-09; no `tests/validation`): a case validating a model goes to the test module of
   that model, with an assert against its reference (publication, other code, analytical); a case showing the features
   goes to a use case notebook (`docs/use_cases/`); a case giving physical insight into a model, its limits, goes to a marimo notebook
-  documenting it (`docs/models/`). A case is written as a use case with its references (`Reference`, `check()`) or
+  documenting it (`docs/explanation/`). A case is written as a use case with its references (`Reference`, `check()`) or
   its variants (`compare_variants`, `check_variants`), not hand-written asserts. Figures only, or values of an earlier run, are not a validation.
 - Names: `test_<module>[_<feature>].py`, after the module tested (`magnetics/test_mag_femm_parallel.py`,
   `scidatatool/utils/test_fft_functions.py`; `tests/conventions/test_test_names.py`).

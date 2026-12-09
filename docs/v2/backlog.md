@@ -9,6 +9,14 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 
 ## Decisions for the maintainer
 
+- [ ] **Sign of the torque against the rotation** (2026-12-09, found writing `docs/reference/conventions.md`): `Tem`
+      is the torque on the rotor, counterclockwise positive (FEMM), and `Pem_av = 2 pi N0 / 60 Tem_av` takes no
+      direction; by default the rotor turns clockwise (`rot_dir=-1`). On the Toyota Prius at Id = -50, Iq = 100 Arms,
+      `Tem` is +29.5 N.m with the default directions and with all of them reversed (+1; the same currents and rotor
+      position at t = 0): with the defaults the torque is against the rotation (a generator) while `Pem_av` is
+      positive. Also, the radial flux density on the d-axis of the stator at t = 0 (the d-axis of the rotor on it) is
+      -1.86 T: the first magnet "+" sends its flux inward? To decide: the meaning of `Tem` (in the direction of
+      `rot_dir`?) and of `Pem_av`, the sign of the d-axis; then the conventions page says it.
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
@@ -59,7 +67,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       SPMSM_015 translated by 75 % of the airgap (`transform_list`, value > 0) gives a weaker flux density around the
       angle 0 than around pi (ratio 0.57), not the stronger one expected on the side of the smaller airgap: the
       direction of the translation, or the circle of the centered airgap passing in the rotor there, to study (a
-      notebook of `docs/models` on the limits of the airgap flux density, with the AGSF cases).
+      notebook of `docs/explanation` on the limits of the airgap flux density, with the AGSF cases).
 - [ ] **Validation of the Bayesian optimizer** (`OptiBayesAlgSmoot`, 2026-12-09): the v1 benchmarks (Binh and Korn,
       ZDT3) ran 10 or 300 starting points and 1 iteration, which is random sampling: on Binh and Korn its Pareto point
       lies 0.04 to 5 % from the front depending on the run, as random feasible points (median 2.8 %); on ZDT3 one point
@@ -86,10 +94,10 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       of the SIPMSM case of v1) is ignored. Private fields, or an input applied on top of the skew.
 - [ ] The marimo notebooks tested by pytest (2026-12-09; `tests/tutorials` deleted, it imported the Jupyter
       notebooks and ran the numbered ones, which all become marimo notebooks): `test_` cells in the tutorials
-      (`docs/use_cases`: `efficiency_map`, `ev_motors_comparison`, `mtpa_pmsm`) and in the notebooks of `docs/models`
+      (`docs/use_cases`: `efficiency_map`, `ev_motors_comparison`, `mtpa_pmsm`) and in the notebooks of `docs/explanation`
       (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), collected by pytest (`testpaths` of `pyproject.toml`
       is `tests` only; markers `femm`, `very_slow` for their simulations); they are run by hand today. The notebooks
-      of `docs/models` also published by Sphinx (export of marimo).
+      of `docs/explanation` also published by Sphinx (export of marimo).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
       explain (`tools/femm/troubleshooting.md`, "Open").

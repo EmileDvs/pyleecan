@@ -32,7 +32,7 @@ def _(mo):
     **Limits of the model**: the slices are independent 2D models: no axial flux between them, no end effects; the
     steps are ideal (no interaction at the step boundaries).
 
-    Run it from the terminal with `uv run --group notebook marimo edit docs/models/skew_cogging.py`.
+    Run it from the terminal with `uv run --group notebook marimo edit docs/explanation/skew_cogging.py`.
     """)
     return
 

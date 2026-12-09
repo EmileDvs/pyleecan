@@ -52,4 +52,4 @@ output.mag.Tem.plot_2D_Data("time")  # Torque over time
 
 - [Sweep operating points](../how_to/operating_points.md).
 - [Change a machine](../how_to/modify_machine.md).
-- The classes and their fields: [API reference](../api.md).
+- The classes and their fields: [API reference](../reference/api.md).

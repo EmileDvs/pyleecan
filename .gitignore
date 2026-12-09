@@ -33,4 +33,4 @@ node_modules
 
 # Documentation (generated)
 /docs/_build/
-/docs/api/
+/docs/reference/api/

@@ -39,8 +39,8 @@ set, saves itself in a `.json` file (`machine.save("my_machine.json")`) and load
 getting_started/index
 use_cases/index
 how_to/index
-models/index
+explanation/index
+reference/index
 developer/index
-api
 changelog
 ```

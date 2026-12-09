@@ -10,7 +10,7 @@
 | `tools/`, `packaging/` | the tools (the images of the GUI drawn by `tools/gui` included), the wheel |
 | `data/` | files and helpers of the tests (`from tests.data import TEST_DATA_DIR`) |
 
-The notebooks of the documentation (marimo, `docs/getting_started`, `docs/use_cases`, `docs/how_to`, `docs/models`) are tested by pytest on
+The notebooks of the documentation (marimo, `docs/getting_started`, `docs/use_cases`, `docs/how_to`, `docs/explanation`) are tested by pytest on
 their own `test_` cells, not from `tests/`.
 
 A test module is named after the module it tests: `test_<module>[_<feature>].py`
@@ -35,7 +35,7 @@ FEMM 5.0.
 - A validation case (a comparison with a publication, another code or an analytical solution) goes to the test module
   of the model it validates, with an assert against the reference; a case showing the features of pyleecan is a
   use case (marimo notebook, `docs/use_cases/`); a case giving physical insight into a model, its limits, is a marimo
-  notebook documenting the model (`docs/models/`). Figures alone, or the values of an earlier run, are not a validation.
+  notebook documenting the model (`docs/explanation/`). Figures alone, or the values of an earlier run, are not a validation.
   A case is written as a use case with its references (`Reference`: value, tolerances, source; `check()`) or its
   variants (`compare_variants`, `check_variants`), rather than hand-written asserts.
 - A test marked `xfail` which passes fails (`xfail_strict`): the mark is removed.

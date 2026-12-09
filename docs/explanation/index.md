@@ -1,9 +1,10 @@
-# Models
+# Explanation
 
-What the models and methods of pyleecan compute, and where their limits are, each a marimo notebook to run and vary.
-Open one with `uv run --group notebook marimo edit docs/models/<name>.py`.
+What pyleecan computes and why: its models, their methods and limits, and its workflows. Each a marimo notebook to run
+and vary.
+Open one with `uv run --group notebook marimo edit docs/explanation/<name>.py`.
 
-| Notebook | Model |
+| Notebook | Subject |
 |---|---|
 | `skew_cogging.py` | Skew of a rotor in steps, computed slice by slice, and the cancellation of the cogging torque |
 | `airgap_surface_force.py` | Airgap surface force by the Maxwell stress tensor: its dependence on the radius of the airgap, and its transfer to the stator bore |

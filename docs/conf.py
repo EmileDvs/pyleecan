@@ -3,7 +3,7 @@
 uv run --group docs sphinx-build docs docs/_build/html
 
 The API pages are generated from the docstrings (``autosummary``, ``docs/_build`` and
-``docs/api``, not versioned); the pages written by hand are in Markdown (MyST).
+``docs/reference/api``, not versioned); the pages written by hand are in Markdown (MyST).
 """
 
 import re
