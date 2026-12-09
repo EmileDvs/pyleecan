@@ -60,5 +60,5 @@
     "unit_name": "$"
   },
   "desc": "Sintered NdFeB magnet, grade N42SH: minimum values of the grade (Br, Hcj at 20 degC), temperature coefficient of Hcj typical of the grade",
-  "path": "N42UH.json"
+  "path": "N42SH.json"
 }
