@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QDialog
 
 from pyleecan._core.config.config import save_config_dict
+from pyleecan._core.io.load import load_matlib
 from pyleecan.definitions import config_dict
 from pyleecan.gui import gui_option
 from pyleecan.gui.widgets.gui_option.ui_gui_option import Ui_GUIOption
@@ -47,10 +48,21 @@ class WGuiOption(Ui_GUIOption, QDialog):
         config_dict["MAIN"]["MATLIB_DIR"] = matlib_path
         save_config_dict(config_dict)
 
+        # Load the library of the folder, of pyleecan and of the machine (as at the start of the GUI)
+        machine = None if self.machine_setup is None else self.machine_setup.machine
+        material_dict = load_matlib(
+            matlib_path=matlib_path, machine=machine, is_library=True
+        )
+
+        # Update the materials of the machine setup (in place: shared with its pages)
+        if self.machine_setup is not None:
+            self.machine_setup.material_dict.clear()
+            self.machine_setup.material_dict.update(material_dict)
+            material_dict = self.machine_setup.material_dict
+
+        # Show the new library in the material dialog
         if self.matlib is not None:
-            self.matlib.load_mat_ref(matlib_path)
-            if self.machine_setup is not None:
-                self.matlib.add_machine_mat(self.machine_setup.machine)
+            self.matlib.set_material_dict(material_dict)
 
     def set_unit_m(self):
         """Update the value of unit_m."""

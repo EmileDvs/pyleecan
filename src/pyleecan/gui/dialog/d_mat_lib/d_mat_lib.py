@@ -48,19 +48,11 @@ class DMatLib(Ui_DMatLib, QDialog):
         # Current selected material in is the Library (false machine)
         self.is_lib_mat = is_lib_mat
 
-        # Deep copy of material dict (edit only on save)
-        self.material_dict_ref = material_dict  # Backup for revert
-        self.material_dict: dict[str, Any] = dict()  # Current library being edited
-        for key in material_dict:
-            if isinstance(material_dict[key], list):
-                self.material_dict[key] = list()
-                for mat in material_dict[key]:
-                    self.material_dict[key].append(mat.model_copy(deep=True))
-            elif isinstance(material_dict[key], str):
-                self.material_dict[key] = material_dict[key]
-            else:
-                raise ValueError("Unknow type in material_dict")
-        self.edited_material_list = list()  # Material from library with modifications
+        # Copy the material dict (edit only on save)
+        self.material_dict_ref: dict[str, Any] = dict()
+        self.material_dict: dict[str, Any] = dict()
+        self.edited_material_list: list = list()
+        self._copy_material_dict(material_dict)
 
         # keep machine to edit materials (while closing)
         if machine is not None:
@@ -353,7 +345,9 @@ class DMatLib(Ui_DMatLib, QDialog):
                 return
 
         getLogger(GUI_LOG_NAME).info(
-            str(self.w_setup.init_name) + " was renamed to " + str(self.w_setup.mat.name)
+            str(self.w_setup.init_name)
+            + " was renamed to "
+            + str(self.w_setup.mat.name)
         )
         # Update reference (material_dict is already updated)
         mat, key, index = self.get_current_material()
@@ -467,6 +461,18 @@ class DMatLib(Ui_DMatLib, QDialog):
                 self.nav_mat_mach.setCurrentRow(index)
         self.update_material_wid()
 
+    def set_material_dict(self, material_dict):
+        """Show another material library (another folder), the edits not saved dropped.
+
+        Parameters
+        ----------
+        material_dict: dict
+            Materials dictionary (library + machine)
+        """
+        self._copy_material_dict(material_dict)
+        self.update_treeview_material()
+        self.select_current_material(0, is_lib_mat=True)
+
     def update_material_edit_status(self):
         """Keep track that the current material is different from the reference and not saved yet."""
         if self.is_lib_mat:  # Available only for library materials
@@ -520,7 +526,9 @@ class DMatLib(Ui_DMatLib, QDialog):
                 continue  # Skip add if not matching filter
             # Add material name as "005 - M400_50A"
             mat_text = (
-                format(len(material_dict[LIB_KEY]) + ii + 1, "03d") + " - " + str(mat.name)
+                format(len(material_dict[LIB_KEY]) + ii + 1, "03d")
+                + " - "
+                + str(mat.name)
             )
             if mat in self.edited_material_list:
                 mat_text += " *"
@@ -555,6 +563,21 @@ class DMatLib(Ui_DMatLib, QDialog):
             path = join(folder, basename(path)).replace("\\", "/")
         makedirs(dirname(abspath(path)), exist_ok=True)
         return path
+
+    def _copy_material_dict(self, material_dict):
+        """Keep the material dict (to revert) and edit a deep copy of its materials."""
+        self.material_dict_ref = material_dict
+        self.material_dict = dict()
+        for key in material_dict:
+            if isinstance(material_dict[key], list):
+                self.material_dict[key] = [
+                    mat.model_copy(deep=True) for mat in material_dict[key]
+                ]
+            elif isinstance(material_dict[key], str) or material_dict[key] is None:
+                self.material_dict[key] = material_dict[key]
+            else:
+                raise ValueError("Unknow type in material_dict")
+        self.edited_material_list = list()  # Material from library with modifications
 
 
 def update_text(label, name, value, unit):
