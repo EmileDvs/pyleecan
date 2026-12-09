@@ -74,7 +74,7 @@ One commit per step, `ty` at zero and the tests of the package passing.
       when it is not given.
 - [x] `interfaces`, `gui`, `optimization`, `use_case`, `post`, `structural`, `import_data` (2026-12-03):
       `Convert.needed_machine` deleted; `Convert.machine` stays kind 2 (set by `convert_to_P`/`convert_to_other`):
-      each method reads it in a local with a `ConvertionError` saying how to set it, rather than an argument of
+      each method reads it in a local with a `ConversionError` saying how to set it, rather than an argument of
       about 60 methods. Kind 1: `RuleSimple.P_obj_path`, `other_key_list`, `RuleEquation.param`, `equation`,
       `UseCaseLUT.Id`, `Iq` (required in the constructor), `ImportGenPWM.Vdc1` (2). Kind 2: the FEMM handle
       (`FEMMError`: typed `Any`, so `ty` did not see the removed checks: restored by hand), the resistivity of

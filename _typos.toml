@@ -24,6 +24,7 @@ extend-exclude = [
 [default]
 # Identifiers kept (public names: renamed after a deprecation only)
 extend-ignore-identifiers-re = [
+    # Names of v1, converted by pyleecan-migrate (its tests, the CHANGELOG)
     "ConvertionError",
     "S16OutterError",
     "SLSRPMOutterError",

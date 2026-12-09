@@ -61,7 +61,7 @@ class CircleBuildGeometryError(Exception):
     """Wrong parameter of the geometry of a circle."""
 
 
-class ConvertionError(Exception):
+class ConversionError(Exception):
     """A rule of the conversion of a machine fails."""
 
 
@@ -584,7 +584,7 @@ class S16AlphaT(SlotCheckError):
     """SlotW16: Tooth is larger than the slot pitch angle: reduce W3, H2 or Zs."""
 
 
-class S16OutterError(SlotCheckError):
+class S16OuterError(SlotCheckError):
     """SlotW16 can not be used on an outer lamination."""
 
 
@@ -920,7 +920,7 @@ class S63_WindError(SlotCheckError):
     """SlotW63 only accepts a winding with Nrad=1 and Ntan=2."""
 
 
-class SLSRPMOutterError(SlotCheckError):
+class SLSRPMOuterError(SlotCheckError):
     """SlotWLSRPM can not be used on an inner lamination."""
 
 
@@ -962,10 +962,6 @@ class TrapezeError(Exception):
 
 class UnitError(FTError):
     """Raised when the unit requested is not available or does not match the existing one (Data Object)."""
-
-
-class UnknowInitDictKeyError(CheckError):
-    """Unknown field in the data of an object."""
 
 
 class VarOptiConstraintError(Exception):

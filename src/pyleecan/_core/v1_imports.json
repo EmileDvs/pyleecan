@@ -895,7 +895,7 @@
 "CheckMaxError": "from pyleecan.errors import CheckMaxError",
 "CheckTypeError": "from pyleecan.errors import CheckTypeError",
 "InitUnKnowClassError": "from pyleecan.errors import InitUnKnowClassError",
-"UnknowInitDictKeyError": "from pyleecan.errors import UnknowInitDictKeyError",
+"UnknowInitDictKeyError": "removed, never raised: pydantic refuses an unknown field (ValidationError)",
 "NotADictError": "from pyleecan.errors import NotADictError"
 },
 "pyleecan.Classes._frozen": {
@@ -998,7 +998,7 @@
 "P_to_other": "from pyleecan.interfaces.motorcad.utils.winding_layer import P_to_other"
 },
 "pyleecan.Functions.Converter.Utils.ConvertionError": {
-"ConvertionError": "from pyleecan.errors import ConvertionError"
+"ConvertionError": "from pyleecan.errors import ConversionError"
 },
 "pyleecan.Functions.Converter.Utils.EquivalentError": {
 "EquivalentError": "removed, no pyleecan code raises it"
@@ -2800,10 +2800,10 @@
 "ParentMissingError": "from pyleecan.errors import ParentMissingError"
 },
 "pyleecan.Methods.Converter.Convert.convert_to_P": {
-"ConvertionError": "from pyleecan.errors import ConvertionError"
+"ConvertionError": "from pyleecan.errors import ConversionError"
 },
 "pyleecan.Methods.Converter.Convert.convert_to_other": {
-"ConvertionError": "from pyleecan.errors import ConvertionError"
+"ConvertionError": "from pyleecan.errors import ConversionError"
 },
 "pyleecan.Methods.Elmer.ElmerResults": {
 "ElmerResultsError": "removed, never raised in v1"
@@ -4054,14 +4054,14 @@
 },
 "pyleecan.Methods.Slot.SlotW16": {
 "SlotCheckError": "from pyleecan.errors import SlotCheckError",
-"S16OutterError": "from pyleecan.errors import S16OutterError",
+"S16OutterError": "from pyleecan.errors import S16OuterError",
 "S16AlphaT": "from pyleecan.errors import S16AlphaT"
 },
 "pyleecan.Methods.Slot.SlotW16._comp_point_coordinate": {
-"S16OutterError": "from pyleecan.errors import S16OutterError"
+"S16OutterError": "from pyleecan.errors import S16OuterError"
 },
 "pyleecan.Methods.Slot.SlotW16.check": {
-"S16OutterError": "from pyleecan.errors import S16OutterError"
+"S16OutterError": "from pyleecan.errors import S16OuterError"
 },
 "pyleecan.Methods.Slot.SlotW16.plot_schematics": {
 "ParentMissingError": "from pyleecan.errors import ParentMissingError",
@@ -4283,10 +4283,10 @@
 },
 "pyleecan.Methods.Slot.SlotWLSRPM": {
 "SlotCheckError": "from pyleecan.errors import SlotCheckError",
-"SLSRPMOutterError": "from pyleecan.errors import SLSRPMOutterError"
+"SLSRPMOutterError": "from pyleecan.errors import SLSRPMOuterError"
 },
 "pyleecan.Methods.Slot.SlotWLSRPM.check": {
-"SLSRPMOutterError": "from pyleecan.errors import SLSRPMOutterError"
+"SLSRPMOutterError": "from pyleecan.errors import SLSRPMOuterError"
 },
 "pyleecan.Methods.Slot.SlotWLSRPM.plot_schematics": {
 "ParentMissingError": "from pyleecan.errors import ParentMissingError",

@@ -46,6 +46,11 @@ def convert(source):
             "from pyleecan.errors import SlotCheckError\n",
         ),
         (
+            # Misspelled error of v1 renamed: the import and the uses
+            "from pyleecan.Methods.Slot.SlotW16 import S16OutterError\nraise S16OutterError()\n",
+            "from pyleecan.errors import S16OuterError\nraise S16OuterError()\n",
+        ),
+        (
             "def f():\n    from pyleecan.Classes.Arc1 import Arc1\n    return Arc1()\n",
             "def f():\n    from pyleecan.geometry import Arc1\n    return Arc1()\n",
         ),

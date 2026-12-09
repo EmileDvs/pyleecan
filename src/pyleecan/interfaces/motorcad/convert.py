@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import Field
 
 from pyleecan import __version__
-from pyleecan._core.errors import ConvertionError
+from pyleecan._core.errors import ConversionError
 from pyleecan._core.logger_context import get_logger
 from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.machine.cond_type11 import CondType11
@@ -232,7 +232,7 @@ class Convert(PyleecanModel):
                     self.other_dict, self.machine, self.other_unit_dict
                 )
             except Exception as e:
-                raise ConvertionError(
+                raise ConversionError(
                     f"Error while running rule {rule.get_name()}:\n{e}"
                 ) from e
 
@@ -284,7 +284,7 @@ class Convert(PyleecanModel):
                 get_logger(self).info(
                     f"Error while running rule {rule.get_name()}:\n{e}"
                 )
-                # raise ConvertionError(f"Error while running rule {rule.get_name()}:\n{e}")
+                # raise ConversionError(f"Error while running rule {rule.get_name()}:\n{e}")
             comp += 1
         # Get machine name from the .mot file name
         # Example :
@@ -293,7 +293,7 @@ class Convert(PyleecanModel):
         file_name_extension = os.path.basename(file_path)
         machine = self.machine
         if machine is None:
-            raise ConvertionError(f"The conversion of {file_path} created no machine")
+            raise ConversionError(f"The conversion of {file_path} created no machine")
         machine.name = os.path.splitext(file_name_extension)[0]
 
         get_logger(self).info("End of conversion, obj machine is create\n\n\n")
@@ -331,7 +331,7 @@ class Convert(PyleecanModel):
         # select slot type and add it to obj machine or in dict
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -383,7 +383,7 @@ class Convert(PyleecanModel):
         # selection of number and add in machine
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -432,7 +432,7 @@ class Convert(PyleecanModel):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -594,7 +594,7 @@ class Convert(PyleecanModel):
         # set the machine or dict with the correct conversion of magnet
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -662,7 +662,7 @@ class Convert(PyleecanModel):
         # selection of number and add in machine
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -694,7 +694,7 @@ class Convert(PyleecanModel):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -755,7 +755,7 @@ class Convert(PyleecanModel):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -785,7 +785,7 @@ class Convert(PyleecanModel):
         # select slot type and add it to obj machine or in dict
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -826,7 +826,7 @@ class Convert(PyleecanModel):
         # select slot type and add it to obj machine or in dict
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:
@@ -861,7 +861,7 @@ class Convert(PyleecanModel):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if isinstance(machine, MachineWRSM) and not is_stator:

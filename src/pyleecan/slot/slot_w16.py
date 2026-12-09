@@ -6,7 +6,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.check import check_not_null
-from pyleecan._core.errors import ParentMissingError, S16AlphaT, S16OutterError
+from pyleecan._core.errors import ParentMissingError, S16AlphaT, S16OuterError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
 from pyleecan.geometry.segment import Segment
@@ -107,7 +107,7 @@ class SlotW16(Slot):
 
         Raises
         ------
-        S16OutterError
+        S16OuterError
             Slot 16 must be on internal lamination only
         NullDimensionError
             A dimension of NOT_NULL is 0
@@ -116,7 +116,7 @@ class SlotW16(Slot):
         check_not_null(self)
 
         if self.is_outwards(lam=lam):
-            raise S16OutterError("Slot 16 must be on internal lamination only")
+            raise S16OuterError("Slot 16 must be on internal lamination only")
 
         # Check W3 at min radius
         Rbo = self.get_Rbo(lam=lam)
@@ -762,7 +762,7 @@ class SlotW16(Slot):
         hsp = np.pi / self.Zs  # Half slot pitch
 
         if self.is_outwards(lam=lam):
-            raise S16OutterError("Slot Type 16 can't be used on outer lamination")
+            raise S16OuterError("Slot Type 16 can't be used on outer lamination")
 
         # ZXt => Complex coordinate in the tooth ref
         Z1 = Rbo * np.exp(-1j * self.W0 / 2)

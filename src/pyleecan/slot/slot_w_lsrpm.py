@@ -6,7 +6,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.check import check_not_null
-from pyleecan._core.errors import ParentMissingError, SLSRPMOutterError
+from pyleecan._core.errors import ParentMissingError, SLSRPMOuterError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
 from pyleecan.geometry.segment import Segment
@@ -309,7 +309,7 @@ class SlotWLSRPM(Slot):
         check_not_null(self)
 
         if not self.is_outwards(lam=lam):
-            raise SLSRPMOutterError("Slot Type LSRPM can’t be used on inner lamination")
+            raise SLSRPMOuterError("Slot Type LSRPM can’t be used on inner lamination")
 
     def comp_angle_opening(self, *, lam: Lamination) -> float:
         """Compute the average opening angle of the Slot.

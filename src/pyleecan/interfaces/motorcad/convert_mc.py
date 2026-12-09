@@ -5,7 +5,7 @@ from typing import Any, cast
 
 import numpy as np
 
-from pyleecan._core.errors import ConvertionError
+from pyleecan._core.errors import ConversionError
 from pyleecan._core.incomplete import incomplete_object
 from pyleecan._core.logger_context import get_logger
 from pyleecan.interfaces.motorcad.convert import Convert
@@ -525,7 +525,7 @@ class ConvertMC(Convert):
         """
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         self.rules_list.append(
@@ -593,7 +593,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         self.rules_list.append(
@@ -2089,7 +2089,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         self.rules_list.append(
@@ -2210,7 +2210,7 @@ class ConvertMC(Convert):
         # define the correct position in rotor or in stator
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -2560,7 +2560,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3264,7 +3264,7 @@ class ConvertMC(Convert):
         # selection if conductor is in stator or rotor
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3302,7 +3302,7 @@ class ConvertMC(Convert):
         """
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3346,7 +3346,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3410,7 +3410,7 @@ class ConvertMC(Convert):
         # selection of lamination
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3511,7 +3511,7 @@ class ConvertMC(Convert):
         # conversion to motor-cad
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         hole = machine.rotor.hole[0]
@@ -3574,7 +3574,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         hole_type = self.other_dict["[Design_Options]"]["BPM_Rotor"]
@@ -3732,7 +3732,7 @@ class ConvertMC(Convert):
         # conversion to Motor-CAD
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         slot = machine.rotor.slot
@@ -3780,7 +3780,7 @@ class ConvertMC(Convert):
         # conversion to pyleecan
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         magnet_type = self.other_dict["[Design_Options]"]["BPM_Rotor"]
@@ -3909,7 +3909,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if is_stator:
@@ -3948,7 +3948,7 @@ class ConvertMC(Convert):
         """
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if not is_stator:
@@ -4096,7 +4096,7 @@ class ConvertMC(Convert):
         # conversion to motor-cad
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         pole_type = machine.rotor.slot
@@ -4131,7 +4131,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         pole_type = self.other_dict["[Design_Options]"]["Sync_Rotor"]
@@ -4174,7 +4174,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if isinstance(machine.rotor.skew, Skew):
@@ -4185,7 +4185,7 @@ class ConvertMC(Convert):
         # conversion to pyleecan
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if "SkewType" in self.other_dict["[Magnetics]"]:
@@ -4204,7 +4204,7 @@ class ConvertMC(Convert):
         # conversion to pyleecan
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         slot = machine.rotor.slot
@@ -4239,7 +4239,7 @@ class ConvertMC(Convert):
         """Selects correct slot for rotor and implements it in obj machine."""
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         slot_type = self.other_dict["[Design_Options]"]["Top_Bar"]
@@ -4289,7 +4289,7 @@ class ConvertMC(Convert):
         # conversion to pyleecan
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         slot = machine.stator.slot
@@ -4326,7 +4326,7 @@ class ConvertMC(Convert):
         """Selects correct slot and implements it in obj machine."""
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         slot_type = self.other_dict["[Calc_Options]"]["Slot_Type"]
@@ -4424,7 +4424,7 @@ class ConvertMC(Convert):
 
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         self.other_unit_dict = {}
@@ -4471,7 +4471,7 @@ class ConvertMC(Convert):
         """
         machine = self.machine
         if machine is None:
-            raise ConvertionError(
+            raise ConversionError(
                 "The converter has no machine (Convert.machine): convert_to_P or convert_to_other sets it"
             )
         if self.is_P_to_other:

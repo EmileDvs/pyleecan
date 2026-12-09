@@ -1,7 +1,7 @@
 import pytest
 from numpy import angle, pi
 
-from pyleecan._core.errors import S16OutterError
+from pyleecan._core.errors import S16OuterError
 from pyleecan.machine.lam_slot import LamSlot
 from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w16 import SlotW16
@@ -122,7 +122,7 @@ class Test_SlotW16_meth:
         """Check that the error is well raised."""
         test_obj = test_dict["test_obj"]
 
-        with pytest.raises(S16OutterError):
+        with pytest.raises(S16OuterError):
             test_obj.slot._comp_point_coordinate(lam=test_obj)
 
     def test_get_surface_X(self):

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from pyleecan import load_machine
-from pyleecan._core.errors import CheckTypeError, ConvertionError
+from pyleecan._core.errors import CheckTypeError, ConversionError
 from pyleecan._core.incomplete import incomplete_object, set_empty
 from pyleecan.interfaces.motorcad.convert_mc import ConvertMC
 from pyleecan.interfaces.motorcad.rule_complex import RuleComplex
@@ -28,7 +28,7 @@ def converter():
 
 
 def test_without_machine():
-    with pytest.raises(ConvertionError, match="The converter has no machine"):
+    with pytest.raises(ConversionError, match="The converter has no machine"):
         ConvertMC().convert_hole_to_other()
 
 

@@ -194,9 +194,6 @@ Second review (2026-12-05), counts without `_vendor` and the `ui_*` modules:
       queries did before 2026-12-09 (names only now).
 - [ ] The `TODO` comments of the package (about 100), listed in [todo_comments.md](todo_comments.md) with the tasks
       they belong to (2026-12-08): each one done, a backlog task, or deleted.
-- [ ] Misspelled public names renamed after a deprecation (`_core/deprecation.py`): `ConvertionError`,
-      `S16OutterError`, `SLSRPMOutterError`, `UnknowInitDictKeyError` (kept by typos, `_typos.toml`); before 2.0 a
-      plain rename is possible (decision for the user).
 - Style rules not planned (low value, many changes): `SIM` (679), `RET` (507), `C4` (561), `ARG` (748 unused
   arguments, mostly interface methods: Step 16 may use them), `G003`/`G004` (54 log messages built before the call),
   `NPY002` (6 legacy `np.random`), `PT` (236, of which 129 `assert a and b`).

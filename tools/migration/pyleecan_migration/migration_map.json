@@ -1935,7 +1935,7 @@
     "to": "pyleecan.errors:InitUnKnowClassError"
    },
    "UnknowInitDictKeyError": {
-    "to": "pyleecan.errors:UnknowInitDictKeyError"
+    "removed": "never raised: pydantic refuses an unknown field (ValidationError)"
    },
    "NotADictError": {
     "to": "pyleecan.errors:NotADictError"
@@ -2140,7 +2140,7 @@
   },
   "pyleecan.Functions.Converter.Utils.ConvertionError": {
    "ConvertionError": {
-    "to": "pyleecan.errors:ConvertionError"
+    "to": "pyleecan.errors:ConversionError"
    }
   },
   "pyleecan.Functions.Converter.Utils.EquivalentError": {
@@ -3840,12 +3840,12 @@
   },
   "pyleecan.Methods.Converter.Convert.convert_to_P": {
    "ConvertionError": {
-    "to": "pyleecan.errors:ConvertionError"
+    "to": "pyleecan.errors:ConversionError"
    }
   },
   "pyleecan.Methods.Converter.Convert.convert_to_other": {
    "ConvertionError": {
-    "to": "pyleecan.errors:ConvertionError"
+    "to": "pyleecan.errors:ConversionError"
    }
   },
   "pyleecan.Methods.Elmer.ElmerResults": {
@@ -6334,7 +6334,7 @@
     "to": "pyleecan.errors:SlotCheckError"
    },
    "S16OutterError": {
-    "to": "pyleecan.errors:S16OutterError"
+    "to": "pyleecan.errors:S16OuterError"
    },
    "S16AlphaT": {
     "to": "pyleecan.errors:S16AlphaT"
@@ -6342,12 +6342,12 @@
   },
   "pyleecan.Methods.Slot.SlotW16._comp_point_coordinate": {
    "S16OutterError": {
-    "to": "pyleecan.errors:S16OutterError"
+    "to": "pyleecan.errors:S16OuterError"
    }
   },
   "pyleecan.Methods.Slot.SlotW16.check": {
    "S16OutterError": {
-    "to": "pyleecan.errors:S16OutterError"
+    "to": "pyleecan.errors:S16OuterError"
    }
   },
   "pyleecan.Methods.Slot.SlotW16.plot_schematics": {
@@ -6821,12 +6821,12 @@
     "to": "pyleecan.errors:SlotCheckError"
    },
    "SLSRPMOutterError": {
-    "to": "pyleecan.errors:SLSRPMOutterError"
+    "to": "pyleecan.errors:SLSRPMOuterError"
    }
   },
   "pyleecan.Methods.Slot.SlotWLSRPM.check": {
    "SLSRPMOutterError": {
-    "to": "pyleecan.errors:SLSRPMOutterError"
+    "to": "pyleecan.errors:SLSRPMOuterError"
    }
   },
   "pyleecan.Methods.Slot.SlotWLSRPM.plot_schematics": {

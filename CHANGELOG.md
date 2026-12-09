@@ -198,6 +198,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- **Misspelled errors renamed**: `ConvertionError` -> `ConversionError`, `S16OutterError` -> `S16OuterError`,
+  `SLSRPMOutterError` -> `SLSRPMOuterError` (converted by `pyleecan-migrate`).
 - **SciDataTool, values of a time or angle axis** (`get_along("time=axis_data")`, `"angle=axis_data"`): given in SI or
   in a normalization (`"time->angle_elec=axis_data"`: the values of `axis_data` are electrical angles), taken modulo
   the length of the whole axis, its period as in the Fourier transforms (after the last sample comes the first one
@@ -302,7 +304,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   continuous PWM (SPWM, SVPWM) on their theoretical frequencies, without the spectral leakage of the FFT
   (`OutElec.comp_PWM_theoretical_frequencies`). `InputCurrent` gives a copy of its operating point to the
   output: the electrical model no longer changes the input.
-- **Interfaces, use cases, GUI**: the Motor-CAD converter without machine raises `ConvertionError` ("The
+- **Interfaces, use cases, GUI**: the Motor-CAD converter without machine raises `ConversionError` ("The
   converter has no machine"); the FEMM handlers raise `FEMMError` when FEMM is not open. Required in the
   constructor: `P_obj_path` and `other_key_list` of `RuleSimple`, `param` and `equation` of `RuleEquation`,
   `ImportGenPWM.Vdc1` is 2 by default (a null in
@@ -370,6 +372,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Removed
 
+- `UnknowInitDictKeyError`: never raised (pydantic refuses an unknown field with a `ValidationError`).
 - Class generator, CSV files, parent links, imports of v1.
 - `.h5`, `.pkl` and `.json.gz` files are not written any more.
 - Constants never read: `IS_SYMMETRICAL` of the slots, `NAME` of the windings, `MESH_PROP_LAB`.
@@ -614,8 +617,7 @@ v2 is faster.
 - **Workflows hardened**: actions pinned by their commit (updated by Dependabot), token of the jobs read only,
   credentials not kept by the checkout, no cache in the workflows which publish; audited by zizmor in the CI.
 - **Spelling checked** (typos, `_typos.toml`, in pre-commit and the CI): about 600 typos fixed in the comments,
-  docstrings and messages; the misspelled public names kept (`ConvertionError`, `S16OutterError`,
-  `SLSRPMOutterError`, `UnknowInitDictKeyError`: renamed after a deprecation).
+  docstrings and messages; the misspelled errors renamed (see Changed).
 - **pre-commit** (`uvx pre-commit install`): ruff (the version of `uv.lock`, the one of the CI, tested), TOML, YAML,
   conflict markers and end of files before each commit; the convention tests on demand.
 - **One configuration file** (`pyproject.toml`): build (`uv`), dependencies locked (`uv.lock`),

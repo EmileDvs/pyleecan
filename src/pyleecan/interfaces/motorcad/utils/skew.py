@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from pyleecan._core.errors import ConvertionError
+from pyleecan._core.errors import ConversionError
 
 if TYPE_CHECKING:
     from pyleecan.interfaces.motorcad.rule_complex import RuleComplex
@@ -62,7 +62,7 @@ def other_to_P(
     # add skew in obj machine
     if len(skew_list) == 0:
         other_value = None
-        raise ConvertionError("Error for conversion, list of skew angle are not set")
+        raise ConversionError("Error for conversion, list of skew angle are not set")
     else:
         path = "machine.rotor.skew.angle_list"
 

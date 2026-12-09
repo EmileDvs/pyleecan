@@ -13,7 +13,7 @@ from pyleecan.errors import (
     S28_ZsCheckError,
     SCC_WrongPhaseNumber,
     SlotCheckError,
-    SLSRPMOutterError,
+    SLSRPMOuterError,
     SquirrelCageCheckError,
 )
 from pyleecan.machine import CondType12, LamHole, LamSlot
@@ -52,7 +52,7 @@ def test_slot_lsrpm():
     """The slot is drawn outwards (the check was inverted)."""
     lam = LamSlot(is_internal=False, Rint=0.0507, Rext=0.0725, slot=SlotWLSRPM())
     lam.slot.check(lam=lam)
-    with pytest.raises(SLSRPMOutterError, match="inner lamination"):
+    with pytest.raises(SLSRPMOuterError, match="inner lamination"):
         lam = LamSlot(is_internal=True, Rint=0.01, Rext=0.05, slot=SlotWLSRPM())
         lam.slot.check(lam=lam)
 
