@@ -1,4 +1,4 @@
-"""OutMag.comp_torque_MT: the torque of the rotor by the Maxwell stress tensor in the air gap, inner or outer rotor."""
+"""OutMag: the torque of the rotor by the Maxwell stress tensor in the air gap (comp_torque_MT), the mesh solution."""
 
 import numpy as np
 import pytest
@@ -63,3 +63,11 @@ def test_torque_inner_outer_rotor():
     np.testing.assert_allclose(air_gap_torque(is_internal=True), expected, rtol=1e-9)
     np.testing.assert_allclose(air_gap_torque(is_internal=False), -expected, rtol=1e-9)
     assert expected == pytest.approx(4000.0)
+
+
+def test_mag_meshsolution_not_stored():
+    """OutMag.get_meshsolution without mesh solution: what to run."""
+    from pyleecan._core.errors import FieldMissingError
+
+    with pytest.raises(FieldMissingError, match="is_get_meshsolution=True"):
+        Output().mag.get_meshsolution()

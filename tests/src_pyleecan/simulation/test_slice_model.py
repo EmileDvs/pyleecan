@@ -19,3 +19,9 @@ def test_slices_not_set():
         is_skew=False,
     )
     assert model.get_data().unique_indices == [0]
+
+
+def test_plot_slice_model():
+    """SliceModel.comp_pattern does not exist."""
+    model = SliceModel(z_list=[0, 1], angle_rotor=np.array([0, 0.1]))
+    model.plot(is_show_fig=False)

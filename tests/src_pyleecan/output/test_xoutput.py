@@ -1,13 +1,8 @@
-"""Step 6 review of output: bugs found by ty."""
-
-from sys import getsizeof
+"""XOutput: the outputs of a multi-simulation, their plots and memory."""
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pytest
 
-from pyleecan._core.memory import size_of
-from pyleecan.output.out_loss_model import OutLossModel
 from pyleecan.output.output import Output
 from pyleecan.output.xoutput import XOutput
 from pyleecan.simulation.data_keeper import DataKeeper
@@ -60,30 +55,6 @@ def test_print_memory(xoutput, capsys):
     assert "model_" not in text and "__" not in text
 
 
-def test_size():
-    """With the fields and their items."""
-    empty = OutLossModel(coeff_dict={})
-    full = OutLossModel(loss_density=np.ones((100, 1000)), coeff_dict={})
-    assert getsizeof(full) - getsizeof(empty) > 100 * 1000 * 8 - 200
-    view = np.ones((100, 1000))[:, :500]
-    assert size_of(view) >= view.nbytes
-    out = Output(simu=Simu1())
-    assert getsizeof(out) > getsizeof(out.simu) > 1000
-
-
-def test_loss_scalar():
-    assert OutLossModel(scalar_value=None).get_loss_scalar(1) is None
-    assert OutLossModel(scalar_value=4.0).get_loss_scalar(5) == 4.0
-    assert OutLossModel(coeff_dict={"2": 3}).get_loss_scalar(2) == 12
-    total = OutLossModel(
-        name="a", group="a", loss_density=np.ones((1, 2)), coeff_dict={}
-    )
-    total = total + OutLossModel(
-        name="b", group="b", loss_density=np.ones((1, 2)), coeff_dict={"1": 1}
-    )
-    assert total.name == "a + b" and total.loss_density.tolist() == [[2, 2]]
-
-
 def test_failed_simulation_output():
     """A simulation which failed (stop_if_error=False) has no output: the error says so."""
     xoutput = XOutput(output_list=[Output(), None])
@@ -91,27 +62,3 @@ def test_failed_simulation_output():
     with pytest.raises(ValueError, match="simulation 1 failed"):
         xoutput.get_output(1)
     xoutput.print_memory(detail_level=3, is_print=False)  # Skips the failed one
-
-
-def test_loss_without_density():
-    """Losses are combined with their densities."""
-    with pytest.raises(ValueError, match="a loss density is missing"):
-        OutLossModel(name="a", loss_density=np.ones(2)) + OutLossModel(name="b")
-    total = OutLossModel(name="a", group="g", loss_density=np.ones(2)) + OutLossModel(
-        name="b", group="h", loss_density=np.ones(2)
-    )
-    assert total.name == "a + b" and total.group == "g + h"
-    assert np.array_equal(total.loss_density, 2 * np.ones(2))
-
-
-def test_loss_scalar_without_felec():
-    with pytest.raises(ValueError, match="needs felec"):
-        OutLossModel(coeff_dict={"1": 2.0}).get_loss_scalar()
-
-
-def test_mag_meshsolution_not_stored():
-    """OutMag.get_meshsolution without mesh solution: what to run."""
-    from pyleecan._core.errors import FieldMissingError
-
-    with pytest.raises(FieldMissingError, match="is_get_meshsolution=True"):
-        Output().mag.get_meshsolution()

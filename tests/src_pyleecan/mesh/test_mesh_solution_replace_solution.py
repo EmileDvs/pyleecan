@@ -1,4 +1,4 @@
-"""Step 6 review of mesh and simulation: bugs found by ty."""
+"""MeshSolution.replace_solution and item assignment."""
 
 import numpy as np
 import pytest
@@ -9,8 +9,6 @@ from pyleecan.mesh.mesh_solution import MeshSolution
 from pyleecan.mesh.node_mat import NodeMat
 from pyleecan.mesh.ref_triangle3 import RefTriangle3
 from pyleecan.mesh.solution_mat import SolutionMat
-from pyleecan.simulation.input_force import InputForce
-from pyleecan.simulation.slice_model import SliceModel
 
 
 @pytest.fixture
@@ -31,21 +29,6 @@ def mesh():
     return mesh
 
 
-def test_area(mesh):
-    mesh.node.coordinate = mesh.node.coordinate[:, :2]
-    assert mesh.get_element_area() == pytest.approx([0.5, 0.5])
-    mesh.element_dict["triangle"].ref_element = None
-    mesh.get_element_area()  # Logged, no error
-
-
-def test_scale(mesh):
-    assert mesh.convert(meshtype="MeshMat", scale=2).node.coordinate.max() == 2
-    vtk = mesh.convert(meshtype="MeshVTK", scale=1)
-    scaled = vtk.convert(meshtype="MeshVTK", scale=2)
-    assert scaled.get_node_coordinate().max() == 2
-    assert vtk.get_node_coordinate().max() == 1
-
-
 def test_replace_solution(mesh):
     """Infinite recursion before."""
     first = SolutionMat(label="B", field=np.zeros(4))
@@ -55,14 +38,3 @@ def test_replace_solution(mesh):
     assert meshsol["B"].field.tolist() == [1, 1, 1, 1]
     meshsol.replace_solution(first)
     assert meshsol["B"].field.tolist() == [0, 0, 0, 0]
-
-
-def test_plot_slice_model():
-    """SliceModel.comp_pattern does not exist."""
-    model = SliceModel(z_list=[0, 1], angle_rotor=np.array([0, 0.1]))
-    model.plot(is_show_fig=False)
-
-
-def test_input_force():
-    with pytest.raises(NotImplementedError):
-        InputForce().gen_input(simu=None, output=None)
