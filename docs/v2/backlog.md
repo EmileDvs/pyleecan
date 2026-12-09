@@ -170,9 +170,7 @@ the fields accepting None (2026-12-05) and before.
       `DataKeeper.physic`.
 - [ ] Fields read but never computed: `OutGeoLam.per_t`, `OutGeoLam.is_antiper_t` (one reading each),
       `OutLossModel.loss_model` (never set by the loss models).
-- [ ] Parameters never applied: `MagElmer.rotor_dxf` and `stator_dxf` (only `MagFEMM` passes its own on);
-      `VarSimu.post_keeper_postproc_list` passed to the generated simulations but applied nowhere found (a bug if it
-      is a feature: its post-processings never run).
+- [ ] Parameters never applied: `MagElmer.rotor_dxf` and `stator_dxf` (only `MagFEMM` passes its own on).
 - [ ] Two parameter studies without any check (`test_agsf_rag_variation.py`, `test_compare_rag_var.py`): delete, or
       keep as examples.
 - [ ] `EEC_SCIM._comp_Lm_FEA`: unfinished in v1 (`NotImplementedError`): finish or delete (`EEC_LSRPM` deleted

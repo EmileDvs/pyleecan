@@ -100,3 +100,56 @@ def test_post_var_simu():
     assert type(out2[0].simu.machine.rotor.hole[0]) is HoleM51
     assert type(out2[1].simu.machine.rotor.hole[0]) is HoleM52
     assert type(out2[2].simu.machine.rotor.hole[0]) is HoleM53
+
+
+class AddToW0(PostMethod):
+    """Post-processing adding a width to the stator slot opening of the output."""
+
+    def __init__(self, dW0):
+        PostMethod.__init__(self)
+        self._dW0 = dW0
+
+    def run(self, output):
+        output.simu.machine.stator.slot.W0 += self._dW0
+
+    def copy(self, **kwargs):
+        return copy(self)
+
+
+def test_keeper_postproc_lists():
+    """The post-processings of the generated simulations, before and after the data keepers."""
+
+    # Sweep the slot opening of a simulation without models
+    simu = Simu1(name="test_keeper_postproc", machine=load_machine("Toyota_Prius"))
+    simu.input = InputCurrent(
+        OP=OPdq(N0=2000, Id_ref=-100, Iq_ref=200), Nt_tot=10, Na_tot=2048
+    )
+    W0_ref = simu.machine.stator.slot.W0
+    simu.postproc_list = [AddToW0(2)]
+    simu.var_simu = VarParamSweep(
+        paramexplorer_list=[
+            ParamExplorerSet(
+                value=[1, 2, 3], setter="simu.machine.stator.slot.W0", symbol="W0_set"
+            )
+        ],
+        datakeeper_list=[
+            DataKeeper(
+                name="Slot opening",
+                symbol="W0",
+                keeper="lambda output: output.simu.machine.stator.slot.W0",
+            )
+        ],
+        pre_keeper_postproc_list=[AddToW0(10)],
+        post_keeper_postproc_list=[AddToW0(100)],
+        is_keep_all_output=True,
+        stop_if_error=True,
+        nb_worker=1,
+    )
+    out = simu.run()
+
+    # Check the generated simulations: the pre-keeper list replaces their own, the keeper runs before the post-keeper list
+    assert out["W0"].result == [11, 12, 13]
+    assert [output.simu.machine.stator.slot.W0 for output in out] == [111, 112, 113]
+
+    # Check the reference simulation: its own post-processings only (no post-keeper list for it)
+    assert out["W0"].result_ref == pytest.approx(W0_ref + 2)
