@@ -1,8 +1,6 @@
 import sys
 
-import pytest
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sm_slot.pm_slot12.pm_slot12 import PMSlot12
 from pyleecan.gui.dialog.d_mat_lib.d_mat_lib import LIB_KEY, MACH_KEY
@@ -53,58 +51,6 @@ class TestPMSlot12:
         assert self.widget.lf_H1.value() == 0.15
         assert self.widget.lf_W0.value() == 0.13
         assert self.widget.lf_W1.value() == 0.14
-
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        # Check Unit
-        assert self.widget.unit_W0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_W0.clear()
-        QTest.keyClicks(self.widget.lf_W0, "0.31")
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == 0.31
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W0 == 0.31
-
-    def test_set_W1(self):
-        """Check that the Widget allow to update W1."""
-        # Check Unit
-        assert self.widget.unit_W1.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_W1.clear()
-        QTest.keyClicks(self.widget.lf_W1, "0.33")
-        self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W1 == 0.33
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W1 == 0.33
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Check Unit
-        assert self.widget.unit_H0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
-
-    def test_set_H1(self):
-        """Check that the Widget allow to update H1."""
-        # Check Unit
-        assert self.widget.unit_H1.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H1.clear()
-        QTest.keyClicks(self.widget.lf_H1, "0.36")
-        self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H1 == pytest.approx(0.36)
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H1 == pytest.approx(0.36)
 
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""

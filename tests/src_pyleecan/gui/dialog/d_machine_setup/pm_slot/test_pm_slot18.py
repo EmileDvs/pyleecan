@@ -1,8 +1,6 @@
 import sys
 
-import pytest
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sm_slot.pm_slot18.pm_slot18 import PMSlot18
 from pyleecan.gui.dialog.d_mat_lib.d_mat_lib import LIB_KEY, MACH_KEY
@@ -51,19 +49,6 @@ class TestPMSlot18:
         """Check that the Widget spinbox initialise to the lamination value."""
 
         assert self.widget.lf_H0.value() == 0.15
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Check Unit
-        assert self.widget.unit_H0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.36")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == pytest.approx(0.36)
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == pytest.approx(0.36)
 
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""

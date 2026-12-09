@@ -86,36 +86,6 @@ class TestPWSlot23:
         # Index 1 is rad
         # self.assertEqual(self.widget.c_H1_unit.currentIndex(),1)
 
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        self.widget.lf_W0.clear()  # Clear the field before writing
-        QTest.keyClicks(self.widget.lf_W0, "0.31")
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == 0.31
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W0 == 0.31
-
-    def test_set_W1(self):
-        """Check that the Widget allow to update W1."""
-        self.widget.lf_W1.clear()
-        QTest.keyClicks(self.widget.lf_W1, "0.32")
-        self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W1 == 0.32
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W1 == 0.32
-
-    def test_set_W2(self):
-        """Check that the Widget allow to update W2."""
-        self.widget.lf_W2.clear()
-        QTest.keyClicks(self.widget.lf_W2, "0.33")
-        self.widget.lf_W2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W2 == 0.33
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W2 == 0.33
-
     def test_set_W3(self):
         """Check that the Widget allow to update W2."""
         self.widget.lf_W3.setEnabled(True)
@@ -127,16 +97,6 @@ class TestPWSlot23:
         assert self.widget.slot.W3 == 0.99
         self.widget.apply_draft()
         assert self.test_obj.slot.W3 == 0.99
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
 
     def test_set_H1(self):
         """Check that the Widget allow to update H1."""
@@ -166,16 +126,6 @@ class TestPWSlot23:
         assert str(self.widget.c_H1_unit.currentText()) == "[rad]"
         self.widget.apply_draft()
         assert self.test_obj.slot.H1_is_rad
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        self.widget.lf_H2.clear()
-        QTest.keyClicks(self.widget.lf_H2, "0.36")
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H2 == 0.36
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H2 == 0.36
 
     def test_is_cst_tooth(self):
         """Check that the Widget allow be checked."""

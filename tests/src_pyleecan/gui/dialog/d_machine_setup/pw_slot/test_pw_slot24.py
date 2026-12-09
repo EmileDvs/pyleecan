@@ -1,7 +1,6 @@
 import sys
 
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sw_slot.pw_slot24.pw_slot24 import PWSlot24
 from pyleecan.gui.dialog.d_mat_lib.d_mat_lib import LIB_KEY, MACH_KEY
@@ -57,26 +56,6 @@ class TestPWSlot24:
         self.widget = PWSlot24(self.test_obj)
         assert self.widget.lf_H2.value() == 0.22
         assert self.widget.lf_W3.value() == 0.25
-
-    def test_set_W3(self):
-        """Check that the Widget allow to update W3."""
-        self.widget.lf_W3.clear()
-        QTest.keyClicks(self.widget.lf_W3, "0.33")
-        self.widget.lf_W3.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W3 == 0.33
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W3 == 0.33
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        self.widget.lf_H2.clear()
-        QTest.keyClicks(self.widget.lf_H2, "0.36")
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H2 == 0.36
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H2 == 0.36
 
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""

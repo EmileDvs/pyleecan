@@ -176,10 +176,17 @@ def test_page(qapp, materials, page_type, is_mag):
         assert page.problem() == f"{name} must be >= 0"
         assert "border" in getattr(page, "lf_" + name).styleSheet()
         assert lam.hole[0] is before
-        # Valid
-        type_text(page, name, text)
-        assert page.problem() is None
+        # Valid: another value (0.1 % more, or less when the value is on a limit), applied to the lamination
+        for factor in (1.001, 0.999):
+            type_text(page, name, f"{value * factor:.9g}")
+            if page.problem() is None:
+                break
+        assert page.problem() is None, name
         assert lam.hole[0] is not before
+        assert getattr(lam.hole[0], name) == pytest.approx(value * factor)
+
+        # Restore the value of the field
+        type_text(page, name, text)
         assert getattr(lam.hole[0], name) == pytest.approx(value)
 
 

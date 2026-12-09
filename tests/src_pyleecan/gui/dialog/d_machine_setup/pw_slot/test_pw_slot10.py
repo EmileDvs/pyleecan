@@ -97,42 +97,6 @@ class TestPWSlot10:
         # Index 1 is rad
         assert self.widget.c_H1_unit.currentIndex() == 1
 
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        self.widget.lf_W0.clear()
-        QTest.keyClicks(self.widget.lf_W0, "0.011")
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == 0.011
-        assert self.test_obj.slot.W0 == 0.011
-
-    def test_set_W1(self):
-        """Check that the Widget allow to update W1."""
-        self.widget.lf_W1.clear()
-        QTest.keyClicks(self.widget.lf_W1, str(0.013))
-        self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W1 == 0.013
-        assert self.test_obj.slot.W1 == 0.013
-
-    def test_set_W2(self):
-        """Check that the Widget allow to update W2."""
-        self.widget.lf_W2.clear()
-        QTest.keyClicks(self.widget.lf_W2, "0.016")
-        self.widget.lf_W2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W2 == 0.016
-        assert self.test_obj.slot.W2 == 0.016
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.003")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.003
-        assert self.test_obj.slot.H0 == 0.003
-
     def test_set_H1(self):
         """Check that the Widget allow to update H1."""
         self.widget.lf_H1.clear()
@@ -159,15 +123,6 @@ class TestPWSlot10:
         self.widget.c_H1_unit.setCurrentIndex(1)  # Index 1 is rad
 
         assert self.test_obj.slot.H1_is_rad
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        self.widget.lf_H2.clear()
-        QTest.keyClicks(self.widget.lf_H2, "0.021")
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H2 == 0.021
-        assert self.test_obj.slot.H2 == 0.021
 
     def test_set_wedge(self):
         """Check that the GUI enables to edit the wedges."""

@@ -1,6 +1,5 @@
 import sys
 
-import pytest
 from PySide6 import QtWidgets
 from PySide6.QtTest import QTest
 
@@ -81,45 +80,6 @@ class TestPMSlot14:
         assert self.widget.slot.W1 == 0.33
         self.widget.apply_draft()
         assert self.test_obj.slot.W1 == 0.33
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Check Unit
-        assert self.widget.unit_H0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
-
-    def test_set_H1(self):
-        """Check that the Widget allow to update H1."""
-        # Check Unit
-        assert self.widget.unit_H1.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H1.clear()
-        QTest.keyClicks(self.widget.lf_H1, "0.36")
-        self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H1 == pytest.approx(0.36)
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H1 == pytest.approx(0.36)
-
-    def test_set_Rtopm(self):
-        """Check that the Widget allow to update Rtopm."""
-        # Check Unit
-        assert self.widget.unit_Rtopm.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_Rtopm.clear()
-        QTest.keyClicks(self.widget.lf_Rtopm, "0.34")
-        self.widget.lf_Rtopm.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.Rtopm == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.Rtopm == 0.34
 
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""

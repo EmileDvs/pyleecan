@@ -1,7 +1,6 @@
 import sys
 
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sm_hole_mag.p_hole_m52r.p_hole_m52r import (
     PHoleM52R,
@@ -76,72 +75,6 @@ class TestPHoleM52R:
             self.test_obj.hole[0], self.material_dict, lam=self.test_obj
         )
         assert not self.widget.w_mat_1.isHidden()
-
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        # Clear the field before writing the new value
-        self.widget.lf_W0.clear()
-        QTest.keyClicks(self.widget.lf_W0, "0.31")
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.W0 == 0.31
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].W0 == 0.31
-
-    def test_set_W1(self):
-        """Check that the Widget allow to update W1."""
-        # Clear the field before writing the new value
-        self.widget.lf_W1.clear()
-        QTest.keyClicks(self.widget.lf_W1, "0.323")
-        self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.W1 == 0.323
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].W1 == 0.323
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Clear the field before writing the new value
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].H0 == 0.34
-
-    def test_set_H1(self):
-        """Check that the Widget allow to update H1."""
-        # Clear the field before writing the new value
-        self.widget.lf_H1.clear()
-        QTest.keyClicks(self.widget.lf_H1, "0.35")
-        self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.H1 == 0.35
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].H1 == 0.35
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        # Clear the field before writing the new value
-        self.widget.lf_H2.clear()
-        QTest.keyClicks(self.widget.lf_H2, "0.36")
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.H2 == 0.36
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].H2 == 0.36
-
-    def test_set_R0(self):
-        """Check that the Widget allow to update R0."""
-        # Clear the field before writing the new value
-        self.widget.lf_R0.clear()
-        QTest.keyClicks(self.widget.lf_R0, "0.36")
-        self.widget.lf_R0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.hole.R0 == 0.36
-        self.widget.apply_draft()
-        assert self.test_obj.hole[0].R0 == 0.36
 
     def test_set_material_0(self):
         """Check that you can change the material of mat_void."""

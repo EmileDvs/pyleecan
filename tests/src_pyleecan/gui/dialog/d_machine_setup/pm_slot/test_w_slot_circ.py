@@ -1,7 +1,6 @@
 import sys
 
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sm_slot.w_slot_circ.w_slot_circ import (
     WSlotCirc,
@@ -40,32 +39,6 @@ class TestSlotCirc:
         assert self.widget.lf_W0.value() == 0.045
         assert self.widget.c_H0_bore.currentIndex() == 1
         assert self.widget.c_H0_bore.currentText() == "Opening Segment"
-
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        # Check Unit
-        assert self.widget.unit_W0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_W0.clear()
-        QTest.keyClicks(self.widget.lf_W0, "0.31")
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == 0.31
-        self.widget.apply_draft()
-        assert self.test_obj.slot.W0 == 0.31
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Check Unit
-        assert self.widget.unit_H0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
 
     def test_set_H0_bore(self):
         """Check that the Widget allow to update is_H0_bore."""

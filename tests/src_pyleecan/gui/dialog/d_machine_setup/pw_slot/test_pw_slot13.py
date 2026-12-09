@@ -96,15 +96,6 @@ class TestPWSlot13:
         # Index 1 is rad
         assert self.widget.c_H1_unit.currentIndex() == 1
 
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        self.widget.lf_H0.clear()  # Clear the field before writing
-        value = 0.0208
-        QTest.keyClicks(self.widget.lf_H0, str(value))
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == value
-
     def test_set_H1(self):
         """Check that the Widget allow to update H1."""
         self.widget.lf_H1.clear()  # Clear the field before writing
@@ -121,51 +112,6 @@ class TestPWSlot13:
         self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
 
         assert self.widget.slot.H1 == value / 180 * pi
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        self.widget.lf_H2.clear()  # Clear the field before writing
-        value = 0.0517
-        QTest.keyClicks(self.widget.lf_H2, str(value))
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H2 == value
-
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        self.widget.lf_W0.clear()  # Clear the field before writing
-        value = 0.0620
-        QTest.keyClicks(self.widget.lf_W0, str(value))
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == value
-
-    def test_set_W1(self):
-        """Check that the Widget allow to update W1."""
-        self.widget.lf_W1.clear()  # Clear the field before writing
-        value = 0.0723
-        QTest.keyClicks(self.widget.lf_W1, str(value))
-        self.widget.lf_W1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W1 == value
-
-    def test_set_W2(self):
-        """Check that the Widget allow to update W2."""
-        self.widget.lf_W2.clear()  # Clear the field before writing
-        value = 0.0826
-        QTest.keyClicks(self.widget.lf_W2, str(value))
-        self.widget.lf_W2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W2 == value
-
-    def test_set_W3(self):
-        """Check that the Widget allow to update W3."""
-        self.widget.lf_W3.clear()  # Clear the field before writing
-        value = 0.0929
-        QTest.keyClicks(self.widget.lf_W3, str(value))
-        self.widget.lf_W3.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W3 == value
 
     def test_set_H1_is_rad(self):
         """Check that the Widget allow to update H1_is_rad."""

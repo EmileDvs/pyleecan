@@ -131,32 +131,6 @@ class TestPMSlot11:
         self.widget.apply_draft()
         assert self.test_obj.slot.W1 == pytest.approx(0.14 * pi / 180, rel=0.1)
 
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        # Check Unit
-        assert self.widget.unit_H0.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H0.clear()
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
-
-    def test_set_H1(self):
-        """Check that the Widget allow to update H1."""
-        # Check Unit
-        assert self.widget.unit_H1.text() == "[m]"
-        # Change value in GUI
-        self.widget.lf_H1.clear()
-        QTest.keyClicks(self.widget.lf_H1, "0.36")
-        self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H1 == pytest.approx(0.36)
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H1 == pytest.approx(0.36)
-
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""
         self.test_obj.slot = SlotM11(H0=0.005, H1=0.005, W0=0.01, W1=0.01)

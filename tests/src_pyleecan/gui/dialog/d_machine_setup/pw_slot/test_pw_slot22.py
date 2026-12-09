@@ -107,26 +107,6 @@ class TestPWSlot22:
 
         assert self.widget.slot.W2 == value / 180 * pi
 
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        self.widget.lf_H0.clear()  # Clear the field before writing
-        QTest.keyClicks(self.widget.lf_H0, "0.34")
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == 0.34
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H0 == 0.34
-
-    def test_set_H2(self):
-        """Check that the Widget allow to update H2."""
-        self.widget.lf_H2.clear()  # Clear the field before writing
-        QTest.keyClicks(self.widget.lf_H2, "0.36")
-        self.widget.lf_H2.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H2 == 0.36
-        self.widget.apply_draft()
-        assert self.test_obj.slot.H2 == 0.36
-
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""
         self.test_obj = LamSlotWind(

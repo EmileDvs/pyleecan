@@ -1,7 +1,6 @@
 import sys
 
 from PySide6 import QtWidgets
-from PySide6.QtTest import QTest
 
 from pyleecan.gui.dialog.d_machine_setup.sw_slot.pw_slot14.pw_slot14 import PWSlot14
 from pyleecan.gui.dialog.d_mat_lib.d_mat_lib import LIB_KEY, MACH_KEY
@@ -64,51 +63,6 @@ class TestPWSlot14:
         assert self.widget.lf_W3.value() == 0.14
         assert not self.widget.g_wedge.isChecked()
         assert self.widget.c_wedge_type.currentIndex() == 1
-
-    def test_set_H0(self):
-        """Check that the Widget allow to update H0."""
-        self.widget.lf_H0.clear()  # Clear the field before writing
-        value = 0.0208
-        QTest.keyClicks(self.widget.lf_H0, str(value))
-        self.widget.lf_H0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H0 == value
-
-    def test_set_H1(self):
-        """Check that the Widget allow to update H1."""
-        self.widget.lf_H1.clear()  # Clear the field before writing
-        value = 0.0311
-        QTest.keyClicks(self.widget.lf_H1, str(value))
-        self.widget.lf_H1.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H1 == value
-
-    def test_set_H3(self):
-        """Check that the Widget allow to update H3."""
-        self.widget.lf_H3.clear()  # Clear the field before writing
-        value = 0.0414
-        QTest.keyClicks(self.widget.lf_H3, str(value))
-        self.widget.lf_H3.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.H3 == value
-
-    def test_set_W0(self):
-        """Check that the Widget allow to update W0."""
-        self.widget.lf_W0.clear()  # Clear the field before writing
-        value = 0.0517
-        QTest.keyClicks(self.widget.lf_W0, str(value))
-        self.widget.lf_W0.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W0 == value
-
-    def test_set_W3(self):
-        """Check that the Widget allow to update W3."""
-        self.widget.lf_W3.clear()  # Clear the field before writing
-        value = 0.0620
-        QTest.keyClicks(self.widget.lf_W3, str(value))
-        self.widget.lf_W3.editingFinished.emit()  # To trigger the slot
-
-        assert self.widget.slot.W3 == value
 
     def test_output_txt(self):
         """Check that the Output text is computed and correct."""
