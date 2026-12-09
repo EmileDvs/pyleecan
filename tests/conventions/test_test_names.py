@@ -8,28 +8,6 @@ from tests.data import TEST_DIR
 TESTS = Path(TEST_DIR) / "src_pyleecan"
 """Mirror of src/pyleecan"""
 
-TO_RENAME = {
-    "core/test_classes_common.py",
-    "core/test_compare.py",
-    "core/test_copy.py",
-    "core/test_every_class.py",
-    "core/test_field_missing_error.py",
-    "core/test_library.py",
-    "core/test_save_load.py",
-    "core/test_save_load_array.py",
-    "core/test_target_bases.py",
-    "core/test_user_class.py",
-    "core/test_user_dir.py",
-    "machine/test_containers.py",
-    "machine/test_lam_meth.py",
-    "machine/test_plot_axis.py",
-    "machine/test_resistance_inductance.py",
-    "slot/test_implicit_none_returns.py",
-    "slot/test_rounding.py",
-    "vendor/test_vendor.py",
-}
-"""Tests over several modules, to split or rename (docs/v2/backlog.md, Step 12); no file added here"""
-
 
 def test_names():
     """Each test module (GUI apart) starts with the name of a module of the package."""
@@ -44,5 +22,4 @@ def test_names():
             stem == module or stem.startswith(module + "_") for module in modules
         ):
             wrong.add(name)
-    assert wrong - TO_RENAME == set(), "test_<module>[_<feature>].py"
-    assert TO_RENAME - wrong == set(), "renamed: to remove from TO_RENAME"
+    assert wrong == set(), "test_<module>[_<feature>].py"

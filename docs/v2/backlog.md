@@ -62,11 +62,6 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       without a check (`test_femm_skew`, `test_compare_kmesh`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
       only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
       since 2026-12-08): a check, or deleted.
-- [ ] Test modules named after the module they test, `test_<module>[_<feature>].py`
-      (`tests/conventions/test_test_names.py`; 87 renamed, 2026-12-02). Left, in `TO_RENAME` of the test: the
-      tests over several modules, to split or rename: `core` (11: `test_every_class`, `test_save_load`,
-      `test_compare`, `test_copy`, `test_library`...), `machine` (`test_containers`, `test_lam_meth`,
-      `test_plot_axis`, `test_resistance_inductance`), `slot` (`test_implicit_none_returns`, `test_rounding`), `vendor/test_vendor`. The GUI tests apart (their own layout).
 - [ ] Tests of the interfaces, one file per module (done for `femm`: `test_femm_handler`, `test_femm5_handler`,
       `test_handlers`, `test_femm_pyleecan`, and with FEMM `test_femm_pyleecan_draw`, `_materials`, `_solver`):
       `elmer`, `gmsh`, `pyvista` (no test of its own).
@@ -83,8 +78,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     is 0 (shown 0 dB) instead of absent; `export_along("time", "order")` of a components axis without indices writes
     one curve without legend (the header without the names of the orders; `"order[0,1]"` names them).
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
-    `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
-    `test_save_load` and `test_every_class` (the `*_review.py` files of the switch split on 2026-12-08 and 09).
+    `core/test_save_array`, `core/test_pyleecan_model_copy` (`test_copy_out`, docstring "the compare method") next to
+    `core/test_saver_load` and `conventions/test_every_class` (the `*_review.py` files of the switch split on 2026-12-08 and 09).
   - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
     `mechanics/test_stress_elmer` (3 skipped):
     finish or delete;

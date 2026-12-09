@@ -53,7 +53,7 @@ class SlotMine(Slot):
 - **Registration**: add the class to the `__init__.py` of its package, in the `TYPE_CHECKING` imports and in the
   call of `lazy_classes` (its name and its module), so that `from pyleecan.slot import SlotMine` works and the files
   holding it load.
-- **Tests**: `tests/src_pyleecan/slot/test_slot_mine.py`; `tests/src_pyleecan/core/test_every_class.py` creates,
+- **Tests**: `tests/src_pyleecan/slot/test_slot_mine.py`; `tests/conventions/test_every_class.py` creates,
   copies, saves and loads every class. A public class is recorded in `tests/data/public_api.txt`
   (`uv run python tools/api/public_api.py`) and said in the `CHANGELOG.md`.
 
