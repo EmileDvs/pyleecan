@@ -21,3 +21,4 @@ Notebooks (marimo; open one with `uv run --group notebook marimo edit docs/how_t
 | `data_slices.py` | Extract slices of a field: the syntax of the axes asked, spectra, normalizations |
 | `data_plot.py` | Plot a field: along one or two axes, periods, components, slices, spectra, units, comparisons, pattern axes |
 | `data_omp.py` | Recover a signal from a few samples by the Orthogonal Matching Pursuit (the extra `omp`) |
+| `mesh_solution.py` | Use mesh solutions: a mesh, its groups and fields built by hand, a mesh of a file, the mesh solution of FEMM (plots, interfaces, fields extracted and computed) |
