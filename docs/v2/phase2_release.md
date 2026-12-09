@@ -86,7 +86,7 @@ the maintainer, 2026-11-30 and 2026-12-02).
       machine and material files (known to the users), folders of the user
       directory.
 - [x] Table old -> new of every file prepared (2026-11-29):
-      [names.md](names.md), `tools/migration/name_map.csv`; nothing renamed yet,
+      [names.md](../../tools/migration/names.md), `tools/migration/name_map.csv`; nothing renamed yet,
       names decided.
 - [x] Functions, methods and GUI packages and modules: one mapping old -> new
       name (`name_map.csv`), used for the migration map, the release note and the rename

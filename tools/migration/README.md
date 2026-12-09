@@ -16,5 +16,6 @@ agents.
 Tutorial (`.h5` files, user classes and the scripts using them):
 `tutorials/tuto_migration_v1.ipynb`.
 
-`name_map.csv` gives the v1 and v2 paths of every file. The scripts that built the
-tables and the switch are in the tag `v2-before-switch`.
+`name_map.csv` gives the v1 and v2 paths of every file, `names.md` the rules of these names; `needed.md` the
+removal of `needed` (the fields typed after the complete object, the incomplete objects of `_core/incomplete.py`). The
+scripts that built the tables and the switch are in the tag `v2-before-switch`.

@@ -1,12 +1,12 @@
 # Names of the v2 files
 
 Names decided on 2026-11-29, applied by the switch on 2026-11-30 (Step 4 of
-[phase2_release.md](phase2_release.md)). Moved on 2026-12-01: `elmer` and `converter` (now
+[phase2_release.md](../../docs/v2/phase2_release.md)). Moved on 2026-12-01: `elmer` and `converter` (now
 `interfaces/elmer`, `interfaces/motorcad`), `utils/labels.py` (`machine/utils`),
 `utils/geometry.py` (`geometry/utils/plane_geometry.py`), `gui_option` (`gui/tools/units.py`).
 
 - Full table, one row per file (v1 path, path on the branch, v2 path, action):
-  [tools/migration/name_map.csv](../../tools/migration/name_map.csv), to open in a
+  [tools/migration/name_map.csv](name_map.csv), to open in a
   spreadsheet.
 - It was written by `build_name_map.py` (deleted at the switch, see the tag
   `v2-before-switch`): the table is fixed data.
