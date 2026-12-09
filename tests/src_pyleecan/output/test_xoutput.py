@@ -3,6 +3,7 @@
 import matplotlib.pyplot as plt
 import pytest
 
+from pyleecan.errors import PlotError
 from pyleecan.output.output import Output
 from pyleecan.output.xoutput import XOutput
 from pyleecan.simulation.data_keeper import DataKeeper
@@ -67,3 +68,57 @@ def test_failed_simulation_output():
 def test_get_symbol_list(xoutput):
     """The symbols of the values kept, then of the parameters explored."""
     assert xoutput.get_symbol_list() == ["T", "ngen", "is_valid", "P"]
+
+
+def test_plot_compare(xoutput):
+    """One curve per XOutput, in a color of its own (more XOutputs than colors: the colors cycle), labelled by their simulation."""
+    others = []
+    for factor in (2, 3):
+        other = xoutput.model_copy(deep=True)
+        other.simu.name = f"times {factor}"
+        other["T"].result = [factor * value for value in xoutput["T"].result]
+        others.append(other)
+    xoutput.simu.name = "reference"
+    _, ax = xoutput.plot_compare(others, "P", "T", is_show_fig=False)
+    assert [line.get_ydata().tolist() for line in ax.get_lines()] == [
+        [3, 4],
+        [6, 8],
+        [9, 12],
+    ]
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == [
+        "reference",
+        "times 2",
+        "times 3",
+    ]
+    assert ax.get_xlabel() == "P" and ax.get_ylabel() == "T [N.m]"
+    plt.close("all")
+
+    # Labels by name, legends given
+    _, ax = xoutput.plot_compare(
+        others,
+        "P",
+        "T",
+        is_return_name=True,
+        legends=["a", "b", "c"],
+        is_show_fig=False,
+    )
+    assert ax.get_ylabel() == "T [N.m]"  # The name of the keeper is its symbol here
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["a", "b", "c"]
+
+    # More XOutputs than colors
+    many = [xoutput.model_copy(deep=True) for _ in range(len(xoutput.COLORS) + 1)]
+    _, ax = xoutput.plot_compare(many, "P", "T", is_show_fig=False)
+    colors = [line.get_color() for line in ax.get_lines()]
+    assert len(colors) == len(many) + 1 and colors[0] == colors[len(xoutput.COLORS)]
+    plt.close("all")
+
+
+def test_plot_compare_errors(xoutput):
+    """An unknown symbol or a wrong number of legends is refused (an unknown symbol plotted another quantity)."""
+    with pytest.raises(PlotError, match="no data of symbol 'Q'.*'T'"):
+        xoutput.plot_compare([], "P", "Q", is_show_fig=False)
+    with pytest.raises(PlotError, match="1 legends for 2 XOutputs"):
+        xoutput.plot_compare([xoutput], "P", "T", legends=["a"], is_show_fig=False)
+    with pytest.raises(PlotError, match="no data of symbol"):
+        xoutput.plot_multi("P", "Q", is_show_fig=False)
+    plt.close("all")

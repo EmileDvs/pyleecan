@@ -1918,6 +1918,7 @@ pyleecan.output.XOutput.keys(self) -> KeysView[str] | list
 pyleecan.output.XOutput.nb_simu: int
 pyleecan.output.XOutput.output_list: list[Output | None]
 pyleecan.output.XOutput.paramexplorer_list: list[ParamExplorer]
+pyleecan.output.XOutput.plot_compare(self, xout_list: list[XOutput], x_symbol: str, y_symbol: str, plot_type: str = 'curve', idx: slice | None = None, fig: Figure | None = None, ax: Axes | None = None, title: str | None = None, is_show_fig: bool = True, save_path: str | None = None, win_title: str | None = None, is_return_name: bool = False, xlabel: str | None = None, ylabel: str | None = None, legends: list[str] | None = None) -> tuple[Figure, Axes]
 pyleecan.output.XOutput.plot_generation(self, x_symbol: str, y_symbol: str, ax: Axes | None = None) -> Axes | None
 pyleecan.output.XOutput.plot_multi(self, x_symbol: str, y_symbol: str, c_symbol: str | None = None, cmap: str | Colormap | None = None, plot_type: str = 'point', idx: slice | None = None, fig: Figure | None = None, ax: Axes | None = None, title: str | None = None, is_show_fig: bool = True, save_path: str | None = None, win_title: str | None = None) -> tuple[Figure, Axes]
 pyleecan.output.XOutput.plot_pareto(self, x_symbol: str, y_symbol: str, c_symbol: str | None = None, cmap: str | Colormap | None = None, ax: Axes | None = None, title: str | None = None, grid: bool = False, is_show_fig: bool = True, save_path: str | None = None, *, solver: OptiSolver) -> Axes | None

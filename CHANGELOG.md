@@ -40,6 +40,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **`XOutput.plot_compare`**: a data keeper (or parameter) against another for several multi-simulations, one curve
+  per XOutput (the machines of a comparison on the same operating points), with their legends.
 - **Losses over time** (`LossModel.is_time_domain`, set by `Electrical.get_loss_models(is_time_domain=True)` and
   `Magnetics.get_loss_models(is_time_domain=True)`; False by default: frequency domain): the Joule, core, proximity
   and magnet losses computed on the time steps of the magnetic model (`comp_loss_time`), kept over time
@@ -219,6 +221,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- The plots of an `XOutput` (`plot_multi`, `plot_generation`, `plot_compare`) refuse a symbol they do not have
+  (`PlotError` with the symbols available) instead of plotting another quantity with a warning.
 - `RefTriangle3.is_inside`: its first parameter is `element_coordinate` (was `node`), as the other elements.
 - `Winding.plot_radial` returns its Qt chart (swat_em, a `QChartView`; None before).
 - **Misspelled errors renamed**: `ConvertionError` -> `ConversionError`, `S16OutterError` -> `S16OuterError`,

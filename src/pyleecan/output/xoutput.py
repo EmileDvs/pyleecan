@@ -8,7 +8,6 @@ from pydantic import Field
 from pyleecan._core.config.plot_value import PlotValue
 from pyleecan._core.errors import PlotError, XOutputError
 from pyleecan._core.lazy_modules import mpl_colors, plt
-from pyleecan._core.logger_context import get_logger
 from pyleecan._core.memory import size_of
 from pyleecan.optimization.opti_objective import OptiObjective
 from pyleecan.output.output import Output
@@ -275,6 +274,120 @@ class XOutput(Output):
             return []
         else:
             return self.xoutput_dict.keys()
+
+    def plot_compare(
+        self,
+        xout_list: list[XOutput],
+        x_symbol: str,
+        y_symbol: str,
+        plot_type: str = "curve",
+        idx: slice | None = None,
+        fig: Figure | None = None,
+        ax: Axes | None = None,
+        title: str | None = None,
+        is_show_fig: bool = True,
+        save_path: str | None = None,
+        win_title: str | None = None,
+        is_return_name: bool = False,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+        legends: list[str] | None = None,
+    ) -> tuple[Figure, Axes]:
+        """2D plot of a DataKeeper / OptiObjective / ParamExplorer against another one, for several XOutputs.
+
+        One curve per XOutput: this one, then the ones of ``xout_list`` (the multi-simulations of several machines,
+        on the same operating points...).
+
+        Parameters
+        ----------
+        xout_list : [XOutput]
+            XOutputs compared with this one
+        x_symbol : str
+            ParamExplorer or DataKeeper symbol of the x axis
+        y_symbol : str
+            ParamExplorer or DataKeeper symbol of the y axis
+        plot_type : str
+            "curve" or "point"
+        idx : slice
+            To plot only some data (the same in every XOutput)
+        fig : Matplotlib.figure.Figure
+            existing figure to use if None create a new one
+        ax : Matplotlib.axes.Axes object
+            ax on which to plot the data
+        title : str
+            Figure or subfigure title according to ax
+        is_show_fig : bool
+            True to show figure after plot
+        save_path : str
+            full path of the png file where the figure is saved if save_path is not None
+        win_title : str
+            Title of the plot window
+        is_return_name : bool
+            True to label the axes with the names of the data instead of their symbols
+        xlabel : str
+            label of the x axis (None: the one of the data)
+        ylabel : str
+            label of the y axis (None: the one of the data)
+        legends : [str]
+            legend of each XOutput (None: the names of their simulations)
+
+        Returns
+        -------
+        fig : Matplotlib.figure.Figure
+            Figure containing the plot
+        ax : Matplotlib.axes.Axes object
+            Axis containing the plot
+
+        Raises
+        ------
+        PlotError
+        """
+        if idx is None:
+            idx = slice(None)
+        if plot_type not in ["point", "curve"]:
+            raise PlotError(f"Unknown plot_type {plot_type}.")
+
+        # Get the values of each XOutput, and the labels of this one
+        xoutputs = [self, *xout_list]
+        x_values, x_label = self._get_symbol_data_(x_symbol, idx, is_return_name)
+        y_values, y_label = self._get_symbol_data_(y_symbol, idx, is_return_name)
+        Xdatas = [x_values] + [
+            xout._get_symbol_data_(x_symbol, idx)[0] for xout in xout_list
+        ]
+        Ydatas = [y_values] + [
+            xout._get_symbol_data_(y_symbol, idx)[0] for xout in xout_list
+        ]
+
+        # Name each curve (the simulation of each XOutput by default), in a color of its own
+        if legends is None:
+            legends = [
+                xout.simu.name if xout.simu is not None else "" for xout in xoutputs
+            ]
+        elif len(legends) != len(xoutputs):
+            raise PlotError(f"{len(legends)} legends for {len(xoutputs)} XOutputs")
+        color_list = [self.COLORS[ii % len(self.COLORS)] for ii in range(len(xoutputs))]
+
+        (fig, ax, _, _) = init_fig(fig=fig, ax=ax, shape="rectangle")
+        plot_2D(
+            Xdatas=Xdatas,
+            Ydatas=Ydatas,
+            xlabel=xlabel or x_label,
+            ylabel=ylabel or y_label,
+            color_list=color_list,
+            legend_list=legends,
+            title=title or "",
+            type_plot=plot_type,
+            save_path=save_path,
+            is_show_fig=is_show_fig,
+            win_title=win_title,
+            fig=fig,
+            ax=ax,
+            font_name=self.FONT_NAME,
+            font_size_title=self.FONT_SIZE_TITLE,
+            font_size_label=self.FONT_SIZE_LABEL,
+            font_size_legend=self.FONT_SIZE_LEGEND,
+        )
+        return fig, ax
 
     def plot_generation(
         self, x_symbol: str, y_symbol: str, ax: Axes | None = None
@@ -612,8 +725,8 @@ class XOutput(Output):
         """
         return self.output_list.remove(x)
 
-    def _get_symbol_data_(self, symbol, index):
-        """Helper function to get data and label by symbol to avoid duplicate code."""
+    def _get_symbol_data_(self, symbol, index, is_return_name=False):
+        """Values and axis label of a DataKeeper, OptiObjective or ParamExplorer by symbol (the name for the label)."""
         if symbol in self.keys():
             data = self[symbol]
             values = np.array(data.result)[index]
@@ -621,15 +734,11 @@ class XOutput(Output):
             data = self.get_paramexplorer(symbol)
             values = np.array(getattr(data, "value"))[index]  # ParamExplorerSet (sweep)
         else:
-            symbol_ = next(iter(self.keys()))
-            get_logger(self).warning(
-                f"XOutput.plot_pareto(): Symbol '{symbol}' not found. "
-                + f"Using symbol '{symbol_}' instead."
+            symbols = list(self.keys()) + [pe.symbol for pe in self.paramexplorer_list]
+            raise PlotError(
+                f"XOutput: no data of symbol {symbol!r}, the symbols are {symbols}"
             )
-            symbol = symbol_
-            data = self[symbol]
-            values = np.array(data.result)[index]
-        label = symbol
+        label = data.name if is_return_name else symbol
         if data.unit not in ["", None]:
             label += f" [{data.unit}]"
         return (values, label)
