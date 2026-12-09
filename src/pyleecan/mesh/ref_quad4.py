@@ -1,109 +1,66 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import ClassVar
+
+import numpy as np
 
 from pyleecan.mesh.ref_element import RefElement
-
-if TYPE_CHECKING:
-    import numpy as np
+from pyleecan.mesh.utils.lagrange import lagrange_tensor
 
 
 class RefQuad4(RefElement):
-    """Store quadrangel elements for 2D mesh."""
+    """Store bilinear quadrangle elements (4 nodes) for 2D mesh.
 
-    def get_real_point(
-        self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1
-    ) -> np.ndarray | None:
-        """Return the coordinates in the element of a point in the reference element.
+    Reference element [-1, 1] x [-1, 1], nodes counterclockwise from (-1, -1) (order of VTK and gmsh).
+    """
 
-        Parameters
-        ----------
-        element_coordinate : ndarray
-            coordinates of the element
-        ref_pt : ndarray
-            ref point(s)
-        nb_ref_pt : int
-            nb of ref points
+    NODES: ClassVar[np.ndarray] = np.array(
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]], dtype=float
+    )
+    """Reference coordinates of the nodes"""
+    GAUSS_POINTS: ClassVar[np.ndarray | None] = np.array(
+        [[x, y] for x in (-1, 0, 1) for y in (-1, 0, 1)], dtype=float
+    ) * np.sqrt(3 / 5)
+    """Reference coordinates of the quadrature points (3 x 3 Gauss-Legendre)"""
+    GAUSS_WEIGHTS: ClassVar[np.ndarray | None] = (
+        np.array([wx * wy for wx in (5, 8, 5) for wy in (5, 8, 5)], dtype=float) / 81
+    )
+    """Weights of the quadrature points"""
 
-        Returns
-        -------
-        real_points : ndarray
-            points coordinate
-
-        """
-        # TODO
-        return None
-
-    def get_ref_point(
-        self, element_coordinate: np.ndarray, point: np.ndarray
-    ) -> np.ndarray | None:
-        """Return the coordinate of the equivalent point in the ref element.
-
-        Parameters
-        ----------
-        element_coordinate : ndarray
-            coordinates of the element
-        point : ndarray
-            coordinates of a point
-
-        Returns
-        -------
-        pt1_ref : ndarray
-            coordinates of the ref point
-        """
-        # TODO
-        return None
-
-    def grad_shape_function(self, point: np.ndarray) -> None:
-        """Return the gradient of linear shape functions in reference triangle for a given point."""
-        # TODO
-        return None
-
-    def is_inside(
-        self,
-        element_coordinate: np.ndarray,
-        point: np.ndarray,
-        normal_t: np.ndarray | None = None,
-    ) -> bool | None:
-        """Check if a point is inside the element defined by its coordinates.
-
-        Parameters
-        ----------
-        element_coordinate : ndarray
-            coordinates of the element
-        point : ndarray
-            coordinates of the checked point
-        normal_t : ndarray
-            (optional) element normal vector
-
-        Returns
-        -------
-        is_inside: bool
-            true if the point is inside the element
-
-        """
-        # TODO
-        return None
-
-    def jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]:
-        """Compute jacobian, jacobian determinant and jacobian derivatives for linear triangle.
+    def grad_shape_function(self, point: np.ndarray) -> np.ndarray:
+        """Return the gradient of the shape functions at a point of the reference element.
 
         Parameters
         ----------
         point : ndarray
-            Coordinates of the point in the reference element
-        nodes : ndarray
-            Coordinates of the nodes of the element
+            reference coordinates (xi, eta)
 
         Returns
         -------
-        jacob, det_jacob : None, None
-            Not implemented
+        gradient : ndarray
+            derivatives along xi, then eta (2, 4)
         """
-        # TODO
-        return None, None
+        return lagrange_tensor(self.NODES, point)[1]
 
-    def shape_function(self, points: np.ndarray) -> tuple[None, None]:
-        """Return the values of linear shape functions in reference triangle for a given point."""
-        # TODO
-        return None, None
+    def shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]:
+        """Return the values of the shape functions at points of the reference element.
+
+        Parameters
+        ----------
+        points : ndarray
+            reference coordinates (Npoint, 2), or of one point
+
+        Returns
+        -------
+        values : ndarray
+            values of the shape functions (Npoint, 1, 4)
+        nb_shape_func : int
+            number of shape functions
+        """
+        points = np.asarray(points, dtype=float).reshape(-1, 2)
+        values = np.array([lagrange_tensor(self.NODES, point)[0] for point in points])
+        return values[:, np.newaxis, :], len(self.NODES)
+
+    def _ref_outside(self, point_ref: np.ndarray) -> float:
+        """Return how far a reference point is out of the reference square (0 inside)."""
+        return max(abs(point_ref[0]) - 1, abs(point_ref[1]) - 1, 0)

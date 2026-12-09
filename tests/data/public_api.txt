@@ -1582,28 +1582,20 @@ pyleecan.mesh.NodeMat.nb_node: int
 pyleecan.mesh.RefElement(PyleecanModel)
 pyleecan.mesh.RefElement.epsilon: float
 pyleecan.mesh.RefElement.get_element_area(self, element_coordinate: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefElement.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray
+pyleecan.mesh.RefElement.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray
 pyleecan.mesh.RefElement.interpolation(self, point: np.ndarray, node_coord: np.ndarray, field: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefElement.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> tuple[bool, float, float]
+pyleecan.mesh.RefElement.jacobian(self, point: np.ndarray, element_coordinate: np.ndarray) -> tuple[np.ndarray, float]
 pyleecan.mesh.RefLine3(RefElement)
-pyleecan.mesh.RefLine3.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray | None
-pyleecan.mesh.RefLine3.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray | None
-pyleecan.mesh.RefLine3.grad_shape_function(self, point: np.ndarray) -> None
-pyleecan.mesh.RefLine3.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> bool | None
-pyleecan.mesh.RefLine3.jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]
-pyleecan.mesh.RefLine3.shape_function(self, points: np.ndarray) -> tuple[None, None]
+pyleecan.mesh.RefLine3.grad_shape_function(self, point: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefLine3.shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]
 pyleecan.mesh.RefQuad4(RefElement)
-pyleecan.mesh.RefQuad4.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray | None
-pyleecan.mesh.RefQuad4.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray | None
-pyleecan.mesh.RefQuad4.grad_shape_function(self, point: np.ndarray) -> None
-pyleecan.mesh.RefQuad4.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> bool | None
-pyleecan.mesh.RefQuad4.jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]
-pyleecan.mesh.RefQuad4.shape_function(self, points: np.ndarray) -> tuple[None, None]
+pyleecan.mesh.RefQuad4.grad_shape_function(self, point: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefQuad4.shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]
 pyleecan.mesh.RefQuad9(RefElement)
-pyleecan.mesh.RefQuad9.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray | None
-pyleecan.mesh.RefQuad9.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray | None
-pyleecan.mesh.RefQuad9.grad_shape_function(self, point: np.ndarray) -> None
-pyleecan.mesh.RefQuad9.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> bool | None
-pyleecan.mesh.RefQuad9.jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]
-pyleecan.mesh.RefQuad9.shape_function(self, points: np.ndarray) -> tuple[None, None]
+pyleecan.mesh.RefQuad9.grad_shape_function(self, point: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefQuad9.shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]
 pyleecan.mesh.RefSegmentP1(RefElement)
 pyleecan.mesh.RefSegmentP1.get_normal(self, element_coordinate: np.ndarray) -> np.ndarray
 pyleecan.mesh.RefSegmentP1.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray
@@ -1618,16 +1610,12 @@ pyleecan.mesh.RefTriangle3.get_normal(self, element_coordinate: np.ndarray) -> n
 pyleecan.mesh.RefTriangle3.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray
 pyleecan.mesh.RefTriangle3.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray
 pyleecan.mesh.RefTriangle3.grad_shape_function(self, point: np.ndarray) -> np.ndarray
-pyleecan.mesh.RefTriangle3.is_inside(self, node: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> tuple[bool, float, float]
+pyleecan.mesh.RefTriangle3.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> tuple[bool, float, float]
 pyleecan.mesh.RefTriangle3.jacobian(self, point: np.ndarray, element_coordinate: np.ndarray) -> tuple[np.ndarray, float]
 pyleecan.mesh.RefTriangle3.shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]
 pyleecan.mesh.RefTriangle6(RefElement)
-pyleecan.mesh.RefTriangle6.get_real_point(self, element_coordinate: np.ndarray, ref_pt: np.ndarray, nb_ref_pt: int = 1) -> np.ndarray | None
-pyleecan.mesh.RefTriangle6.get_ref_point(self, element_coordinate: np.ndarray, point: np.ndarray) -> np.ndarray | None
-pyleecan.mesh.RefTriangle6.grad_shape_function(self, point: np.ndarray) -> None
-pyleecan.mesh.RefTriangle6.is_inside(self, element_coordinate: np.ndarray, point: np.ndarray, normal_t: np.ndarray | None = None) -> bool | None
-pyleecan.mesh.RefTriangle6.jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]
-pyleecan.mesh.RefTriangle6.shape_function(self, points: np.ndarray) -> tuple[None, None]
+pyleecan.mesh.RefTriangle6.grad_shape_function(self, point: np.ndarray) -> np.ndarray
+pyleecan.mesh.RefTriangle6.shape_function(self, points: np.ndarray) -> tuple[np.ndarray, int]
 pyleecan.mesh.ScalarProduct(PyleecanModel)
 pyleecan.mesh.ScalarProductL2(ScalarProduct)
 pyleecan.mesh.ScalarProductL2.scalar_product(self, funca: np.ndarray, funcb: np.ndarray, detJ: np.ndarray, weights: np.ndarray, nb_gauss_points: int) -> np.ndarray

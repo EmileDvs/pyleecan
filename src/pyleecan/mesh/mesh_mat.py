@@ -149,7 +149,7 @@ class MeshMat(Mesh):
             RefTriangle3: pv.CellType.TRIANGLE,
             RefTriangle6: pv.CellType.QUADRATIC_TRIANGLE,
             RefQuad4: pv.CellType.QUAD,
-            RefQuad9: pv.CellType.QUADRATIC_QUAD,
+            RefQuad9: pv.CellType.BIQUADRATIC_QUAD,
         }
 
         # Construct the element connectivity and element type vector to create the pyvista unstructured grid

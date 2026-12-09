@@ -40,6 +40,12 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Geometry of the quadrangle, quadratic triangle and quadratic line elements** (`RefQuad4`, `RefQuad9`,
+  `RefTriangle6`, `RefLine3`; their methods returned None): shape functions and gradients, real and reference points
+  (Newton iterations on the curved elements), jacobian, inside test, area (Gauss quadrature, in the plane or in space),
+  interpolation, computed by `RefElement` from the shape functions of each element. The meshes of quadrangles
+  (`ImportMeshMat`, meshes of gmsh and Elmer) get the areas of their elements (0 and a warning before: losses,
+  integrals) and their fields interpolated.
 - **Change of periodicity of a field** (`DataND.change_periodicity`, called by `VectorField.change_periodicity` on each
   component, the axes computed once): the time and angle axes set on fewer periodicities (one period repeated), before a
   change of referential, as `change_referential`. Example: the airgap flux density of a fractional-slot machine taken
@@ -205,6 +211,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- `RefTriangle3.is_inside`: its first parameter is `element_coordinate` (was `node`), as the other elements.
 - `Winding.plot_radial` returns its Qt chart (swat_em, a `QChartView`; None before).
 - **Misspelled errors renamed**: `ConvertionError` -> `ConversionError`, `S16OutterError` -> `S16OuterError`,
   `SLSRPMOutterError` -> `SLSRPMOuterError` (converted by `pyleecan-migrate`).
@@ -664,6 +671,8 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- A mesh of 9-node quadrangles (`RefQuad9`) converted to `MeshVTK` was written as 8-node quadratic cells of pyvista
+  (`QUADRATIC_QUAD`: shifted nodes); now biquadratic ones (`BIQUADRATIC_QUAD`).
 - `ParamExplorerInterval` with random values (`type_value_gen=1`, not available yet): a `NotImplementedError` (was
   a `NameError`).
 - `ImportGenPWM`: a discontinuous PWM with a random switching frequency (`fswimode` 2 or 3) or an unknown speed

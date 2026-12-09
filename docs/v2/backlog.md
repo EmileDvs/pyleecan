@@ -155,7 +155,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
       with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
       they bring it in).
-- [ ] Not implemented (None): `jacobian`, `get_ref_point` of `RefLine3`, `RefQuad4`, `RefQuad9`, `RefTriangle6`.
 
 ## Bugs and small fixes
 
