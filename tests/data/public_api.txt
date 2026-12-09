@@ -2313,7 +2313,7 @@ pyleecan.simulation.VarSimu.generate_simulation_list(self, ref_simu: Simulation)
 pyleecan.simulation.VarSimu.get_elec_datakeeper(self, symbol_list: list, is_multi: bool = False, *, simu: Simulation) -> list
 pyleecan.simulation.VarSimu.get_elec_datakeeper_dict() -> dict [staticmethod]
 pyleecan.simulation.VarSimu.get_force_datakeeper(self, symbol_list: list, is_multi: bool = False) -> list
-pyleecan.simulation.VarSimu.get_loss_datakeeper(self, symbol_list: list, is_multi: bool = False) -> list
+pyleecan.simulation.VarSimu.get_loss_datakeeper(self, symbol_list: list, is_multi: bool = False, loss_names: list[str] | None = None) -> list
 pyleecan.simulation.VarSimu.get_mag_datakeeper(self, symbol_list: list, is_multi: bool = False) -> list
 pyleecan.simulation.VarSimu.get_ref_simu_index(self, ref_simu: Simulation, simu_dict: dict) -> int | None
 pyleecan.simulation.VarSimu.is_keep_all_output: bool

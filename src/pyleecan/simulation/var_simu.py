@@ -168,9 +168,18 @@ class VarSimu(PyleecanModel):
             datakeeper_list.extend(
                 self.get_force_datakeeper(symbol_list, is_multi=is_multi)
             )
-        if ref_simu.loss:
+        # Losses of the loss models of the physical models (by name), or of a Loss object
+        loss_names = [
+            name
+            for model in (ref_simu.elec, ref_simu.mag, ref_simu.mech)
+            if model is not None
+            for name in model.loss_dict
+        ]
+        if ref_simu.loss or loss_names:
             datakeeper_list.extend(
-                self.get_loss_datakeeper(symbol_list, is_multi=is_multi)
+                self.get_loss_datakeeper(
+                    symbol_list, is_multi=is_multi, loss_names=loss_names or None
+                )
             )
 
         self.datakeeper_list.extend(datakeeper_list)
@@ -339,7 +348,12 @@ class VarSimu(PyleecanModel):
 
         return dk_list
 
-    def get_loss_datakeeper(self, symbol_list: list, is_multi: bool = False) -> list:
+    def get_loss_datakeeper(
+        self,
+        symbol_list: list,
+        is_multi: bool = False,
+        loss_names: list[str] | None = None,
+    ) -> list:
         """Generate DataKeepers to store by default results from loss module.
 
         Parameters
@@ -348,6 +362,9 @@ class VarSimu(PyleecanModel):
             List of the existing datakeeper (to avoid duplicate)
         is_multi : bool
             True for multi-simulation of multi-simulation
+        loss_names : list or None
+            Names of the losses of the loss models of the simulation; None: the losses of a ``Loss`` object (stator
+            core, stator joule, stator proximity, rotor core, rotor magnets)
 
         Returns
         -------
@@ -363,6 +380,12 @@ class VarSimu(PyleecanModel):
             "L_{rot}": "rotor core",
             "L_{mag}": "rotor magnets",
         }
+        if loss_names is not None:
+            # The losses of the loss models of the simulation, with the symbols above when they have one
+            symbols = {name: symbol for symbol, name in dict_loss.items()}
+            dict_loss = {
+                symbols.get(name, f"L_{{{name}}}"): name for name in loss_names
+            }
 
         dk_list = [
             DataKeeper(
