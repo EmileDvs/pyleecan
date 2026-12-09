@@ -17,7 +17,11 @@ from pyleecan.slot.slot_ud2 import SlotUD2
 
 
 class PWSlotUD(Ui_PWSlotUD, QWidget):
-    """Page to set the slot from DXF."""
+    """Page to set the slot from DXF.
+
+    It edits the slot of the machine, not a draft (``SlotPage``): no field to fill, the slot loaded from a file is
+    complete and the wedge material is set in the machine, as the direct fields of the draft pages.
+    """
 
     # Signal to DMachineSetup to know that the save popup is needed
     saveNeeded = Signal()

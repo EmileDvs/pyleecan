@@ -177,7 +177,6 @@ the fields accepting None (2026-12-05) and before.
       than the bore of the stator), `SPMSM_LamSlotMultiWind` (magnets which touch), `LSPM_001` and `SCIM_010` (stator
       winding without conductor: the abstract `Conductor`, no mass nor resistance; the wires to choose): machine or
       check to review.
-- [ ] GUI: `PWSlotUD` and `PHoleMUD` (shape from a file, no field) edit the object of the machine, not a draft.
 - [ ] pyleecan -> Motor-CAD conversion (left for later, 2026-12-01): error without frame or shaft, empty dimensions
       (`SPMSM_020`, `SPMSM_skew`), materials not converted (`Convert.select_material_rules` skips them).
 

@@ -16,7 +16,11 @@ from pyleecan.slot.hole_ud import HoleUD
 
 
 class PHoleMUD(Ui_PHoleMUD, QWidget):
-    """Page to set the Hole from DXF."""
+    """Page to set the Hole from DXF.
+
+    It edits the hole of the machine, not a draft (``DraftPage``): no field to fill, the hole loaded from a file is
+    complete and the materials are set in the machine, as the direct fields of the draft pages.
+    """
 
     # Signal to DMachineSetup to know that the save popup is needed
     saveNeeded = Signal()
