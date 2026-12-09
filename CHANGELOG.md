@@ -357,6 +357,11 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - The `comp_*` methods of the equivalent circuits return what they set: `EEC.comp_R1`, `EEC_PMSM.comp_Ld`,
   `comp_Lq` (None without current on the axis), `comp_Phidq` (`(Phid, Phiq)`), `comp_Phidq_mag`
   (`(Phid_mag, Phiq_mag)`), `EEC_SCIM.comp_K21` (`(K21Z, K21I)`), `comp_R2`, `comp_L1`, `comp_L2`.
+- Typed public API (2026-12-09): `type_add_active` of `plot_schematics` is an int (default 1, was `True`), so is
+  `is_default` of `SlotM10`, `SlotM11`, `SlotCirc` (0, was `False`): same behavior. `Arc.split_line` and
+  `Segment.split_line` raise on an unexpected number of intersections (returned None). `OptiSolver.solve` and
+  `check_optimization_input` declared (in the daughter classes). `XOutput.plot_pareto`, `plot_generation` and the
+  `plot_pareto` of the solvers return their axes when an axes is given, None else (as before, now typed).
 
 ### Removed
 
@@ -405,7 +410,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 - **Pydantic**: the validation, copy, dump and errors are those of a library; a user class is
   a normal Python class, without generation.
 - **No parent link**: the inputs of a method are its arguments, seen and checked by the tools.
-- **Type hints**: 75 % of the parameters without the GUI (1 % in v1); checked with `ty`
+- **Type hints**: 75 % of the parameters without the GUI (1 % in v1), every parameter and return of the public API
+  (its 1680 functions and methods, `tests/data/public_api.txt` with their types, kept by
+  `tests/conventions/test_public_api.py`); checked with `ty`
   by the CI, without any error in the whole package (but the vendored code and the modules
   compiled from the `.ui` files). ty is still a preview (0.0.x); its check of the variables which may be unbound
   (`possibly-unresolved-reference`, off by default) is an error in the whole package: the 819 cases (the bugs
@@ -690,6 +697,17 @@ Simulations:
 - `model_copy(deep=True)` copied an object held twice in an object as two objects (the look-up table of
   `mag.LUT_enforced` and `elec.LUT_enforced`, copied twice for each simulation of a multi-simulation): one copy,
   shared, as `copy.deepcopy`.
+- Found by the types of the public API (2026-12-09):
+  - the stator phase axis given to `Input.comp_axes` was taken as the periodicity, then ignored (phases renamed);
+  - `VarOpti` with `OptiBayesAlgSmoot`: `TypeError` (its `solve` had no `xoutput`);
+  - `OutLossModel.plot_mesh` and `MeshSolution.get_indices_limited` without groups: an empty group, now the whole
+    mesh;
+  - `MeshSolution.plot_contour` (and `plot_deflection`, `plot_glyph`, `Output.plot_B_mesh`): the title never named
+    the window, a plot without titles was titled "None"; an animation without `save_path` failed in pyvista (a
+    `ValueError` now, before the plot); the animation of `plot_contour` along given axes failed (tuple of names
+    passed as one name);
+  - `MagElmer.solve_FEA` returned `False` when Elmer failed (then an unpacking error): it raises the error of
+    ElmerSolver, or a `TypeError` for a machine not supported.
 
 Files and configuration:
 

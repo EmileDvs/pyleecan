@@ -72,7 +72,7 @@ class Data(PyleecanModel):
         index_max: int = 50,
         index_step: int = 1,
         component_list: list | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Animate an existing plot command as a gif: animate.
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from importlib import import_module
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from pydantic import Field
@@ -12,6 +12,9 @@ from pyleecan.scidatatool.data import Data
 from pyleecan.scidatatool.norm_vector import NormVector
 from pyleecan.scidatatool.utils.conversions import convert
 from pyleecan.scidatatool.utils.symmetries import rebuild_symmetries_axis
+
+if TYPE_CHECKING:
+    from pyleecan.scidatatool.data_linspace import DataLinspace
 
 
 class Data1D(Data):
@@ -191,7 +194,7 @@ class Data1D(Data):
         is_oneperiod: bool = False,
         is_antiperiod: bool = False,
         is_smallestperiod: bool = False,
-    ):
+    ) -> int:
         """Returns the length of the axis taking symmetries into account.
 
         Parameters
@@ -231,7 +234,7 @@ class Data1D(Data):
             else:
                 return N
 
-    def get_periodicity(self):
+    def get_periodicity(self) -> tuple[int, bool]:
         """Gives periodicity of the axis.
 
         Returns
@@ -261,9 +264,9 @@ class Data1D(Data):
         normalization: str | None = None,
         operation: str | None = None,
         is_real: bool = True,
-        corr_unit=None,
+        corr_unit: str | None = None,
         is_full: bool = False,
-    ):
+    ) -> np.ndarray:
         """Returns the vector 'axis' taking symmetries into account.
 
         Parameters
@@ -377,7 +380,7 @@ class Data1D(Data):
 
         return values
 
-    def has_period(self):
+    def has_period(self) -> bool:
         """Indicates if an axis has symmetries.
 
         Returns
@@ -395,7 +398,7 @@ class Data1D(Data):
 
         return answer
 
-    def to_linspace(self):
+    def to_linspace(self) -> DataLinspace | Data1D:
         """Tests if values are a linspace and returns a DataLinspace (or Data1D if not possible).
 
         Returns

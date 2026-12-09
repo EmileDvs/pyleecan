@@ -196,8 +196,10 @@ Second review (2026-12-05), counts without `_vendor` and the `ui_*` modules:
 
 - [ ] Sphinx: `intersphinx` (numpy, scipy, pydantic, matplotlib), `nitpicky` (cross-references not found are silent
       today), a `linkcheck` job.
-- [ ] Type hints before the release: 1355 parameters and 868 return types missing in `src` (ruff `ANN`); target: the
-      public API fully typed (`tests/data/public_api.txt` shows the types).
+- [ ] Type hints of the code outside the public API (internal functions, `utils`, GUI): 2026-12-09 the public API is
+      fully typed; the rest where a module is edited (ruff `ANN`, not enforced). The arguments `*args` of the
+      `scidatatool` queries are typed `str | tuple` (names, or one tuple of names as SciDataTool accepted): a
+      single form (names only) would type better, a change of API.
 - [ ] The `TODO` comments of the package (about 100), listed in [todo_comments.md](todo_comments.md) with the tasks
       they belong to (2026-12-08): each one done, a backlog task, or deleted.
 - [ ] Misspelled public names renamed after a deprecation (`_core/deprecation.py`): `ConvertionError`,

@@ -45,7 +45,7 @@ def __getattr__(name):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def main():
+def main() -> None:
     """Start the GUI (command ``pyleecan``), or ``pyleecan workspace``: the VS Code workspace of a folder."""
     from sys import argv
 

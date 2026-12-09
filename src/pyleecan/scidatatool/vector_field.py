@@ -318,7 +318,7 @@ class VectorField(PyleecanModel):
 
         return vf_filt
 
-    def freq_to_time(self):
+    def freq_to_time(self) -> VectorField:
         """Performs the Fourier Transform and stores the resulting field in a VectorField of DataTime objects.
 
         Returns
@@ -332,7 +332,7 @@ class VectorField(PyleecanModel):
 
         return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
-    def get_axes(self, *args):
+    def get_axes(self, *args: str | tuple) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -360,12 +360,12 @@ class VectorField(PyleecanModel):
 
     def get_harm_rphiz_along(
         self,
-        N_harm,
-        *args,
+        N_harm: int,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
-    ):
+    ) -> dict:
         """Returns the list of the cylindrical (r,phi,z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -538,12 +538,12 @@ class VectorField(PyleecanModel):
 
     def get_harm_xyz_along(
         self,
-        N_harm,
-        *args,
+        N_harm: int,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
-    ):
+    ) -> dict:
         """Returns the list of the cartesian (x,y,z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -788,11 +788,11 @@ class VectorField(PyleecanModel):
 
     def get_mag_rphiz_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
-    ):
+    ) -> dict:
         """Returns the list of the cylindrical (r,phi,z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -986,11 +986,11 @@ class VectorField(PyleecanModel):
 
     def get_mag_xyz_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
-    ):
+    ) -> dict:
         """Returns the list of the cartesian (comp_x,comp_y,comp_z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -1188,12 +1188,12 @@ class VectorField(PyleecanModel):
 
     def get_rphiz_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
         is_squeeze: bool = True,
-    ):
+    ) -> dict:
         """Returns the list of the cylindrical (r,phi,z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -1439,8 +1439,12 @@ class VectorField(PyleecanModel):
         return return_dict
 
     def get_vectorfield_along(
-        self, *args, unit="SI", is_norm: bool = False, axis_data: dict | None = None
-    ):
+        self,
+        *args: str | tuple,
+        unit: str = "SI",
+        is_norm: bool = False,
+        axis_data: dict | None = None,
+    ) -> VectorField:
         """Returns the sliced or interpolated version of the data, using conversions and symmetries if needed.
 
         Parameters
@@ -1472,12 +1476,12 @@ class VectorField(PyleecanModel):
 
     def get_xyz_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
         is_squeeze: bool = True,
-    ):
+    ) -> dict:
         """Returns the list of the cartesian (comp_x,comp_y,comp_z) components of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -1732,8 +1736,8 @@ class VectorField(PyleecanModel):
 
     def plot_2D_Data(
         self,
-        *arg_list,
-        axis_data=None,
+        *arg_list: str | tuple,
+        axis_data: dict | None = None,
         radius: float | None = None,
         is_norm: bool = False,
         unit: str = "SI",
@@ -1741,8 +1745,8 @@ class VectorField(PyleecanModel):
         data_list: list | None = None,
         legend_list: list | None = None,
         color_list: list | None = None,
-        linestyles=None,
-        linewidth_list=None,
+        linestyles: list[str] | None = None,
+        linewidth_list: list[float] | None = None,
         save_path: str | None = None,
         x_min: float | None = None,
         x_max: float | None = None,
@@ -1762,14 +1766,14 @@ class VectorField(PyleecanModel):
         is_show_fig: bool | None = None,
         win_title: str | None = None,
         thresh: float | None = None,
-        font_name="arial",
-        font_size_title=12,
-        font_size_label=10,
-        font_size_legend=8,
+        font_name: str = "arial",
+        font_size_title: int = 12,
+        font_size_label: int = 10,
+        font_size_legend: int = 8,
         scale_units: str = "x",
         scale: float | None = None,
         width: float = 0.005,
-        phase=0,
+        phase: float = 0,
         is_show_legend: bool = True,
         is_outside_legend: bool = False,
         is_frame_legend: bool = True,
@@ -2101,10 +2105,10 @@ class VectorField(PyleecanModel):
     def plot_2D_Data_Animated(
         self,
         animated_axis: str,
-        *arg_list,
+        *arg_list: str | tuple,
         nb_frames: int = 50,
         fps: int = 10,
-        axis_data=None,
+        axis_data: dict | None = None,
         radius: float | None = None,
         is_norm: bool = False,
         unit: str = "SI",
@@ -2112,8 +2116,8 @@ class VectorField(PyleecanModel):
         data_list: list | None = None,
         legend_list: list | None = None,
         color_list: list | None = None,
-        linestyles=None,
-        linewidth_list=None,
+        linestyles: list[str] | None = None,
+        linewidth_list: list[float] | None = None,
         save_path: str | None = None,
         x_min: float | None = None,
         x_max: float | None = None,
@@ -2133,14 +2137,14 @@ class VectorField(PyleecanModel):
         is_show_fig: bool | None = None,
         win_title: str | None = None,
         thresh: float = 0.02,
-        font_name="arial",
-        font_size_title=12,
-        font_size_label=10,
-        font_size_legend=8,
-        scale_units="x",
+        font_name: str = "arial",
+        font_size_title: int = 12,
+        font_size_label: int = 10,
+        font_size_legend: int = 8,
+        scale_units: str = "x",
         scale: float | None = None,
         width: float = 0.005,
-        phase=0,
+        phase: float = 0,
         is_show_legend: bool = True,
         is_outside_legend: bool = False,
         is_frame_legend: bool = True,
@@ -2431,11 +2435,11 @@ class VectorField(PyleecanModel):
 
     def plot_3D_Data(
         self,
-        *arg_list,
-        axis_data=None,
+        *arg_list: str | tuple,
+        axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
-        component_list=None,
+        component_list: list | None = None,
         save_path: str | None = None,
         x_min: float | None = None,
         x_max: float | None = None,
@@ -2443,7 +2447,7 @@ class VectorField(PyleecanModel):
         y_max: float | None = None,
         z_min: float | None = None,
         z_max: float | None = None,
-        z_range=None,
+        z_range: float | None = None,
         is_auto_ticks: bool = True,
         is_auto_range: bool = False,
         is_2D_view: bool = True,
@@ -2457,12 +2461,12 @@ class VectorField(PyleecanModel):
         is_logscale_z: bool = False,
         thresh: float | None = None,
         is_switch_axes: bool = False,
-        colormap="jet",
+        colormap: str = "jet",
         win_title: str | None = None,
-        font_name="arial",
-        font_size_title=12,
-        font_size_label=10,
-        font_size_legend=8,
+        font_name: str = "arial",
+        font_size_title: int = 12,
+        font_size_label: int = 10,
+        font_size_legend: int = 8,
     ) -> None:
         """Plots a field as a function of time.
 
@@ -2578,7 +2582,7 @@ class VectorField(PyleecanModel):
                 font_size_legend=font_size_legend,
             )
 
-    def time_to_freq(self):
+    def time_to_freq(self) -> VectorField:
         """Performs the Fourier Transform and stores the resulting field in a VectorField of DataFreq objects.
 
         Returns
@@ -2592,7 +2596,7 @@ class VectorField(PyleecanModel):
 
         return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
-    def to_rphiz(self):
+    def to_rphiz(self) -> VectorField:
         """Performs the coordinate change and stores the resulting field in a VectorField object.
 
         Returns
@@ -2643,7 +2647,7 @@ class VectorField(PyleecanModel):
 
             return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
-    def to_xyz(self):
+    def to_xyz(self) -> VectorField:
         """Performs the coordinate change and stores the resulting field in a VectorField object.
 
         Returns

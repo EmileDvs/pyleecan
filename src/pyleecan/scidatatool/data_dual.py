@@ -61,15 +61,15 @@ class DataDual(DataND):
 
     def get_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
         is_squeeze: bool = True,
         is_magnitude: bool = False,
-        corr_unit=None,
+        corr_unit: str | None = None,
         interp_method: str | dict[str, str] = "linear",
-    ):
+    ) -> dict:
         """Returns the ndarray of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -118,7 +118,7 @@ class DataDual(DataND):
             interp_method=interp_method,
         )
 
-    def get_axes(self, *args):
+    def get_axes(self, *args: str | tuple) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -144,7 +144,7 @@ class DataDual(DataND):
         return axes_list
 
     @staticmethod
-    def is_freq(*args):
+    def is_freq(*args: str | tuple) -> bool:
         """Determine if input args require FreqPart."""
         is_freq = False
         if len(args) == 1 and type(args[0]) is tuple:

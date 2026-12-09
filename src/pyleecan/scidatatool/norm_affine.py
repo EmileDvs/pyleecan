@@ -25,7 +25,7 @@ class NormAffine(Normalization):
     def normalize(
         self,
         values: np.ndarray,
-    ):
+    ) -> np.ndarray:
         """Normalizes axis values.
 
         Parameters

@@ -21,6 +21,7 @@ from pyleecan.scidatatool.utils.dqh_transformation import (
 from pyleecan.scidatatool.utils.gen_name import gen_name
 
 if TYPE_CHECKING:
+    from pyleecan.scidatatool.data_dual import DataDual
     from pyleecan.scidatatool.data_freq import DataFreq
 
 
@@ -161,7 +162,7 @@ class DataTime(DataND):
 
         return data_dqh
 
-    def time_to_freq(self):
+    def time_to_freq(self) -> DataFreq:
         """Performs the Fourier Transform and stores the resulting field in a DataFreq object.
 
         Returns
@@ -234,7 +235,7 @@ class DataTime(DataND):
                 normalizations=self.normalizations.copy(),
             )
 
-    def to_datadual(self, datafreq: DataFreq | None = None):
+    def to_datadual(self, datafreq: DataFreq | None = None) -> DataDual:
         """Creates a DataDual object.
 
         Parameters

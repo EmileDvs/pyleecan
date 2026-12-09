@@ -124,7 +124,7 @@ class DataND(Data):
         freqs_new: np.ndarray = np.array([]),
         I1: np.ndarray = np.array([]),
         Irf_un: np.ndarray = np.array([]),
-        sym_t_new=None,
+        sym_t_new: dict | None = None,
         ta_in: tuple = tuple(),
         ta_out: tuple = tuple(),
         atol_freq: float = 1e-6,
@@ -382,11 +382,11 @@ class DataND(Data):
 
     def compare_along(
         self,
-        *args,
+        *args: str | tuple,
         data_list: list | None = None,
         unit: str = "SI",
         is_norm: bool = False,
-    ):
+    ) -> dict:
         """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
 
         Parameters
@@ -459,11 +459,11 @@ class DataND(Data):
 
     def compare_magnitude_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         data_list: list | None = None,
         is_norm: bool = False,
-    ):
+    ) -> dict:
         """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
 
         Parameters
@@ -536,11 +536,11 @@ class DataND(Data):
 
     def compare_phase_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         data_list: list | None = None,
         is_norm: bool = False,
-    ):
+    ) -> dict:
         """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
 
         Parameters
@@ -613,15 +613,15 @@ class DataND(Data):
 
     def export_along(
         self,
-        *args,
+        *args: str | tuple,
         is_2D: bool = True,
         unit: str = "SI",
         save_path: str,
-        file_name=None,
+        file_name: str | None = None,
         file_format: str = "csv",
         is_multiple_files: bool = False,
-        plot_options=None,
-        CHAR_LIST=None,
+        plot_options: dict | None = None,
+        CHAR_LIST: list[str] | None = None,
     ) -> None:
         """Exports the sliced or interpolated version of the data, using conversions and symmetries if needed, in a file.
 
@@ -671,16 +671,16 @@ class DataND(Data):
 
         # Get requested data
         if is_2D:
-            Xdata, Ydatas, title, xlabel, _ylabel, legends = self.plot_2D_Data(
-                *args, **plot_options, unit=unit, is_export=True
-            )
+            export = self.plot_2D_Data(*args, **plot_options, unit=unit, is_export=True)
+            assert export is not None  # Returned with is_export
+            Xdata, Ydatas, title, xlabel, _ylabel, legends = export
             axes_list_new = []
             if "for " in title:
                 slices = title.split("for ")[1]
             else:
                 slices = ""
 
-            def table(i: int, nfiles: int) -> tuple[list, list]:
+            def table(i: int, nfiles: int) -> tuple[list | np.ndarray, np.ndarray]:
                 """Header and rows of a file: the curves in columns."""
                 # Second line: axes + second axis values
                 if len(Ydatas) > 1:
@@ -751,7 +751,7 @@ class DataND(Data):
             if slices != "":
                 slices = "sliced at " + slices
 
-            def table(i: int, nfiles: int) -> tuple[list, list]:
+            def table(i: int, nfiles: int) -> tuple[list | np.ndarray, np.ndarray]:
                 """Header and rows of the file i: the first axis in column, the second in row."""
                 # Second line: axes + second axis values
                 if len(axes_list_new) == 1:
@@ -1049,7 +1049,7 @@ class DataND(Data):
             return data_filt
 
     @staticmethod
-    def format_matrix(a, char_list):
+    def format_matrix(a: np.ndarray, char_list: list[str]) -> np.ndarray:
         """Remove characters from the texts of an array."""
         for char in char_list:
             a = np.char.replace(a, char, "")
@@ -1057,15 +1057,15 @@ class DataND(Data):
 
     def get_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
         is_squeeze: bool = True,
         is_magnitude: bool = False,
-        corr_unit=None,
+        corr_unit: str | None = None,
         interp_method: str | dict[str, str] = "linear",
-    ):
+    ) -> dict:
         """Returns the ndarray of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -1183,7 +1183,7 @@ class DataND(Data):
         return_dict["axes_dict_other"] = axes_dict_other
         return return_dict
 
-    def get_axes(self, *args):
+    def get_axes(self, *args: str | tuple) -> list:
         """Returns the list of axes.
 
         Parameters
@@ -1211,7 +1211,7 @@ class DataND(Data):
 
     def get_data_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
@@ -1335,12 +1335,12 @@ class DataND(Data):
     def get_harmonics(
         self,
         N_harm: int,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
-        axis_data=None,
+        axis_data: dict | None = None,
         is_flat: bool = False,
-    ):
+    ) -> dict:
         """Returns the complex Fourier Transform of the field, using conversions and symmetries if needed.
 
         Parameters
@@ -1414,14 +1414,14 @@ class DataND(Data):
 
     def get_magnitude_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
         is_squeeze: bool = True,
         is_sum: bool = True,
-        corr_unit=None,
-    ):
+        corr_unit: str | None = None,
+    ) -> dict:
         """Returns the ndarray of the magnitude of the FT, using conversions and symmetries if needed.
 
         Parameters
@@ -1687,11 +1687,11 @@ class DataND(Data):
 
     def get_phase_along(
         self,
-        *args,
+        *args: str | tuple,
         unit: str = "SI",
         is_norm: bool = False,
         axis_data: dict | None = None,
-    ):
+    ) -> dict:
         """Returns the ndarray of the magnitude of the FT, using conversions and symmetries if needed.
 
         Parameters
@@ -1735,7 +1735,7 @@ class DataND(Data):
         return_dict[self.symbol] = values
         return return_dict
 
-    def has_period(self):
+    def has_period(self) -> bool:
         """Indicates if a field has symmetries.
 
         Returns
@@ -1755,8 +1755,8 @@ class DataND(Data):
         Time: Data1D,
         n_coefs: int | None = None,
         precompute: bool = True,
-        dictionary=None,
-    ):
+        dictionary: tuple[np.ndarray, ...] | None = None,
+    ) -> DataND:
         """Execute the Orthogonal Matching Pursuit.
 
         Return a DataND object with the Time axis, self is the DataND undersampled object.
@@ -1817,17 +1817,17 @@ class DataND(Data):
 
     def plot_2D_Data(
         self,
-        *arg_list,
-        axis_data=None,
+        *arg_list: str | tuple,
+        axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
-        overall_axes=None,
-        contribution_axis=None,
+        overall_axes: list[str] | None = None,
+        contribution_axis: str | None = None,
         data_list: list | None = None,
         legend_list: list | None = None,
         color_list: list | None = None,
-        linestyles=None,
-        linewidth_list=None,
+        linestyles: list[str] | None = None,
+        linewidth_list: list[float] | None = None,
         save_path: str | None = None,
         x_min: float | None = None,
         x_max: float | None = None,
@@ -1839,9 +1839,9 @@ class DataND(Data):
         is_grid: bool = True,
         is_auto_ticks: bool = True,
         is_auto_range: bool = True,
-        xlabel=None,
-        ylabel=None,
-        title=None,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+        title: str | None = None,
         fig: Figure | None = None,
         ax: Axes | None = None,
         barwidth: float = 100,
@@ -1850,17 +1850,17 @@ class DataND(Data):
         is_show_fig: bool | None = None,
         win_title: str | None = None,
         thresh: float | None = None,
-        font_name="arial",
-        font_size_title=12,
-        font_size_label=10,
-        font_size_legend=8,
+        font_name: str = "arial",
+        font_size_title: int = 12,
+        font_size_label: int = 10,
+        font_size_legend: int = 8,
         is_show_legend: bool = True,
         is_outside_legend: bool = False,
         is_frame_legend: bool = True,
         is_indlabels: bool = False,
-        annotations=None,
+        annotations: list[str] | None = None,
         is_export: bool = False,
-    ):
+    ) -> tuple | None:
         """Plots a field as a function of time.
 
         Parameters
@@ -2352,7 +2352,7 @@ class DataND(Data):
                 op = "=sum"
             else:
                 op = "=rss"
-            arg_list_ovl = [0 for i in range(len(arg_list))]
+            arg_list_ovl: list[Any] = [0 for i in range(len(arg_list))]
             # Add sum to overall_axes
             for axis in overall_axes:
                 is_match = False
@@ -2727,11 +2727,11 @@ class DataND(Data):
     def plot_2D_Data_Animated(
         self,
         animated_axis: str,
-        suptitle_ref,
-        *param_list,
+        suptitle_ref: str,
+        *param_list: Any,
         nb_frames: int = 50,
         fps: int = 10,
-        **param_dict,
+        **param_dict: Any,
     ) -> None:
         """Gen.
 
@@ -2844,8 +2844,8 @@ class DataND(Data):
 
     def plot_3D_Data(
         self,
-        *arg_list,
-        axis_data=None,
+        *arg_list: str | tuple,
+        axis_data: dict | None = None,
         is_norm: bool = False,
         unit: str = "SI",
         save_path: str | None = None,
@@ -2870,20 +2870,20 @@ class DataND(Data):
         is_logscale_z: bool = False,
         thresh: float | None = None,
         is_switch_axes: bool = False,
-        colormap="jet",
+        colormap: str = "jet",
         win_title: str | None = None,
-        font_name="arial",
-        font_size_title=12,
-        font_size_label=10,
-        font_size_legend=8,
-        xlabel=None,
-        ylabel=None,
-        zlabel=None,
-        title=None,
+        font_name: str = "arial",
+        font_size_title: int = 12,
+        font_size_label: int = 10,
+        font_size_legend: int = 8,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+        zlabel: str | None = None,
+        title: str | None = None,
         is_disp_title: bool = True,
-        type_plot=None,
-        annotation_delim=None,
-        marker_color="k",
+        type_plot: str | None = None,
+        annotation_delim: str | None = None,
+        marker_color: str = "k",
         is_shading_flat: bool | None = None,
         is_hide_annotation: bool = False,
         is_filter_x: bool = True,
@@ -3615,11 +3615,11 @@ class DataND(Data):
     def plot_3D_Data_Animated(
         self,
         animated_axis: str,
-        suptitle_ref,
-        *param_list,
+        suptitle_ref: str,
+        *param_list: Any,
         nb_frames: int = 50,
         fps: int = 10,
-        **param_dict,
+        **param_dict: Any,
     ) -> None:
         """Gen.
 
@@ -4153,6 +4153,9 @@ class DataND(Data):
         if index is not None:
             freqs = self.get_axes()[index].get_values(operation=operation)
         else:  # f = speed [rpm] / 60 * order
+            assert (
+                index_speed is not None and index_order is not None
+            )  # Else raised above
             if is_norm:
                 normalization = "speed"
             else:

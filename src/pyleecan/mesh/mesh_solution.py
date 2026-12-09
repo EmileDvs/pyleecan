@@ -395,7 +395,7 @@ class MeshSolution(PyleecanModel):
 
     def get_deflection(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None,
         indices: list | None,
         field_name: str | None,
@@ -472,7 +472,7 @@ class MeshSolution(PyleecanModel):
 
     def get_field(
         self,
-        *args_list: str,
+        *args_list: str | tuple,
         label: str | None = None,
         indices: list | None = None,
         is_rthetaz: bool = False,
@@ -691,7 +691,7 @@ class MeshSolution(PyleecanModel):
 
     def get_glyph(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None,
         indices: list | None,
         field_name: str | None,
@@ -922,7 +922,7 @@ class MeshSolution(PyleecanModel):
 
     def get_mesh_field_pv(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None = None,
         indices: list | None = None,
         is_surf: bool = False,
@@ -1079,7 +1079,7 @@ class MeshSolution(PyleecanModel):
 
     def plot_contour(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None = None,
         indices: list | None = None,
         is_surf: bool = False,
@@ -1267,7 +1267,7 @@ class MeshSolution(PyleecanModel):
 
     def plot_deflection(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None = None,
         indices: list | None = None,
         clim: list | None = None,
@@ -1470,7 +1470,7 @@ class MeshSolution(PyleecanModel):
 
     def plot_glyph(
         self,
-        *args: str,
+        *args: str | tuple,
         label: str | None = None,
         indices: list | None = None,
         factor: float | None = None,

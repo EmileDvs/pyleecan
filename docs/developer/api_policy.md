@@ -41,7 +41,7 @@ The numerical results are not frozen: a fix or an improvement of a model may cha
 CHANGELOG says so. A default value may change in a minor version for the same reason, said in the CHANGELOG too.
 
 The public API is recorded in `tests/data/public_api.txt` (names, fields with their types, methods with their
-parameters), and `tests/conventions/test_public_api.py` checks that the code still gives it: a change of the API is
+parameters and return types: every one is typed), and `tests/conventions/test_public_api.py` checks that the code still gives it: a change of the API is
 made on purpose. After a change, record it again:
 
 ```

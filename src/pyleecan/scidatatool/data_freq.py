@@ -27,6 +27,7 @@ from pyleecan.scidatatool.utils.sum_convolution import (
 )
 
 if TYPE_CHECKING:
+    from pyleecan.scidatatool.data_dual import DataDual
     from pyleecan.scidatatool.data_time import DataTime
 
 
@@ -209,7 +210,7 @@ class DataFreq(DataND):
 
         return data_n
 
-    def freq_to_time(self):
+    def freq_to_time(self) -> DataTime:
         """Performs the inverse Fourier Transform and stores the resulting field in a DataTime object.
 
         Returns
@@ -365,7 +366,7 @@ class DataFreq(DataND):
         symbol: str | None = None,
         unit: str | None = None,
         normalizations: dict[str, Normalization] | None = None,
-    ):
+    ) -> DataFreq:
         """Merge two DataFreq objects.
 
         Parameters
@@ -444,7 +445,7 @@ class DataFreq(DataND):
 
         return result
 
-    def to_datadual(self, datatime: DataTime | None = None):
+    def to_datadual(self, datatime: DataTime | None = None) -> DataDual:
         """Creates a DataDual object.
 
         Parameters

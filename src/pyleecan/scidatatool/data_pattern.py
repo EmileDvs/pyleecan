@@ -44,7 +44,9 @@ class DataPattern(Data):
     values_whole: NDArray | None = None
     is_overlay: bool = False
 
-    def get_length(self, is_pattern: bool = False, is_smallestperiod: bool = False):
+    def get_length(
+        self, is_pattern: bool = False, is_smallestperiod: bool = False
+    ) -> int:
         """Returns the length of the axis taking symmetries into account.
 
         Parameters
@@ -77,9 +79,9 @@ class DataPattern(Data):
         normalization: str | None = None,
         operation: str | None = None,
         is_real: bool = True,
-        corr_unit=None,
+        corr_unit: str | None = None,
         is_full: bool = False,
-    ):
+    ) -> np.ndarray:
         """Returns the vector 'axis' taking symmetries into account.
 
         Parameters
@@ -153,7 +155,7 @@ class DataPattern(Data):
 
         return values
 
-    def has_period(self):
+    def has_period(self) -> bool:
         """Indicates if an axis has symmetries.
 
         Returns

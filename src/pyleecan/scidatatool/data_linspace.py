@@ -132,7 +132,7 @@ class DataLinspace(Data):
         is_oneperiod: bool = False,
         is_antiperiod: bool = False,
         is_smallestperiod: bool = False,
-    ):
+    ) -> int:
         """Returns the length of the axis taking symmetries into account.
 
         Parameters
@@ -178,7 +178,7 @@ class DataLinspace(Data):
             else:
                 return N
 
-    def get_periodicity(self):
+    def get_periodicity(self) -> tuple[int, bool]:
         """Gives periodicity of the axis.
 
         Returns
@@ -208,9 +208,9 @@ class DataLinspace(Data):
         normalization: str | None = None,
         operation: str | None = None,
         is_real: bool = True,
-        corr_unit=None,
+        corr_unit: str | None = None,
         is_full: bool = False,
-    ):
+    ) -> np.ndarray:
         """Returns the vector 'axis' by rebuilding the linspace, symmetries and unit included.
 
         Parameters
@@ -339,7 +339,7 @@ class DataLinspace(Data):
 
         return values
 
-    def has_period(self):
+    def has_period(self) -> bool:
         """Indicates if an axis has symmetries.
 
         Returns

@@ -134,7 +134,7 @@ def class_lines(path: str, cls: type) -> list[str]:
 
 
 def signature(function) -> str:
-    """Parameters of a function, without their types (``(self, *, lam=None)``).
+    """Parameters of a function with their types, and its return type (``(self, *, lam: Lamination) -> float``).
 
     Parameters
     ----------
@@ -144,12 +144,13 @@ def signature(function) -> str:
     Returns
     -------
     text : str
-        Its parameters
+        Its parameters and return type
     """
     try:
-        parameters = inspect.signature(function).parameters.values()
+        function_signature = inspect.signature(function)
     except (TypeError, ValueError):  # Builtin without signature
         return "(...)"
+    parameters = function_signature.parameters.values()
     items = []
     star = False
     for parameter in parameters:
@@ -157,13 +158,14 @@ def signature(function) -> str:
         if kind is parameter.KEYWORD_ONLY and not star:
             items.append("*")
             star = True
+        name = parameter.name + annotation_text(parameter.annotation, ": ")
         if kind is parameter.VAR_POSITIONAL:
-            items.append(f"*{parameter.name}")
+            items.append(f"*{name}")
             star = True
         elif kind is parameter.VAR_KEYWORD:
-            items.append(f"**{parameter.name}")
+            items.append(f"**{name}")
         elif parameter.default is parameter.empty:
-            items.append(parameter.name)
+            items.append(name)
         else:
             default = parameter.default
             text = repr(default) if isinstance(default, SIMPLE) else "..."
@@ -171,11 +173,37 @@ def signature(function) -> str:
                 default, str
             ):  # A path of the user folder: the same on every computer
                 text = text.replace(user_dir(), "{USER_DIR}")
-            items.append(f"{parameter.name}={text}")
+            # PEP 8: spaces around the default of a typed parameter
+            items.append(
+                f"{name} = {text}" if name != parameter.name else f"{name}={text}"
+            )
         if kind is parameter.POSITIONAL_ONLY:
             items.append("/")  # Merged below
     text = ", ".join(items)
-    return "(" + re.sub(r"(, /)+(?=, [^/]|$)", "", text).replace(", /", "") + ")"
+    text = "(" + re.sub(r"(, /)+(?=, [^/]|$)", "", text).replace(", /", "") + ")"
+    return text + annotation_text(function_signature.return_annotation, " -> ")
+
+
+def annotation_text(annotation, prefix: str) -> str:
+    """Annotation of a parameter or a return, as written (``": float"``, ``" -> None"``).
+
+    Parameters
+    ----------
+    annotation : object
+        Annotation (a string with ``from __future__ import annotations``)
+    prefix : str
+        Text before it (``": "`` or ``" -> "``)
+
+    Returns
+    -------
+    text : str
+        The prefix and the annotation, empty without annotation
+    """
+    if annotation is inspect.Parameter.empty:
+        return ""
+    return prefix + (
+        annotation if isinstance(annotation, str) else type_name(annotation)
+    )
 
 
 def type_name(annotation) -> str:

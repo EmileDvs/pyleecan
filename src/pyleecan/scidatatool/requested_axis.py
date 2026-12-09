@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from importlib import import_module
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
@@ -9,6 +9,9 @@ from pyleecan._core.errors import AxisError
 from pyleecan._core.pyleecan_model import NDArray, PyleecanModel
 from pyleecan.scidatatool.data_pattern import DataPattern
 from pyleecan.scidatatool.utils.symmetries import rebuild_symmetries_axis
+
+if TYPE_CHECKING:
+    from pyleecan.scidatatool.data import Data
 
 
 class RequestedAxis(PyleecanModel):
@@ -78,10 +81,10 @@ class RequestedAxis(PyleecanModel):
 
     def get_axis(
         self,
-        axis,
-        is_real,
+        axis: Data,
+        is_real: bool,
         *,
-        operation_list=None,
+        operation_list: list[str] | None = None,
     ) -> None:
         """Computes the vector 'axis' in the unit required, using conversions and symmetries if needed.
 
@@ -113,11 +116,17 @@ class RequestedAxis(PyleecanModel):
             getattr(module, self.operation)  # Conversion function
         if isinstance(axis, DataPattern):
             self.is_pattern = True
-            self.rebuild_indices = axis.rebuild_indices
+            self.rebuild_indices = (
+                None
+                if axis.rebuild_indices is None
+                else np.asarray(axis.rebuild_indices)
+            )
             self.is_step = axis.is_step
         is_components = getattr(axis, "is_components", False)
         if (
-            is_components and axis.is_overlay and self.extension == "whole"
+            is_components
+            and getattr(axis, "is_overlay", False)
+            and self.extension == "whole"
         ):  # To overlay curves in plots
             self.extension = "list"
             self.indices = [":"]
