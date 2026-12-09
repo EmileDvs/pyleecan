@@ -161,7 +161,9 @@ writes a marimo notebook (`marimo convert`, `--output` for its folder), and repo
 - **The cells marimo could not parse**: rewrite them.
 
 Then, in the notebook: `fig, ax = obj.plot(is_show_fig=False)` and `fig` as the last expression of the cell shows the
-figure; a long simulation behind a `mo.ui.run_button` (`mo.stop(not button.value)`); the simulation as a use case
+figure; a PyVista plot (`plot_contour`, `plot_mesh`...) with `is_show_fig=False` returns its plotter, shown by
+`mo.iframe(pv_plotter_pyleecan.to_html(plotter))` (an interactive scene; `pyleecan.interfaces.pyvista.pv_plotter_pyleecan`);
+a long simulation behind a `mo.ui.run_button` (`mo.stop(not button.value)`); the simulation as a use case
 (`UseCaseSimu`, its references checked by a cell named `test_*`, which pytest runs).
 
 ## Your own classes (CSV files)

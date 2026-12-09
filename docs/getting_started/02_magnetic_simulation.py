@@ -26,7 +26,6 @@ def _(mo):
 
     Run it from the terminal with `uv run --group notebook marimo edit docs/getting_started/02_magnetic_simulation.py`.
     """)
-    return
 
 
 @app.cell
@@ -65,7 +64,6 @@ def _(mo):
 
     The values asked of the output (`results`) and their expected values (`references`) are part of the use case.
     """)
-    return
 
 
 @app.cell
@@ -151,7 +149,6 @@ def _(mo, output, result):
     {output.mag.Tem.values.size} time steps computed (the periodicity) for {output.simu.input.Nt_tot} over the
     revolution.
     """)
-    return
 
 
 @app.cell
@@ -175,7 +172,6 @@ def _(output, plt):
         is_show_fig=False,
     )
     fig_B
-    return
 
 
 @app.cell
@@ -191,7 +187,6 @@ def _(output, plt):
         is_show_fig=False,
     )
     fig_Bt
-    return
 
 
 @app.cell
@@ -200,7 +195,6 @@ def _(output, plt):
     fig_Tem, ax_Tem = plt.subplots(figsize=(8, 4))
     output.mag.Tem.plot_2D_Data("time", fig=fig_Tem, ax=ax_Tem, is_show_fig=False)
     fig_Tem
-    return
 
 
 @app.cell
@@ -210,28 +204,25 @@ def _(output):
         "angle{°}", "time", is_show_fig=False
     )
     fig_B3D
-    return
 
 
 @app.cell
-def _(USER_DIR, mo, output):
-    # Plot the flux density in the stator from the mesh solution of FEMM (an image of PyVista)
-    path_mesh = f"{USER_DIR}/getting_started/Prius_B_stator.png"
-    output.mag.get_meshsolution().get_group("stator core").plot_contour(
-        label="B",
-        clim=[0, 3],
-        save_path=path_mesh,
-        is_show_fig=False,
+def _(mo, output):
+    from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import pv_plotter_pyleecan
+
+    # Plot the flux density in the stator from the mesh solution of FEMM (an interactive scene of PyVista)
+    plotter_B = (
+        output.mag.get_meshsolution()
+        .get_group("stator core")
+        .plot_contour(label="B", clim=[0, 3], is_show_fig=False)
     )
-    mo.image(path_mesh)
-    return
+    mo.iframe(pv_plotter_pyleecan.to_html(plotter_B), height="500px")
 
 
 @app.cell
 def test_magnetic_simulation(use_case):
     # Run the use case at the fidelity "fast" and check its references
     use_case(fidelity="fast").check()
-    return
 
 
 if __name__ == "__main__":

@@ -25,7 +25,6 @@ def _(mo):
     then the **Toyota Prius** with loss models chosen by hand. Run it from the terminal with
     `uv run --group notebook marimo edit docs/getting_started/07_losses.py`.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -55,7 +54,6 @@ def _(mo):
     **Proximity** (`LossModelProximity`): the eddy currents in the wires from the flux density of the slots (the slot
     is one uniform source of current in the model), $P = k_p f^2 B^2$ with $k_p = k_{fill} \pi^2 \sigma_w d_w^2 / 8$.
     """)
-    return
 
 
 @app.cell
@@ -65,7 +63,7 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    from pyleecan import USER_DIR, load_machine
+    from pyleecan import load_machine
     from pyleecan.electrical import Electrical
     from pyleecan.loss import (
         LossModelJoule,
@@ -92,7 +90,6 @@ def _():
         MagFEMM,
         OPdq,
         Reference,
-        USER_DIR,
         UseCaseSimu,
         cpu_count,
         figure,
@@ -111,7 +108,6 @@ def _(mo):
     the wiki. The values asked of the output are the losses by name, their sum and the electromagnetic power; the
     references are the ones of the wiki (within 10 %; the rotor core loss, 0.06 W of 9.3 W, within 0.02 W).
     """)
-    return
 
 
 @app.cell
@@ -223,7 +219,7 @@ def _(
             "input": {"Nt_tot": 16 * 4 * 2}
         },  # The magnet losses need the harmonics of 1/8 of a period
     )
-    return overall, use_case_wiki
+    return (use_case_wiki,)
 
 
 @app.cell
@@ -266,7 +262,6 @@ def _(fidelity_wiki, mo, run_wiki, use_case_wiki):
 def test_losses_of_the_wiki(use_case_wiki):
     # Run the SPMSM at the fidelity "fast" and compare its losses with the wiki
     use_case_wiki(fidelity="fast").check()
-    return
 
 
 @app.cell(hide_code=True)
@@ -275,7 +270,6 @@ def _(mo):
     The loss models keep their coefficients by frequency: the losses at another speed are computed without another
     simulation (the flux density scaled in time), as in the figure of the wiki:
     """)
-    return
 
 
 @app.cell
@@ -284,7 +278,6 @@ def _(figure, np, out_wiki):
     figure(
         out_wiki.loss.plot_losses, N0_array=np.linspace(10, 8000, 100), output=out_wiki
     )
-    return
 
 
 @app.cell(hide_code=True)
@@ -292,30 +285,25 @@ def _(mo):
     mo.md(r"""
     The loss density on the mesh: each loss model gives its mesh solution, summed over its frequencies.
     """)
-    return
 
 
 @app.cell
-def _(USER_DIR, mo, out_wiki):
-    # Plot the loss density of the stator core and of the magnets (images of PyVista)
-    images = []
+def _(mo, out_wiki):
+    from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import pv_plotter_pyleecan
+
+    # Plot the loss density of the stator core and of the magnets (interactive scenes of PyVista)
+    scenes = []
     for name in ("stator core", "rotor magnets"):
-        loss_model = out_wiki.loss.loss_dict[name]
-        mesh_solution = loss_model.get_mesh_solution(
-            out_loss=out_wiki.loss, output=out_wiki
-        )
-        path_image = (
-            f"{USER_DIR}/getting_started/SPMSM_loss_{name.replace(' ', '_')}.png"
-        )
-        mesh_solution.get_group(loss_model.group).plot_contour(
-            "freqs=sum",
-            label=f"{name} loss density",
-            save_path=path_image,
+        plotter_loss = out_wiki.loss.loss_dict[name].plot_mesh(
+            group_names=out_wiki.loss.loss_dict[name].group,
             is_show_fig=False,
+            out_loss=out_wiki.loss,
+            output=out_wiki,
         )
-        images.append(mo.image(path_image))
-    mo.hstack(images)
-    return
+        scenes.append(
+            mo.iframe(pv_plotter_pyleecan.to_html(plotter_loss), height="400px")
+        )
+    mo.hstack(scenes, widths="equal")
 
 
 @app.cell(hide_code=True)
@@ -327,7 +315,6 @@ def _(mo):
     models of the cores, the magnets and the proximity effect of the machine, their coefficients fitted on the loss data
     of its materials (here the cores fitted, the others as defined). 1200 rpm, 230 A rms at 140 degrees.
     """)
-    return
 
 
 @app.cell
@@ -408,7 +395,6 @@ def _(figure, np, out_prius):
         N0_array=np.linspace(10, 10000, 100),
         output=out_prius,
     )
-    return
 
 
 if __name__ == "__main__":
