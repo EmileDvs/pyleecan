@@ -17,3 +17,4 @@ first_simulation
 | `03_plots.py` | Plot the results: fields along an axis, periods, components and slices, spectra, units and normalizations, fields compared, 3D plots and 2D spectra (a load and an open circuit of FEMM, two variants of a use case) |
 | `04_operating_points.py` | Set the operating points: `Id`/`Iq` or `I0`/`Phi0`, the discretization, then 13 current angles in a multi-simulation (`VarLoadCurrent`), the torque compared with the measures of Yang et al. 2013 |
 | `05_electrical_model.py` | The electrical equivalent circuit (`EEC_PMSM`, its parameters from FEMM): voltages and torque of an operating point, then the torque of the circuit at the 13 current angles of Yang et al. 2013 |
+| `06_forces.py` | Compute the magnetic forces: the airgap surface force of the Maxwell stress tensor after FEMM, its plots, and the torque it gives (the one of FEMM) |
