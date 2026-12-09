@@ -33,7 +33,7 @@ class VarParamSweep(VarParam):
         DataKeeperError: Error in DataKeeper setting
         """
         # run the base class check first
-        super(type(self), self).check_param(simu=simu)
+        super().check_param(simu=simu)
 
         # Check ParamExplorers
         for paramexplorer in self.paramexplorer_list:

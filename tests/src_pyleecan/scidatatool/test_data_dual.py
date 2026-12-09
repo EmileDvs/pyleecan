@@ -82,3 +82,29 @@ def test_datadual():
     Field_dual_1.plot_2D_Data("freqs")
     Field_dual_2.plot_2D_Data("time")
     Field_dual_2.plot_2D_Data("freqs")
+
+
+def test_get_along_of_daughter_class():
+    """A class derived from DataDual reads its values (infinite recursion before: super(type(self), self))."""
+
+    class MyDataDual(DataDual):
+        pass
+
+    time = np.linspace(0, 0.02, 10, endpoint=False)
+    Time = DataLinspace(
+        name="time", unit="s", initial=0, final=0.02, number=10, include_endpoint=False
+    )
+    field = np.cos(2 * np.pi * 50 * time)
+    Freqs = Data1D(name="freqs", unit="Hz", values=np.array([50]))
+    Field_dual = MyDataDual(
+        name="field",
+        symbol="X",
+        axes=[Time],
+        values=field,
+        axes_dt=[Time],
+        values_dt=field,
+        axes_df=[Freqs],
+        values_df=np.array([1.0 + 0j]),
+        unit="m",
+    )
+    assert_array_almost_equal(Field_dual.get_along("time")["X"], field)

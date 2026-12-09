@@ -813,6 +813,7 @@ Machine, slots and windings:
   recursion).
 - `MeshSolution.replace_solution`: infinite recursion; `MeshVTK.convert` to `MeshVTK`;
   `SliceModel.plot`.
+- A class derived from `DataDual` (`get_along`) or `VarParamSweep` (`check_param`): infinite recursion.
 - FEMM handler: `callfemm_noeval` (`TypeError`).
 - `get_data_along("time=antiderivate")` of an anti-periodic signal: an offset (the mean over half a period) and
   a wrong first value (the integral over the half period); the antiderivative is now anti-periodic too.

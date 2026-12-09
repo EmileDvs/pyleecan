@@ -107,7 +107,7 @@ class DataDual(DataND):
             self.values = self.values_dt
 
         # Call DataND.get_along()
-        return super(type(self), self).get_along(
+        return super().get_along(
             *args,
             unit=unit,
             is_norm=is_norm,
