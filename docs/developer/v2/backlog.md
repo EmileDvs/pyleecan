@@ -22,6 +22,18 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       magnets 11 times too long: 14.0 kg instead of 1.24 kg). None already means the length of the lamination
       (`Magnet.comp_length`): None as the default? (a change of the default: CHANGELOG, files of v1 saved without
       `Lmag` load the default).
+- [ ] **Tests duplicated by the test cells of the notebooks of `docs`** (2026-12-09, flagged while converting the
+      tutorials; to delete or reduce once the notebooks run in the CI):
+  - `electrical/test_eec_pmsm_femm.py::test_torque_yang`: its FEMM half (the torque of the Prius at 13 current angles
+    within 25 N.m of Yang et al.) is `test_torque_of_yang` of `docs/getting_started/04_operating_points.py`; its
+    equivalent circuit half is not.
+  - `simulation/test_var_load_current.py::test_varload`: the same multi-simulation of the Prius on the current angles
+    of Yang et al. (every fourth one, the data keepers of I0 and Phi0), with no reference checked.
+- [ ] **`VarLoadCurrent` given to a use case with its matrix** (2026-12-09, converting the tutorial of the operating
+      points): the reference simulation runs the operating point of the input, so the input needs one (the first row
+      of the matrix: `InputCurrent.OP` without current fails, "InputCurrent.Is, InputCurrent.OP.Id_ref, and
+      InputCurrent.OP.Iq_ref missing"); in v1, `set_OP_array(..., simu=simu)` set it. The multi-simulation could take
+      the first row of its matrix itself.
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
