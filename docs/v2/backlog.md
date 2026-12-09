@@ -72,12 +72,12 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       are read as if they covered the circumference: its period has 227 points over 0.155 rad instead of 0.698, and the
       curve is shifted (rotor position?). The others give `Na_tot`: their stator shift, rotor position or time steps to
       check against MANATEE. Then they join `magnetics/test_mag_femm_compare.py` (the SCIM and the Prius there).
-- [ ] Validation cases (`tests/validation`) listed with what they compare to; their rework:
-      maintainer. The skipped loss cases (Prius, Jaguar I-Pace: losses printed, nothing compared) were deleted
-      2026-12-09: the tutorials `tuto_ev_motors_comparison.py` and `tuto_efficiency_map.py` compute these losses. The magnetic cases
-      without a check (`test_femm_skew`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
-      only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
-      since 2026-12-08): a check, or deleted.
+- [ ] `tests/validation` dissolved (2026-12-09, rule in CLAUDE.md and docs/developer/tests.md): each case moved to the test
+      module of its model as a use case with references, to a tutorial, or to a notebook of `docs/models`
+      (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), or deleted. Left: `test_femm_compare.py` (three PMSMs
+      against MANATEE, item above) and `test_force_tensor.py` (the sign of the nodal forces, decision of the
+      maintainer); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
+      run by a test (they are run by hand today, 2026-12-09).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
       explain (`tools/femm/troubleshooting.md`, "Open").
