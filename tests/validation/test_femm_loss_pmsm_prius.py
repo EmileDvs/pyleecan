@@ -5,7 +5,6 @@ import pytest
 
 from pyleecan import load_machine
 from pyleecan.electrical import Electrical
-from pyleecan.loss.loss import Loss
 from pyleecan.loss.loss_model_bertotti import LossModelBertotti
 from pyleecan.loss.loss_model_joule import LossModelJoule
 from pyleecan.loss.loss_model_magnet import LossModelMagnet
@@ -107,94 +106,6 @@ def test_loss_time_domain_Prius():
             loss.scalar_value, rel=0.05
         ), name
 
-
-@pytest.mark.slow
-@pytest.mark.femm
-@pytest.mark.skip(
-    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
-)
-def test_FEMM_Loss_Prius():
-    """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
-
-    machine = load_machine("Toyota_Prius")
-
-    simu = Simu1(name="test_FEMM_Loss_Prius", machine=machine)
-
-    # Current for MTPA
-    Ic = 230 * np.exp(1j * 140 * np.pi / 180)
-    SPEED = 1200
-
-    simu.input = InputCurrent(
-        Nt_tot=4 * 10 * 15,
-        Na_tot=200 * 8,
-        OP=OPdq(N0=SPEED, Id_ref=Ic.real, Iq_ref=Ic.imag),
-        is_periodicity_t=True,
-        is_periodicity_a=True,
-    )
-
-    simu.mag = MagFEMM(
-        is_periodicity_a=True,
-        is_periodicity_t=True,
-        nb_worker=4,
-        is_get_meshsolution=True,
-        solution_list=[
-            "B",
-            "A_z^{element}",
-            "A_z",
-        ],  # A_z at the nodes: field lines of plot_B_mesh
-        is_fast_draw=True,
-    )
-
-    simu.loss = Loss(
-        is_get_meshsolution=True,
-        Tsta=100,
-        model_dict={
-            "stator core": LossModelSteinmetz(group="stator core"),
-            "rotor core": LossModelSteinmetz(group="rotor core"),
-            "stator joule": LossModelJoule(group="stator winding"),
-            "stator proximity": LossModelProximity(group="stator winding"),
-            "rotor magnets": LossModelMagnet(group="rotor magnets"),
-            "windage": LossModelWindagePyrhonen(group="rotor core"),
-        },
-    )
-
-    out = simu.run()
-
-    out.loss.overall = sum(out.loss.loss_dict.values())
-
-    print(out.loss.get_power_dict(output=out))
-
-    # def calc_loss(coeff, B):
-    #     f=80
-    #     if len(coeff)==4:
-    #         return coeff[0] * 80 ** coeff[2] *B**coeff[3]+coeff[1]*(f*B)**2
-    #     else:
-    #         return coeff[0]*80*B**coeff[1]+coeff[2]*(80*B)**coeff[3]+coeff[4]*(80*B)**coeff[5]
-
-    # B_list=np.linspace(0,3.5,100)
-    # loss=simu.loss.model_dict["stator core Steinmetz"]
-    # coeffs = loss.k_hy, loss.k_ed, loss.alpha_f, loss.alpha_B
-    # plot_loss_S=np.array([calc_loss(coeffs, B) for B in B_list])
-    # loss=simu.loss.model_dict["stator core Bertotti"]
-    # coeffs = loss.k_hy, loss.alpha_hy, loss.k_ed, loss.alpha_ed, loss.k_ex, loss.alpha_ex
-    # plot_loss_B=np.array([calc_loss(coeffs, B) for B in B_list])
-    # import matplotlib.pyplot as plt
-
-    # plt.plot(B_list, plot_loss_S, color='red')
-    # plt.plot(B_list, plot_loss_B, color='blue')
-    # plt.show()
-
-    out.plot_B_mesh()
-
-    if is_show_fig:
-        group_names = ["stator core", "rotor core", "rotor magnets"]
-        for loss in out.loss.loss_dict.values():
-            if "joule" in loss.name or "proximity" in loss.name:
-                loss.plot_mesh(group_names=group_names + ["stator winding"])
-            else:
-                loss.plot_mesh(group_names=group_names)
-        out.loss.plot_losses(output=out)
-
     # out.loss.meshsol_list[0].plot_contour(
     #     "freqs=sum",
     #     label="Loss",
@@ -216,74 +127,6 @@ def test_FEMM_Loss_Prius():
 
     # with open(F"{SPEED} rpm.txt", "w") as f:
     #     f.write(txt)
-
-
-@pytest.mark.slow
-@pytest.mark.femm
-@pytest.mark.skip(
-    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
-)
-def test_FEMM_Loss_diff():
-    """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
-
-    machine = load_machine("Toyota_Prius_loss")
-
-    simu = Simu1(name="test_FEMM_Loss_Prius", machine=machine)
-
-    # Current for MTPA
-    Ic = 230 * np.exp(1j * 140 * np.pi / 180)
-    SPEED = 1200
-
-    simu.input = InputCurrent(
-        Nt_tot=4 * 40 * 8,
-        Na_tot=200 * 8,
-        OP=OPdq(N0=SPEED, Id_ref=Ic.real, Iq_ref=Ic.imag),
-        is_periodicity_t=True,
-        is_periodicity_a=True,
-    )
-
-    simu.mag = MagFEMM(
-        is_periodicity_a=True,
-        is_periodicity_t=True,
-        nb_worker=4,
-        is_get_meshsolution=True,
-        solution_list=[
-            "B",
-            "A_z^{element}",
-            "A_z",
-        ],  # A_z at the nodes: field lines of plot_B_mesh
-        is_fast_draw=True,
-    )
-
-    simu.loss = Loss(
-        is_get_meshsolution=True,
-        Tsta=100,
-        model_dict={
-            "Stator core Bertotti": LossModelBertotti(group="stator core"),
-            "Stator core Steinmetz": LossModelSteinmetz(group="stator core"),
-        },
-    )
-
-    out = simu.run()
-
-    simu.loss.model["Stator core Bertotti"].plot_fitting(is_show_fig=True)
-
-    simu.loss.model["Stator core Steinmetz"].plot_fitting(is_show_fig=True)
-
-    out.loss.loss_dict["Difference"] = (
-        out.loss.loss_dict.values()[0] - out.loss.loss_dict.values()[1]
-    )
-
-    print(out.loss.get_power_dict(output=out))
-
-    if is_show_fig:
-        group_names = ["stator core", "rotor core", "rotor magnets"]
-        for loss in out.loss.loss_dict.values():
-            if "joule" in loss.name or "proximity" in loss.name:
-                loss.plot_mesh(group_names=group_names + ["stator winding"])
-            else:
-                loss.plot_mesh(group_names=group_names)
-        out.loss.plot_losses(output=out)
 
     # out.loss.meshsol_list[0].plot_contour(
     #     "freqs=sum",
@@ -454,83 +297,6 @@ def test_LossFEMM_Prius():
             else:
                 loss.plot_mesh(group_names=group_names)
 
-
-@pytest.mark.slow
-@pytest.mark.femm
-@pytest.mark.skip(
-    reason="FEMM: unfinished in v1, to run with FEMM 5.0 (docs/v2, Step 11)"
-)
-def test_FEMM_Id_Iq():
-    """Test to calculate losses in Toyota_Prius using LossFEA model based on motoranalysis validation."""
-
-    machine = load_machine("Toyota_Prius")
-
-    simu = Simu1(name="test_FEMM_Loss_Prius", machine=machine)
-
-    # Current for MTPA
-    SPEED = 1200
-
-    simu.input = InputCurrent(
-        Nt_tot=4 * 40 * 8,
-        Na_tot=200 * 8,
-        OP=OPdq(N0=SPEED, Id_ref=-50, Iq_ref=200),
-        is_periodicity_t=True,
-        is_periodicity_a=True,
-    )
-
-    simu.mag = MagFEMM(
-        is_periodicity_a=True,
-        is_periodicity_t=True,
-        nb_worker=4,
-        is_get_meshsolution=True,
-        solution_list=[
-            "B",
-            "A_z^{element}",
-            "A_z",
-        ],  # A_z at the nodes: field lines of plot_B_mesh
-        is_fast_draw=True,
-    )
-
-    simu.loss = Loss(
-        is_get_meshsolution=True,
-        Tsta=100,
-        model_dict={
-            "stator core": LossModelSteinmetz(group="stator core"),
-            "rotor core": LossModelSteinmetz(group="rotor core"),
-            "stator joule": LossModelJoule(group="stator winding"),
-            "stator proximity": LossModelProximity(group="stator winding"),
-            "rotor magnets": LossModelMagnet(group="rotor magnets"),
-            "windage": LossModelWindagePyrhonen(group="rotor core"),
-        },
-    )
-
-    out = simu.run()
-
-    out.loss.overall = sum(out.loss.loss_dict.values())
-
-    print(out.loss.get_power_dict(output=out))
-    # def calc_loss(coeff, B):
-    #     f=80
-    #     if len(coeff)==4:
-    #         return coeff[0] * 80 ** coeff[2] *B**coeff[3]+coeff[1]*(f*B)**2
-    #     else:
-    #         return coeff[0]*80*B**coeff[1]+coeff[2]*(80*B)**coeff[3]+coeff[4]*(80*B)**coeff[5]
-
-    # B_list=np.linspace(0,3.5,100)
-    # loss=simu.loss.model_dict["stator core Steinmetz"]
-    # coeffs = loss.k_hy, loss.k_ed, loss.alpha_f, loss.alpha_B
-    # plot_loss_S=np.array([calc_loss(coeffs, B) for B in B_list])
-    # loss=simu.loss.model_dict["stator core Bertotti"]
-    # coeffs = loss.k_hy, loss.alpha_hy, loss.k_ed, loss.alpha_ed, loss.k_ex, loss.alpha_ex
-    # plot_loss_B=np.array([calc_loss(coeffs, B) for B in B_list])
-    # import matplotlib.pyplot as plt
-
-    # plt.plot(B_list, plot_loss_S, color='red')
-    # plt.plot(B_list, plot_loss_B, color='blue')
-    # plt.show()
-
-    if is_show_fig:
-        out.plot_B_mesh()
     # group_names = [
     #     "stator core",
     #     "rotor core",

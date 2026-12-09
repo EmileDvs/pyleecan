@@ -55,10 +55,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
 - [ ] Validation cases (`tests/validation`) listed with what they compare to; their rework:
-      maintainer. The skipped loss cases (`test_femm_jaguar_i_pace`, `test_femm_loss_pmsm_prius`,
-      `test_loss_dq_prius`, 6 tests) still build `Loss(is_get_meshsolution=..., Tsta=...)`, refused since the loss
-      models went to the physical models (2026-12-07): `Electrical.loss_dict` (Joule, `Tsta`) and
-      `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again. The magnetic cases
+      maintainer. The skipped loss cases (Prius, Jaguar I-Pace: losses printed, nothing compared) were deleted
+      2026-12-09: the tutorials `tuto_ev_motors_comparison.py` and `tuto_efficiency_map.py` compute these losses. The magnetic cases
       without a check (`test_femm_skew`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
       only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
       since 2026-12-08): a check, or deleted.
