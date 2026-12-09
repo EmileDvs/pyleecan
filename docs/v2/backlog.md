@@ -138,6 +138,23 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   models take `Tsta` and `Trot` in place of the `Loss` object (they only read its temperatures; the checks of
   `is_get_meshsolution` removed: `Output.get_frame_meshsolution` checks the mesh solution).
 
+- [ ] **Physical issues of the loss tutorials** (`tuto_ev_motors_comparison.py`, `tuto_efficiency_map.py`; 2026-12-09,
+      to look at with the maintainer before the release; "fast" fidelity, 250 Arms and 400 Vdc for every machine):
+  - `Tesla_model_3`: phase resistance 1.08 Ohm at 20 degC (1 parallel path, 15 turns per coil, conductor of
+    0.58 mm2): 281 kW of Joule losses at 250 Arms, efficiency 33 % at 2000 rpm; its winding data to check (hairpins).
+  - `Stellantis_IPMSM_test`: phase resistance 5 mOhm, but 94 kW of Joule losses at 250 Arms (about 1.2 kW without
+    skin effect): the skin effect factor of its winding (8 parallel paths, `type_skin_effect=1`) is about 75.
+  - The rotor core and magnet losses of every machine are tiny (0.1 to 11 W at 5000 rpm, 16 time steps): to compare
+    at the fidelity "full" (40 time steps) and with the frequency domain of the time steps.
+  - `Jaguar_I_Pace`: 134 N.m at 250 Arms for the 348 N.m published (its drive gives more current); the drives of the
+    machines to set from the published data (battery voltage, current, maximum speed; none for the Stellantis machine,
+    12000 rpm for the moment).
+  - The comparison imposes the current: the voltage limit of the drive is not checked (the efficiency map checks it).
+  - `BMW_i3`: time periodicity 12, 16 time steps (fidelity "fast") and 1024 angle steps not divisible by it, the
+    periodicity removed (slower): the steps of each machine to choose from its periodicities.
+  - The plots of the comparison: to use the `XOutput.plot` methods improved in the private repository of the
+    maintainer, for the data keepers of the `VarLoadCurrent` of each machine.
+
 ## Steps 9, 14, 15: documentation, use cases, mechanical model
 
 The tasks are in [phase2_release.md](phase2_release.md) (proposals of the maintainer, 2026-12-02). Decided: Sphinx
