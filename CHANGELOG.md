@@ -38,7 +38,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   magics). `PySide2` imports become `PySide6`; reported: `angle_rotor_initial=0` (a rotor at 0 in v1, the angle of the
   machine in v2: give `2 * pi`), `plot_contour(group_names=...)` (`get_group` first).
 - Tutorial of the migration: `.h5` files, user classes and the scripts using them
-  (`tutorials/tuto_migration_v1.ipynb`).
+  (`docs/how_to/migration_v1.py`).
 - An import of v1 raises an error giving the import of v2.
 
 ### Added

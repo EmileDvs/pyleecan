@@ -14,7 +14,7 @@ Nothing is written without `--write`. What cannot be converted safely is reporte
 agents. Jupyter notebooks become marimo notebooks of v2 with `pyleecan-migrate marimo my_notebooks/` (needs marimo).
 
 Tutorial (`.h5` files, user classes and the scripts using them):
-`tutorials/tuto_migration_v1.ipynb`.
+`docs/how_to/migration_v1.py` (a marimo notebook).
 
 `name_map.csv` gives the v1 and v2 paths of every file, `names.md` the rules of these names. The
 scripts that built the tables and the switch are in the tag `v2-before-switch`.
