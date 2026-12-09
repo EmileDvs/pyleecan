@@ -169,7 +169,7 @@ class SlotW21(Slot):
             for ii in range(Nrad):  # ii from 0 to Nrad-1
                 point_ref = (
                     Z[ii][jj] + Z[ii][jj + 1] + Z[ii + 1][jj + 1] + Z[ii + 1][jj]
-                ) / 4  # tre reference point of the surface
+                ) / 4  # the reference point of the surface
                 # With one zone the order would be [Z6,Z3,Z4,Z5]
                 curve_list: list[Line] = []
                 curve_list.append(Segment(begin=Z[ii][jj], end=Z[ii][jj + 1]))
@@ -417,7 +417,7 @@ class SlotW21(Slot):
         """
 
         if self.H1_is_rad:  # H1 in rad
-            return (self.W1 - self.W0) / 2.0 * np.tan(self.H1)  # convertion to m
+            return (self.W1 - self.W0) / 2.0 * np.tan(self.H1)  # conversion to m
         else:  # H1 in m
             return self.H1
 
@@ -796,7 +796,7 @@ class SlotW21(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -808,7 +808,7 @@ class SlotW21(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
 
         point_dict = self._comp_point_coordinate(lam=lam)
@@ -876,7 +876,7 @@ class SlotW21(Slot):
             Z4 = Z3 - self.H2 - (self.W2 - self.W1) / 2.0 * 1j
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

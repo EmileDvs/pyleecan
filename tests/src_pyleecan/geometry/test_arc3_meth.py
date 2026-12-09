@@ -106,7 +106,7 @@ comp_rotate_test.append(
         "exp_end": -sqrt(2),
     }
 )
-# Dictonary to test translation
+# Dictionary to test translation
 comp_translate_test = list()
 comp_translate_test.append(
     {

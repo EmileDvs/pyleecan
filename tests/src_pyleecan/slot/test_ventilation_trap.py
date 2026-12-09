@@ -12,7 +12,7 @@ from pyleecan.slot.ventilation_trap import VentilationTrap
 class Test_VentilationTrap:
     @pytest.fixture
     def lam(self):
-        """Run at the begining of every test to setup the VentilationTrap."""
+        """Run at the beginning of every test to setup the VentilationTrap."""
         test_obj = VentilationTrap(
             Zh=6, Alpha0=pi / 6, W1=30e-3, W2=60e-3, D0=0.05, H0=0.3
         )

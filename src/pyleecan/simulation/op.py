@@ -142,7 +142,7 @@ class OP(PyleecanModel):
                 OP_matrix[0, ii] = self.If_ref
             else:
                 raise OPMatrixException(
-                    "Error in OP_matrix.get_OP_array, unknow column name for index "
+                    "Error in OP_matrix.get_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
                     + str(arg_list)

@@ -187,7 +187,7 @@ class DMachineSetup(Ui_DMachineSetup, QWidget):
                     QMessageBox().critical(
                         self,
                         self.tr("Error"),
-                        self.tr("The choosen file is not a machine file."),
+                        self.tr("The chosen file is not a machine file."),
                     )
                     return
                 self.machineChanged.emit()
@@ -264,7 +264,7 @@ class DMachineSetup(Ui_DMachineSetup, QWidget):
                 " each version): please select another folder",
             )
             return False
-        # Avoid bug due to user closing the popup witout selecting a file
+        # Avoid bug due to user closing the popup without selecting a file
         if save_file_path != "":
             # An unfinished machine can be saved, with its empty fields
             if self.get_draft_step() is not None:
@@ -366,7 +366,7 @@ class DMachineSetup(Ui_DMachineSetup, QWidget):
 
     def update_enable_nav(self):
         """Enable the steps which can be reached, according to the machine."""
-        # Load for readibility
+        # Load for readability
         nav = self.nav_step
         machine = self.machine
         mach_dict = mach_list[self.get_machine_index()]

@@ -12,7 +12,7 @@ class ParamExplorerInterval(ParamExplorer):
     Attributes
     ----------
     min_value : float, default 0
-        Minumum value of the interval
+        Minimum value of the interval
     max_value : float, default 1
         Maximum value of the interval
     N : int, default 4, minimum 2

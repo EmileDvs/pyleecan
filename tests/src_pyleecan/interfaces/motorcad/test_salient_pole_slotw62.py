@@ -48,7 +48,7 @@ class TestComplexRuleSlotM13:
     def test_salient_pole_slotW62(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
         lam = test_dict["test_obj"]
 
@@ -62,9 +62,9 @@ class TestComplexRuleSlotM13:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001}
         )
 
-        # retreive expected value
+        # retrieve expected value
         H1 = test_dict["H1"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.slot.H1} expected {H1}"
         assert machine.rotor.slot.H1 == pytest.approx(H1), msg

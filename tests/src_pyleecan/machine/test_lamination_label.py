@@ -21,7 +21,7 @@ def test_MachineUD(tmp_path):
     machine.name = "Machine with 4 laminations"
 
     # Main geometry parameter
-    Rext = 170e-3  # Exterior radius of outter lamination
+    Rext = 170e-3  # Exterior radius of outer lamination
     W1 = 30e-3  # Width of first lamination
     A1 = 2.5e-3  # Width of the first airgap
     W2 = 20e-3

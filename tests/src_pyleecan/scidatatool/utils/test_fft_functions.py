@@ -241,7 +241,7 @@ def test_fft2d():
     assert_array_almost_equal(np.array([0, f, 2 * f]), result["freqs"])
     assert_array_almost_equal(np.array([-2, 5, 0]), result["X"])
 
-    Field.is_real = False  # Desactivate the storage of "real" time signal, such all the spectrum is stored
+    Field.is_real = False  # Deactivate the storage of "real" time signal, such all the spectrum is stored
     result = Field.get_along("freqs")
     assert_array_almost_equal(
         np.array([-3 * f, -2 * f, -f, 0, f, 2 * f]), result["freqs"]

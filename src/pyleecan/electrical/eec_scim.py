@@ -289,9 +289,9 @@ class EEC_SCIM(EEC):
             )
             R2_ref = R2_ref * K21Z
         elif T_ref is None:
-            # Assume that the reference match EEC temperature (should not happend)
+            # Assume that the reference match EEC temperature (should not happen)
             pass
-        else:  # Adpat the temperature
+        else:  # Adapt the temperature
             # Get rotor conductor
             CondR = machine.rotor.winding.conductor
 

@@ -11,7 +11,7 @@ from pyleecan.slot.ventilation_circ import VentilationCirc
 class Test_VentilationCirc:
     @pytest.fixture
     def lam(self):
-        """Run at the begining of every test to setup the VentilationCirc."""
+        """Run at the beginning of every test to setup the VentilationCirc."""
         test_obj = VentilationCirc(Zh=8, Alpha0=0, D0=5e-3, H0=40e-3)
         return Lamination(is_stator=True, axial_vent=[test_obj])
 

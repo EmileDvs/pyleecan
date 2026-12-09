@@ -20,7 +20,7 @@ class SurfRing(Surface):
     Attributes
     ----------
     out_surf : Surface, default Surface()
-        Outter surface
+        Outer surface
     in_surf : Surface, default Surface()
         Inner surface
     """
@@ -145,7 +145,7 @@ class SurfRing(Surface):
         edgecolor : str, optional
             the edge color of the patch (Default value = PATCH_EDGE)
         is_edge_only: bool
-            To set the transparancy of the face color to 0 and 1 for the edge color
+            To set the transparency of the face color to 0 and 1 for the edge color
         linestyle : str
             Line style of the edge {'-', '--', '-.', ':', '', (offset, on-off-seq), ...}
 

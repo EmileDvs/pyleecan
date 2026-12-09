@@ -38,7 +38,7 @@ class ImportGenPWM(ImportMatrix):
     U0 : float or None, default None
         Reference voltage amplitude (rms) [V]
     type_carrier : int, default 0
-        1: forward toothsaw carrier 2: backwards toothsaw carrier 3: toothsaw carrier else: symetrical toothsaw carrier
+        1: forward toothsaw carrier 2: backwards toothsaw carrier 3: toothsaw carrier else: symmetrical toothsaw carrier
     var_amp : int, default 20
         Percentage of variation of carrier amplitude [%]
     qs : int, default 3

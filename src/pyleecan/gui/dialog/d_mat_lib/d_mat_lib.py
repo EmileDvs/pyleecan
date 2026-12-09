@@ -576,7 +576,7 @@ class DMatLib(Ui_DMatLib, QDialog):
             elif isinstance(material_dict[key], str) or material_dict[key] is None:
                 self.material_dict[key] = material_dict[key]
             else:
-                raise ValueError("Unknow type in material_dict")
+                raise ValueError("Unknown type in material_dict")
         self.edited_material_list = list()  # Material from library with modifications
 
 
@@ -599,8 +599,8 @@ def update_text(label, name, value, unit):
     else:
         val = str(value)
         if len(val) > 8:
-            val = format(value, "1.2e")  # formating: 1.23e+08
-    if val[-2:] == ".0":  # Remove ".0" sufix
+            val = format(value, "1.2e")  # formatting: 1.23e+08
+    if val[-2:] == ".0":  # Remove ".0" suffix
         val = val[:-2]
 
     if name is None:  # For E, G, nu table

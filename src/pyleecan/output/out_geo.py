@@ -19,9 +19,9 @@ class OutGeo(PyleecanModel):
     Wgap_mec : float or None, default None
         Mechanical airgap width (minimal distance between the lamination including magnet) [m]
     Wgap_mag : float or None, default None
-        The magnetic airgap width (distance beetween the two Laminations bore radius) [m]
+        The magnetic airgap width (distance between the two Laminations bore radius) [m]
     Rgap_mec : float or None, default None
-        Radius of the center of the mecanical airgap [m]
+        Radius of the center of the mechanical airgap [m]
     Lgap : float or None, default None
         Airgap active length [m]
     logger_name : str, default "Pyleecan.OutGeo"

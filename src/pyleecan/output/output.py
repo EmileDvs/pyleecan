@@ -269,7 +269,7 @@ class Output(PyleecanModel):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
 
@@ -309,7 +309,7 @@ class Output(PyleecanModel):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
 
@@ -840,7 +840,7 @@ class Output(PyleecanModel):
         Returns
         -------
         mem_str: str
-            if is_print == False, return the string that descibe the memory usage of the object
+            if is_print == False, return the string that describe the memory usage of the object
         """
         # Local import (the class of the module itself, circular import)
 

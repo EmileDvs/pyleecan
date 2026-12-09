@@ -22,7 +22,7 @@ from pyleecan.slot.ventilation_polar import VentilationPolar
 class Test_Hole_50_plot:
     @pytest.fixture
     def machine(self):
-        """Run at the begining of every test to setup the machine."""
+        """Run at the beginning of every test to setup the machine."""
         plt.close("all")
         test_obj = MachineIPMSM()
         test_obj.rotor = LamHole(

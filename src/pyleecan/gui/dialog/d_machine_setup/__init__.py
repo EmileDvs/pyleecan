@@ -70,7 +70,7 @@ LSM_step = [SMSlot, SLamShape, SSkew]
 S_step = [SMachineType, SMachineDimension]
 """Steps to start the design of a machine with 2 laminations"""
 
-# Defaut machine for initialization
+# Default machine for initialization
 machine1 = MachineSCIM(frame=None, shaft=None)
 """Default SCIM of the GUI"""
 machine1.stator = LamSlotWind()

@@ -196,7 +196,7 @@ class Bore(PyleecanModel):
         """Merge the Bore shape with notches/slot on the bore/yoke.
 
         Connect method: Add lines between radius and notch/slot (To use when the radius shape have circular part
-        matchine the radius or when radius lines are bellow normal radius).
+        matching the radius or when radius lines are below normal radius).
 
         Parameters
         ----------
@@ -231,7 +231,7 @@ class Bore(PyleecanModel):
                     radius_lines, desc_dict["begin_angle"], desc_dict["end_angle"]
                 )
 
-        # If slot/notch are coliding with sym lines => Cut
+        # If slot/notch are colliding with sym lines => Cut
         if sym != 1:
             # Cut first desc (if needed)
             if radius_desc_list[0]["begin_angle"] < 0:
@@ -352,7 +352,7 @@ class Bore(PyleecanModel):
         #             + str(angle(desc_dict["lines"][-1].get_end()) % (2 * pi))
         #         )
 
-        # If slot/notch are coliding with sym lines => Cut
+        # If slot/notch are colliding with sym lines => Cut
         if sym != 1:
             # Cut first desc (if needed)
             if radius_desc_list[0]["begin_angle"] < 0:

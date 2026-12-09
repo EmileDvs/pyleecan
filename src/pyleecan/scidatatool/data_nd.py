@@ -3849,7 +3849,7 @@ class DataND(Data):
                         axis_requested.transform = "fft_axis"
                         transforms.append("fft")
             if axis_requested.index is None:
-                # Check if requested axis is in correspondance dicts
+                # Check if requested axis is in correspondence dicts
                 if axis_name in axes_dict_transformation.keys():
                     for index, axis in enumerate(self.axes):
                         if axis.name == axes_dict_transformation[axis_name][0]:

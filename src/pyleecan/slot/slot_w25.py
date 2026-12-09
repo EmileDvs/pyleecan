@@ -828,7 +828,7 @@ class SlotW25(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -840,7 +840,7 @@ class SlotW25(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
 
         point_dict = self._comp_point_coordinate(lam=lam)
@@ -926,7 +926,7 @@ class SlotW25(Slot):
         point_dict["Z2"] = Z2t * np.exp(-1j * hssp)
         point_dict["Z3"] = Z3t * np.exp(-1j * hssp)
         point_dict["Z4"] = Z4t * np.exp(-1j * hssp)
-        # symetry
+        # symmetry
         point_dict["Z5"] = point_dict["Z4"].conjugate()
         point_dict["Z6"] = point_dict["Z3"].conjugate()
         point_dict["Z7"] = point_dict["Z2"].conjugate()

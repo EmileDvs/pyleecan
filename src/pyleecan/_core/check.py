@@ -272,7 +272,7 @@ def check_min(var_name, value, type_value, Vmin):
     Raises
     ------
     CheckMinError
-        value is too small for var_nam
+        value is too small for var_name
 
     """
 
@@ -319,7 +319,7 @@ def check_max(var_name, value, type_value, Vmax):
     Raises
     ------
     CheckMaxError
-        value is too large for var_nam
+        value is too large for var_name
     """
 
     # Work only for number and matrix
@@ -345,7 +345,7 @@ def check_max(var_name, value, type_value, Vmax):
 
 
 def raise_(ex):
-    """Function to raise an exeption for the method import lambda."""
+    """Function to raise an exception for the method import lambda."""
     raise ex
 
 

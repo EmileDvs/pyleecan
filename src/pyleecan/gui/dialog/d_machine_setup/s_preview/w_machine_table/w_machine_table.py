@@ -31,7 +31,7 @@ except Exception as e:
 
 
 class WMachineTable(Ui_WMachineTable, QWidget):
-    """Table to display the main paramaters of the machine."""
+    """Table to display the main parameters of the machine."""
 
     def __init__(self, parent=None):
         """Initialize the GUI."""
@@ -67,7 +67,7 @@ class WMachineTable(Ui_WMachineTable, QWidget):
         from pyleecan.interfaces.femm.femm_pyleecan import femm_pyleecan
 
         save_file_path = self.get_save_path(ext=".fem", file_type="FEMM (*.fem)")
-        # Avoid bug due to user closing the popup witout selecting a file
+        # Avoid bug due to user closing the popup without selecting a file
         if save_file_path in [None, ""]:
             return
 
@@ -112,7 +112,7 @@ class WMachineTable(Ui_WMachineTable, QWidget):
                 Npcp = 1
             Is /= Npcp
 
-            # Get rotor angular position in degress
+            # Get rotor angular position in degrees
             assert output.elec.axes_dict is not None  # set by gen_input
             angle_rotor = output.elec.axes_dict["time"].get_values(
                 normalization="angle_rotor"
@@ -156,7 +156,7 @@ class WMachineTable(Ui_WMachineTable, QWidget):
         from pyleecan.interfaces.gmsh.gmsh_pyleecan import gmsh_pyleecan
 
         save_file_path = self.get_save_path(ext=".msh", file_type="GMSH (*.msh)")
-        # Avoid bug due to user closing the popup witout selecting a file
+        # Avoid bug due to user closing the popup without selecting a file
         if save_file_path in [None, ""]:
             return
         # Create the Simulation
@@ -191,7 +191,7 @@ class WMachineTable(Ui_WMachineTable, QWidget):
         from pyleecan.interfaces.gmsh.gmsh_pyleecan import gmsh_pyleecan
 
         save_file_path = self.get_save_path(ext="_stator.msh", file_type="GMSH (*.msh)")
-        # Avoid bug due to user closing the popup witout selecting a file
+        # Avoid bug due to user closing the popup without selecting a file
         if save_file_path in [None, ""]:
             return
         try:
@@ -261,7 +261,7 @@ class WMachineTable(Ui_WMachineTable, QWidget):
         self.tab_param.setHorizontalHeaderItem(0, item)
         item = QTableWidgetItem("Value")
         self.tab_param.setHorizontalHeaderItem(1, item)
-        # Set containt
+        # Set content
         for ii, desc in enumerate(desc_dict):
             if desc["value"] is not None:
                 self.tab_param.insertRow(ii)

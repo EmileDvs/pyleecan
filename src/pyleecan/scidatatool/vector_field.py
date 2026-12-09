@@ -197,7 +197,7 @@ class VectorField(PyleecanModel):
         sym_t_new: dict | None = None,
         atol_freq: float = 1e-6,
     ) -> VectorField:
-        """Change referential of vectorfield given input rotation speed (algebric to include rotation direction).
+        """Change referential of vectorfield given input rotation speed (algebraic to include rotation direction).
 
         Parameters
         ----------
@@ -2593,7 +2593,7 @@ class VectorField(PyleecanModel):
         return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
     def to_rphiz(self):
-        """Performs the corrdinate change and stores the resulting field in a VectorField object.
+        """Performs the coordinate change and stores the resulting field in a VectorField object.
 
         Returns
         -------
@@ -2644,7 +2644,7 @@ class VectorField(PyleecanModel):
             return type(self)(name=self.name, symbol=self.symbol, components=comp_dict)
 
     def to_xyz(self):
-        """Performs the corrdinate change and stores the resulting field in a VectorField object.
+        """Performs the coordinate change and stores the resulting field in a VectorField object.
 
         Returns
         -------

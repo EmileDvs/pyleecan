@@ -49,7 +49,7 @@ class DriveWave(Drive):
             values=np.array(gen_name(wave.shape[0])),
             is_components=True,
         )
-        # Ouput.Simulation.Electrical.EEC.Drive
+        # Output.Simulation.Electrical.EEC.Drive
         if (
             output is not None
             and output.elec.axes_dict is not None

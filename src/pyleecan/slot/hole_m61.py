@@ -50,7 +50,7 @@ class HoleM61(HoleMag):
     Attributes
     ----------
     W0 : float, minimum 0
-        Distance beetween two Hole [m]
+        Distance between two Hole [m]
     W1 : float or None, default None, minimum 0
         Magnet width [m]
     W2 : float or None, default None, minimum 0
@@ -62,7 +62,7 @@ class HoleM61(HoleMag):
     H1 : float, minimum 0
         Magnet height [m]
     H2 : float, minimum 0
-        Distance beetween the lamination bore and top of the slot [m]
+        Distance between the lamination bore and top of the slot [m]
     magnet_0 : Magnet or None, default Magnet()
         First Magnet
     magnet_1 : Magnet or None, default Magnet()
@@ -818,7 +818,7 @@ class HoleM61(HoleMag):
                     linewidth=MAIN_LINE_WIDTH,
                 )
 
-            # W3 parralel
+            # W3 parallel
             line = Segment(
                 begin=point_dict["Z6"] * np.exp(1j * alpha),
                 end=point_dict["Z12"] * np.exp(1j * sp) * np.exp(1j * alpha),

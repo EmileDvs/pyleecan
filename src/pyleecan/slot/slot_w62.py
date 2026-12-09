@@ -59,9 +59,9 @@ class SlotW62(Slot):
     H1 : float, default 0.05, minimum 0
         Pole top height [m]
     W2 : float, default 0.0, minimum 0
-        Width Ploe [m]
+        Pole width [m]
     H2 : float, default 0.0, minimum 0
-        Heigh Ploe [m]
+        Pole height [m]
     W3 : float, default 0.0, minimum 0
         Distance Ploe-coil [m]
     H3 : float, default 0.0, minimum 0
@@ -800,7 +800,7 @@ class SlotW62(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -812,7 +812,7 @@ class SlotW62(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
 
         Rbo = self.get_Rbo(lam=lam)
@@ -912,7 +912,7 @@ class SlotW62(Slot):
         Zw3 = Zw3 * np.exp(-1j * hsp)
         Zw4 = Zw4 * np.exp(-1j * hsp)
 
-        # symetry
+        # symmetry
         Z5 = Z4.conjugate()
         Z6 = Z3.conjugate()
         Z7 = Z2.conjugate()

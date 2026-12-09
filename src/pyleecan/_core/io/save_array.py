@@ -14,7 +14,7 @@ def save_array(
 ) -> None:
     """Function to save numpy nD arrays.
 
-    Therefore the array is sliced except for the last 2 dimenions.
+    Therefore the array is sliced except for the last 2 dimensions.
 
     Parameters
     ----------
@@ -27,7 +27,7 @@ def save_array(
         some file header string
 
     sep: str
-        seperator that delimits the shape information in the header
+        separator that delimits the shape information in the header
 
     delimiter: str
         data delimiter

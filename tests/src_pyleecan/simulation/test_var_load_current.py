@@ -93,7 +93,7 @@ def test_varload(tmp_path):
         keeper="lambda out: out.mag.Phi_wind_stator",
     )
 
-    # Instanteneous torque Datakeeper
+    # Instantaneous torque Datakeeper
     Tem_dk = DataKeeper(
         name="Electromagnetic torque",
         symbol="T_{em}",

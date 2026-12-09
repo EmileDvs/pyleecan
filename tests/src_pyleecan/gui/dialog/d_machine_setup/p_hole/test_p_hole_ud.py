@@ -26,7 +26,7 @@ class TestPHoleMUD:
             cls.app = QtWidgets.QApplication.instance()
 
     def setup_method(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
         # MatLib widget
         material_dict = load_matlib(matlib_path=matlib_path)
         self.widget = DMachineSetup(

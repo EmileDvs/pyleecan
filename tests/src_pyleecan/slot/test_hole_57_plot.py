@@ -18,7 +18,7 @@ class Test_Hole_57_plot:
     """Pytest for Machine with Hole 57 plot."""
 
     def setup_method(self, method):
-        """Run at the begining of every test to setup the machine."""
+        """Run at the beginning of every test to setup the machine."""
         plt.close("all")
         test_obj = MachineIPMSM()
         test_obj.rotor = LamHole(

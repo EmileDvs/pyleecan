@@ -35,7 +35,7 @@ class SolutionData(Solution):
         is_real: bool = True,
         type_element: str = "triangle",
     ) -> SolutionData:
-        """Build the MeshSolution objets from FEMM outputs.
+        """Build the MeshSolution objects from FEMM outputs.
 
         Parameters
         ----------

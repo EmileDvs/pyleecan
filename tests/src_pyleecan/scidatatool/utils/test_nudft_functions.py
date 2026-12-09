@@ -94,7 +94,7 @@ def test_inudft_1d():
         "freqs=axis_data", axis_data={"freqs": np.array([0, 2, 10, 13])}
     )
 
-    # Define the spectral exis
+    # Define the spectral axis
     frequencies = Data1D(name="freqs", unit="Hz", values=result_nudft["freqs"])
 
     # Define the spectrum over the axis frequencies
@@ -109,7 +109,7 @@ def test_inudft_1d():
     # Compute inudftn
     result_inudft = data_freq.get_along("time=axis_data", axis_data={"time": time_vect})
 
-    # Compare initial time serie with inudftn(nudftn) with a large tolerance
+    # Compare initial time series with inudftn(nudftn) with a large tolerance
     np.testing.assert_array_almost_equal(
         result_inudft["X"].real, data_time.values, decimal=2
     )
@@ -159,7 +159,7 @@ def test_force_nudft_1d():
     result_nudft = field.get_along("freqs=axis_data", axis_data={"freqs": freqs})
 
     assert np.allclose(result_fft["X"][:-1], result_nudft["X"][:-1]), (
-        "The FFT and NUDFT methods sould return approximatly the same results"
+        "The FFT and NUDFT methods should return approximately the same results"
     )
 
 
@@ -319,7 +319,7 @@ def test_nudft_2d_wavenumber():
 
 def test_non_uniform_time_1d():
     """
-    Perform inudft on a uniform spectrum to construct non uniform time serie.
+    Perform inudft on a uniform spectrum to construct non uniform time series.
     """
     # Fix seed to avoid problem due to random non uniform sampling generation
     np.random.seed(5)
@@ -357,7 +357,7 @@ def test_non_uniform_time_1d():
     # Compute non uniform discrete Fourier transform
     result_nudft = data_time.get_along("freqs")
 
-    # Define the spectral exis
+    # Define the spectral axis
     frequencies = Data1D(name="freqs", unit="Hz", values=result_nudft["freqs"])
 
     # Define the spectrum over the axis frequencies
@@ -377,7 +377,7 @@ def test_non_uniform_time_1d():
         "time=axis_data", axis_data={"time": time_vect_non_unif}
     )
 
-    # Compare initial time serie with inudftn(nudftn) with a large tolerance
+    # Compare initial time series with inudftn(nudftn) with a large tolerance
     np.testing.assert_array_almost_equal(
         result_inudft["X"].real, f_1d(time_vect_non_unif), decimal=0
     )

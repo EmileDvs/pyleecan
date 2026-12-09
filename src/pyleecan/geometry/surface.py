@@ -366,7 +366,7 @@ class Surface(PyleecanModel):
         edgecolor : str, optional
             the edge color of the patch (Default value = PATCH_EDGE)
         is_edge_only: bool
-            To set the transparancy of the face color to 0 and 1 for the edge color
+            To set the transparency of the face color to 0 and 1 for the edge color
         linestyle : str
             Line style of the edge {'-', '--', '-.', ':', '', (offset, on-off-seq), ...}
         is_disp_point_ref : bool

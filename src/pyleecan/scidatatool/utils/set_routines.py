@@ -85,7 +85,7 @@ def unique_tol(
     return_inverse : bool
         to return inverse index
     return_counts : bool
-        to return occurences count
+        to return occurrences count
     is_stable: bool
         to return unique array with stable order (not sorted)
     axis : int
@@ -100,7 +100,7 @@ def unique_tol(
     Ib: ndarray
         inverse index array such as a=b[Ib]
     count0: ndarray
-        array counting occurences for each unique value
+        array counting occurrences for each unique value
     """
 
     if not is_abs_tol:

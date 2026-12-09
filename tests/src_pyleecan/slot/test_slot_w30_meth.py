@@ -187,14 +187,14 @@ class Test_SlotW30_meth:
 
     def test_check(self):
         """Check that the check function is raising error."""
-        # R1 too hight
+        # R1 too high
         lam = LamSlot(is_internal=False, Rint=0.1325)
         lam.slot = SlotW30(H0=5e-3, H1=20e-3, R1=10e-3, R2=5e-3, W0=5e-3, W3=10e-3)
 
         with pytest.raises(S30_R1Error):
             lam.slot.check(lam=lam)
 
-        # R2 too hight
+        # R2 too high
         lam = LamSlot(is_internal=False, Rint=0.1325)
         lam.slot = SlotW30(H0=5e-3, H1=20e-3, R1=1e-3, R2=15e-3, W0=5e-3, W3=10e-3)
 

@@ -55,7 +55,7 @@ class MatMagnetics(PyleecanModel):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
 
@@ -65,12 +65,12 @@ class MatMagnetics(PyleecanModel):
 
             if len(BH.shape) != 2:
                 raise BHShapeError(
-                    "BH must be a two colums matrix: H and B(H). Return shape: "
+                    "BH must be a two columns matrix: H and B(H). Return shape: "
                     + str(BH.shape)
                 )
             if BH.shape[1] != 2:
                 raise BHShapeError(
-                    "BH must be a two colums matrix: H and B(H). Return shape: "
+                    "BH must be a two columns matrix: H and B(H). Return shape: "
                     + str(BH.shape)
                 )
 
@@ -81,7 +81,7 @@ class MatMagnetics(PyleecanModel):
             BH = self.ModelBH.get_BH()
 
         if self.mur_lin is None and BH is None:
-            raise BHShapeError("There are no BH data availible. Check input data.")
+            raise BHShapeError("There are no BH data available. Check input data.")
 
         return BH
 

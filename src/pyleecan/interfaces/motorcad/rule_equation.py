@@ -17,7 +17,7 @@ class RuleEquation(Rule):
     param : list
         Dict all parameters
     equation : str
-        Conversion paramter to pyleecan (Y are always on other side
+        Conversion parameter to pyleecan (Y are always on other side
     file_name : str or None, default None
         Use just to debug, give name of file
     """

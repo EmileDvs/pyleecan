@@ -543,7 +543,7 @@ class SlotM16(Slot):
             Z3 = Z2 - (self.W1 - self.W0) * 1j / 2.0
             Z4 = Z3 - self.H1
 
-        # symetry
+        # symmetry
         Z5 = Z4.conjugate()
         Z6 = Z3.conjugate()
         Z7 = Z2.conjugate()

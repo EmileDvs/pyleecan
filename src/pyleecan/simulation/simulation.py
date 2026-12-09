@@ -132,7 +132,7 @@ class Simulation(PyleecanModel):
 
         Parameters
         ----------
-        output : XOuput
+        output : XOutput
             XOutput or Output object
         """
 
@@ -177,7 +177,7 @@ class Simulation(PyleecanModel):
             get_logger(self).info(msg)
 
     def run(self, output: Output | XOutput | None = None) -> Output:
-        """Run the simulation and optionnaly its multisimulation.
+        """Run the simulation and optionally its multisimulation.
 
         Parameters
         ----------

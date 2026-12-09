@@ -11,7 +11,7 @@ check_module("PySide6", "gui")
 from pyleecan.definitions import config_dict  # noqa: E402
 from pyleecan.gui.utils.units import GUIOption  # noqa: E402
 
-# Set Matplotlib backend ONLY if pyplot was not loaded since it cannot be changed savely
+# Set Matplotlib backend ONLY if pyplot was not loaded since it cannot be changed safely
 if "matplotlib.pyplot" not in sys.modules:
     use("qtagg")  # Use PySide6 backend
 

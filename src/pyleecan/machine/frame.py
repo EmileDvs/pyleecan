@@ -80,7 +80,7 @@ class Frame(PyleecanModel):
             if sym == 1:  # No symmetry / full frame
                 out_surf = Circle(
                     radius=self.Rext,
-                    label="Frame_Outter",
+                    label="Frame_Outer",
                     center=0,
                     point_ref=self.Rint + (self.Rext - self.Rint) / 2,
                 )

@@ -35,7 +35,7 @@ class TestRuleSimple:
         # rule simple to set slot.W0
         machine = rule.convert_to_P(self.other_dict, machine, other_unit_dict={"m": 1})
 
-        # check the convertion
+        # check the conversion
         expected_value = 12.5
         msg = f"{machine.stator.slot.W0}, should be equal at {expected_value}"
         assert abs(machine.stator.slot.W0) == pytest.approx(expected_value), msg
@@ -54,7 +54,7 @@ class TestRuleSimple:
         # rule simple to set value, with conversion
         machine = rule.convert_to_P(self.other_dict, machine, other_unit_dict={"m": 1})
 
-        # check the convertion
+        # check the conversion
         expected_value = 7.5
         msg = f"{machine.stator.slot.W2}, should be equal at {expected_value}"
         assert abs(machine.stator.slot.W2) == pytest.approx(expected_value), msg
@@ -75,6 +75,6 @@ class TestRuleSimple:
             self.other_dict, machine, other_unit_dict={"deg": pi / 180}
         )
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.stator.slot.W1}, should be equal at pi / 4"
         assert abs(machine.stator.slot.W1) == pytest.approx(pi / 4), msg

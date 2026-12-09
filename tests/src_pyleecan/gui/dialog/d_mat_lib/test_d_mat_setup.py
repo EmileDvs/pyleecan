@@ -46,7 +46,7 @@ class TestDMatSetup:
 
     @pytest.fixture(autouse=True)
     def setup(self, tmp_path):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
         work_path = join(tmp_path, "Material")
         mkdir(work_path)
         copyfile(

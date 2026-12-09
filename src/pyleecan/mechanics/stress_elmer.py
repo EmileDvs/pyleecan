@@ -69,13 +69,13 @@ class StressElmer(Stress):
     FEA_dict_enforced : dict, default {}
         To enforce user-defined values for FEA main parameters
     is_get_mesh : bool, default False
-        To save FEA mesh for latter post-procesing (only possible with is_save_FEA set to True)
+        To save FEA mesh for latter post-processing (only possible with is_save_FEA set to True)
     is_save_FEA : bool, default True
         To save FEA mesh and solution in .vtu file
     transform_list : list, default []
         List of dictionary to apply transformation on the machine surfaces. Key: label (to select the surface), type (rotate or translate), value (alpha or delta)
     include_magnets : bool, default True
-        Switch to include magents in the structural simulation
+        Switch to include magnets in the structural simulation
     """
 
     ID_LAM: ClassVar[int] = 1
@@ -274,7 +274,7 @@ class StressElmer(Stress):
         eqs["Active Solvers"] = [i + 1 for i in range(len(solver_list))]
 
         # --- materials ------------------------------------------------------------------ #
-        # TODO get magnets materials is inconvienent
+        # TODO get magnets materials is inconvenient
         materials: dict[int, Material] = {}  # by section ID (ID_xx starts with 1)
 
         mat_section = [Section(section="Material", id=self.ID_LAM)]

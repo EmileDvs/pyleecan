@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class CondType22(Conductor):
-    """Conductor with only surface definition without specifc shape nor isolation.
+    """Conductor with only surface definition without specific shape nor isolation.
 
     Attributes
     ----------

@@ -537,7 +537,7 @@ class SlotM19(Slot):
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Zmid"] = Zmid
-        # symetry
+        # symmetry
         point_dict["Z3"] = Z2.conjugate()
         point_dict["Z4"] = Z1.conjugate()
 

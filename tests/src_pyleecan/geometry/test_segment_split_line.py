@@ -48,13 +48,13 @@ def test_split_line(test_dict):
     )
 
     assert res_top_surf == test_dict["exp_top_surf"], (
-        "Differente Top surface:\nResult:\n"
+        "Different Top surface:\nResult:\n"
         + str(res_top_surf)
         + "\nExpected:\n"
         + str(test_dict["exp_top_surf"])
     )
     assert res_bot_surf == test_dict["exp_bot_surf"], (
-        "Differente Bot surface:\nResult:\n"
+        "Different Bot surface:\nResult:\n"
         + str(res_bot_surf)
         + "\nExpected:\n"
         + str(test_dict["exp_bot_surf"])

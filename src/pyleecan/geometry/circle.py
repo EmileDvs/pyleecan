@@ -162,7 +162,7 @@ class Circle(Surface):
         edgecolor : str, optional
             edgecolor of the Patch (Default value = PATCH_EDGE)
         is_edge_only: bool
-            To set the transparancy of the face color to 0 and 1 for the edge color
+            To set the transparency of the face color to 0 and 1 for the edge color
         linestyle : str
             Line style of the edge {'-', '--', '-.', ':', '', (offset, on-off-seq), ...}
 

@@ -125,7 +125,7 @@ CASES.append(
 )
 
 ###################
-# Check Convertion should not change geometry
+# Check Conversion should not change geometry
 ###################
 Conv_test = CASES[0].copy()
 Conv_test["test_obj"] = Conv_test["test_obj"].model_copy(deep=True)

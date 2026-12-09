@@ -82,7 +82,7 @@ class TestPMSlot17:
         assert self.test_obj.magnet.mat_type.elec.rho == 0.33
 
     def test_set_type_magnetization(self):
-        """Check that you can change tha magnetization."""
+        """Check that you can change the magnetization."""
         # type_magnetization set test
         self.widget.w_mag.c_type_magnetization.setCurrentIndex(2)
         assert self.test_obj.magnet.type_magnetization == 2

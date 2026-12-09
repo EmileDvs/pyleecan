@@ -47,7 +47,7 @@ class SSimu(Ui_SSimu, QWidget):
         is_stator : bool
             To adapt the GUI to set either the stator or the rotor (unused)
         test_config_dict : None
-            To overwritte the current config_dict (for testing only)
+            To overwrite the current config_dict (for testing only)
         """
 
         # Build the interface according to the .ui file
@@ -125,7 +125,7 @@ class SSimu(Ui_SSimu, QWidget):
         )
         self.simu.force = None
 
-        # Init widget according to defaut simulation
+        # Init widget according to default simulation
         self.float_fields = {}
         self.add_field(self.simu.input.OP, "N0", "N0")
         self.add_field(self.simu.mag, "T_mag", "T_mag")
@@ -274,7 +274,7 @@ class SSimu(Ui_SSimu, QWidget):
             msgBox.warning(
                 None,
                 "Warning",
-                "This pyleecan simulation requires FEMM Software (Finite Element Method Magnetics), its installer can be dowloaded from <a href='https://www.femm.info/wiki/Download'>https://www.femm.info/wiki/Download</a>.",
+                "This pyleecan simulation requires FEMM Software (Finite Element Method Magnetics), its installer can be downloaded from <a href='https://www.femm.info/wiki/Download'>https://www.femm.info/wiki/Download</a>.",
                 QMessageBox.StandardButton.Ok,
             )
             return
@@ -534,7 +534,7 @@ class SSimu(Ui_SSimu, QWidget):
         )
         QMessageBox().information(
             self,
-            self.tr("Simlation finished"),
+            self.tr("Simulation finished"),
             self.test_err_msg,
         )
 

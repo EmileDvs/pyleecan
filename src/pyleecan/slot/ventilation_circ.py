@@ -130,19 +130,19 @@ class VentilationCirc(Hole):
         _______
         VentilationCircInstanceError
             Zh must be an integer
-            H0 must be a float ot int
+            H0 must be a float or int
             D0 must be a float or int
-            Alpha0 must be a float ot int
+            Alpha0 must be a float or int
         """
 
         if not isinstance(self.Zh, (int, np.int32)):
             raise VentilationCircInstanceError("Zh must be an integer")
         if not isinstance(self.H0, (float, int)):
-            raise VentilationCircInstanceError("H0 must be a float ot int ")
+            raise VentilationCircInstanceError("H0 must be a float or int ")
         if not isinstance(self.D0, (float, int)):
             raise VentilationCircInstanceError("D0 must be a float or int ")
         if not isinstance(self.Alpha0, (float, int)):
-            raise VentilationCircInstanceError("Alpha0 must be a float ot int")
+            raise VentilationCircInstanceError("Alpha0 must be a float or int")
 
     def comp_radius(self, *, lam: Lamination):
         """Compute the radius of the two circle that contains all the ventilation ducts.
@@ -430,7 +430,7 @@ class VentilationCirc(Hole):
         Zc = (self.H0) * np.exp(1j * self.Alpha0)
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Zc"] = Zc

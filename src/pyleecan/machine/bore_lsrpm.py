@@ -23,7 +23,7 @@ class BoreLSRPM(Bore):
     Rarc : float, default 0.0375, minimum 0
         Radius of the flower arc [m]
     W1 : float, default 0.0035
-        Width of segement [m]
+        Width of segment [m]
     """
 
     N: int = Field(default=8, ge=0)

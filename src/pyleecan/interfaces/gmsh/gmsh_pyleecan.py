@@ -202,7 +202,7 @@ class gmsh_pyleecan:
         lab_int = lam_int.get_label(machine=machine)
         lab_ext = lam_ext.get_label(machine=machine)
 
-        # For readibility
+        # For readability
         model = gmsh.model
         factory = model.occ
 
@@ -328,7 +328,7 @@ class gmsh_pyleecan:
                     # Surface of Hole Magnet
                     rotor_cloops.extend([cloop])
 
-                # search for the holes to substract from rotor lam
+                # search for the holes to subtract from rotor lam
                 if LAM_LAB_S in label_dict["surf_type"]:
                     ext_lam_loop = cloop
                 else:
@@ -1145,7 +1145,7 @@ class gmsh_pyleecan:
         -------
         None
         """
-        # The defaut symmetry is Zs => We draw only one tooth
+        # The default symmetry is Zs => We draw only one tooth
         if sym == -1:
             tooth_surf = lamination.slot.get_surface_tooth(lam=lamination)
             Zs = lamination.get_Zs()
@@ -1153,7 +1153,7 @@ class gmsh_pyleecan:
             tooth_surf = lamination.build_geometry(sym=sym)[0]
             Zs = sym
 
-        # For readibility
+        # For readability
         model = gmsh.model
         factory = model.geo
         L = lamination.L1  # Lamination length

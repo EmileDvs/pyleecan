@@ -35,7 +35,7 @@ class Test_OP_matrix_meth:
             assert mean(OP_mat2[:, ii]) == 7 - ii
 
     def test_OP_matrix_convert(self):
-        """Check that you can set/get an OP_matrix with convertion."""
+        """Check that you can set/get an OP_matrix with conversion."""
         # Constant column matrix
         OP_matrix = ones((10, 4))
         OP_matrix[:, 0] *= 2
@@ -113,7 +113,7 @@ def test_get_OP_array_missing_column():
     assert OP_matrix.get_OP_array("N0").tolist() == [[1000], [2000]]
     with pytest.raises(OPMatrixException, match="OPMatrix.Tem_av_ref is not set"):
         OP_matrix.get_OP_array("N0", "Tem")
-    with pytest.raises(OPMatrixException, match="unknow column name"):
+    with pytest.raises(OPMatrixException, match="unknown column name"):
         OP_matrix.get_OP_array("N0", "X")
 
 

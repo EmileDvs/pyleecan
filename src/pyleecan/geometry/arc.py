@@ -244,7 +244,7 @@ class Arc(Line):
         Zc = self.get_center()
         R = self.comp_radius()
 
-        # Get intersetion between line and the full circle
+        # Get intersection between line and the full circle
         Zlist = inter_line_circle(Z1=Z1, Z2=Z2, R=R, Zc=Zc)
 
         # Keep only the points actually on the arc
@@ -489,7 +489,7 @@ class Arc(Line):
 
         # Get the intersection point
         Z_int = self.intersect_line(Z1, Z2)
-        # Begin and end point in the line coordonate system
+        # Begin and end point in the line coordinate system
         Zb = (self.get_begin() - Z1) * np.exp(-1j * np.angle(Z2 - Z1))
         Ze = (self.get_end() - Z1) * np.exp(-1j * np.angle(Z2 - Z1))
         # Center of the arc (for later check)
@@ -624,7 +624,7 @@ class Arc(Line):
             if np.abs(Z_int[1] - self.get_end()) < self.SPLIT_TOL:
                 line_list.pop(-1)
 
-            # If the intersetion points are begin and end
+            # If the intersection points are begin and end
             if (
                 np.abs(Z_int[0] - self.get_begin()) < self.SPLIT_TOL
                 and np.abs(Z_int[1] - self.get_end()) < self.SPLIT_TOL

@@ -696,12 +696,12 @@ class SlotWLSRPM(Slot):
         # ZXt => Complex coordinate in the tooth ref
         # ZX => Complex coordinate in the slot ref
         y1t = self.W1 + self.W3 / 2
-        # Point Zch slot midium high point
+        # Point Zch slot medium high point
         Zch = Rbo + self.H2
-        # Point Zcl slot midium low point
+        # Point Zcl slot medium low point
         Zcl = Rbo
 
-        # relation bewteen the axis tooth and the axis slot
+        # relation between the axis tooth and the axis slot
         xcht = Zch * np.cos(hsp)
         ycht = Zch * np.sin(hsp)
 
@@ -748,7 +748,7 @@ class SlotWLSRPM(Slot):
         Z9 = Z9t * np.exp(-1j * hsp)
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

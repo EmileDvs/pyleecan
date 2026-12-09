@@ -645,12 +645,12 @@ class Machine(PyleecanModel):
         return pert_S, is_apert_S, pert_R, is_apert_R
 
     def comp_Rgap_mec(self) -> float:
-        """Returns the radius of the center of the mecanical airgap.
+        """Returns the radius of the center of the mechanical airgap.
 
         Returns
         -------
         Rgap_mec: float
-            Radius of the center of the mecanical airgap [m]
+            Radius of the center of the mechanical airgap [m]
 
         """
         stator = self.stator
@@ -658,7 +658,7 @@ class Machine(PyleecanModel):
         return (stator.comp_radius_mec() + rotor.comp_radius_mec()) / 2
 
     def comp_width_airgap_mag(self) -> float:
-        """Compute the magnetic airgap (distance beetween the two Lamination).
+        """Compute the magnetic airgap (distance between the two Lamination).
 
         Returns
         -------
@@ -730,11 +730,11 @@ class Machine(PyleecanModel):
         elif VENT_LAB in label_dict["surf_type"]:
             return VENT_COLOR, None
 
-        # Before will always be ploted
+        # Before will always be plotted
         elif is_lam_only:
             return None, None
 
-        # After will be ploted only if we do not want the lamination only.
+        # After will be plotted only if we do not want the lamination only.
         elif HOLEV_LAB in label_dict["surf_type"]:
             return VENT_COLOR, None
 
@@ -837,7 +837,7 @@ class Machine(PyleecanModel):
         Parameters
         ----------
         is_int_to_ext : bool
-            true to order the list from the inner lamination to the extrenal one
+            true to order the list from the inner lamination to the external one
         key : string
             keyword to return only stator or rotor laminations, accepted values are "Stator" or "Rotor" default None to return all
 
@@ -1078,7 +1078,7 @@ class Machine(PyleecanModel):
             Axis containing the plot
         """
 
-        # Get maximum symetry for plot
+        # Get maximum symmetry for plot
         if is_max_sym:
             pera, is_apera = self.comp_periodicity_spatial()
             sym = 2 * pera if is_apera else pera
@@ -1104,7 +1104,7 @@ class Machine(PyleecanModel):
         else:
             Wfra = 0
 
-        # Determin order of plotting parts
+        # Determine order of plotting parts
         lam_list = self.get_lam_list(is_int_to_ext=True)
 
         Rext = lam_list[-1].Rext

@@ -1466,7 +1466,7 @@ class LamSlotWind(LamSlot):
 
         qs = wind_mat.shape[3]  # Number of phase
 
-        # Symbole for pole
+        # Symbol for pole
         colors = self.PHASE_COLORS
         qs_color = [colors[ii % len(colors)] for ii in range(qs)]
         qs_name = gen_name(qs)

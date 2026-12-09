@@ -37,7 +37,7 @@ class TestComplexRuleSlotM12:
     def test_inset_breadloaf_slotM12(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the slot will be set
@@ -53,10 +53,10 @@ class TestComplexRuleSlotM12:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001}
         )
 
-        # retreive expected values
+        # retrieve expected values
         W0 = test_dict["W0"]
         W1 = test_dict["W1"]
 
-        # check the convertion
+        # check the conversion
         assert machine.rotor.slot.W1 == pytest.approx(W1)
         assert machine.rotor.slot.W0 == pytest.approx(W0)

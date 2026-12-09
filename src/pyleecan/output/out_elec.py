@@ -40,7 +40,7 @@ class OutElec(PyleecanModel):
     Us : DataND or None, default None
         Stator voltage as a function of time (each column correspond to one phase) [V]
     internal : OutInternal or None, default None
-        OutInternal object containg outputs related to a specific model
+        OutInternal object containing outputs related to a specific model
     OP : OP or None, default None
         Operating Point
     Pem_av : float or None, default None

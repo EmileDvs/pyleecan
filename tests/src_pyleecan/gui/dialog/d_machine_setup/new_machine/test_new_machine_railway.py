@@ -56,7 +56,7 @@ class TestNewMachineRailway:
             cls.app = QtWidgets.QApplication.instance()
 
     def setup_method(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
         # MatLib widget
         material_dict = load_matlib(matlib_path=matlib_path)
         self.widget = DMachineSetup(
@@ -67,7 +67,7 @@ class TestNewMachineRailway:
         """Create a new machine, return the folder of the results."""
         res_path = (tmp_path / "results").as_posix()
         makedirs(res_path)
-        # Load data for readibility
+        # Load data for readability
         assert self.widget.nav_step.count() == 12
 
         ################

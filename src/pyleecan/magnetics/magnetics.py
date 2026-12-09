@@ -52,9 +52,9 @@ class Magnetics(PyleecanModel):
     is_periodicity_a : bool, default False
         True to compute only on one angle periodicity (use periodicities defined in axes_dict[angle])
     angle_stator_shift : float, default 0
-        Shift angle to appy to the stator in magnetic model [rad]
+        Shift angle to apply to the stator in magnetic model [rad]
     angle_rotor_shift : float, default 0
-        Shift angle to appy to the rotor in magnetic model [rad]
+        Shift angle to apply to the rotor in magnetic model [rad]
     logger_name : str, default "Pyleecan.Magnetics"
         Name of the logger to use
     Slice_enforced : SliceModel or None, default None
@@ -70,7 +70,7 @@ class Magnetics(PyleecanModel):
     is_periodicity_rotor : bool, default False
         True to consider rotor periodicity over time instead of stator
     is_get_meshsolution : bool, default False
-        To save FEA and mesh for latter post-procesing
+        To save FEA and mesh for latter post-processing
     type_torque : {'MST', 'model'}, default "MST"
         Torque: "MST" the Maxwell stress tensor in the air gap, from the air gap flux density (``OutMag.comp_torque_MT``, every model), "model" the one of the solver (FEMM: weighted stress tensor on the rotor; Elmer: torque of the rotor group)
     loss_dict : {LossModel}, default {}

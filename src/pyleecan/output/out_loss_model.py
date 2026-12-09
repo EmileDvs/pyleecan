@@ -149,7 +149,7 @@ class OutLossModel(PyleecanModel):
         )
 
     def __rsub__(self, other: OutLossModel | dict | int) -> OutLossModel:
-        """Substract two loss models output (called for: other - self).
+        """Subtract two loss models output (called for: other - self).
 
         Parameters
         ----------
@@ -199,7 +199,7 @@ class OutLossModel(PyleecanModel):
         )
 
     def __sub__(self, other: OutLossModel | dict | int) -> OutLossModel:
-        """Substract two loss models output (called for: self - other).
+        """Subtract two loss models output (called for: self - other).
 
         Parameters
         ----------

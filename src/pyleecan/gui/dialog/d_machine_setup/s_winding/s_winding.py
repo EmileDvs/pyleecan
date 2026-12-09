@@ -266,7 +266,7 @@ class SWinding(Ui_SWinding, QWidget):
         try:
             Nperw, _ = wind.get_periodicity()
 
-        except Exception:  # Unable to compution the connection matrix
+        except Exception:  # Unable to computation the connection matrix
             Nperw = "?"
 
         self.out_Nperw.setText(self.tr("Winding periodicity: ") + str(Nperw))

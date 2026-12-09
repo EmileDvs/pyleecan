@@ -703,7 +703,7 @@ class SlotM14(Slot):
         point_dict["ZM2"] = ZM2
         point_dict["ZM0"] = ZM0
         point_dict["Zc"] = Zc
-        # symetry
+        # symmetry
         point_dict["Z3"] = Z3
         point_dict["Z4"] = Z4
         point_dict["ZM3"] = ZM3

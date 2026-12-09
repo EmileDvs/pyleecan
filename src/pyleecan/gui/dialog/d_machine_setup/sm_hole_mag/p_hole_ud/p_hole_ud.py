@@ -146,7 +146,7 @@ class PHoleMUD(Ui_PHoleMUD, QWidget):
                 self,
                 self.tr("Error"),
                 self.tr(
-                    "The choosen file is not a HoleUD file (" + str(type(hole)) + ")"
+                    "The chosen file is not a HoleUD file (" + str(type(hole)) + ")"
                 ),
             )
             return

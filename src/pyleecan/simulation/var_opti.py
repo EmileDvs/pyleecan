@@ -163,7 +163,7 @@ class VarOpti(VarParam):
         solver.check_optimization_input()
 
     def get_full_solver(self, *, simu: Simulation):
-        """Method to return a fully setted solver.
+        """Method to return a fully set solver.
 
         Parameters
         ----------

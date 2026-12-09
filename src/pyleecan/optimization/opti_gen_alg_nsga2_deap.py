@@ -528,7 +528,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
         Returns
         -------
         is_mutation : boolean
-            True if at least one mutation occured
+            True if at least one mutation occurred
         """
         is_mutation = False
 
@@ -707,7 +707,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             ax.set_axisbelow(True)
             ax.grid()
 
-        # Add anotations in the plot see https://stackoverflow.com/a/47166787
+        # Add annotations in the plot see https://stackoverflow.com/a/47166787
         annot = ax.annotate(
             "",
             xy=(0, 0),
@@ -818,7 +818,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             f"\tPopulation size: {self.size_pop}\n"
         )
 
-        # Keep number of evalutation to create the shape, and the values of the design variables (also when the
+        # Keep number of evaluation to create the shape, and the values of the design variables (also when the
         # user interrupts the optimization)
         shape = self.size_pop
         paramexplorer_value = []
@@ -844,7 +844,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             xoutput.xoutput_dict["is_valid"] = DataKeeper(
                 name="Individual validity", symbol="is_valid"
             )
-            # Add datakeeper to XOutput to store additionnal values
+            # Add datakeeper to XOutput to store additional values
             for dk in self.problem.datakeeper_list:
                 assert dk.symbol not in xoutput.xoutput_dict
                 xoutput.xoutput_dict[dk.symbol] = dk
@@ -907,7 +907,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
                 # Extracting parents using
                 parents = self.tournamentDCD(pop, self.size_pop)
 
-                # Copy new indivuals
+                # Copy new individuals
                 children = []
 
                 for indiv in parents:
@@ -1007,7 +1007,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             return xoutput
 
         except KeyboardInterrupt:
-            # Except keybord interruption to return the results already computed
+            # Except keyboard interruption to return the results already computed
             logger.info("Interrupted by the user.")
             # Change xoutput variables in ndarray
             paramexplorer_value = np.array(paramexplorer_value)

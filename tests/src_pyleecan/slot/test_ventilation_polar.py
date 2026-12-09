@@ -12,7 +12,7 @@ from pyleecan.slot.ventilation_polar import VentilationPolar
 class Test_VentilationPolar:
     @pytest.fixture
     def lam(self):
-        """Run at the begining of every test to setup the VentilationPolar."""
+        """Run at the beginning of every test to setup the VentilationPolar."""
         test_obj = VentilationPolar(Zh=8, H0=0.08, D0=0.01, W1=pi / 8, Alpha0=pi / 8)
         return Lamination(is_stator=True, axial_vent=[test_obj])
 

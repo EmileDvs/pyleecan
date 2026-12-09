@@ -398,7 +398,7 @@ class LossModelSteinmetz(LossModel):
         material : Material
             A material object, corresponding to the material used in the electrical machine.
             This material object must contain loss data as an ImportMatrixVal object.
-            This matrix must contain 3 rows, correspoding to the excitation frequency (Hz),
+            This matrix must contain 3 rows, corresponding to the excitation frequency (Hz),
             the peak magnetic flux density (T), and the loss density (W/kg) in this order.
         is_show_fig : bool
             True to show figure

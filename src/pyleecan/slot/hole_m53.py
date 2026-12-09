@@ -179,7 +179,7 @@ class HoleM53(HoleMag):
             line_list=curve_list, label=mag_label + "T0-S0", point_ref=point_ref
         )
 
-        # Air suface with magnet_0 and W1 > 0
+        # Air surface with magnet_0 and W1 > 0
         curve_list = []
         if self.W2 > 0:
             curve_list.append(Segment(begin=Z5, end=Z6))
@@ -220,7 +220,7 @@ class HoleM53(HoleMag):
             line_list=curve_list, label=mag_label + "T1-S0", point_ref=point_ref
         )
 
-        # Air suface with magnet_1 and W1 > 0
+        # Air surface with magnet_1 and W1 > 0
         curve_list = []
         if self.W2 > 0:
             curve_list.append(Segment(begin=Z5s, end=Z6s))

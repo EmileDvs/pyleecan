@@ -148,7 +148,7 @@ class PWSlotUD(Ui_PWSlotUD, QWidget):
                 self,
                 self.tr("Error"),
                 self.tr(
-                    "The choosen file is not a SlotUD file (" + str(type(slot)) + ")"
+                    "The chosen file is not a SlotUD file (" + str(type(slot)) + ")"
                 ),
             )
             return
@@ -167,7 +167,7 @@ class PWSlotUD(Ui_PWSlotUD, QWidget):
             QMessageBox().critical(
                 self,
                 self.tr("Error"),
-                self.tr("An error occured while updating the plot."),
+                self.tr("An error occurred while updating the plot."),
             )
 
     def open_DXF_Slot(self):

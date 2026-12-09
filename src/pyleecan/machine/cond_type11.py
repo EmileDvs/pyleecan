@@ -231,7 +231,7 @@ class CondType11(Conductor):
         # Wire conductor
         for ii in range(self.Nwppc_tan):
             for jj in range(self.Nwppc_rad):
-                # Computation of bottom left corner coodinates
+                # Computation of bottom left corner coordinates
                 x = self.Wins_wire + ii * (self.Wwire + 2 * self.Wins_wire)
                 y = self.Wins_wire + jj * (self.Hwire + 2 * self.Wins_wire)
                 patches_list.append(

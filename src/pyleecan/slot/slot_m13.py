@@ -625,7 +625,7 @@ class SlotM13(Slot):
         point_dict["ZM2"] = ZM2
         point_dict["ZM0"] = ZM0
         point_dict["Zc"] = Zc
-        # symetry
+        # symmetry
         point_dict["Z3"] = Z2.conjugate()
         point_dict["Z4"] = Z1.conjugate()
         point_dict["ZM3"] = ZM2.conjugate()

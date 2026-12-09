@@ -409,7 +409,7 @@ class SlotW10(Slot):
         """
 
         if self.H1_is_rad:  # H1 in rad
-            return ((self.W1 - self.W0) / 2.0) * np.tan(self.H1)  # convertion to m
+            return ((self.W1 - self.W0) / 2.0) * np.tan(self.H1)  # conversion to m
         else:  # H1 in m
             return self.H1
 
@@ -792,7 +792,7 @@ class SlotW10(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -804,7 +804,7 @@ class SlotW10(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
 
         point_dict = self._comp_point_coordinate(lam=lam)
@@ -907,7 +907,7 @@ class SlotW10(Slot):
             Z5 = Z2.real - H1 - self.H2 - 1j * self.W2 / 2.0
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

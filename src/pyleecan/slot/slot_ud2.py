@@ -70,7 +70,7 @@ class SlotUD2(Slot):
     ):
         """Split the slot active area in several zone.
 
-        This method assume that the active area is centered on X axis and symetrical. Otherwise a dedicated
+        This method assume that the active area is centered on X axis and symmetrical. Otherwise a dedicated
         build_geometry_active method must be provided.
 
         Parameters

@@ -240,7 +240,7 @@ comp_rotate_test.append(
         "exp_center": (sqrt(2) / 2) * (1 - 1j),
     }
 )
-# Dictonary to test translation
+# Dictionary to test translation
 comp_translate_test = list()
 comp_translate_test.append(
     {

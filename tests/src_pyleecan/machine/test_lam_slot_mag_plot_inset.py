@@ -77,7 +77,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 30
-        fig.savefig(join(tmp_path, "test_Lam_Mag_10i_3-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_10i_3-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)
@@ -136,7 +136,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 10
-        fig.savefig(join(tmp_path, "test_Lam_Mag_11i_3-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_11i_3-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)
@@ -189,7 +189,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 10
-        fig.savefig(join(tmp_path, "test_Lam_Mag_12i_3-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_12i_3-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)
@@ -243,7 +243,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 10
-        fig.savefig(join(tmp_path, "test_Lam_Mag_13i_3-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_13i_3-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)
@@ -288,7 +288,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 6
-        fig.savefig(join(tmp_path, "test_Lam_Mag_14i_2-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_14i_2-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)
@@ -321,7 +321,7 @@ class Test_Lam_Mag_inset_plot:
         rotor.plot(is_show_fig=False)
         fig = plt.gcf()
         assert len(fig.axes[0].patches) == 6
-        fig.savefig(join(tmp_path, "test_Lam_Mag_15i_2-Rotor_missmatch.png"))
+        fig.savefig(join(tmp_path, "test_Lam_Mag_15i_2-Rotor_mismatch.png"))
 
         rotor = LamSlot.from_object(rotor)  # No magnet
         rotor.plot(is_show_fig=False)

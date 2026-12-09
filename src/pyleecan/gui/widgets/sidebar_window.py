@@ -47,7 +47,7 @@ class SidebarWindow(QtWidgets.QMainWindow):
         # Sub Window Stack
         self.io_stack = QtWidgets.QStackedWidget(self)
 
-        # Seperator Line
+        # Separator Line
         line = QtWidgets.QFrame()
         line.setStyleSheet("QFrame { background-color: rgb(200, 200, 200) }")
         line.setFixedWidth(2)
@@ -64,7 +64,7 @@ class SidebarWindow(QtWidgets.QMainWindow):
         self.centerOnScreen()
 
     def addSubWindow(self, name, widget, btn_fct=None):
-        """Add a new sub window to the stack including the coresponding button."""
+        """Add a new sub window to the stack including the corresponding button."""
         # Button
         btn = QtWidgets.QPushButton(name)
         btn.setFixedSize(100, 40)
@@ -90,7 +90,7 @@ class SidebarWindow(QtWidgets.QMainWindow):
         sys.exit()
 
     def closeEvent(self, event):
-        """Overload the methode to call DesignWidget.closeEvent."""
+        """Overload the method to call DesignWidget.closeEvent."""
         self.DesignWidget.closeEvent(event)
 
     def eventFilter(self, obj, event):

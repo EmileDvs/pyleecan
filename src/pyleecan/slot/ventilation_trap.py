@@ -121,7 +121,7 @@ class VentilationTrap(Hole):
         return surf_list
 
     def check(self, *, lam: Lamination) -> None:
-        """Make sure that the ventialtion parameters are correctly set.
+        """Make sure that the ventilation parameters are correctly set.
 
         Parameters
         ----------
@@ -446,7 +446,7 @@ class VentilationTrap(Hole):
         Zc = (self.H0 + (self.D0 / 2)) * np.exp(1j * self.Alpha0)
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

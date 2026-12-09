@@ -43,7 +43,7 @@ def test_lam_comp_surface(test_obj):
 
     assert S1 == pytest.approx(S2, rel=1e-4)
 
-    # Check symetry
+    # Check symmetry
     # test_obj.plot(sym=4)
     # plt.show()
     surf = test_obj.build_geometry(sym=4)

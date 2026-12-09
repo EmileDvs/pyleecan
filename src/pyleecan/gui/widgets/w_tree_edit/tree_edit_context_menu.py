@@ -37,7 +37,7 @@ class TreeEditContextMenu(QMenu):
         actionSaveObj = self.addAction("Save Object" if is_root else "Export Object")
         actionSetNone = self.addAction("Set to None")
 
-        # === Filter Actions Aviability ===
+        # === Filter Actions Availability ===
         obj = self._obj_dict["obj"]
         ref_type = self._obj_dict["ref_typ"]
 
@@ -126,7 +126,7 @@ class TreeEditContextMenu(QMenu):
                             valid = True
                         except Exception as e:
                             msg = self.tr(
-                                "While setting the key the follow error occured:\n"
+                                "While setting the key the follow error occurred:\n"
                             )
                             QMessageBox().critical(
                                 self,
@@ -185,7 +185,7 @@ class TreeEditContextMenu(QMenu):
                 obj = load(load_path)
 
             except Exception as e:
-                msg = self.tr("While loading file the follow error occured:\n")
+                msg = self.tr("While loading file the follow error occurred:\n")
                 QMessageBox().critical(
                     self, self.tr("Error"), msg + f"{type(e).__name__}: {str(e)}"
                 )

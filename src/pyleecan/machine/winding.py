@@ -569,7 +569,7 @@ class Winding(PyleecanModel):
     def comp_winding_factor(
         self, Harmonics: list[float] | None = None, *, lam: Lamination
     ) -> np.ndarray:
-        """Compute the winding factor of phase 1 (asuming symmetry).
+        """Compute the winding factor of phase 1 (assuming symmetry).
 
         Parameters
         ----------
@@ -886,7 +886,7 @@ class Winding(PyleecanModel):
         ax : Matplotlib.axes.Axes object
             Axis on which to plot the data
         is_max_sym : bool
-            To only plot the linear pattern on the maximum symetry of the machine
+            To only plot the linear pattern on the maximum symmetry of the machine
         is_show_fig : bool
             To call show at the end of the method
         save_path : str
@@ -1052,10 +1052,10 @@ class Winding(PyleecanModel):
 
                 point_list_updated = x_ + 1j * y_
 
-                # Step 2-2-3: If a coil cross the right border then it must be splitted in 2,
+                # Step 2-2-3: If a coil cross the right border then it must be split in 2,
                 # if the coil is completely out of bounds then we do not plot it at all
                 idx_point_too_far = [i for i in range(len(x_)) if x_[i] > Zs_per - 0.5]
-                # if the coil is on the left border, not plotting it (overlap with coil splitted on right border)
+                # if the coil is on the left border, not plotting it (overlap with coil split on right border)
                 idx_point_too_low = [i for i in range(len(x_)) if x_[i] < -0.5]
                 point_to_add = None  # Points of a coil split, on the left border
                 if (
@@ -1124,7 +1124,7 @@ class Winding(PyleecanModel):
                 # Step 2-2-4: Adding arrow patch for each coil between P2<->P3 and P5<->P0 (direction depending on winding direction)
                 if len(idx_point_too_far) != len(x_) and idx_point_too_low == []:
                     if idx_point_too_far != []:
-                        # If the coil is splitted, then the point of the arrow are different compared with other case
+                        # If the coil is split, then the point of the arrow are different compared with other case
                         assert point_to_add is not None  # Coil split above
                         if direct > 0:
                             # Winding direction from left to right
@@ -1179,7 +1179,7 @@ class Winding(PyleecanModel):
                     if idx_coil == len(coil) - 1:
                         begin = coil[idx_coil]
                         end = coil[0]
-                    # Drawing the line betwe PN and PN+1
+                    # Drawing the line betwe ON and PN+1
                     else:
                         begin = coil[idx_coil]
                         end = coil[idx_coil + 1]

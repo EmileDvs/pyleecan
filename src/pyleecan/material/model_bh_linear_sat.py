@@ -62,7 +62,7 @@ class ModelBH_linear_sat(ModelBH):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
 

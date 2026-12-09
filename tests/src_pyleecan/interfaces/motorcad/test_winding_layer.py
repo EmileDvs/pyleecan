@@ -63,7 +63,7 @@ class TestComplexRuleWindingLayer:
     def test_winding_layer(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         machine = MachineSIPMSM()
@@ -77,11 +77,11 @@ class TestComplexRuleWindingLayer:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001, "": 1}
         )
 
-        # retreive expected value
+        # retrieve expected value
         Nlayer = test_dict["Nlayer"]
         is_change_layer = test_dict["is_change_layer"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.stator.winding.Nlayer} expected {Nlayer}"
         assert machine.stator.winding.Nlayer == pytest.approx(Nlayer), msg
 

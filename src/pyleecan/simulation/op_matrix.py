@@ -177,7 +177,7 @@ class OPMatrix(PyleecanModel):
         OP_matrix = np.zeros((N_OP, len(arg_list)))
 
         arg_list_lower = [arg.lower() for arg in arg_list]
-        # Convertion I0/Phi0 to Id/Iq will be done later (their columns)
+        # Conversion I0/Phi0 to Id/Iq will be done later (their columns)
         I_columns = None
         if "i0" in arg_list_lower and (
             "phi0" in arg_list_lower or "iphi0" in arg_list_lower
@@ -190,7 +190,7 @@ class OPMatrix(PyleecanModel):
             I_columns = (I0_index, Phi0_index)
             arg_list[I0_index] = "Id"
             arg_list[Phi0_index] = "Iq"
-        # Convertion U0/UPhi0 to Ud/Uq (their columns)
+        # Conversion U0/UPhi0 to Ud/Uq (their columns)
         U_columns = None
         if "u0" in arg_list_lower and "uphi0" in arg_list_lower:
             U0_index, UPhi0_index = (
@@ -206,7 +206,7 @@ class OPMatrix(PyleecanModel):
             name = _COLUMNS.get(arg_list[ii].lower())
             if name is None:
                 raise OPMatrixException(
-                    "Error in OP_matrix.get_OP_array, unknow column name for index "
+                    "Error in OP_matrix.get_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
                     + str(arg_list)
@@ -218,7 +218,7 @@ class OPMatrix(PyleecanModel):
                 )
             OP_matrix[:, ii] = column[:]
 
-        # Convertion
+        # Conversion
         for columns in (I_columns, U_columns):
             if columns is not None:
                 amplitude, phase = columns
@@ -328,7 +328,7 @@ class OPMatrix(PyleecanModel):
             )
 
         arg_list_lower = [arg.lower() for arg in arg_list]
-        # Convertion I0/Phi0 to Id/Iq
+        # Conversion I0/Phi0 to Id/Iq
         if "i0" in arg_list_lower and (
             "phi0" in arg_list_lower or "iphi0" in arg_list_lower
         ):
@@ -344,13 +344,13 @@ class OPMatrix(PyleecanModel):
             OP_matrix[:, Phi0_index] = Z.imag
             arg_list[I0_index] = "Id"
             arg_list[Phi0_index] = "Iq"
-        # Convertion I0 to Id (assume Phi0=0)
+        # Conversion I0 to Id (assume Phi0=0)
         elif "i0" in arg_list_lower and "phi0" not in arg_list_lower:
             OP_matrix = np.hstack((OP_matrix, np.zeros((OP_matrix.shape[0], 1))))
             arg_list[arg_list_lower.index("i0")] = "Id"
             arg_list.append("Iq")
 
-        # Convertion U0/UPhi0 to Ud/Uq
+        # Conversion U0/UPhi0 to Ud/Uq
         if "u0" in arg_list_lower and "uphi0" in arg_list_lower:
             U0_index, UPhi0_index = (
                 arg_list_lower.index("u0"),
@@ -363,7 +363,7 @@ class OPMatrix(PyleecanModel):
             OP_matrix[:, UPhi0_index] = Z.imag
             arg_list[U0_index] = "Ud"
             arg_list[UPhi0_index] = "Uq"
-        # Convertion U0 to Ud (assume UPhi0=0)
+        # Conversion U0 to Ud (assume UPhi0=0)
         elif "u0" in arg_list_lower and "uphi0" not in arg_list_lower:
             OP_matrix = np.hstack((OP_matrix, np.zeros((OP_matrix.shape[0], 1))))
             arg_list[arg_list_lower.index("u0")] = "Ud"
@@ -391,7 +391,7 @@ class OPMatrix(PyleecanModel):
                 self.If_ref = OP_matrix[:, ii]
             else:
                 raise OPMatrixException(
-                    "Error in OP_matrix.set_OP_array, unknow column name for index "
+                    "Error in OP_matrix.set_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
                     + str(arg_list)

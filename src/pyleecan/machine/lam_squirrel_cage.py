@@ -273,7 +273,7 @@ class LamSquirrelCage(LamSlotWind):
         # bar resistance
         Rrod = rho * lrod / Srod
 
-        # average physical resistance per rotor bar (not yet transfered on stator side, per stator phase)
+        # average physical resistance per rotor bar (not yet transferred on stator side, per stator phase)
         Rtot = Rrod + Rring / Zr / (2 * np.sin(np.pi * P / Zr) ** 2)
 
         return Rtot
@@ -415,7 +415,7 @@ class LamSquirrelCage(LamSlotWind):
             ax.set_ylim(-Lim * 0.3, Lim)
 
         if not is_lam_only:
-            # Add the short ciruit ring to the fig
+            # Add the short circuit ring to the fig
             for patch in patches:
                 add_patch(ax, patch)
             if "Short Circuit Ring" not in label_leg:

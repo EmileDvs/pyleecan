@@ -381,7 +381,7 @@ comp_rotate_test.append(
         "exp_end": -2.1213203 - 0.7071067j,
     }
 )
-# Dictonary to test translation
+# Dictionary to test translation
 comp_translate_test = list()
 comp_translate_test.append(
     {

@@ -512,7 +512,7 @@ class Hole(PyleecanModel):
         Zh : int
             Number of holes around the lamination
         sym : int
-            Symetry to apply 2 = half the machine (Default value = 1 => full machine)
+            Symmetry to apply 2 = half the machine (Default value = 1 => full machine)
         alpha : float
             Angle for rotation (Default value = 0) [rad]
         delta : complex

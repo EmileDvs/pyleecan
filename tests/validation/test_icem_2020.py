@@ -229,7 +229,7 @@ def test_MachineUD(tmp_path):
     machine.name = "Machine with 4 laminations"
 
     # Main geometry parameter
-    Rext = 170e-3  # Exterior radius of outter lamination
+    Rext = 170e-3  # Exterior radius of outer lamination
     W1 = 30e-3  # Width of first lamination
     A1 = 2.5e-3  # Width of the first airgap
     W2 = 20e-3
@@ -360,11 +360,11 @@ def test_SlotUD(tmp_path):
     """Figure 14: User Defined slot "snowflake"."""
 
     plt.close("all")
-    # Enfore first point on rotor bore
+    # Enforce first point on rotor bore
     Rrotor = abs(0.205917893677990 - 0.107339745962156j)
     machine = MachineSRM()
     machine.name = "User-Defined Slot"
-    # Stator definintion
+    # Stator definition
     machine.stator = LamSlotWind(
         Rint=Rrotor + 5e-3, Rext=Rrotor + 120e-3, is_internal=False, is_stator=True
     )
@@ -429,7 +429,7 @@ def test_WindingUD(tmp_path):
     machine.rotor.slot = SlotW12(Zs=6, R2=35e-3, H0=20e-3, R1=17e-3, H1=130e-3)
     machine.rotor.winding = WindingUD(wind_mat=wind_mat, qs=4, p=4, Lewout=60e-3)
     machine.rotor.mat_type.mag = MatMagnetics(Wlam=0.5e-3)
-    # Stator definion
+    # Stator definition
     machine.stator = LamSlotWind(
         Rint=0.51,
         Rext=0.8,
@@ -545,7 +545,7 @@ def test_BoreFlower(tmp_path, is_show_fig=False):
 @pytest.mark.femm
 @pytest.mark.slow
 def test_ecc_FEMM(tmp_path):
-    """Figure 19: transfrom_list in FEMM for eccentricities."""
+    """Figure 19: transform_list in FEMM for eccentricities."""
     SPMSM_015 = load_machine("SPMSM_015")
     simu = Simu1(name="test_ICEM_2020_ecc", machine=SPMSM_015)
     simu.machine.name = "fig_19_Transform_list"

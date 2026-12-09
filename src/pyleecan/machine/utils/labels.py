@@ -207,7 +207,7 @@ def update_RTS_index(
     S_id : int
         Slot index to use
     surf_type_label : str
-        To overwritte the surf_type part of the label
+        To overwrite the surf_type part of the label
 
     Returns
     -------

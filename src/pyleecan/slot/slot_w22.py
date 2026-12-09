@@ -846,7 +846,7 @@ class SlotW22(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -858,7 +858,7 @@ class SlotW22(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
 
         point_dict = self._comp_point_coordinate(lam=lam)
@@ -945,7 +945,7 @@ class SlotW22(Slot):
         Z4 = R2 * np.exp(-1j * self.W2 / 2.0)
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

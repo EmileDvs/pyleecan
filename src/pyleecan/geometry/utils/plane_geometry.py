@@ -171,7 +171,7 @@ def inter_circle_circle(Zc1: complex, R1: float, Zc2: complex, R2: float) -> lis
     Zc2p = (Zc2 - Zc1) * np.exp(-1j * np.angle(Zc2 - Zc1))
 
     if D > R1 + R2:
-        # The two circle are not big enought
+        # The two circle are not big enough
         return []
     elif D == (R1 + R2):
         # Only one point between the two circles
@@ -292,11 +292,11 @@ def comp_flower_arc(alpha: float, Rarc: float, Rext: float):
         z_top_right: second point fo the arc
 
     """
-    # For readibility
+    # For readability
     R = Rarc
     T = np.tan(alpha / 2)
 
-    # Computation of the angle of the Arc (analitical solution for
+    # Computation of the angle of the Arc (analytical solution for
     # equation : tan(alpha_mag/2) = Rsin(alpha)/(Rext-R(1-cos(alpha))
     alpha_lim1 = -2 * np.arctan(
         (R + np.sqrt(R**2 + 2 * R * Rext * T**2 - Rext**2 * T**2))

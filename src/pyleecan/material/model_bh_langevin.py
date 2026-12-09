@@ -66,7 +66,7 @@ class ModelBH_Langevin(ModelBH):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
         H0 = 1

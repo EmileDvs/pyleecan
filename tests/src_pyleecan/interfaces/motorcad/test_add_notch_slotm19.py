@@ -39,7 +39,7 @@ class TestComplexRuleNotch:
     def test_add_notch(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the slot will be set
@@ -56,11 +56,11 @@ class TestComplexRuleNotch:
             other_dict, machine, {"ED": (2 / p) * (pi / 180), "m": 1}
         )
 
-        # retreive expected values
+        # retrieve expected values
         W0 = test_dict["W0"]
         W1 = test_dict["W1"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.notch[0].notch_shape.W1} expected {W1}"
         assert machine.rotor.notch[0].notch_shape.W1 == pytest.approx(W1), msg
         msg = f"{machine.rotor.notch[0].notch_shape.W0} expected {W0}"

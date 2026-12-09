@@ -107,7 +107,7 @@ class ForceTensor(Force):
                 f"ForceTensor needs a MeshMat (nodes and connectivity), got {type(mesh).__name__}"
             )
 
-        # New meshsolution object for output, that could be different from the one inputed
+        # New meshsolution object for output, that could be different from the one inputted
         meshsolution = MeshSolution(mesh=mesh.model_copy(deep=True), dimension=dim)
 
         # Load magnetic flux B and H and mu objects
@@ -225,13 +225,13 @@ class ForceTensor(Force):
             Number of time steps
 
         polynomial_coeffs : 2x3 List, optional
-            alpha(i,j) coeffs for polynomal expression of alpha1 and alpha2
+            alpha(i,j) coeffs for polynomial expression of alpha1 and alpha2
 
 
         Return
         ----------
         magnetostric_tensor : dim * dim * Nt_tot array
-            magnetrostictive tensor in the current element for differents time steps
+            magnetrostictive tensor in the current element for different time steps
 
 
         """
@@ -309,7 +309,7 @@ class ForceTensor(Force):
         Nt_tot : int
             Number of time steps
         polynomial_coeffs : List
-            alpha(i,j) coeffs for polynomal expression of alpha1 and alpha2. Shape of (s2*3)
+            alpha(i,j) coeffs for polynomial expression of alpha1 and alpha2. Shape of (s2*3)
 
         Return
         ----------
@@ -359,7 +359,7 @@ class ForceTensor(Force):
             if node_number is None:  # Only without element index
                 raise ValueError(f"No connectivity for the element {elt_number}")
 
-            # elt nodes coordonates
+            # elt nodes coordinates
             element_coordinate = mesh.get_element_coordinate(elt_number)[key]
 
             # elt physical fields values
@@ -370,7 +370,7 @@ class ForceTensor(Force):
             # reshaped for matrix product purpose
             Me = np.reshape(Be / mu_0 - He, (dim, 1, Nt_tot))
 
-            # Total tensor initalization
+            # Total tensor initialization
             total_tensor = np.zeros((dim, dim, Nt_tot))
 
             # elt magnetostrictive tensor
@@ -391,14 +391,14 @@ class ForceTensor(Force):
             # Loop on edges
             node_indices = np.asarray(mesh.node.indice)
             for n in range(nb_node_per_element):
-                # Get current node + next node indices (both needed since pression will be computed on edges because of Green Ostrogradski)
+                # Get current node + next node indices (both needed since pressing will be computed on edges because of Green Ostrogradski)
                 node_indice = np.where(node_indices == node_number[n])[0][0]
 
                 next_node_indice = np.where(
                     node_indices == node_number[(n + 1) % nb_node_per_element]
                 )[0][0]
 
-                # Edge cooordinates
+                # Edge coordinates
                 edge_vector = (
                     element_coordinate[(n + 1) % nb_node_per_element]
                     - element_coordinate[n % nb_node_per_element]

@@ -43,7 +43,7 @@ class ModelBH(PyleecanModel):
         Returns
         -------
         new_BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
         Bmax = self.Bmax
@@ -111,7 +111,7 @@ class ModelBH(PyleecanModel):
         Returns
         -------
         BH: numpy.ndarray
-            B(H) values (two colums matrix: H and B(H))
+            B(H) values (two columns matrix: H and B(H))
 
         """
 

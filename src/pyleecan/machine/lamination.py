@@ -351,7 +351,7 @@ class Lamination(PyleecanModel):
                 "label" : Radius/Notch/Slot
         """
 
-        # For readibility
+        # For readability
         is_notch = self.has_notch(is_bore=is_bore)
         is_slot = self.has_slot(is_bore=is_bore)
         if is_bore:
@@ -526,7 +526,7 @@ class Lamination(PyleecanModel):
         is_bore : bool
             True generate lines of bore, else yoke
         is_reversed : bool
-            True to return the lines in clockwise oder (reverse begin and end), False trigo
+            True to return the lines in clockwise order (reverse begin and end), False trigo
         sym : int
             Symmetry factor (1= full machine, 2= half of the machine...)
         prop_dict : dict
@@ -1206,7 +1206,7 @@ class Lamination(PyleecanModel):
 
         surf_list = []
         for ii, notch in enumerate(notch_list):
-            # Method used for symetry (for now) so only NotchEvenDist
+            # Method used for symmetry (for now) so only NotchEvenDist
             assert isinstance(notch, NotchEvenDist)
             if notch.has_key():
                 continue  # Key surface overlap closing surface

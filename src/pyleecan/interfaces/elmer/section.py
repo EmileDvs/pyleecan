@@ -137,7 +137,7 @@ class Section(Elmer):
     @staticmethod
     def _convert(value, get_type: bool = True):
         """Internal method to convert the data corresponding to Elmer SIF needs."""
-        if isinstance(value, File):  # check before str due to inheretance
+        if isinstance(value, File):  # check before str due to inheritance
             return "File " * get_type + f'"{value}"'
 
         if isinstance(value, str):

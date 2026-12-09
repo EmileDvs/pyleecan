@@ -14,7 +14,7 @@ from tests.data.windings import wind_mat, wind_mat2
 
 class Test_Slot_16_plot:
     def setup_method(self):
-        """Run at the begining of every test to setup the lamination."""
+        """Run at the beginning of every test to setup the lamination."""
         plt.close("all")
         test_obj = LamSlotWind(
             Rint=92.5e-3,

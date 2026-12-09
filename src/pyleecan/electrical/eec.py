@@ -202,9 +202,9 @@ class EEC(PyleecanModel):
             # Compute at correct temperature
             R1_ref = machine.stator.comp_resistance_wind(T=self.Tsta)
         elif T_ref is None:
-            # Assume that the reference match EEC temperature (should not happend)
+            # Assume that the reference match EEC temperature (should not happen)
             pass
-        else:  # Adpat the temperature
+        else:  # Adapt the temperature
             # Get stator conductor
             CondS = machine.stator.winding.conductor
 

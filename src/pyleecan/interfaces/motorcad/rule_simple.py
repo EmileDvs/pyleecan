@@ -18,7 +18,7 @@ class RuleSimple(Rule):
     P_obj_path : str
         Path pyleecan parameter in object machine
     scaling_to_P : float, default 1
-        Conversion paramter to pyleecan
+        Conversion parameter to pyleecan
     file_name : str or None, default None
         Use just to debug, give name of file
     """

@@ -720,7 +720,7 @@ class DXF_Hole(Ui_DXF_Hole, QDialog):
         if self.dxf_path is None:
             return  # No file
 
-        # Check convertion
+        # Check conversion
         if self.is_convert.isChecked() and "_converted" not in basename(self.dxf_path):
             getLogger(GUI_LOG_NAME).info("Converting dxf file: " + self.dxf_path)
             self.dxf_path = self.convert_dxf_with_FEMM(

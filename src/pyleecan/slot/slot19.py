@@ -223,7 +223,7 @@ class Slot19(Slot):
         else:  # inward slot
             Z1 = (Rbo - self.H0) * np.exp(1j * alpha1)
 
-        # symetry
+        # symmetry
         Z2 = Z1.conjugate()
         Z3 = Z0.conjugate()
 

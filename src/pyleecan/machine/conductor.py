@@ -184,7 +184,7 @@ class Conductor(PyleecanModel):
         # Electrical pulsation
         w = 2 * np.pi * freq
 
-        # reduced conductor height Eq(4.90) p.257 + addind relative permeatibility
+        # reduced conductor height Eq(4.90) p.257 + adding relative permeatibility
         ksi = h4 * np.sqrt(w * mu0 * mur * sigma * bc / (2 * b4))
 
         if not isinstance(ksi, float):

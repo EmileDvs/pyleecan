@@ -17,7 +17,7 @@ class RuleComplex(Rule):
     Attributes
     ----------
     fct_name : str or None, default None
-        Fonction name to convert
+        Function name to convert
     folder : str or None, default None
         Name source
     param_dict : dict, default {}

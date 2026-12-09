@@ -15,7 +15,7 @@ from pyleecan.slot.hole_m53 import HoleM53
 class Test_Hole_53_plot:
     @pytest.fixture
     def machine(self):
-        """Run at the begining of every test to setup the machine."""
+        """Run at the beginning of every test to setup the machine."""
         plt.close("all")
         test_obj = MachineIPMSM()
         test_obj.rotor = LamHole(

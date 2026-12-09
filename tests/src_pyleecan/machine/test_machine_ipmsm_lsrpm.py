@@ -137,7 +137,7 @@ def test_LSRPM(tmp_path):
 
     # Set shaft
     shaft = Shaft(
-        Drsh=rotor.Rint * 2,  # Diamater of the rotor shaft [m]
+        Drsh=rotor.Rint * 2,  # Diameter of the rotor shaft [m]
         # used to estimate bearing diameter for friction losses
         Lshaft=1.2,  # length of the rotor shaft [m]
     )

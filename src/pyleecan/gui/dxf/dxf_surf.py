@@ -346,7 +346,7 @@ class DXF_Surf(Ui_DXF_Surf, QDialog):
         if self.dxf_path is None:
             return  # No file
 
-        # Check convertion
+        # Check conversion
         if self.is_convert.isChecked():
             getLogger(GUI_LOG_NAME).info("Converting dxf file: " + self.dxf_path)
             self.dxf_path = self.convert_dxf_with_FEMM(

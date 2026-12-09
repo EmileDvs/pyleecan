@@ -87,7 +87,7 @@ class MagElmer(Magnetics):
     FEA_dict : dict, default {}
         To enforce user-defined values for Elmer main parameters
     is_get_mesh : bool, default False
-        To save FEA mesh for latter post-procesing
+        To save FEA mesh for latter post-processing
     is_save_FEA : bool, default False
         To save FEA mesh and solution in a file
     transform_list : list, default []
@@ -496,7 +496,7 @@ class MagElmer(Magnetics):
 
                         mag_dict = hole.comp_magnetization_dict(lam=hole_lam)
                         mag = mag_0 + mag_dict["magnet_" + str(T_id)] * 180 / np.pi
-                        # modifiy magnetisation of south poles
+                        # modify magnetisation of south poles
                         if (label_dict["S_id"] % 2) == 1:
                             mag = mag + 180
                     else:
@@ -1214,7 +1214,7 @@ class MagElmer(Magnetics):
         Na = angle.size
         Nt = time.size - 1
 
-        # Loading parameters for readibility
+        # Loading parameters for readability
         L1 = output.simu.machine.stator.comp_length()
         self.get_path_save(output)
 

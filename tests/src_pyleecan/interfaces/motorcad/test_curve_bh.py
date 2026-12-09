@@ -293,7 +293,7 @@ class TestComplexRulecurve_B_H:
     def test_curve_B_H(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the slot will be set
@@ -312,12 +312,12 @@ class TestComplexRulecurve_B_H:
         # first rule complex use to define a slot
         machine = rule.convert_to_P(other_dict, machine, {"m": 1})
 
-        # retreive expected values
+        # retrieve expected values
         material_name = test_dict["material_name"]
         is_isotropic = test_dict["is_isotropic"]
         curve_B_H = test_dict["curve_B_H"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.stator.mat_type.name} expected {material_name}"
         assert machine.stator.mat_type.name == pytest.approx(material_name), msg
 
@@ -338,15 +338,15 @@ class TestComplexRulecurve_B_H:
             )
 
         else:
-            msg = f"{machine.stator.mat_type.mag.BH_curve.__class__.__name__} exepected {ImportMatrixVal}"
+            msg = f"{machine.stator.mat_type.mag.BH_curve.__class__.__name__} expected {ImportMatrixVal}"
             assert machine.stator.mat_type.mag.BH_curve.__class__ == ImportMatrixVal, (
                 msg
             )
 
-            # if a curve is set into materail, check if all element are equivalent
+            # if a curve is set into material, check if all element are equivalent
             tab_curve = machine.stator.mat_type.mag.BH_curve.value
             for nb_ele, ele in enumerate(tab_curve):
-                msg = f"{ele[0]} exepected {tab_curve_expected[nb_ele][0]}"
+                msg = f"{ele[0]} expected {tab_curve_expected[nb_ele][0]}"
                 assert ele[0] == tab_curve_expected[nb_ele][0], msg
-                msg = f"{ele[1]} exepected {tab_curve_expected[nb_ele][1]}"
+                msg = f"{ele[1]} expected {tab_curve_expected[nb_ele][1]}"
                 assert ele[1] == tab_curve_expected[nb_ele][1], msg

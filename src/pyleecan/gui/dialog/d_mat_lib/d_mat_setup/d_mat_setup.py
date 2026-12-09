@@ -452,7 +452,7 @@ class DMatSetup(Ui_DMatSetup, QDialog):
         self.tab_values_losses.b_import.setHidden(False)
         self.tab_values_losses.b_export.setHidden(False)
 
-        # Matrix is save with 3 line in file .json and in object simu but in GUI it's display with 3 colum
+        # Matrix is save with 3 line in file .json and in object simu but in GUI it's display with 3 column
         if isinstance(self.mat.mag.LossData, ImportMatrixXls):
             try:
                 self.mat.mag.LossData = ImportMatrixVal(

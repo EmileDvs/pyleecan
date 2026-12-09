@@ -43,7 +43,7 @@ def other_to_P(
 
     lewout = 1 / 2 * (MLT / 2 - machine.stator.comp_length()) - cp
 
-    machine.stator.winding.Lewout = lewout / 1000  # convertion mm to m
+    machine.stator.winding.Lewout = lewout / 1000  # conversion mm to m
     return machine
 
 

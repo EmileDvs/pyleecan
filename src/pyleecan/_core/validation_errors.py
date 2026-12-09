@@ -52,7 +52,7 @@ def check_error(cls, error, constructor=False):
     if unknown:
         names = [part for part in detail["loc"] if isinstance(part, str)]
         return InitUnKnowClassError(
-            f"Unknow class name {detail['ctx']['class_name']} when loading"
+            f"Unknown class name {detail['ctx']['class_name']} when loading"
             + (f" (field {names[0]})" if names else "")
         )
     location = detail["loc"]

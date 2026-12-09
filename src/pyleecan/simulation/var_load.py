@@ -72,7 +72,7 @@ class VarLoad(VarSimu):
         logger = get_logger(self)
         for ii, simu in enumerate(simu_dict["simulation_list"]):
             diff_list = differences(simu.input, ref_simu.input, name="input")
-            # # Remove not meaningfull differences
+            # # Remove not meaningful differences
             # if "simu.mag.file_name" in diff_list:
             #     diff_list.remove("simu.mag.file_name")
             if len(diff_list) == 0:
@@ -155,14 +155,14 @@ class VarLoad(VarSimu):
             class_obj = import_class(value.get("__class__"), "OP_matrix")
             value = class_obj.model_validate(value)
         elif isinstance(value, np.ndarray):
-            # Conver matrix to OP_matrix object
+            # Convert matrix to OP_matrix object
             # Local import: avoids circular imports
             from pyleecan.simulation.op_matrix import (
                 OPMatrix as class_obj,
             )
 
             value_obj = class_obj()
-            # N0, Id, Iq, Tem, Pem is the most commun OP_matrix format
+            # N0, Id, Iq, Tem, Pem is the most common OP_matrix format
             if value.shape[1] == 5:
                 value_obj.set_OP_array(value, "N0", "Id", "Iq", "Tem", "Pem")
             elif value.shape[1] == 4:

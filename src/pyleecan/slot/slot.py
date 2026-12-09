@@ -95,7 +95,7 @@ class Slot(PyleecanModel):
     ):
         """Split the slot active area in several zone.
 
-        This method assume that the active area is centered on X axis and symetrical. Otherwise a dedicated
+        This method assume that the active area is centered on X axis and symmetrical. Otherwise a dedicated
         build_geometry_active method must be provided.
 
         Parameters
@@ -1111,7 +1111,7 @@ class Slot(PyleecanModel):
 
         # Add wedges
         if is_add_wedge:
-            # Add mp blanck wedge wedge for plot
+            # Add a temporary blank wedge for the plot
             to_clean = False
             if self.wedge_mat is None:
                 self.wedge_mat = Material()
@@ -1124,7 +1124,7 @@ class Slot(PyleecanModel):
                     surf2.plot(
                         fig=fig, ax=ax, color=self.WEDGE_COLOR, is_show_fig=False
                     )
-            # Remove tmp blanck wedge
+            # Remove the temporary blank wedge
             if to_clean:
                 self.wedge_mat = None
 

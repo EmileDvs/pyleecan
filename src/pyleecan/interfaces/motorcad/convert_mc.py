@@ -68,7 +68,7 @@ class ConvertMC(Convert):
         is_stator : Bool
             True slot is in stator, False slot is in rotor
         """
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         if is_stator:
             lam_name = "stator"
         else:
@@ -142,7 +142,7 @@ class ConvertMC(Convert):
         is_stator : Bool
             True slot is in stator, False slot is in rotor
         """
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         if is_stator:
             lam_name = "stator"
         else:
@@ -656,10 +656,10 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
 
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         if is_stator:
             lam_name = "stator"
             lam_name_MC = "Stator"
@@ -1270,7 +1270,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         nb_notch : int
             number oh notch
         """
@@ -1472,7 +1472,7 @@ class ConvertMC(Convert):
         is_stator : Bool
             True slot is in stator, False slot is in rotor
         """
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         if is_stator:
             raise KeyError("Those rules are for rotor slot only")
 
@@ -1486,7 +1486,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             raise KeyError("Those rules are for rotor slot only")
@@ -1593,7 +1593,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             raise KeyError("Those rules are for rotor slot only")
@@ -1674,7 +1674,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             raise KeyError("Those rules are for rotor slot only")
@@ -1727,7 +1727,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             raise KeyError("Those rules are for rotor slot only")
@@ -2207,7 +2207,7 @@ class ConvertMC(Convert):
         is_stator : Bool
             True slot is in stator, False slot is in rotor
         """
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         machine = self.machine
         if machine is None:
             raise ConvertionError(
@@ -2348,7 +2348,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             lam_name = "stator"
@@ -2445,7 +2445,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
         if is_stator:
             lam_name = "stator"
@@ -2555,7 +2555,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
 
         machine = self.machine
@@ -2657,7 +2657,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         """
 
         if is_stator:
@@ -2758,7 +2758,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         duct_id : int
             a int to know the number of duct
         """
@@ -2937,7 +2937,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         duct_id : int
             a int to know the number of duct
         """
@@ -3021,7 +3021,7 @@ class ConvertMC(Convert):
         Parameters
         ----------
         is_stator : Bool
-            A booleen to know, position in lamination
+            A boolean to know, position in lamination
         duct_id : int
             a int to know the number of duct
         """
@@ -3199,7 +3199,7 @@ class ConvertMC(Convert):
         is_stator : Bool
             True slot is in stator, False slot is in rotor
         """
-        # definie the correct position in rotor or in stator
+        # define the correct position in rotor or in stator
         if is_stator:
             lam_name = "stator"
         else:
@@ -3282,7 +3282,7 @@ class ConvertMC(Convert):
                 f"Type of conductor {conductor_type.__class__.__name__} has not equivalent or has not implement"
             )
 
-        # writting in dict
+        # writing in dict
         if "[Winding_Design]" not in self.other_dict:
             self.other_dict["[Winding_Design]"] = {"Wire_Type": conductor_name}
         else:
@@ -3383,10 +3383,10 @@ class ConvertMC(Convert):
             duct_MC_name = "Rotor_Rectangular_Ducts"
         else:
             raise NotImplementedError(
-                f"Type of duct {type(axial_vent[0]).__name__} has not equivalent or has not been implementated"
+                f"Type of duct {type(axial_vent[0]).__name__} has not equivalent or has not been implemented"
             )
 
-        # writting in dict
+        # writing in dict
         if "[Through_Vent]" not in self.other_dict:
             self.other_dict["[Through_Vent]"] = {
                 f"{lam_name_MC}_Duct_Type": duct_MC_name
@@ -3552,10 +3552,10 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of hole {hole_type} has not equivalent or has not been implementated"
+                f"Type of hole {hole_type} has not equivalent or has not been implemented"
             )
 
-        # writting in dict
+        # writing in dict
         if "[Design_Options]" not in self.other_dict:
             self.other_dict["[Design_Options]"] = {"BPM_Rotor": name_hole}
         else:
@@ -3630,7 +3630,7 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of hole {hole_type} has not equivalent in pyleecan or has not been implementated"
+                f"Type of hole {hole_type} has not equivalent in pyleecan or has not been implemented"
             )
 
         # writing exception/approximation for Hole
@@ -3670,12 +3670,12 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Machine {motor_type} has not equivalent or has not been implementated"
+                f"Machine {motor_type} has not equivalent or has not been implemented"
             )
 
         get_logger(self).info(f"Conversion {motor_type} into {name_machine}")
 
-        # writting in dict
+        # writing in dict
         if "[Calc_Options]" not in self.other_dict:
             self.other_dict["[Calc_Options]"] = {"Motor_Type": name_machine}
         else:
@@ -3687,7 +3687,7 @@ class ConvertMC(Convert):
         motor_type = self.other_dict["[Calc_Options]"]["Motor_Type"]
         magnet_type = self.other_dict["[Design_Options]"]["BPM_Rotor"]
 
-        # select machine type abd create it
+        # select machine type and create it
         if motor_type == "BPM":
             if magnet_type in [
                 "Surface_Radial",
@@ -3719,7 +3719,7 @@ class ConvertMC(Convert):
         else:
             # exception if machine as not an equivalent in pyleecan
             raise NotImplementedError(
-                f"Machine {motor_type} has not equivalent in pyleecan or has not been implementated"
+                f"Machine {motor_type} has not equivalent in pyleecan or has not been implemented"
             )
 
         get_logger(self).info(
@@ -3764,10 +3764,10 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of magnet {magnet_type} has not equivalent or has not been implementated"
+                f"Type of magnet {magnet_type} has not equivalent or has not been implemented"
             )
 
-        # writting magnet type in other_dict
+        # writing magnet type in other_dict
         if "[Design_Options]" not in self.other_dict:
             self.other_dict["[Design_Options]"] = {"BPM_Rotor": name_slot}
         else:
@@ -3819,7 +3819,7 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"type of magnet {magnet_type} has not equivalent in pyleecan or has not been implementated"
+                f"type of magnet {magnet_type} has not equivalent in pyleecan or has not been implemented"
             )
 
         machine.rotor.is_stator = False
@@ -4113,10 +4113,10 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of pole {pole_type.__class__.__name__} has not equivalent or has not been implementated"
+                f"Type of pole {pole_type.__class__.__name__} has not equivalent or has not been implemented"
             )
 
-        # writting in dict
+        # writing in dict
         if "[Design_Options]" not in self.other_dict:
             self.other_dict["[Design_Options]"] = {"Sync_Rotor": name_pole}
         else:
@@ -4157,7 +4157,7 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of pole {pole_type} has not equivalent in pyleecan or has not been implementated"
+                f"Type of pole {pole_type} has not equivalent in pyleecan or has not been implemented"
             )
 
         get_logger(self).info(
@@ -4224,12 +4224,12 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of slot {type(slot).__name__} has not equivalent or has not been implementated"
+                f"Type of slot {type(slot).__name__} has not equivalent or has not been implemented"
             )
 
         get_logger(self).info(f"Conversion {slot.__class__.__name__} into {name_slot}")
 
-        # writting in dict
+        # writing in dict
         if "[Design_Options]" not in self.other_dict:
             self.other_dict["[Design_Options]"] = {"Top_Bar": name_slot}
         else:
@@ -4269,7 +4269,7 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of slot {slot_type} has not equivalent or has not been implementated"
+                f"Type of slot {slot_type} has not equivalent or has not been implemented"
             )
 
         get_logger(self).info(
@@ -4277,7 +4277,7 @@ class ConvertMC(Convert):
         )
 
         # Motor-Cad has possibility to have 2 slots, nested one on top of the other
-        # We have dicided to select just the top_BAR
+        # We have decided to select just the top_BAR
         if self.other_dict["[Design_Options]"]["Bottom_Bar"] is not None:
             get_logger(self).error(
                 "Conversion with 2 slot in rotor is not accept in Pyleecan"
@@ -4312,11 +4312,11 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"Type of slot {type(slot).__name__} has not equivalent or has not been implementated"
+                f"Type of slot {type(slot).__name__} has not equivalent or has not been implemented"
             )
         get_logger(self).info(f"Conversion {slot.__class__.__name__} into {name_slot}")
 
-        # writting in dict
+        # writing in dict
         if "[Calc_Options]" not in self.other_dict:
             self.other_dict["[Calc_Options]"] = {"Slot_Type": name_slot}
         else:
@@ -4388,7 +4388,7 @@ class ConvertMC(Convert):
 
         else:
             raise NotImplementedError(
-                f"type of slot {slot_type} has not equivalent in pyleecan or has not been implementated"
+                f"type of slot {slot_type} has not equivalent in pyleecan or has not been implemented"
             )
 
         get_logger(self).info(
@@ -4416,7 +4416,7 @@ class ConvertMC(Convert):
         else:
             machine.stator.slot.wedge_mat = None
             get_logger(self).warning(
-                f"Error for conversion of wedge (unknow wedge type: {wedge}). No wedge defined in the converted slot"
+                f"Error for conversion of wedge (unknown wedge type: {wedge}). No wedge defined in the converted slot"
             )
 
     def init_other_unit(self) -> None:

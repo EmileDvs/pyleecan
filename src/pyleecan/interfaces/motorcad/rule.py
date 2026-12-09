@@ -92,8 +92,8 @@ class Rule(PyleecanModel):
         value_split = path_machine.split(".")
 
         path = ".".join(value_split[:-1])
-        # value_split[-1] is the attribut that we want to retrieve ("W1")
-        # path is the attribut chain to get the attribut ("machine.stator.slot")
+        # value_split[-1] is the attribute that we want to retrieve ("W1")
+        # path is the attribute chain to get the attribute ("machine.stator.slot")
 
         try:
             P_value = getattr(
@@ -165,8 +165,8 @@ class Rule(PyleecanModel):
         # set value in object machine
         value_split = path.split(".")
 
-        # value_split[-1] is the attribut that we want to set ("W1")
-        # path is the attribut chain to set the attribut ("machine.stator.slot")
+        # value_split[-1] is the attribute that we want to set ("W1")
+        # path is the attribute chain to set the attribute ("machine.stator.slot")
         path = ".".join(value_split[:-1])
 
         setattr(

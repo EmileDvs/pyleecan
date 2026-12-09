@@ -85,7 +85,7 @@ class TestComplexRuleSlotM15:
     def test_surface_parallel_slotM15(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the slot will be set
@@ -103,12 +103,12 @@ class TestComplexRuleSlotM15:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001}
         )
 
-        # retreive expected values
+        # retrieve expected values
         W0 = test_dict["W0"]
         W1 = test_dict["W1"]
         Rtopm = test_dict["Rtopm"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.slot.W0} expected {W0}"
         assert machine.rotor.slot.W0 == pytest.approx(W0), msg
         msg = f"{machine.rotor.slot.W1} expected {W1}"

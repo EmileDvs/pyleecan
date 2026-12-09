@@ -34,7 +34,7 @@ class FloatEdit(QLineEdit):
         self.setValidator(Validator)
 
     def setValue(self, value):
-        """Allow to set the containt of the Widget with a float.
+        """Allow to set the content of the Widget with a float.
 
         Parameters
         ----------

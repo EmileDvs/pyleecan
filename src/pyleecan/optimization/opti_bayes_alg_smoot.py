@@ -328,7 +328,7 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
                 )
             )
 
-            # Add datakeeper to XOutput to store additionnal values
+            # Add datakeeper to XOutput to store additional values
             for dk in self.problem.datakeeper_list:
                 assert dk.symbol not in xoutput.xoutput_dict
                 xoutput.xoutput_dict[dk.symbol] = dk
@@ -373,7 +373,7 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
             return xoutput
 
         except KeyboardInterrupt:
-            # Except keybord interruption to return the results already computed
+            # Except keyboard interruption to return the results already computed
             logger.info("Interrupted by the user.")
             # Change xoutput variables in ndarray
 

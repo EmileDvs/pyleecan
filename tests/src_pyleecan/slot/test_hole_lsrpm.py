@@ -16,7 +16,7 @@ from pyleecan.slot.hole_m_lsrpm import HoleMLSRPM
 
 @pytest.fixture
 def machine():
-    """Run at the begining of every test to setup the machine."""
+    """Run at the beginning of every test to setup the machine."""
     plt.close("all")
     test_obj = MachineIPMSM()
     test_obj.rotor = LamHole(

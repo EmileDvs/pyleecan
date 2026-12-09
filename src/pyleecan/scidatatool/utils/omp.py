@@ -116,7 +116,7 @@ def comp_undersampled_axe(Time: Data1D, Time_under: Data1D) -> np.ndarray:
     """
     Compute the ndarray M of indices of the undersampled signal such that: Time_under.value = Time.value[M].
 
-    This funtion assumes the elements of Time_under.value are elements of Time.value
+    This function assumes the elements of Time_under.value are elements of Time.value
     """
 
     # Extract the ndarray time vectors

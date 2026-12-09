@@ -73,7 +73,7 @@ class TestComplexRuleHoleM61:
         W2 = test_dict["W2"]
         H0 = test_dict["H0"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.hole[0].W1} expected {W1}"
         assert machine.rotor.hole[0].W1 == pytest.approx(W1), msg
 

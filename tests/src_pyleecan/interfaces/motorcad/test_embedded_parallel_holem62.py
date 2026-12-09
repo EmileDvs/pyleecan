@@ -60,7 +60,7 @@ class TestComplexRuleholeM62:
     def test_embedded_parallel_holeM62(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the hole will be set
@@ -77,9 +77,9 @@ class TestComplexRuleholeM62:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001}
         )
 
-        # retreive expected values
+        # retrieve expected values
         W0 = test_dict["W0"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.hole[0].W0} expected {W0}"
         assert machine.rotor.hole[0].W0 == pytest.approx(W0), msg

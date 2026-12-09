@@ -42,7 +42,7 @@ def other_to_P(
 
     Rbo = machine.rotor.get_Rbo()
 
-    # We set H0, to be able to call the comp_point_coordiante and obtain the true value of H0
+    # We set H0, to be able to call the comp_point_coordinate and obtain the true value of H0
     slot_width = (Rbo - H1) * np.sin(W1 / 2)
     from typing import cast
 

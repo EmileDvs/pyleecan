@@ -371,7 +371,7 @@ class SlotW11(Slot):
 
             else:
                 W1, _ = self._get_W1_W2(lam=lam)
-                return (W1 - self.W0) * np.tan(self.H1) / 2.0  # convertion to m
+                return (W1 - self.W0) * np.tan(self.H1) / 2.0  # conversion to m
 
         else:  # H1 in m
             return self.H1
@@ -1125,7 +1125,7 @@ class SlotW11(Slot):
                     linestyle=MAIN_LINE_STYLE,
                     linewidth=MAIN_LINE_WIDTH,
                 )
-                # W3 parralel
+                # W3 parallel
                 line = Segment(
                     begin=point_dict["Z3"] * np.exp(1j * sp), end=point_dict["Z8"]
                 )
@@ -1238,7 +1238,7 @@ class SlotW11(Slot):
             return fig, ax
 
     def _comp_line_dict(self, *, lam: Lamination) -> dict:
-        """Define a dictionnary of the lines to draw the slot.
+        """Define a dictionary of the lines to draw the slot.
 
         If a line has begin==end, it is replaced by "None" (dict has always the same number of keys).
 
@@ -1250,7 +1250,7 @@ class SlotW11(Slot):
         Returns
         -------
         line_dict: dict
-            Dictionnary of the slot lines (key: line name, value: line object)
+            Dictionary of the slot lines (key: line name, value: line object)
         """
         W1, W2 = self._get_W1_W2(lam=lam)
 
@@ -1370,7 +1370,7 @@ class SlotW11(Slot):
             # rot_sign = -1  # Rotation direction for Arc1
 
         point_dict = {}
-        # symetry
+        # symmetry
         point_dict["Z1"] = Z1
         point_dict["Z2"] = Z2
         point_dict["Z3"] = Z3

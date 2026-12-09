@@ -37,7 +37,7 @@ class WBarOut(QGroupBox):
     def comp_output(self):
         """Update the Output text with the computed values."""
 
-        # For readibility
+        # For readability
         parent: Any = self.parent()
         while not hasattr(parent, "lam"):
             parent = parent.parent()

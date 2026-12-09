@@ -47,7 +47,7 @@ def nudftn(a: np.ndarray, axes_dict: dict[int, list[np.ndarray]]) -> np.ndarray:
                     f"The maximum frequency ({np.nanmax(f)}) is greater than the 1/(2*mean of each timestep) ({1 / (2 * np.mean(space))}), aliasing may occur."
                 )
 
-            # TODO criteria to have only positive freq or approximatively 50% of negative frequencies
+            # TODO criteria to have only positive freq or approximately 50% of negative frequencies
 
             # Construct DFT matrix
             D = matrice_D(s, f)
@@ -127,7 +127,7 @@ def is_uniform(vect_a: np.ndarray, rtol: float = 1e-05, atol: float = 1e-8) -> b
     rtol: float
         Relative tolerance parameter
     atol: float
-        Absolut tolerance parameter
+        Absolute tolerance parameter
 
     Returns
     -------

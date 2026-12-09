@@ -287,7 +287,7 @@ class MeshSolution(PyleecanModel):
 
     @staticmethod
     def del_value_None(mesh_dict: dict):
-        """Delate value set at None in dict.
+        """Delete value set at None in dict.
 
         Parameters
         ----------

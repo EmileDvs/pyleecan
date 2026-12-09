@@ -446,7 +446,7 @@ class DXF_Slot(Ui_DXF_Slot, QDialog):
         if self.dxf_path is None:
             return  # No file
 
-        # Check convertion
+        # Check conversion
         if self.is_convert.isChecked():
             getLogger(GUI_LOG_NAME).info("Converting dxf file: " + self.dxf_path)
             self.dxf_path = self.convert_dxf_with_FEMM(
@@ -492,7 +492,7 @@ class DXF_Slot(Ui_DXF_Slot, QDialog):
                 return
 
             if slot is None:
-                return  # Uncorrect slot
+                return  # Incorrect slot
             # Lamination definition
             if self.lam is None:
                 lam = LamSlot(slot=slot)
@@ -551,7 +551,7 @@ class DXF_Slot(Ui_DXF_Slot, QDialog):
                 )
                 return
             if slot is None:
-                return  # Uncorrect slot
+                return  # Incorrect slot
             if (
                 self.si_wind_begin_index.value() == 0
                 and self.si_wind_end_index.value() == 0

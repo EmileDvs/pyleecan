@@ -61,7 +61,7 @@ def convert_init_dict(init_dict, import_class=None):
     Parameters
     ----------
     init_dict : dict
-        The dictionnary to update
+        The dictionary to update
     import_class : function
         Class lookup of the backend (name -> class), for the conversions
         building objects
@@ -92,13 +92,13 @@ def _search_and_update(obj_dict, parent, parent_index, update_dict):
     Parameters
     ----------
     obj_dict : dict
-        Dictionnary of the object to update
+        Dictionary of the object to update
     parent : dict/list
         Object containing the obj_dict (to update)
     parent_index : str/int
         Key or index of the obj_dict in the parent
     update_dict : dict
-        Dictionnary Key: What to update, value: is update needed
+        Dictionary Key: What to update, value: is update needed
 
     """
     # add to list for later conversion
@@ -633,7 +633,7 @@ def convert_meshsolution_mesh(meshsolution_dict):
             }
         else:  # Duplicated labels
             getLogger(GUI_LOG_NAME).warning(
-                f'MeshSolution constains solutions with same label, instancing solution_dict with "{meshsolution_dict_new["label"]}_i"'
+                f'MeshSolution contains solutions with same label, instancing solution_dict with "{meshsolution_dict_new["label"]}_i"'
             )
             meshsolution_dict_new["solution_dict"] = {
                 f"{meshsolution_dict_new['label']}_{k}": solution
@@ -925,7 +925,7 @@ def create_update_dict(file_version):
     Returns
     -------
     update_dict : dict
-        Dictionnary Key: What to update, value: is update needed
+        Dictionary Key: What to update, value: is update needed
     """
 
     # Set every parameter to update if the version is not defined

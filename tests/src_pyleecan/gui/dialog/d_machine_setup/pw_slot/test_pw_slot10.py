@@ -32,7 +32,7 @@ class TestPWSlot10:
         cls.app.quit()
 
     def setup_method(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
 
         self.material_dict = {LIB_KEY: list(), MACH_KEY: list()}
         self.mat1 = Material(name="Mat1")

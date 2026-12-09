@@ -553,7 +553,7 @@ class VarSimu(PyleecanModel):
         ref_simu_index = None
         for ii, simu in enumerate(simu_dict["simulation_list"]):
             diff_list = differences(simu, ref_simu, name="simu")
-            # Remove not meaningfull differences
+            # Remove not meaningful differences
             if "simu.mag.file_name" in diff_list:
                 diff_list.remove("simu.mag.file_name")
             if len(diff_list) == 0:
@@ -802,7 +802,7 @@ class VarSimu(PyleecanModel):
         self.print_progress_bar(nb_simu, progress, ref_simu.layer)
 
         assert xoutput_ref is not None  # stop_if_error=True: it raises instead
-        # Store the Ouput part of the xoutput_ref into the main xoutput
+        # Store the Output part of the xoutput_ref into the main xoutput
         for key in Output.model_fields:
             if key != "simu":  # Avoid erasing original simulation
                 setattr(xoutput, key, deepcopy(getattr(xoutput_ref, key)))
@@ -982,7 +982,7 @@ class VarSimu(PyleecanModel):
         is_log: bool = True,
         simu_type: str = "VarSimu",
     ) -> None:
-        """Resuse some data from the reference simulation to skip computation.
+        """Reuse some data from the reference simulation to skip computation.
 
         Parameters
         ----------

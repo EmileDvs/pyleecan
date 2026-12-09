@@ -86,7 +86,7 @@ class TestPMSlot11:
         self.widget.c_W0_unit.setCurrentIndex(1)
 
         assert self.widget.c_W0_unit.currentText() == "deg"
-        # Only objet is updated, the text of the widget is the same
+        # Only object is updated, the text of the widget is the same
         assert self.widget.lf_W0.text() == "0.13"
         self.widget.apply_draft()
         assert self.test_obj.slot.W0 == pytest.approx(0.13 * pi / 180, rel=0.1)
@@ -126,7 +126,7 @@ class TestPMSlot11:
         self.widget.c_W1_unit.setCurrentIndex(1)
 
         assert self.widget.c_W1_unit.currentText() == "deg"
-        # Only objet is updated, the text of the widget is the same
+        # Only object is updated, the text of the widget is the same
         assert self.widget.lf_W1.text() == "0.14"
         self.widget.apply_draft()
         assert self.test_obj.slot.W1 == pytest.approx(0.14 * pi / 180, rel=0.1)

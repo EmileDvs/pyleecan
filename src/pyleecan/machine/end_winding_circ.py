@@ -40,7 +40,7 @@ class EndWindingCirc(EndWinding):
             end winding inductance [H].
         """
 
-        # ckeck that Endwinding is in Winding of a Lamination with slots
+        # check that Endwinding is in Winding of a Lamination with slots
         if lam is None or not isinstance(lam, LamSlotWind) or lam.slot is None:
             get_logger(self).warning(
                 "EndWindingCirc.comp_inductance(): "
@@ -98,7 +98,7 @@ class EndWindingCirc(EndWinding):
         end_wind_length : float
             End-winding length on one side for a half-turn [m].
         """
-        # ckeck that Endwinding is in Winding of a Lamination with slots
+        # check that Endwinding is in Winding of a Lamination with slots
         if lam is None or not isinstance(lam, LamSlotWind) or lam.slot is None:
             get_logger(self).warning(
                 "EndWindingCirc.comp_length(): "
@@ -126,7 +126,7 @@ class EndWindingCirc(EndWinding):
                 )
 
         # calculate the EW length as a quarter circle base on the circumferential length
-        # TODO do better aprox. based on tooth width / slot width for tooth coil winding
+        # TODO do better approx. based on tooth width / slot width for tooth coil winding
         circ_length = 2 * np.pi * Rmid * coil_pitch / Zs
         end_wind_length = np.pi * circ_length / 4
 

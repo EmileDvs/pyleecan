@@ -24,7 +24,7 @@ class ElmerResults(Elmer):
     columns : list, default []
         List of columns data names
     is_scalars : bool, default False
-        Determin if data are 'SaveScalars' data, else 'SaveLine' data are assumed
+        Determine if data are 'SaveScalars' data, else 'SaveLine' data are assumed
     """
 
     data: dict[str, Any] = Field(default_factory=dict)
@@ -75,7 +75,7 @@ class ElmerResults(Elmer):
         data = np.loadtxt(filename, unpack=False, ndmin=2)
         data_size = data.shape[1]
 
-        # check if columns names are avialable and get names in case
+        # check if columns names are available and get names in case
         if not self.columns:
             # TODO try to load names first
             logger.warning("Columns names not defined. Setting integers as names.")

@@ -48,7 +48,7 @@ class SLamShape(Ui_SLamShape, DraftPage):
         if self.is_stator:
             self.obj = machine.stator
             if self.obj.Kf1 is None:
-                self.obj.Kf1 = 0.95  # Defaut value
+                self.obj.Kf1 = 0.95  # Default value
         else:  # Rotor use Stator parameters as default
             self.obj = machine.rotor
             if self.obj.L1 is None and machine.stator.L1 is not None:

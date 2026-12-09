@@ -58,7 +58,7 @@ class TestComplexRuleRotorBar:
             other_unit_dict={"deg": pi / 180, "m": 0.0001},
         )
 
-        # check the convertion
+        # check the conversion
         Lscr = test_dict["Lscr"]
         msg = f"{machine.rotor.Lscr} expected {Lscr}"
         assert machine.rotor.Lscr == pytest.approx(Lscr), msg

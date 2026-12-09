@@ -52,15 +52,15 @@ class Convert(PyleecanModel):
     Attributes
     ----------
     other_unit_dict : dict, default {}
-        Convertion unit file .mot into unit_dict
+        Conversion unit file .mot into unit_dict
     other_dict : dict, default {}
-        Convertion file .mot in dict
+        Conversion file .mot in dict
     machine : Machine or None, default None
         Machine pyleecan
     rules_list : list, default []
-        List differents rules
+        List of the different rules
     is_P_to_other : bool, default False
-        Booleen to select the direction of conversion
+        Boolean to select the direction of conversion
     """
 
     other_unit_dict: dict[str, Any] = Field(default_factory=dict)
@@ -547,7 +547,7 @@ class Convert(PyleecanModel):
             self.convert_machine_to_other()
         else:
             self.convert_machine_to_P()
-        # add machine rule. Independante of the machine type and of the conversion direction
+        # add machine rule. Independents of the machine type and of the conversion direction
         self.add_rule_machine_type()
 
         # selection motor_type
@@ -591,7 +591,7 @@ class Convert(PyleecanModel):
         #   Single set of notch
         #   Single type of notch
 
-        # set the machine or dict with the corect conversion of magnet
+        # set the machine or dict with the correct conversion of magnet
         machine = self.machine
         if machine is None:
             raise ConvertionError(

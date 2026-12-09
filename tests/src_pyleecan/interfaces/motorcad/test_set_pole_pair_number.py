@@ -30,7 +30,7 @@ class TestComplexRulePolePairNumber:
         # first rule complex use to define a slot
         machine = rule.convert_to_P(self.other_dict, machine, other_unit_dict=None)
 
-        # check the convertion
+        # check the conversion
         pole_number = machine.get_pole_pair_number()
         expected_value = 3
         msg = f"{pole_number} expected {expected_value}"
@@ -55,7 +55,7 @@ class TestComplexRulePolePairNumber:
         # first rule complex use to define a slot
         machine = rule.convert_to_P(self.other_dict, machine, other_unit_dict=None)
 
-        # check the convertion
+        # check the conversion
         pole_number = machine.get_pole_pair_number()
         expected_value = 3
         msg = f"{pole_number} expected {expected_value}"

@@ -53,7 +53,7 @@ class OutMag(PyleecanModel):
     logger_name : str, default "Pyleecan.Magnetics"
         Name of the logger to use
     internal : OutInternal or None, default None
-        OutInternal object containg outputs related to a specific model
+        OutInternal object containing outputs related to a specific model
     Rag : float or None, default None
         Radius value for air-gap computation
     Pem_av : float or None, default None
@@ -173,7 +173,7 @@ class OutMag(PyleecanModel):
         self.emf = EMF
 
     def comp_power(self, output: Output | None = None) -> None:
-        """Compute the Ouput power.
+        """Compute the Output power.
 
         Parameters
         ----------
@@ -262,12 +262,12 @@ class OutMag(PyleecanModel):
         return Tem_slice
 
     def get_demag(self, Hmax: float, group_name: str | None = None):
-        """Get the surface area of the magnets that exceed a given field strenght H.
+        """Get the surface area of the magnets that exceed a given field strength H.
 
         Parameters
         ----------
         Hmax : float
-            demagnetization field strenght
+            demagnetization field strength
 
         group_name : str
             optional name of the group, default group is 'rotor magnets'

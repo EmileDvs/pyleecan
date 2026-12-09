@@ -21,7 +21,7 @@ class TestDAVDuctTrap:
 
     @pytest.fixture
     def setup(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
 
         if not QtWidgets.QApplication.instance():
             self.app = QtWidgets.QApplication(sys.argv)

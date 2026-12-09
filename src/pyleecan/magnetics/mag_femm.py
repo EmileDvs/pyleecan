@@ -86,7 +86,7 @@ class MagFEMM(Magnetics):
     is_set_previous : bool, default True
         True set previous .ans result file in current .fem to use it as initialization and speed up calculation time
     is_fast_draw : bool, default True
-        True to use the symetry of the lamination to draw the machine faster
+        True to use the symmetry of the lamination to draw the machine faster
     solution_list : list of {'B', 'H', '\mu', 'w_{mag}', 'A_z^{element}', 'A_z'}, default ['B', 'A_z^{element}']
         Labels of the solutions kept in the mesh solution (``is_get_meshsolution``), among ``SOLUTIONS``; by default the ones of the loss models: flux density and vector potential of the elements
     """
@@ -601,7 +601,7 @@ class MagFEMM(Magnetics):
 
         # Setup the FEMM simulation
         # Geometry building and assigning property in FEMM
-        # Instanciate a new FEMM
+        # Instantiate a new FEMM
         femm = femm_pyleecan()
         output.mag.internal.handler_list.append(femm)
         if self.import_file is None:

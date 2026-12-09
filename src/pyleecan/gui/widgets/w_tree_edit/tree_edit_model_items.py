@@ -72,6 +72,6 @@ class ObjectItem:
 
 
 class UnknownItem(ObjectItem):
-    """Convienence class for unknown (not implemented yet) objects."""
+    """Convenience class for unknown (not implemented yet) objects."""
 
     pass

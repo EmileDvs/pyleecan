@@ -566,7 +566,7 @@ class Segment(Line):
         """
 
         Z_int = self.intersect_line(Z1, Z2)
-        # Begin and end point in the line coordonate system
+        # Begin and end point in the line coordinate system
         Zb = (self.begin - Z1) * np.exp(-1j * np.angle(Z2 - Z1))
         Ze = (self.end - Z1) * np.exp(-1j * np.angle(Z2 - Z1))
 

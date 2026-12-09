@@ -131,7 +131,7 @@ class ClassLookup:
         if cls is None:
             from pyleecan._core.errors import InitUnKnowClassError
 
-            message = "Unknow class name " + str(class_name)
+            message = "Unknown class name " + str(class_name)
             if prop_name:
                 message += " in init_dict for property " + prop_name
             else:

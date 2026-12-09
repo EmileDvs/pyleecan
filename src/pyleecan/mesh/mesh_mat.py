@@ -741,7 +741,7 @@ class MeshMat(Mesh):
     def _check_element_name(
         element_mat_dict: dict[str, ElementMat], element_name: list[str] | str
     ) -> list[str]:
-        """Check if the element names provided are in the element dictionnary.
+        """Check if the element names provided are in the element dictionary.
 
         Parameters
         ----------
@@ -758,7 +758,7 @@ class MeshMat(Mesh):
         Raises
         ------
         ValueError
-            A provided name is not in the dictionnary
+            A provided name is not in the dictionary
         """
         if isinstance(element_name, str):
             element_name = [element_name]

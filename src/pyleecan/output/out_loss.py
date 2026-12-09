@@ -264,7 +264,7 @@ class OutLoss(PyleecanModel):
         return self.meshsolution
 
     def get_power_dict(self, *, output: Output) -> dict[str, float | None]:
-        """Return a dictionnary with all the scalar losses, and the overall losses (``overall``) when computed.
+        """Return a dictionary with all the scalar losses, and the overall losses (``overall``) when computed.
 
         Parameters
         ----------
@@ -274,7 +274,7 @@ class OutLoss(PyleecanModel):
         Returns
         -------
         power_dict : {float}
-            Dictionnary of all the scalar losses
+            Dictionary of all the scalar losses
         """
 
         out = output

@@ -43,7 +43,7 @@ class TestComplexRuleEndWindingLenght:
     def test_end_winding_lenght(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         machine = MachineSIPMSM()
@@ -60,9 +60,9 @@ class TestComplexRuleEndWindingLenght:
             other_dict, machine, {"ED": (2 / 8) * (pi / 180), "m": 0.001, "": 1}
         )
 
-        # retreive expected value
+        # retrieve expected value
         Lewout = test_dict["Lewout"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.stator.winding.Lewout} expected {Lewout}"
         assert machine.stator.winding.Lewout == pytest.approx(Lewout), msg

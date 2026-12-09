@@ -12,7 +12,7 @@ split_list.append(
         "begin": 0,  # Begin of the segment
         "end": 1,  # End of the segment
         "Z1": 0.5,  # First point of cutting line
-        "Z2": 1j,  # Seconf point of cutting line
+        "Z2": 1j,  # Second point of cutting line
         "Zi": [0.5],  # Expected intersection points
         "Zb_top": 0,  # Expected begin for cutting with is_top
         "Ze_top": 0.5,  # Expected end for cutting with is_top
@@ -26,7 +26,7 @@ split_list.append(
         "begin": 0,  # Begin of the segment
         "end": 1,  # End of the segment
         "Z1": 1j,  # First point of cutting line
-        "Z2": 0.5,  # Seconf point of cutting line
+        "Z2": 0.5,  # Second point of cutting line
         "Zi": [0.5],  # Expected intersection points
         "Zb_top": 0.5,  # Expected begin for cutting with is_top
         "Ze_top": 1,  # Expected end for cutting with is_top
@@ -40,7 +40,7 @@ split_list.append(
         "begin": 0,  # Begin of the segment
         "end": 1,  # End of the segment
         "Z1": 1j,  # First point of cutting line
-        "Z2": 1j + 1,  # Seconf point of cutting line
+        "Z2": 1j + 1,  # Second point of cutting line
         "Zi": [],  # Expected intersection points
         "Zb_top": None,  # Expected begin for cutting with is_top
         "Ze_top": None,  # Expected end for cutting with is_top
@@ -54,7 +54,7 @@ split_list.append(
         "begin": 0,  # Begin of the segment
         "end": 1,  # End of the segment
         "Z1": 1j + 1,  # First point of cutting line
-        "Z2": 1j,  # Seconf point of cutting line
+        "Z2": 1j,  # Second point of cutting line
         "Zi": [],  # Expected intersection points
         "Zb_top": 0,  # Expected begin for cutting with is_top
         "Ze_top": 1,  # Expected end for cutting with is_top
@@ -68,7 +68,7 @@ split_list.append(
         "begin": -1,  # Begin of the segment
         "end": 1j,  # End of the segment
         "Z1": -1 - 1j,  # First point of cutting line
-        "Z2": -1 + 1j,  # Seconf point of cutting line
+        "Z2": -1 + 1j,  # Second point of cutting line
         "Zi": [-1],  # Expected intersection points
         "Zb_top": None,  # Expected begin for cutting with is_top
         "Ze_top": None,  # Expected end for cutting with is_top
@@ -82,7 +82,7 @@ split_list.append(
         "begin": -1,  # Begin of the segment
         "end": 1j,  # End of the segment
         "Z1": -1j,  # First point of cutting line
-        "Z2": +1j,  # Seconf point of cutting line
+        "Z2": +1j,  # Second point of cutting line
         "Zi": [1j],  # Expected intersection points
         "Zb_top": -1,  # Expected begin for cutting with is_top
         "Ze_top": 1j,  # Expected end for cutting with is_top
@@ -96,7 +96,7 @@ split_list.append(
         "begin": 0,  # Begin of the segment
         "end": 1 + 1j,  # End of the segment
         "Z1": -1 - 1j,  # First point of cutting line
-        "Z2": -2 - 2j,  # Seconf point of cutting line
+        "Z2": -2 - 2j,  # Second point of cutting line
         "Zi": [0, 1 + 1j],  # Expected intersection points
         "Zb_top": 0,  # Expected begin for cutting with is_top
         "Ze_top": 1 + 1j,  # Expected end for cutting with is_top

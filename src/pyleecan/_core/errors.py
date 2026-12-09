@@ -358,7 +358,7 @@ class NotPlotableError(Exception):
 
 
 class NotchError(Exception):
-    """Raised when notch are coliding."""
+    """Raised when notch are colliding."""
 
 
 class OPMatrixException(Exception):
@@ -697,7 +697,7 @@ class S50_H23CheckError(SlotCheckError):
 
 
 class S50_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM50 is None."""
+    """Raised when a property of HoleM50 is None."""
 
 
 class S50_SpCheckError(SlotCheckError):
@@ -721,7 +721,7 @@ class S51_AlphaCheckError(SlotCheckError):
 
 
 class S51_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM51 is None."""
+    """Raised when a property of HoleM51 is None."""
 
 
 class S51_RHCheckError(SlotCheckError):
@@ -737,7 +737,7 @@ class S52R_H12CheckError(SlotCheckError):
 
 
 class S52R_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM52R is None."""
+    """Raised when a property of HoleM52R is None."""
 
 
 class S52R_R0CheckError(SlotCheckError):
@@ -753,7 +753,7 @@ class S52_H12CheckError(SlotCheckError):
 
 
 class S52_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM52 is None."""
+    """Raised when a property of HoleM52 is None."""
 
 
 class S52_W1CheckError(SlotCheckError):
@@ -765,7 +765,7 @@ class S52_alphaCheckError(SlotCheckError):
 
 
 class S53_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM53 is None."""
+    """Raised when a property of HoleM53 is None."""
 
 
 class S53_Rext0CheckError(SlotCheckError):
@@ -785,15 +785,15 @@ class S53_W5CheckError(SlotCheckError):
 
 
 class S54_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM54 is None."""
+    """Raised when a property of HoleM54 is None."""
 
 
 class S57_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM57 is None."""
+    """Raised when a property of HoleM57 is None."""
 
 
 class S58_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM58 is None."""
+    """Raised when a property of HoleM58 is None."""
 
 
 class S58_WCheckError(SlotCheckError):
@@ -805,7 +805,7 @@ class S60_InnerCheckError(SlotCheckError):
 
 
 class S60_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM58 is None."""
+    """Raised when a property of HoleM58 is None."""
 
 
 class S60_RCheckError(SlotCheckError):
@@ -837,7 +837,7 @@ class S61_InnerCheckError(SlotCheckError):
 
 
 class S61_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM58 is None."""
+    """Raised when a property of HoleM58 is None."""
 
 
 class S61_W21CheckError(SlotCheckError):
@@ -873,7 +873,7 @@ class S62_InnerCheckError(SlotCheckError):
 
 
 class S62_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM62 is None."""
+    """Raised when a property of HoleM62 is None."""
 
 
 class S62_W0Error(SlotCheckError):
@@ -905,7 +905,7 @@ class S63_InnerCheckError(SlotCheckError):
 
 
 class S63_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM63 is None."""
+    """Raised when a property of HoleM63 is None."""
 
 
 class S63_W0CheckError(SlotCheckError):
@@ -921,7 +921,7 @@ class SLSRPMOutterError(SlotCheckError):
 
 
 class SLSRPM_NoneError(SlotCheckError):
-    """Raised when a propery of HoleM52 is None."""
+    """Raised when a property of HoleM52 is None."""
 
 
 class Slot53InterError(SlotCheckError):

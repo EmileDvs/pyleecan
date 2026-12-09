@@ -46,7 +46,7 @@ class TestSMHoleMag:
         cls.app.quit()
 
     def setup_method(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
         self.test_obj = MachineIPMSM(type_machine=8)
         self.test_obj.stator = LamSlotWind()
         self.test_obj.stator.winding.p = 4

@@ -17,7 +17,7 @@ class Testsave_load_matlib:
 
     @pytest.fixture
     def setup(self, tmp_path):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
 
         if not QtWidgets.QApplication.instance():
             self.app = QtWidgets.QApplication(sys.argv)

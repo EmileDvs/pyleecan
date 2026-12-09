@@ -35,7 +35,7 @@ def other_to_P(
     path_P = rule.param_dict["path_P"]
     material = rule.param_dict["material"]
 
-    # exemple curve into file .mot
+    # example curve into file .mot
     # "BValue[0]": "0",
     # "HValue[0]": "0",
     # "BValue[1]": "0.015649299",
@@ -69,8 +69,8 @@ def other_to_P(
         # set value in object machine
         value_split = path.split(".")
 
-        # value_split[-1] is the attribut that we want to set ("W1")
-        # path is the attribut chain to set the attribut ("machine.stator.slot")
+        # value_split[-1] is the attribute that we want to set ("W1")
+        # path is the attribute chain to set the attribute ("machine.stator.slot")
         path = ".".join(value_split[:-1])
 
         setattr(

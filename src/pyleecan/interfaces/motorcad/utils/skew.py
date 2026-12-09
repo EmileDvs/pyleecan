@@ -37,7 +37,7 @@ def other_to_P(
 
     skew_step = other_dict["[Magnetics]"]["RotorSkewSlices"]
 
-    # Exemple list of skew in dict
+    # Example list of skew in dict
     # "RotorSkewAngle_Array[0]": -4,
     # "RotorSkewAngle_Array[1]": -2,
     # "RotorSkewAngle_Array[2]": 0,
@@ -51,7 +51,7 @@ def other_to_P(
         try:
             skew_value = other_dict["[Magnetics]"][f"RotorSkewAngle_Array[{idx_skew}]"]
 
-            # convertion deg in rad
+            # conversion deg in rad
             skew_value = skew_value * np.pi / 180
 
             skew_list.append(skew_value)
@@ -62,7 +62,7 @@ def other_to_P(
     # add skew in obj machine
     if len(skew_list) == 0:
         other_value = None
-        raise ConvertionError("Error for convertion, list of skew angle are not set")
+        raise ConvertionError("Error for conversion, list of skew angle are not set")
     else:
         path = "machine.rotor.skew.angle_list"
 

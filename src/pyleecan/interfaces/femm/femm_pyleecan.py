@@ -204,7 +204,7 @@ class femm_pyleecan:
                     mag_dict = hole.comp_magnetization_dict(lam=lam)
                     mag = mag_0 + mag_dict["magnet_" + str(T_id)] * 180 / np.pi
 
-                    # modifiy magnetisation of south poles
+                    # modify magnetisation of south poles
                     if isinstance(lam, LamHole):
                         if (label_dict["S_id"] % 2) == 1:
                             mag = mag + 180
@@ -729,7 +729,7 @@ class femm_pyleecan:
             materials (list) and the circuits (list)
         """
 
-        # Load parameter for readibility
+        # Load parameter for readability
         rho = (
             lam.winding.conductor.cond_mat.elec.get_resistivity()
         )  # Resistivity at 20°C
@@ -1126,7 +1126,7 @@ class femm_pyleecan:
         FEMM_dict : dict
             dictionary containing the main parameters of FEMM
         transform_list : list
-            List of transfromation to apply on the surfaces
+            List of transformation to apply on the surfaces
         lam_dxf : DXFImport
             To use a dxf version of the Lamination instead of build_geometry
         BC_dict : dict
@@ -1229,7 +1229,7 @@ class femm_pyleecan:
             Ncopy = int(round(sym_draw / sym))
             self.handler.mi_copyrotate(0, 0, 360 / sym / Ncopy, Ncopy - 1)
 
-        # BC + Assigning surface with the machine symetry instead of the lam symetry
+        # BC + Assigning surface with the machine symmetry instead of the lam symmetry
         if is_fast_draw:
             surf_list_2 = lam.build_geometry(
                 sym=sym, is_circular_radius=True, machine=lam_machine
@@ -1333,13 +1333,13 @@ class femm_pyleecan:
         is_sliding_band : bool
             True to use sliding band else use airgap surface
         transform_list : list
-            List of transfromation to apply on the surfaces
+            List of transformation to apply on the surfaces
         rotor_dxf : DXFImport
             To use a dxf version of the rotor instead of build_geometry
         stator_dxf : DXFImport
             To use a dxf version of the stator instead of build_geometry
         is_fast_draw : bool
-            True to use lamination symetry to accelerate the drawing of the machine
+            True to use lamination symmetry to accelerate the drawing of the machine
         T_mag: float
             Permanent magnet temperature [deg Celsius]
         is_show_window : bool
@@ -1359,7 +1359,7 @@ class femm_pyleecan:
             is_fast_draw = False
             get_logger(output).debug("Removing fast_draw for transform_list in FEMM")
 
-        # Initialization from output for readibility
+        # Initialization from output for readability
         Is = output.elec.Is  # Stator currents waveforms
         Ir = output.elec.Ir  # Rotor currents waveforms
         machine = output.simu.machine
@@ -1401,7 +1401,7 @@ class femm_pyleecan:
             0, "meters", FEMM_dict["simu"]["pbtype"], FEMM_dict["simu"]["precision"]
         )
 
-        # Modifiy the machine to match the conditions
+        # Modify the machine to match the conditions
         machine_edit = machine.model_copy(deep=True)
         if is_remove_slotR:  # Remove all slots on the rotor
             machine_edit.rotor = Lamination.from_object(machine_edit.rotor)
@@ -1679,7 +1679,7 @@ class femm_pyleecan:
         return surf_list, point_ref
 
     def get_BC_propname(self, line_label: str, BC_dict: dict) -> str:
-        """Get/create the Boundary coundition corresponding the line.
+        """Get/create the Boundary condition corresponding the line.
 
         Parameters
         ----------

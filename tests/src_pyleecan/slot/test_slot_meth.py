@@ -9,7 +9,7 @@ class TestSlot:
 
     @pytest.fixture
     def setup(self):
-        """Run at the begining of every test to setup the gui."""
+        """Run at the beginning of every test to setup the gui."""
 
         return SlotW10(H0=0.10, H1=5.3, H2=0.12, W0=0.10, W1=0.14, W2=0.15)
 

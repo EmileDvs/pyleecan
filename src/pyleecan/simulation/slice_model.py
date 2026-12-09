@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 
 class SliceModel(PyleecanModel):
-    """Class to hande slices in magnetics model.
+    """Class to handle slices in magnetics model.
 
     Attributes
     ----------
@@ -114,7 +114,7 @@ class SliceModel(PyleecanModel):
 
             if type_distribution not in ["uniform", "gauss", "user-defined"]:
                 raise InputError(
-                    "Unknow skew slice distribution: "
+                    "Unknown skew slice distribution: "
                     + str(type_distribution)
                     + ". Choose from "
                     "uniform"

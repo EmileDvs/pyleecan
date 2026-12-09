@@ -65,7 +65,7 @@ class TestComplexRuleSkew:
     def test_skew(self, test_dict):
         """Test rule complex."""
 
-        # retreive other_dict
+        # retrieve other_dict
         other_dict = test_dict["other_dict"]
 
         # Construct the machine in which the slot will be set
@@ -77,13 +77,13 @@ class TestComplexRuleSkew:
         # first rule complex use to define a slot
         machine = rule.convert_to_P(other_dict, machine, {"m": 1})
 
-        # retreive expected values
+        # retrieve expected values
         type_skew = test_dict["type_skew"]
         is_step = test_dict["is_step"]
         Nstep = test_dict["Nstep"]
         angle_list = test_dict["angle_list"]
 
-        # check the convertion
+        # check the conversion
         msg = f"{machine.rotor.skew.Nstep} expected {Nstep}"
         assert machine.rotor.skew.Nstep == pytest.approx(Nstep), msg
 

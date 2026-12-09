@@ -117,7 +117,7 @@ class Test_SlotW12_meth:
         Z2 = Z1 - 1e-3
         Z3 = Z2 - 1e-3
         Z4 = Z3 - 6e-3
-        # symetry
+        # symmetry
         Z5 = Z4.conjugate()
         Z6 = Z3.conjugate()
         Z7 = Z2.conjugate()

@@ -54,12 +54,12 @@ class Test_converter_mot:
             equation="y/3 = b +2*x",
         )
 
-        # 1/3 has any physic meening, only for testing
+        # 1/3 has any physical meaning, only for testing
         machine = rule.convert_to_P(
             self.other_dict, machine, other_unit_dict={"m": 1 / 3}
         )
 
-        # check the convertion
+        # check the conversion
         expected_value = 2.0
         msg = f"{machine.stator.slot.H2}, should be equal at {expected_value}"
         assert abs(machine.stator.slot.H2) == pytest.approx(expected_value), msg
@@ -119,7 +119,7 @@ class Test_converter_mot:
 
         machine = rule.convert_to_P(self.other_dict, machine, other_unit_dict={"m": 1})
 
-        # check the convertion
+        # check the conversion
         expected_value = 31.9326923076923
         msg = f"{machine.stator.slot.W1} expected {expected_value}"
         assert abs(machine.stator.slot.W1) == pytest.approx(expected_value), msg

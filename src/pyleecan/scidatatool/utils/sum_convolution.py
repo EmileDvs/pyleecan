@@ -130,7 +130,7 @@ def get_conv_amplitudes(
 
     if I0b.size > 0:
         # Use conjugate property to reduce outer product size
-        # Outer product of both complex amplitude vectors to calculte all harmonic combinations
+        # Outer product of both complex amplitude vectors to calculate all harmonic combinations
         amp3 = np.outer(amp1_1, amp2).ravel("F")
 
         # Duplicate and conjugate complex magnitudes to account for negative frequencies (2nd half)
@@ -142,7 +142,7 @@ def get_conv_amplitudes(
         # Duplicate and conjugate complex magnitudes to account for negative frequencies
         amp2_2 = np.concatenate((amp2, np.conjugate(amp2)), axis=0)
 
-        # Outer product of both complex amplitude vectors to calculte all harmonic combinations
+        # Outer product of both complex amplitude vectors to calculate all harmonic combinations
         amp_full = np.outer(amp1_1, amp2_2).ravel("F")[I0a] / 2
 
     # Sum all contributions which have the same index

@@ -278,7 +278,7 @@ def generate_executable(
     else:
         print("Skipping step 6: Installer")
 
-    print("Exceution time: " + str(datetime.now() - start_time))
+    print("Execution time: " + str(datetime.now() - start_time))
 
 
 def edit_line_in_file(file_path, pattern, substring):

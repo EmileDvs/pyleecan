@@ -6,7 +6,7 @@ from pyleecan._core.pyleecan_model import PyleecanModel
 
 
 class Elmer(PyleecanModel):
-    """Abstract parent class for all Elmer related convienence classes.
+    """Abstract parent class for all Elmer related convenience classes.
 
     Attributes
     ----------

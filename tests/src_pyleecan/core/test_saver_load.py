@@ -271,7 +271,7 @@ def test_load_error_missing_class():
 def test_load_error_wrong_class():
     """Test that the load function can detect wrong __class__."""
     with pytest.raises(
-        InitUnKnowClassError, match="Unknow class name SlotDoesntExist when loading"
+        InitUnKnowClassError, match="Unknown class name SlotDoesntExist when loading"
     ):
         load(load_file_2)
 
@@ -290,7 +290,7 @@ def test_load_unknown_class_in_union(data):
     """An unknown class in a field typed X | None: named, not a type error (dict given)."""
     with pytest.raises(
         InitUnKnowClassError,
-        match=r"Unknow class name LossNothing when loading \(field loss\)",
+        match=r"Unknown class name LossNothing when loading \(field loss\)",
     ):
         load(data)
 

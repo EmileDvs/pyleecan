@@ -29,7 +29,7 @@ def test_legacy_loading_keeps_normalization_class_names():
     assert data["normalizations"]["axis"]["__class__"] == "Norm_vector"
 
 
-# 4: OP_matrix convertion (ndarray to object)
+# 4: OP_matrix conversion (ndarray to object)
 OPM_list = list()
 OPM_list.append(  # VarParam of VarLoadCurrent (OP Id/Iq)
     {
@@ -60,7 +60,7 @@ OPM_list.append(  # VarLoadCurrent (I0/Phi0/Tem)
     }
 )
 
-# 3: HoleUD convertion (label update)
+# 3: HoleUD conversion (label update)
 hole_list = list()
 hole_list.append(  # WindingCW1L
     {
@@ -69,7 +69,7 @@ hole_list.append(  # WindingCW1L
     }
 )
 
-# VarParam convertion (rename to VarParamSweep)
+# VarParam conversion (rename to VarParamSweep)
 varparam_list = list()
 varparam_list.append(
     {
@@ -82,7 +82,7 @@ varparam_list.append(
     }
 )
 
-# OptiConstraint & OptiDesignVar convertion
+# OptiConstraint & OptiDesignVar conversion
 opti_list = list()
 opti_list.append(
     {
@@ -101,7 +101,7 @@ opti_list.append(
     }
 )
 
-# 2: Winding convertion (star of slot)
+# 2: Winding conversion (star of slot)
 wind_list = list()
 # wind_list.append(  # WindingSC + WindingDW2L
 #     {
@@ -154,7 +154,7 @@ Hmag_Wmag_list.append(  # WindingCW1L
 
 
 def test_save_OPM_None_retro():
-    """Check that the OP_matrix convertion works with None."""
+    """Check that the OP_matrix conversion works with None."""
     simu = load(
         join(
             TEST_DATA_DIR,
@@ -168,7 +168,7 @@ def test_save_OPM_None_retro():
 
 @pytest.mark.parametrize("file_dict", OPM_list)
 def test_save_OPM_retro(file_dict):
-    """Check that the OP_matrix convertion works."""
+    """Check that the OP_matrix conversion works."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
@@ -190,7 +190,7 @@ def test_save_OPM_retro(file_dict):
 
 @pytest.mark.parametrize("file_dict", hole_list)
 def test_save_load_hole_retro(file_dict):
-    """Check that the HoleUD convertion works."""
+    """Check that the HoleUD conversion works."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
@@ -204,7 +204,7 @@ def test_save_load_hole_retro(file_dict):
 
 @pytest.mark.parametrize("file_dict", wind_list)
 def test_save_load_wind_retro(file_dict):
-    """Check that the winding convertion works (convert to WindingUD instead of Winding)."""
+    """Check that the winding conversion works (convert to WindingUD instead of Winding)."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
@@ -233,7 +233,7 @@ def test_save_load_wind_retro(file_dict):
 
 @pytest.mark.parametrize("file_dict", varparam_list)
 def test_load_varparam(file_dict):
-    """Check that the VarParam into VarParamSweep convertion works."""
+    """Check that the VarParam into VarParamSweep conversion works."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
@@ -244,7 +244,7 @@ def test_load_varparam(file_dict):
 
 @pytest.mark.parametrize("file_dict", opti_list)
 def test_load_opti(file_dict):
-    """Check that the OptiConstraint & OptiDesignVar convertion works."""
+    """Check that the OptiConstraint & OptiDesignVar conversion works."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
@@ -265,7 +265,7 @@ def test_load_opti(file_dict):
 
 @pytest.mark.parametrize("file_dict", Hmag_Wmag_list)
 def test_load_Hmag_Wmag(file_dict):
-    """Check that the Hmag_Wmag into Hmag_Wmag convertion works."""
+    """Check that the Hmag_Wmag into Hmag_Wmag conversion works."""
     ref = load(file_dict["ref"])
     old = load(file_dict["old"])
 
