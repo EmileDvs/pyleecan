@@ -9,6 +9,7 @@ repository.
 setup
 package
 new_class
+motorcad_converter
 tests
 api_policy
 release

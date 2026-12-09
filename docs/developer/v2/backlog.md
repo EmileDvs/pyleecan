@@ -48,6 +48,11 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       (`results/<machine>_FluxLinkFEMM/Femm/<machine>_model_0.fem`), locked or overwritten by the others ("meshing
       failed", "Failed to open"). With the magnetic model too (`test_torque_yang`) it passes. The notebook runs in one
       process. The notebook itself to rework with `ElecLUTdq` (maintainer, 2026-12-09).
+- [ ] **Slot pitch of `Skew.rate`** (2026-12-09, converting the tutorial of the skew): its description says the stator
+      slot pitch for an SCIM and the rotor slot pitch for a PMSM; `Skew.comp_angle` does the opposite (the stator for a
+      PMSM, the rotor otherwise): the rate 36/28 of the SCIM of the tutorial (36 stator slots, 28 bars) gives 16.5 deg
+      (36/28 rotor pitches), one rotor pitch (12.9 deg) with the description. Which one is meant? Then the code or the
+      description, and `docs/how_to/skew.py` (it says what the code does).
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
