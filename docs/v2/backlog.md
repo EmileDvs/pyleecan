@@ -152,8 +152,6 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   - The comparison imposes the current: the voltage limit of the drive is not checked (the efficiency map checks it).
   - `BMW_i3`: time periodicity 12, 16 time steps (fidelity "fast") and 1024 angle steps not divisible by it, the
     periodicity removed (slower): the steps of each machine to choose from its periodicities.
-  - The plots of the comparison: to use the `XOutput.plot` methods improved in the private repository of the
-    maintainer, for the data keepers of the `VarLoadCurrent` of each machine.
 
 ## Steps 9, 14, 15: documentation, use cases, mechanical model
 
