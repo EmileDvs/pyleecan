@@ -17,6 +17,11 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       positive. Also, the radial flux density on the d-axis of the stator at t = 0 (the d-axis of the rotor on it) is
       -1.86 T: the first magnet "+" sends its flux inward? To decide: the meaning of `Tem` (in the direction of
       `rot_dir`?) and of `Pem_av`, the sign of the d-axis; then the conventions page says it.
+- [ ] **Default of `Magnet.Lmag`: 0.95 m** (2026-12-09, found converting the tutorial of the machine): a magnet whose
+      length is not given is 0.95 m long whatever its lamination (the tutorial of v1 defined the Toyota Prius with
+      magnets 11 times too long: 14.0 kg instead of 1.24 kg). None already means the length of the lamination
+      (`Magnet.comp_length`): None as the default? (a change of the default: CHANGELOG, files of v1 saved without
+      `Lmag` load the default).
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):

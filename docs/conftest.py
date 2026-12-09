@@ -17,11 +17,13 @@ DOCS = Path(__file__).resolve().parent
 
 def pytest_collect_file(parent, file_path):
     """Collect the notebooks of the documentation as test modules."""
-    if (
+    is_notebook = (
         file_path.suffix == ".py"
         and file_path.parent.parent == DOCS
         and file_path.parent.name in NOTEBOOK_DIRS
-    ):
+    )
+    # A notebook given on the command line is collected by pytest itself (without the markers of its tools)
+    if is_notebook and not parent.session.isinitpath(file_path):
         return Notebook.from_parent(parent, path=file_path)
     return None
 
