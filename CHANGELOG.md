@@ -974,6 +974,11 @@ Simulation:
   `LUT.set_default_simulation`: calls of functions with other arguments.
 - `OP.get_OP_array`, `OPMatrix.get_OP_array` without argument; warnings of `VarLoad.set_OP_array`.
 - `ForceTensor`: `np.float` (removed from numpy), nodal forces added to a list which does not exist.
+- `ForceTensor` after `MagFEMM`: a `KeyError` on `B` (the solutions of the stator and rotor frames are `B_S` and
+  `B_R` since the mesh solution of v2); the solutions of the frame of its group now (stator: `_S`), the merged
+  ones (`OutMag.get_meshsolution`) without group; its time steps always the full axis (the periodicity read was
+  overwritten). Checked against the magnetostrictive forces of the Benchmark of v1 (sector resultants of the
+  teeth within 7 %, `test_comp_force_nodal_benchmark`).
 - `n2dqh` without phase direction: `TypeError` in place of an explicit error.
 - None periodicity of the axes; `comp_mmf_unit` without `Na` or `Nt`.
 - `Output.print_memory`: class not imported.

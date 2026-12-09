@@ -89,17 +89,19 @@ class ForceTensor(Force):
         Time = axes_dict["time"]
         Nt_tot = Time.get_length()  # Number of time step
 
-        meshsolution_mag = output.mag.meshsolution  # Comes from FEMM simulation
-        if meshsolution_mag is None:
+        if output.mag is None or output.mag.meshsolution is None:
             raise FieldMissingError(
-                "OutMag.meshsolution is None: the magnetic model stored no mesh solution"
+                "OutMag.meshsolution is None: run the magnetic model with is_get_meshsolution=True"
             )
 
-        # Select the target group (stator, rotor ...) or all the domain
+        # Select the group in the frame where its quantities are calculated (B_S in the stator, B_R in the rotor),
+        # or all the domain with the solutions of both frames merged (B)
         if self.group is None:
-            meshsolution_group = meshsolution_mag
+            meshsolution_group = output.mag.get_meshsolution(Time)
+            suffix = ""
         else:
-            meshsolution_group = meshsolution_mag.get_group(self.group)
+            meshsolution_group = output.mag.meshsolution.get_group(self.group)
+            suffix = "_S" if "stator" in self.group else "_R"
 
         mesh = meshsolution_group.mesh
         if not isinstance(mesh, MeshMat):
@@ -112,24 +114,17 @@ class ForceTensor(Force):
 
         # Load magnetic flux B and H and mu objects
         try:
-            B_sol = meshsolution_group.get_solution(label="B")
-            H_sol = meshsolution_group.get_solution(label="H")
-            mu_sol = meshsolution_group.get_solution(label=r"\mu")
+            B_sol = meshsolution_group.get_solution(label="B" + suffix)
+            H_sol = meshsolution_group.get_solution(label="H" + suffix)
+            mu_sol = meshsolution_group.get_solution(label=r"\mu" + suffix)
         except KeyError as error:
             raise KeyError(
                 f"{error.args[0]} ForceTensor needs B, H and \\mu: give them in the solution_list of the magnetic"
                 " model"
             ) from error
 
-        # Import time vector from Time Data object
-        if self.is_periodicity_t is not None:
-            is_periodicity_t = self.is_periodicity_t
-
-        is_periodicity_t, is_antiper_t = Time.get_periodicity()
-        time = Time.get_values(
-            is_oneperiod=is_periodicity_t,
-            is_antiperiod=is_antiper_t and is_periodicity_t,
-        )
+        # Take the time steps of the force (all of them: Nt_tot)
+        time = Time.get_values()
 
         # Load magnetic flux B and H of size (Nt_tot, nb_elem, dim) and mu (Nt_tot, nb_elem)
         resultB = B_sol.field.get_xyz_along(

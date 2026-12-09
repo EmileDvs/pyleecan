@@ -13,10 +13,11 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
       the data of the material or the bounds of the fit to check.
-- [ ] Sign of the nodal forces of `ForceTensor`: the code gives the opposite of the analytical values of its v1
-      test; then `test_force_tensor.py` (FEMM, skipped): it plots the forces and their differences with the
-      reference but compares nothing (the masks of the nodes above 0.1 % of the maximum force, never used, deleted
-      2026-12-08): an assert to write with the sign.
+- [ ] Sign of the magnetostrictive nodal forces of `ForceTensor` to check in the article (Vandevelde et al., IEEE
+      TMAG 40(2), 2004): the code takes f = div T (kept, 2026-12-09), which stretches the iron along M with the
+      coefficients of the article, and the reference forces of the Benchmark of v1 have its sign
+      (`force/test_force_tensor_compforce.py`, cosine 0.957 on the teeth); the analytical values of the triangle of
+      v1 had the opposite sign (f = -div T), now asserted with the sign of the code.
 - [ ] `StressElmer` (postponed by the user, 2026-12-09; the former `StructElmer`; 3 tests skipped; runs up to `process_mesh`): the contacts (`paired_bnds` of `gen_case`) and the
       mesh sizes name lines which the geometry does not have since v1 (`Magnet_0_Top`, `Hole_0_Left`...): contact
       pairs to define again (lines shared by a magnet and the lamination, per hole type), no reference for the
@@ -75,8 +76,8 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] `tests/validation` dissolved (2026-12-09, rule in CLAUDE.md and docs/developer/tests.md): each case moved to the test
       module of its model as a use case with references, to a tutorial, or to a notebook of `docs/models`
       (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), or deleted. Left: `test_femm_compare.py` (three PMSMs
-      against MANATEE, item above) and `test_force_tensor.py` (the sign of the nodal forces, decision of the
-      maintainer); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
+      against MANATEE, item above; `test_force_tensor.py` moved to `force/test_force_tensor_compforce.py`,
+      2026-12-09); then the folder removed. The notebooks of `docs/models`: published by Sphinx (export of marimo) and
       run by a test (they are run by hand today, 2026-12-09).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
