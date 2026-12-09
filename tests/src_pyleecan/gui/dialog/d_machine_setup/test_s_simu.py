@@ -291,3 +291,28 @@ class TestSSimu:
         ]
 
         assert list_file == list_file_expected
+
+
+def test_simulation_error(qapp, tmp_path):
+    """The error of the simulation is shown (then out did not exist)."""
+    config = {"MAIN": {"RESULT_DIR": str(tmp_path)}}
+    widget = SSimu(
+        machine=load_machine("Toyota_Prius"),
+        material_dict={},
+        is_stator=False,
+        test_config_dict=config,
+    )
+    with (
+        mock.patch("pyleecan.interfaces.femm.femm_pyleecan.femm_pyleecan"),
+        mock.patch(
+            "pyleecan.simulation.simulation.Simulation.run",
+            side_effect=ValueError("It failed"),
+        ),
+        mock.patch("PySide6.QtWidgets.QMessageBox.warning") as warning,
+        mock.patch("PySide6.QtWidgets.QMessageBox.critical") as critical,
+    ):
+        widget.run()
+    assert not warning.called
+    assert critical.call_args.args[-1] == widget.test_err_msg  # Popup
+    assert widget.test_err_msg == "Error while running simulation:\nIt failed"
+    assert widget.last_out is None

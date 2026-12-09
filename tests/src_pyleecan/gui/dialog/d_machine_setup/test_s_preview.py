@@ -5,6 +5,7 @@ from unittest import mock
 import pytest
 from PySide6 import QtWidgets
 
+from pyleecan import load_machine
 from pyleecan._core.io.load import library_path, load_matlib
 from pyleecan.definitions import DATA_DIR
 from pyleecan.gui.dialog.d_machine_setup.d_machine_setup import DMachineSetup
@@ -122,3 +123,20 @@ class TestSPreview:
         ):
             self.widget.w_step.tab_machine.b_FEMM.clicked.emit()
         assert isfile(femm_path)
+
+
+@pytest.mark.gmsh
+def test_draw_gmsh(qapp, tmp_path):
+    """Button of the preview drawing the machine in GMSH (was an error)."""
+    path = str(tmp_path / "machine.msh")
+    widget = SPreview(
+        machine=load_machine("Toyota_Prius"), material_dict={}, is_stator=False
+    )
+    table = widget.tab_machine
+    with (
+        mock.patch.object(table, "get_save_path", return_value=path),
+        mock.patch("PySide6.QtWidgets.QMessageBox.critical") as critical,
+    ):
+        table.draw_GMSH()
+    assert not critical.called
+    assert isfile(path)

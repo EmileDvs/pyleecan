@@ -2,6 +2,8 @@ import sys
 from os.path import isfile, join
 from unittest import mock
 
+import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from numpy import array
 from PySide6 import QtWidgets
@@ -77,3 +79,26 @@ class TestDTableData:
         assert setup["widget"].w_tab.cellWidget(1, 0).value() == 4
         assert setup["widget"].w_tab.cellWidget(1, 1).value() == 5
         assert setup["widget"].w_tab.cellWidget(1, 2).value() == 6
+
+
+@pytest.mark.parametrize("shape,n_fig", [((3, 2), 1), ((2, 3), 1), ((3, 3), 0)])
+@pytest.mark.parametrize("col_header", [None, ["x", "y", "z"]])
+def test_plot_table(qapp, shape, n_fig, col_header):
+    """Without header (was an error) and not a curve (was an error)."""
+    plt.close("all")
+    data = np.arange(float(np.prod(shape))).reshape(shape)
+    DTableData(data=data, col_header=col_header).s_plot()
+    assert len(plt.get_fignums()) == n_fig
+    if n_fig:
+        axes = plt.gcf().axes[0]
+        x, y = (data[0], data[1]) if shape[0] == 2 else (data[:, 0], data[:, 1])
+        assert np.array_equal(axes.lines[0].get_xydata(), np.array([x, y]).T)
+        assert axes.get_xlabel() == ("x" if col_header else "")
+
+
+def test_enabled_widgets(qapp):
+    """The cells of the table disabled."""
+    table = DTableData(data=np.zeros((2, 2)))
+    table.setEnabled_widgets(False)
+    assert not table.w_tab.cellWidget(0, 0).isEnabled()
+    assert not table.w_tab.cellWidget(1, 1).isEnabled()

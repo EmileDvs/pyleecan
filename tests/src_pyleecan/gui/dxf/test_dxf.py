@@ -1,4 +1,4 @@
-"""DXF dialogs: hole with magnets, name of the saved figure, no file."""
+"""DXF dialogs (DXF_Hole, DXF_Slot, DXF_Surf): hole with magnets, name of the saved figure, no file, contours."""
 
 from os.path import join
 from unittest import mock

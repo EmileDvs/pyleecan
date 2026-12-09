@@ -19,6 +19,7 @@ from pyleecan.machine.machine_scim import MachineSCIM
 from pyleecan.machine.machine_sipmsm import MachineSIPMSM
 from pyleecan.machine.machine_srm import MachineSRM
 from pyleecan.machine.machine_syrm import MachineSyRM
+from pyleecan.machine.machine_ud import MachineUD
 from pyleecan.machine.machine_wrsm import MachineWRSM
 from tests.data import TEST_DATA_DIR
 
@@ -159,3 +160,12 @@ def save_function(widget, folder, file_name):
     # Check that the GUI have been updated
     assert type(widget.w_step) is SMachineType
     assert widget.w_step.le_name.text() == file_name
+
+
+def test_unknown_machine(qapp):
+    """Message, and first machine of the list (was a ValueError)."""
+    with mock.patch("PySide6.QtWidgets.QMessageBox.critical") as critical:
+        widget = DMachineSetup(machine=MachineUD(), material_dict={})
+    assert critical.called
+    assert critical.call_args.args[-1] == "Unknown machine type"
+    assert type(widget.machine) is MachineSCIM
