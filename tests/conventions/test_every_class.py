@@ -107,3 +107,13 @@ def test_field_name_of_the_files():
     assert data["_statements"] == {"a": 1} and "statements" not in data
     assert Section.model_validate(data) == section
     assert Section(_statements={"b": 2}).statements == {"b": 2}
+
+
+def test_custom_setters_inherited(cls):
+    """A class keeps the custom setters of its parents (extends the tuple, not replaces it).
+
+    DataND replaced the ones of Data: DataTime(normalizations={"ref": 10}) refused the number its parent converts.
+    """
+    for base in cls.__mro__[1:]:
+        if isinstance(base, type) and issubclass(base, PyleecanModel):
+            assert set(base._custom_setters) <= set(cls._custom_setters), base.__name__

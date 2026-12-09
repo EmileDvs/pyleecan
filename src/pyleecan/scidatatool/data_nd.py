@@ -103,7 +103,7 @@ class DataND(Data):
     values: NDArray
     is_real: bool = True
 
-    _custom_setters: ClassVar[tuple[str, ...]] = ("values",)
+    _custom_setters: ClassVar[tuple[str, ...]] = (*Data._custom_setters, "values")
     """Fields set by a custom setter (_set_<field>)"""
 
     if TYPE_CHECKING:

@@ -1000,6 +1000,10 @@ Simulation:
 
 Material, converter and data:
 
+- The constructor of `DataND` and its children (`DataTime`, `DataFreq`, `DataDual`) refused the normalizations given
+  as numbers or arrays (`normalizations={"ref": 10}`), converted by the setter of `Data` (`NormRef`, `NormVector`):
+  `DataND` replaced the custom setters of `Data` instead of adding its own; a convention test keeps the setters of the
+  parents in every class.
 - `ModelBH.fit_model`: smoothing without limit, extrapolation to `Hmax` only (undefined names).
 - MotorCAD converter: unsupported slots, Wound_Space wedges (undefined names).
 - `VectorField.get_harm_xyz_along` (missing import), `DataND.compare_along` and the two others
