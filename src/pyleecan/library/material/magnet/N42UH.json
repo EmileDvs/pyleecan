@@ -1,61 +1,64 @@
 {
-    "HT": {
-        "Cp": 450.0,
-        "__class__": "MatHT",
-        "alpha": 0,
-        "lambda_x": 8.5,
-        "lambda_y": 8.5,
-        "lambda_z": 8.5
+  "__class__": "Material",
+  "__format__": 3,
+  "__version__": "pyleecan_2.0.0a1",
+  "__save_date__": "2026_12_09 19h25min43s",
+  "name": "N42UH",
+  "is_isotropic": true,
+  "elec": {
+    "__class__": "MatElectrical",
+    "rho": 1.8e-6,
+    "epsr": 1.0,
+    "alpha": 0.0
+  },
+  "mag": {
+    "__class__": "MatMagnetics",
+    "mur_lin": 1.05,
+    "Brm20": 1.28,
+    "alpha_Br": -0.0012,
+    "Wlam": 0.0,
+    "BH_curve": null,
+    "LossData": {
+      "__class__": "ImportMatrix",
+      "is_transpose": false
     },
-    "__class__": "Material",
-    "__save_date__": "2021_05_03 14h38min34s ",
-    "__version__": "pyleecan_1.2.1",
-    "desc": "MAGNET1 for SIPMSM",
-    "eco": {
-        "__class__": "MatEconomical",
-        "cost_unit": 252.0,
-        "unit_name": "$"
+    "ModelBH": {
+      "__class__": "ModelBH",
+      "Bmax": 2.31,
+      "Hmax": null,
+      "delta": 100.0
     },
-    "elec": {
-        "__class__": "MatElectrical",
-        "alpha": 0,
-        "epsr": 1,
-        "rho": 1.8e-06
-    },
-    "is_isotropic": true,
-    "mag": {
-        "BH_curve": null,
-        "Brm20": 1.3,
-        "Hc": 1007000,
-        "LossData": {
-            "__class__": "ImportMatrix",
-            "is_transpose": false
-        },
-        "ModelBH": {
-            "Bmax": 2.31,
-            "Hmax": null,
-            "__class__": "ModelBH",
-            "delta": 100
-        },
-        "Wlam": 0,
-        "__class__": "MatMagnetics",
-        "alpha_Br": -0.0011,
-        "is_BH_extrapolate": false,
-        "mur_lin": 1.0277
-    },
-    "name": "N42UH",
-    "path": "N42UH.json",
-    "struct": {
-        "Ex": null,
-        "Ey": null,
-        "Ez": null,
-        "Gxy": null,
-        "Gxz": null,
-        "Gyz": null,
-        "__class__": "MatStructural",
-        "nu_xy": null,
-        "nu_xz": null,
-        "nu_yz": null,
-        "rho": 7650.0
-    }
+    "is_BH_extrapolate": false,
+    "Hcj20": 1990000.0,
+    "alpha_Hcj": -0.0055,
+    "Hk_ratio": 0.9
+  },
+  "struct": {
+    "__class__": "MatStructural",
+    "rho": 7650.0,
+    "Ex": null,
+    "Ey": null,
+    "Ez": null,
+    "nu_xy": null,
+    "nu_xz": null,
+    "nu_yz": null,
+    "Gxz": null,
+    "Gxy": null,
+    "Gyz": null
+  },
+  "HT": {
+    "__class__": "MatHT",
+    "lambda_x": 8.5,
+    "lambda_y": 8.5,
+    "lambda_z": 8.5,
+    "Cp": 450.0,
+    "alpha": 0.0
+  },
+  "eco": {
+    "__class__": "MatEconomical",
+    "cost_unit": 252.0,
+    "unit_name": "$"
+  },
+  "desc": "Sintered NdFeB magnet, grade N42UH: minimum values of the grade (Br, Hcj at 20 degC), temperature coefficient of Hcj typical of the grade",
+  "path": "N42UH.json"
 }

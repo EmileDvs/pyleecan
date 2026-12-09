@@ -1338,6 +1338,7 @@ pyleecan.magnetics.Magnetics.comp_axes(self, output: Output) -> dict[str, Data]
 pyleecan.magnetics.Magnetics.comp_losses(self, *, output: Output) -> None
 pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine: Machine, type_loss_model_core: str = 'Steinmetz', is_stacking_factor: bool = True, k_hy: float | None = None, k_ed: float | None = None, k_ex: float | None = None, alpha_B: float | None = None, alpha_f: float | None = None, k_p: float | None = None, is_time_domain: bool = False) -> dict[LossName, LossModel]
 pyleecan.magnetics.Magnetics.get_slice_model(self, *, machine: Machine) -> SliceModel
+pyleecan.magnetics.Magnetics.is_comp_demag: bool
 pyleecan.magnetics.Magnetics.is_get_meshsolution: bool
 pyleecan.magnetics.Magnetics.is_mmfr: bool
 pyleecan.magnetics.Magnetics.is_mmfs: bool
@@ -1376,13 +1377,19 @@ pyleecan.material.MatHT.lambda_z: float | None
 pyleecan.material.MatMagnetics(PyleecanModel)
 pyleecan.material.MatMagnetics.BH_curve: ImportMatrix | None
 pyleecan.material.MatMagnetics.Brm20: float | None
+pyleecan.material.MatMagnetics.Hcj20: float | None
+pyleecan.material.MatMagnetics.Hk_ratio: float
 pyleecan.material.MatMagnetics.LossData: ImportMatrix
 pyleecan.material.MatMagnetics.ModelBH: ModelBH
 pyleecan.material.MatMagnetics.Wlam: float | None
 pyleecan.material.MatMagnetics.alpha_Br: float | None
+pyleecan.material.MatMagnetics.alpha_Hcj: float
+pyleecan.material.MatMagnetics.comp_polarization(self, H: np.typing.ArrayLike, T_op: float | None = None) -> np.ndarray
 pyleecan.material.MatMagnetics.get_BH(self) -> np.ndarray | None
 pyleecan.material.MatMagnetics.get_Brm(self, T_op: float | None = None, T_ref: float = 20) -> float
 pyleecan.material.MatMagnetics.get_Hc(self, T_op: float | None = None, T_ref: float = 20) -> float
+pyleecan.material.MatMagnetics.get_Hcj(self, T_op: float | None = None, T_ref: float = 20) -> float
+pyleecan.material.MatMagnetics.get_Hk(self, T_op: float | None = None, T_ref: float = 20) -> float
 pyleecan.material.MatMagnetics.is_BH_extrapolate: bool
 pyleecan.material.MatMagnetics.mur_lin: float | None
 pyleecan.material.MatMagnetics.plot_BH(self, fig: Figure | None = None, grid: bool = True, color: str = 'r', is_show_fig: bool = True) -> Figure
@@ -1853,11 +1860,13 @@ pyleecan.output.OutMag.Tem_rip_pp: float | None
 pyleecan.output.OutMag.Tem_slice: DataND | None
 pyleecan.output.OutMag.axes_dict: dict[str, Data] | None
 pyleecan.output.OutMag.clean(self, clean_level: int = 1) -> None
+pyleecan.output.OutMag.comp_demagnetization(self, *, machine: Machine, T_mag: float = 20, group_name: str = 'rotor magnets') -> MeshSolution
 pyleecan.output.OutMag.comp_emf(self, *, output: Output) -> None
 pyleecan.output.OutMag.comp_power(self, output: Output | None = None) -> None
 pyleecan.output.OutMag.comp_torque_MT(self, *, output: Output) -> np.ndarray | None
+pyleecan.output.OutMag.demag_Brm_loss: float | None
+pyleecan.output.OutMag.demag_area_ratio: float | None
 pyleecan.output.OutMag.emf: DataND | None
-pyleecan.output.OutMag.get_demag(self, Hmax: float, group_name: str | None = None) -> tuple[float | None, float | None, np.ndarray | list]
 pyleecan.output.OutMag.get_meshsolution(self, Time: Data | None = None) -> MeshSolution
 pyleecan.output.OutMag.internal: OutInternal | None
 pyleecan.output.OutMag.logger_name: str

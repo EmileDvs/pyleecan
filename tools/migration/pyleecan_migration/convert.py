@@ -665,6 +665,16 @@ class _Converter:
             method = self.map.renamed_methods[method]
             end = self.end(node.func)
             self.edit(end - len(node.func.attr), end, method)
+        if method == "get_demag" and self.uses_pyleecan:
+            # Replaced by a computation of the demagnetization from the material of the magnets
+            self.todo(
+                node,
+                "removed",
+                "get_demag: replaced by out.mag.comp_demagnetization(machine=..., T_mag=...) (or"
+                " MagFEMM(is_comp_demag=True)): the knee field from the material of the magnets (MatMagnetics.Hcj20),"
+                " results in out.mag.demag_area_ratio and demag_Brm_loss",
+            )
+            return
         if method == "as_dict" and self.uses_pyleecan and node not in self.converted:
             self.todo(
                 node,

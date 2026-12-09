@@ -39,7 +39,7 @@ the maintainer, 2026-11-30 and 2026-12-02).
 | 13. Look-up tables: `LUTdq` on a grid, losses split by model (before the release) | in progress |
 | 14. Use cases: validation and non-regression on the same definitions | in progress (maintainer, 2026-12-02) |
 | 15. Mechanical model: `structural` -> `mechanics` (done), modal, vibration, noise (before the release) | in progress |
-| 16. Unused code: methods, fields, tests never used, deleted or wired (before the release) | done (2026-12-09; `OutMag.get_demag` left for a demagnetization use case) |
+| 16. Unused code: methods, fields, tests never used, deleted or wired (before the release) | done (2026-12-09; `OutMag.get_demag` replaced by `OutMag.comp_demagnetization` the same day) |
 | 17. Variables possibly unbound: ty `possibly-unresolved-reference` in every package (before the release) | done (2026-12-08) |
 | 18. Conventions and standards: lint rules, public API and its stability, project files (before the release) | in progress |
 

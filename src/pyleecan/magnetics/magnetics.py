@@ -73,6 +73,8 @@ class Magnetics(PyleecanModel):
         Torque: "MST" the Maxwell stress tensor in the air gap, from the air gap flux density (``OutMag.comp_torque_MT``, every model), "model" the one of the solver (FEMM: weighted stress tensor on the rotor; Elmer: torque of the rotor group)
     loss_dict : {LossModel}, default {}
         Loss models of the losses computed from the magnetic fields ("stator core", "rotor core", "rotor magnets", "stator proximity") by name, computed after the models of the simulation (``comp_losses``, in ``OutLoss.loss_dict``); they need the mesh solution: computed, kept with ``is_get_meshsolution``
+    is_comp_demag : bool, default False
+        True to compute the demagnetization of the rotor magnets at ``T_mag`` after the run (``OutMag.comp_demagnetization``); it needs the mesh solution with B and H (``solution_list`` of MagFEMM): computed, kept with ``is_get_meshsolution``
     """
 
     is_remove_slotS: bool = False
@@ -96,6 +98,7 @@ class Magnetics(PyleecanModel):
     is_get_meshsolution: bool = False
     type_torque: Literal["MST", "model"] = "MST"
     loss_dict: dict[LossName, LossModel] = Field(default_factory=dict)
+    is_comp_demag: bool = False
 
     if TYPE_CHECKING:
         # Members of the daughter classes, for the type checkers
@@ -796,6 +799,12 @@ class Magnetics(PyleecanModel):
         output.mag.store(out_dict, axes_dict, output=output)
         output.mag.comp_power(output=output)
 
+        # Calculate the demagnetization of the magnets at their temperature
+        if self.is_comp_demag:
+            output.mag.comp_demagnetization(
+                machine=output.simu.machine, T_mag=self.T_mag
+            )
+
     def solve_slices(
         self,
         output: Output,
@@ -839,5 +848,5 @@ class Magnetics(PyleecanModel):
         return out_dict_list
 
     def _is_mesh_needed(self) -> bool:
-        """True if the mesh solution is computed: asked (``is_get_meshsolution``) or needed by the losses."""
-        return self.is_get_meshsolution or bool(self.loss_dict)
+        """True if the mesh solution is computed: asked (``is_get_meshsolution``), needed by the losses or the demagnetization."""
+        return self.is_get_meshsolution or bool(self.loss_dict) or self.is_comp_demag

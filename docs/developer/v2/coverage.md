@@ -115,7 +115,7 @@ The 37 others, sorted with the maintainer (Step 16, 2026-12-09):
 - Tested (2026-12-09): `DataND.compare_magnitude_along`, `DataND.compare_phase_along` and `compare_along` (unused as
   well), one shared private method (three copies of 70 lines before).
 - Deleted (2026-12-09): `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
-- Kept, to rework: `OutMag.get_demag` (backlog: a dedicated use case).
+- Replaced (2026-12-09): `OutMag.get_demag` by `OutMag.comp_demagnetization` (tested on the Prius with FEMM).
 
 Used by the tests only (34, public methods mostly): `DriveWave.get_wave`,
 `EEC_PMSM.comp_torque_sync_rel`, `Machine.plot_anim_rotor`, `DataND.plot_3D_Data_Animated`,

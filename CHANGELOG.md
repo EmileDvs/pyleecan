@@ -43,6 +43,16 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Demagnetization of the magnets** (`OutMag.comp_demagnetization`, or `Magnetics(is_comp_demag=True)` after the
+  run): from the mesh solution of FEMM (`"B"` and `"H"` in `MagFEMM.solution_list`), the demagnetizing field of each
+  element of the rotor magnets (against the magnetization direction of the linear magnet of the solver), the area of
+  the magnets beyond the knee field of their material (`OutMag.demag_area_ratio`) and the fall of their remanent flux
+  density (`OutMag.demag_Brm_loss`: each element recoils from its worst point). The demagnetization curve of a magnet
+  (`MatMagnetics.comp_polarization`, `get_Hcj`, `get_Hk`): its intrinsic coercivity at 20 degC (`Hcj20`), its
+  temperature coefficient (`alpha_Hcj`) and the squareness of the curve (`Hk_ratio`). Library: the grades N42SH (new)
+  and N42UH (updated: minimum values of the grade, Hcj). Explanation notebook: `docs/explanation/demagnetization.py`.
+  Replaces `OutMag.get_demag` (an area above a field given by the user, never called nor tested; reported by
+  `pyleecan-migrate`).
 - **Plots of the meshes in a notebook**: `MeshSolution.plot_contour`, `plot_mesh`, `plot_glyph`, `plot_deflection`,
   `Output.plot_B_mesh` and `OutLossModel.plot_mesh` create their plotter without window when `is_show_fig=False`, and
   return it (`plot_contour`, `plot_B_mesh` and `OutLossModel.plot_mesh` returned nothing); `pv_plotter_pyleecan.to_html`

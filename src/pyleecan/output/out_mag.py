@@ -7,9 +7,11 @@ from pydantic import Field
 
 from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.pyleecan_model import PyleecanModel
+from pyleecan.loss.utils.slices import get_slice_axis, get_slice_request, iter_slices
 from pyleecan.machine.utils.labels import STATOR_LAB
 from pyleecan.mesh.mesh_solution import MeshSolution
 from pyleecan.mesh.solution_data import SolutionData
+from pyleecan.mesh.solution_mat import SolutionMat
 from pyleecan.mesh.solution_vector import SolutionVector
 from pyleecan.output.out_internal import OutInternal
 from pyleecan.scidatatool.data import Data
@@ -21,6 +23,8 @@ from pyleecan.scidatatool.vector_field import VectorField
 from pyleecan.simulation.slice_model import SliceModel
 
 if TYPE_CHECKING:
+    from pyleecan.machine.machine import Machine
+    from pyleecan.material.material import Material
     from pyleecan.mesh.solution import Solution
     from pyleecan.output.output import Output
 
@@ -66,6 +70,10 @@ class OutMag(PyleecanModel):
         Dict of lamination winding fluxlinkage DataTime objects per slice [Wb/m]
     Tem_norm : float, default 0.001
         Torque normalization [N.m]
+    demag_area_ratio : float or None, default None
+        Area of the magnets irreversibly demagnetized (field beyond the knee of their curve) over their area (``comp_demagnetization``)
+    demag_Brm_loss : float or None, default None
+        Relative fall of the mean remanent flux density of the magnets after the load (``comp_demagnetization``)
     """
 
     axes_dict: dict[str, Data] | None = None
@@ -86,6 +94,8 @@ class OutMag(PyleecanModel):
     Tem_slice: DataND | None = None
     Phi_wind_slice: dict[str, DataND] = Field(default_factory=dict)
     Tem_norm: float = 0.001
+    demag_area_ratio: float | None = None
+    demag_Brm_loss: float | None = None
 
     _none_is_default: ClassVar[tuple[str, ...]] = (
         "Tem_norm",
@@ -144,6 +154,126 @@ class OutMag(PyleecanModel):
             # clean internal depending on log_level
             if self.internal is not None:
                 getattr(self.internal, "clean")(clean_level)
+
+    def comp_demagnetization(
+        self,
+        *,
+        machine: Machine,
+        T_mag: float = 20,
+        group_name: str = "rotor magnets",
+    ) -> MeshSolution:
+        """Compute the irreversible demagnetization of the magnets from the mesh solution.
+
+        The solver models a linear magnet, ``B = mu0 mur_lin H + Br m``: the magnetization direction ``m`` of each
+        element is the one of ``B - mu0 mur_lin H``, and its demagnetizing field the field against it,
+        ``H_demag = -H.m``. An element is demagnetized when its largest demagnetizing field over time exceeds the knee
+        field of its material (``MatMagnetics.get_Hk``). After the load, each element recoils from its worst point with
+        the slope ``mu0 mur_lin``: its remanent flux density falls by the polarization lost on the demagnetization
+        curve, ``Br - Br' = J_lin - J`` at its largest demagnetizing field (``MatMagnetics.comp_polarization``).
+
+        Stored: ``demag_area_ratio`` (area of the demagnetized elements over the area of the magnets) and
+        ``demag_Brm_loss`` (relative fall of the remanent flux density, averaged over the area of the magnets).
+
+        Parameters
+        ----------
+        machine : Machine
+            Machine simulated, the material of its rotor magnets (``Hcj20``)
+        T_mag : float
+            Temperature of the magnets [degC]
+        group_name : str
+            Group of the magnets in the mesh solution
+
+        Returns
+        -------
+        magnets : MeshSolution
+            Mesh solution of the magnets, with their demagnetizing field "H_{demag}" (time, element) [A/m]
+        """
+        # Check the fields of the mesh solution
+        if self.meshsolution is None:
+            raise FieldMissingError(
+                "No mesh solution stored (OutMag.meshsolution): run the magnetic model with"
+                " is_get_meshsolution=True (or is_comp_demag=True)"
+            )
+        if not {"B_R", "H_R"} <= set(self.meshsolution.keys()):
+            raise FieldMissingError(
+                'The mesh solution has no flux density or field in the rotor frame: add "B" and "H" to the'
+                " solution_list of MagFEMM"
+            )
+        material = _get_rotor_magnet_material(machine).mag
+        if material.mur_lin is None:
+            raise FieldMissingError(
+                "MatMagnetics.mur_lin is None: give the relative permeability of the magnets"
+            )
+
+        # Read B and H on the magnets at every time step, in the rotor frame
+        meshsol = self.meshsolution
+        if group_name not in meshsol.group:
+            raise ValueError(f"No group '{group_name}' in the mesh solution")
+        indices = meshsol.group[group_name]
+        B_field, H_field = meshsol["B_R"].field, meshsol["H_R"].field
+        axis_z = get_slice_axis(H_field)
+        request = (
+            "time[oneperiod]",
+            "indice=" + str(indices),
+            get_slice_request(axis_z),
+        )
+        B_result = B_field.get_xyz_along(*request, is_squeeze=False)
+        H_result = H_field.get_xyz_along(*request, is_squeeze=False)
+        indices = np.asarray(
+            H_result["indice"]
+        )  # Elements of the magnets, in the order of the values
+        shape = (len(H_result["time"]), len(indices))  # (time, element)
+        B_slices = iter_slices(B_result, ("comp_x", "comp_y"), axis_z)
+        H_slices = iter_slices(H_result, ("comp_x", "comp_y"), axis_z)
+
+        # Calculate the demagnetizing field of each slice (time, element): against the magnetization direction of
+        # the linear magnet of the solver
+        mu0 = 4e-7 * np.pi  # Permeability of the vacuum [H/m]
+        H_demag_slices = []
+        for (_, B), (_, H) in zip(B_slices, H_slices, strict=True):
+            Bx, By = B["comp_x"].reshape(shape), B["comp_y"].reshape(shape)
+            Hx, Hy = H["comp_x"].reshape(shape), H["comp_y"].reshape(shape)
+            Mx = Bx - mu0 * material.mur_lin * Hx
+            My = By - mu0 * material.mur_lin * Hy
+            H_demag_slices.append(-(Hx * Mx + Hy * My) / np.hypot(Mx, My))
+
+        # Keep the worst slice, then the largest demagnetizing field over time [A/m]
+        H_demag = np.max(H_demag_slices, axis=0)
+        H_demag_max = np.clip(np.max(H_demag, axis=0), 0, None)
+
+        # Calculate the area of the elements beyond the knee field
+        area = meshsol.mesh.get_element_area()[indices]
+        is_demag = H_demag_max > material.get_Hk(T_op=T_mag)
+        self.demag_area_ratio = float(np.sum(area[is_demag]) / np.sum(area))
+
+        # Calculate the remanent flux density after the load: the polarization lost at the worst point
+        Br = material.get_Brm(T_op=T_mag)
+        J_lin = Br - (material.mur_lin - 1) * mu0 * H_demag_max
+        J = material.comp_polarization(-H_demag_max, T_op=T_mag)
+        Br_after = Br - (J_lin - J)
+        self.demag_Brm_loss = float(1 - np.sum(area * Br_after) / (Br * np.sum(area)))
+
+        # Add the demagnetizing field to the mesh solution of the magnets (the solutions of the rotor frame)
+        rotor_solutions = {
+            label: solution
+            for label, solution in meshsol.solution_dict.items()
+            if label.endswith("_R")
+        }
+        magnets = meshsol.model_copy(
+            update={"solution_dict": rotor_solutions}
+        ).get_group(group_name)
+        magnets.add_solution(
+            SolutionMat(
+                label="H_{demag}",
+                type_element="triangle",
+                field=H_demag,
+                indice=indices,
+                axis_name=["time", "indice"],
+                axis_size=list(H_demag.shape),
+                unit="A/m",
+            )
+        )
+        return magnets
 
     def comp_emf(self, *, output: Output) -> None:
         """Compute the Electromotive force [V].
@@ -260,51 +390,6 @@ class OutMag(PyleecanModel):
                 Tem_slice = -Tem_slice
 
         return Tem_slice
-
-    def get_demag(
-        self, Hmax: float, group_name: str | None = None
-    ) -> tuple[float | None, float | None, np.ndarray | list]:
-        """Get the surface area of the magnets that exceed a given field strength H.
-
-        Parameters
-        ----------
-        Hmax : float
-            demagnetization field strength
-
-        group_name : str
-            optional name of the group, default group is 'rotor magnets'
-
-        Return
-        ------
-        area : float
-            surface area that exceed the max. field strength
-
-        area_ref : float
-            total magnets surface area as a reference
-
-        indices : list
-            list of elements indices that exceed the max. field strength
-
-        """
-        if group_name is None:
-            group_name = "rotor magnets"
-        meshsolution = self.meshsolution
-        if meshsolution is None:
-            raise ValueError(
-                "No mesh solution stored (OutMag.meshsolution): run the magnetic model with"
-                " is_get_meshsolution=True"
-            )
-        if group_name in meshsolution.group.keys():
-            inds = meshsolution.get_indices_limited(
-                label="H", group_names=group_name, max_value=Hmax
-            )
-
-            area_ref = meshsolution.get_area(group_names=group_name)
-            area = meshsolution.get_area(group_names=group_name, indices=list(inds))
-        else:
-            area, area_ref, inds = None, None, []
-
-        return area, area_ref, inds
 
     def get_meshsolution(self, Time: Data | None = None) -> MeshSolution:
         """Get magnetic meshsolution with solutions of stator and rotor frames merged on the same Time axis.
@@ -637,3 +722,19 @@ class OutMag(PyleecanModel):
         # Store MeshSolution object
         if "meshsolution" in out_dict:
             self.meshsolution = out_dict.pop("meshsolution")
+
+
+def _get_rotor_magnet_material(machine: Machine) -> Material:
+    """Material of the magnets of the rotor: of its slot, or of every magnet of its holes (one material)."""
+    rotor = machine.rotor
+    slot_magnet = getattr(rotor, "magnet", None)  # Magnet of the slots of a LamSlotMag
+    magnets = [] if slot_magnet is None else [slot_magnet]
+    for hole in getattr(rotor, "hole", []):
+        magnets.extend(m for m in hole.get_magnet_dict().values() if m is not None)
+    materials = {m.mat_type.name: m.mat_type for m in magnets if m.mat_type is not None}
+    if len(materials) != 1:
+        raise ValueError(
+            "The demagnetization needs one material for the magnets of the rotor, found: "
+            + (", ".join(sorted(materials)) or "none")
+        )
+    return next(iter(materials.values()))

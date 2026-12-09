@@ -36,6 +36,12 @@ class MatMagnetics(PyleecanModel):
         A model of BH curve with an analytical expression
     is_BH_extrapolate : bool, default False
         True to use ModelBH to fit input data and extrapolate BH curve
+    Hcj20 : float or None, default None, minimum 0
+        Intrinsic coercivity of the magnet at 20degC, field cancelling its polarization (None: not given, no demagnetization computed) [A/m]
+    alpha_Hcj : float, default 0
+        Temperature coefficient of the intrinsic coercivity [1/K]
+    Hk_ratio : float, default 0.9
+        Squareness of the demagnetization curve: knee field Hk (the polarization at 90 % of its linear value) over the intrinsic coercivity
     """
 
     mur_lin: float | None = Field(default=1, ge=0)
@@ -46,6 +52,48 @@ class MatMagnetics(PyleecanModel):
     LossData: ImportMatrix = Field(default_factory=lambda: ImportMatrix())
     ModelBH: _field_type_ModelBH = Field(default_factory=lambda: _field_type_ModelBH())
     is_BH_extrapolate: bool = False
+    Hcj20: float | None = Field(default=None, ge=0)
+    alpha_Hcj: float = 0
+    Hk_ratio: float = Field(default=0.9, gt=0, lt=1)
+
+    def comp_polarization(
+        self, H: np.typing.ArrayLike, T_op: float | None = None
+    ) -> np.ndarray:
+        """Compute the polarization of the magnet on its demagnetization curve.
+
+        The linear polarization ``Br + (mur_lin - 1) mu0 H`` falls at the knee: divided by
+        ``1 + exp((-H - Hcj) / delta)``, ``delta`` placing the polarization at 90 % of its linear value at the knee field
+        ``-Hk`` (``get_Hk``). The curve of the magnet when it is first loaded; the polarization lost beyond the knee is
+        not recovered when the field falls (``OutMag.comp_demagnetization``).
+
+        Parameters
+        ----------
+        H : array_like
+            Magnetic field along the magnetization, negative when it demagnetizes the magnet [A/m]
+        T_op : float
+            Temperature of the magnet [degC] (20 by default)
+
+        Returns
+        -------
+        J : numpy.ndarray
+            Polarization of the magnet [T]
+        """
+        H = np.asarray(H, dtype=float)
+
+        # Calculate the linear polarization at the temperature of the magnet
+        Br = self.get_Brm(T_op=T_op)
+        if self.mur_lin is None:
+            raise FieldMissingError(
+                "MatMagnetics.mur_lin is None: give the relative permeability of the magnet"
+            )
+        J_lin = Br + (self.mur_lin - 1) * 4e-7 * np.pi * H
+
+        # Width of the knee: the polarization at 90 % of its linear value at -Hk [A/m]
+        Hcj = self.get_Hcj(T_op=T_op)
+        delta = (Hcj - self.get_Hk(T_op=T_op)) / np.log(9)
+
+        # Calculate the fall of the polarization at the knee
+        return J_lin / (1 + np.exp(np.clip((-H - Hcj) / delta, None, 700)))
 
     def get_BH(self) -> np.ndarray | None:
         """Return the B(H) curve of the material according to the Import object.
@@ -152,6 +200,49 @@ class MatMagnetics(PyleecanModel):
         Hc = Hc20 * (1 + self.alpha_Br * (T_op - T_ref))
 
         return Hc
+
+    def get_Hcj(self, T_op: float | None = None, T_ref: float = 20) -> float:
+        """Get the intrinsic coercivity of the magnet: the field cancelling its polarization.
+
+        Parameters
+        ----------
+        T_op: float
+            Material operational temperature [degC]
+        T_ref: float
+            Material reference temperature [degC]
+
+        Returns
+        -------
+        Hcj: float
+            Intrinsic coercivity [A/m]
+        """
+        if T_op is None:
+            T_op = T_ref
+        if self.Hcj20 is None:
+            raise FieldMissingError(
+                "MatMagnetics.Hcj20 is None: give the intrinsic coercivity of the magnet at 20 degC"
+                " (datasheet of its grade)"
+            )
+
+        # Update the intrinsic coercivity at the temperature of the magnet
+        return self.Hcj20 * (1 + self.alpha_Hcj * (T_op - T_ref))
+
+    def get_Hk(self, T_op: float | None = None, T_ref: float = 20) -> float:
+        """Get the knee field of the demagnetization curve: beyond it the magnet is irreversibly demagnetized.
+
+        Parameters
+        ----------
+        T_op: float
+            Material operational temperature [degC]
+        T_ref: float
+            Material reference temperature [degC]
+
+        Returns
+        -------
+        Hk: float
+            Knee field, its amplitude [A/m]
+        """
+        return self.Hk_ratio * self.get_Hcj(T_op=T_op, T_ref=T_ref)
 
     def plot_BH(
         self,

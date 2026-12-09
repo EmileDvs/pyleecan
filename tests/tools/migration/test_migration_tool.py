@@ -230,6 +230,8 @@ def test_convert(source, expected):
             "constructor",
         ),
         ("import pyleecan\nprint(out.struct.meshsolution)\n", "attribute"),
+        # Method replaced by another computation
+        ("import pyleecan\narea, ref, ind = out.mag.get_demag(Hmax=-6e5)\n", "removed"),
         # Same code, another meaning in v2: an initial rotor angle of 0, the groups of plot_contour
         ("import pyleecan\nInputCurrent(angle_rotor_initial=0)\n", "behaviour"),
         ("import pyleecan\nsimu.input.angle_rotor_initial = 0\n", "behaviour"),

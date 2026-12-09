@@ -245,17 +245,13 @@ classes shipped with the package, Step 15 before the release.
       "Origin and Current Status of the Project" of v1 was removed by the maintainer, 2026-12-05), once the use
       cases (Step 14) and the documentation (Step 9) are done.
 
-## Step 16: unused code
-
-Each item deleted, or wired and tested when it is a feature to keep (Step 16 of the plan). Found by the audit of
-the fields accepting None (2026-12-05) and before.
-
-- [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
-      with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
-      they bring it in).
-
 ## Bugs and small fixes
 
+- [ ] `OutMag.get_meshsolution` fails when the rotor frame keeps one time step per period (`AxisError: must provide
+      delta for symmetries with one sample`; the Prius on 1/8 with `Nt_tot=8` and `is_periodicity_t`): found
+      2026-12-09, `comp_demagnetization` reads the rotor frame directly.
+- [ ] `MeshSolution.get_area(indices=...)` passes `indices` to `MeshMat.get_element_area`, whose argument is
+      `element_indices` (TypeError; called by the removed `OutMag.get_demag` only, found 2026-12-09).
 - [ ] Null dimensions, left (2026-12-09, the other cases refused or drawn): a slot without height (all its H at 0) is
       accepted as a slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its
       schematics never; the shapes of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused,
