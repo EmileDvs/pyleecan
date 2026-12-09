@@ -17,7 +17,7 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       test; then `test_force_tensor.py` (FEMM, skipped): it plots the forces and their differences with the
       reference but compares nothing (the masks of the nodes above 0.1 % of the maximum force, never used, deleted
       2026-12-08): an assert to write with the sign.
-- [ ] `StressElmer` (the former `StructElmer`; 3 tests skipped; runs up to `process_mesh`): the contacts (`paired_bnds` of `gen_case`) and the
+- [ ] `StressElmer` (postponed by the user, 2026-12-09; the former `StructElmer`; 3 tests skipped; runs up to `process_mesh`): the contacts (`paired_bnds` of `gen_case`) and the
       mesh sizes name lines which the geometry does not have since v1 (`Magnet_0_Top`, `Hole_0_Left`...): contact
       pairs to define again (lines shared by a magnet and the lamination, per hole type), no reference for the
       stresses. Disk test: `SlotM11(H0=0)` is refused, another way to define a rotor without magnets.
