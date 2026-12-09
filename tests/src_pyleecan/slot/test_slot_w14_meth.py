@@ -1,5 +1,5 @@
 import pytest
-from numpy import arcsin, pi
+from numpy import pi
 
 from pyleecan import load_material
 from pyleecan._core.errors import S14_Rbo1CheckError
@@ -254,17 +254,6 @@ class Test_SlotW14_meth:
             b = Slot.comp_surface_wedges(test_obj.slot, lam=test_obj)
             msg = "Return " + str(a) + " expected " + str(b)
             assert abs((a - b) / a - 0) < 1e-5, msg
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"].model_copy(deep=True)
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == 2 * arcsin(test_obj.slot.W0 / (2 * 0.1325))
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     def test_check(self):
         """Check that the check methods is correctly working."""

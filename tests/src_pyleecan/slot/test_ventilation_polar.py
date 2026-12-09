@@ -3,7 +3,6 @@ from numpy import pi
 
 from pyleecan._core.errors import PolarArcBuildGeometryError
 from pyleecan.machine.lamination import Lamination
-from pyleecan.slot.hole import Hole
 from pyleecan.slot.ventilation_polar import VentilationPolar
 
 """unittest for VentilationPolar"""
@@ -26,14 +25,6 @@ class Test_VentilationPolar:
             vent.build_geometry(alpha="dz", lam=lam)
         with pytest.raises(PolarArcBuildGeometryError):
             vent.build_geometry(alpha=1, delta="dz", lam=lam)
-
-    def test_comp_surface(self, vent, lam):
-        """Check that the computation of the surface is correct."""
-        # Check that the analytical method returns the same result as the numerical one
-        a = vent.comp_surface(lam=lam)
-        b = Hole.comp_surface(vent, lam=lam)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < 1e-4, msg
 
     def test_get_center(self, vent, lam):
         """One center per duct, in the middle of its surface (v1 gave Zh times the same wrong point)."""

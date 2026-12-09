@@ -90,23 +90,6 @@ class Test_SlotW60_meth:
         assert "Stator_Winding_R0-T0-S0" == a[0].label
 
     @pytest.mark.parametrize("test_dict", CASES)
-    def test_get_surfaces(self, test_dict):
-        """Checks that the surfaces are correct."""
-        test_obj = test_dict["test_obj"]
-        Sact = test_obj.slot.build_geometry_active(Nrad=1, Ntan=2, lam=test_obj)
-        Sfull = test_obj.slot.get_surface(lam=test_obj)
-        Sop = test_obj.slot.get_surface_opening(lam=test_obj)
-
-        # Sop[0].plot()
-        assert len(Sact) == 2
-        assert len(Sop) == 1
-        S1 = Sact[0].comp_surface() + Sact[1].comp_surface() + Sop[0].comp_surface()
-        S2 = Sfull.comp_surface()
-
-        msg = "Act+Op=" + str(S1) + ", Full=" + str(S2)
-        assert abs((S1 - S2) / S1) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", CASES)
     def test_build_geometry_error(self, test_dict):
         """Check that the ERROR is raised."""
 

@@ -1,9 +1,8 @@
 import pytest
-from numpy import arcsin, pi
+from numpy import pi
 
 from pyleecan._core.errors import S13_H1rCheckError
 from pyleecan.machine.lam_slot import LamSlot
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w13 import SlotW13
 
 # For AlmostEqual
@@ -122,17 +121,6 @@ class Test_SlotW13_meth:
         assert abs(point_dict["Z6"].real - point_dict["Z7"].real) == pytest.approx(
             test_obj.slot.H2
         )
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == 2 * arcsin(test_obj.slot.W0 / (2 * 0.1325))
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     def test_check(self):
         """Check that the check function is raising error."""

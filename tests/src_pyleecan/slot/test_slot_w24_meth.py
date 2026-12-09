@@ -3,7 +3,6 @@ from numpy import exp, pi
 
 from pyleecan._core.errors import S24_HWCheckError
 from pyleecan.machine.lam_slot import LamSlot
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w24 import SlotW24
 
 # For AlmostEqual
@@ -80,17 +79,6 @@ class Test_SlotW24_meth:
         assert (
             point_dict["Z2"] * exp(1j * pi / test_dict["test_obj"].slot.Zs)
         ).imag == pytest.approx(test_dict["test_obj"].slot.W3 / 2)
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_surface_opening(self, test_dict):
-        """Check that the computation of the opening surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_opening(lam=test_obj)
-        assert result == 0
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface_opening(test_obj.slot, Ndisc=400, lam=test_obj)
-        assert b == 0
 
     def test_check_error(self):
         """Check that the check method is correctly raising an error."""

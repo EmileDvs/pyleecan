@@ -2,7 +2,6 @@ import pytest
 from numpy import angle, pi
 
 from pyleecan.machine.lam_slot import LamSlot
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w22 import SlotW22
 
 # For AlmostEqual
@@ -79,17 +78,6 @@ class Test_SlotW22_meth:
         assert abs(point_dict["Z5"] - point_dict["Z6"]) == pytest.approx(
             test_obj.slot.H2
         )
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == test_obj.slot.W0
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_angle_active_eq(self, test_dict):

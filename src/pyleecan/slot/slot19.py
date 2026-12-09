@@ -176,23 +176,22 @@ class Slot19(Slot):
 
         Rbo = self.get_Rbo(lam=lam)
 
-        # Wint is the with at the top of the opening
+        # Angles of the opening (bore radius) and of the bottom (radius R1) seen from the center [rad]
         alpha0 = self.comp_angle_opening(lam=lam)
         alpha1 = self.comp_angle_bottom(lam=lam)
+        is_outwards = self.is_outwards(lam=lam)
+        R1 = Rbo + self.H0 if is_outwards else Rbo - self.H0
 
-        if self.is_outwards(lam=lam):
-            R1 = Rbo + self.H0
-        else:
-            R1 = Rbo - self.H0
-
+        # Calculate the trapezoid between the chords of the two arcs (height: distance of the chords, not H0)
         W0 = 2 * Rbo * np.sin(alpha0 / 2)
         W1 = 2 * R1 * np.sin(alpha1 / 2)
+        height = abs(R1 * np.cos(alpha1 / 2) - Rbo * np.cos(alpha0 / 2))
+        S_trapezoid = 1 / 2 * (W0 + W1) * height
 
-        Str = 1 / 2 * (W0 + W1) * self.H0
+        # Add the circular segment of the outer arc, remove the one of the inner arc (both bulge outwards)
         S0 = Rbo**2 / 2 * (alpha0 - np.sin(alpha0))
         S1 = R1**2 / 2 * (alpha1 - np.sin(alpha1))
-
-        return Str + S1 - S0
+        return S_trapezoid + (S1 - S0 if is_outwards else S0 - S1)
 
     def _comp_point_coordinate(self, *, lam: Lamination) -> list:
         """Compute the point coordinates needed to plot the Slot.

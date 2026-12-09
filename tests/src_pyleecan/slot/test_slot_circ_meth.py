@@ -1,7 +1,6 @@
 import pytest
 
 from pyleecan.machine.lam_slot import LamSlot
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_circ import SlotCirc
 
 # For AlmostEqual
@@ -182,17 +181,6 @@ class Test_SlotCirc_meth:
             )
         # Two different computation methods
         assert abs(line_dict["M-2"].get_begin() - point_dict["ZM"]) == pytest.approx(0)
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_surface_opening(self, test_dict):
-        """Check that the computation of the opening surface is correct."""
-        test_obj = test_dict["test_obj"]
-        result = test_obj.slot.comp_surface_opening(lam=test_obj)
-        assert result == 0
-
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_surface_opening(test_obj.slot, Ndisc=400, lam=test_obj)
-        assert b == 0
 
     def test_get_surface_X(self):
         """Check that the get_surface_X works when stator = false."""

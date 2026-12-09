@@ -801,6 +801,9 @@ Files and configuration:
 
 Machine, slots and windings:
 
+- `Slot19.comp_surface` took the height `H0` for the trapezoid between the chords of its two arcs (0.5 % too small)
+  and the signs of an outward slot for an inward one: the distance of the chords, the segments by orientation (the
+  surface of the discretized lines within 1e-8).
 - `HoleMag.comp_mass_magnet_id` returned the volume of the magnet (no density): its mass now, the one summed by
   `comp_mass_magnets`.
 - MTPA below full load (`solve_MTPA` of v1): the torque asked was computed again on each refined grid (the maximum

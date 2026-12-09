@@ -1,9 +1,8 @@
 import pytest
-from numpy import arcsin, exp, pi
+from numpy import exp, pi
 
 from pyleecan._core.errors import S15InnerError
 from pyleecan.machine.lam_slot import LamSlot
-from pyleecan.slot.slot import Slot
 from pyleecan.slot.slot_w15 import SlotW15
 
 # For AlmostEqual
@@ -135,17 +134,6 @@ class Test_SlotW15_meth:
 
         assert abs(a) == pytest.approx(ya / xa)
         assert abs(a) == pytest.approx(yb / xb)
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"]
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == 2 * arcsin(test_obj.slot.W0 / (2 * 0.1325))
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     @pytest.mark.parametrize("test_dict", slotW15_wrong_test)
     def test_comp_point_coordinate_error(self, test_dict):

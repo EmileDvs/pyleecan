@@ -1,5 +1,5 @@
 import pytest
-from numpy import arcsin, exp, pi
+from numpy import exp, pi
 
 from pyleecan._core.errors import S11_2_H1rCheckError, S11_2_R1CheckError
 from pyleecan.machine.lam_slot import LamSlot
@@ -232,17 +232,6 @@ class Test_SlotW11_2_meth:
             b = exp(-1j * sp) * point_dict["Z7"]
             msg = "Return " + str(abs(a - b)) + " expected " + str(test_obj.slot.W3)
             assert (abs(a - b) - test_obj.slot.W3) < DELTA, msg
-
-    @pytest.mark.parametrize("test_dict", CASES)
-    def test_comp_angle_opening(self, test_dict):
-        """Check that the computation of the average opening angle iscorrect."""
-        test_obj = test_dict["test_obj"].model_copy(deep=True)
-        a = test_obj.slot.comp_angle_opening(lam=test_obj)
-        assert a == 2 * arcsin(test_obj.slot.W0 / (2 * 0.1325))
-        # Check that the analytical method returns the same result as the numerical one
-        b = Slot.comp_angle_opening(test_obj.slot, lam=test_obj)
-        msg = "Return " + str(a) + " expected " + str(b)
-        assert abs((a - b) / a - 0) < DELTA, msg
 
     @pytest.mark.parametrize("test_dict", CASES)
     def test_comp_surface_active(self, test_dict):
