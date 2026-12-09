@@ -149,7 +149,7 @@ def test_plot_contour_titles(monkeypatch, title, win_title, expected):
     class Configured(Exception):
         """Raised once the plotter is configured."""
 
-    def configure_plot(pv_plotter=None, win_title=""):
+    def configure_plot(pv_plotter=None, win_title="", off_screen=False):
         raise Configured(win_title)
 
     monkeypatch.setattr(pv_plotter_pyleecan, "configure_plot", configure_plot)
@@ -158,3 +158,24 @@ def test_plot_contour_titles(monkeypatch, title, win_title, expected):
             title=title, win_title=win_title, is_show_fig=False
         )
     assert error.value.args[0] == expected
+
+
+def test_plot_contour_notebook():
+    """A contour not shown: its plotter without window, returned, and its interactive scene in HTML for a notebook."""
+    from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import pv_plotter_pyleecan
+
+    plotter = _mesh_solution().plot_contour(is_show_fig=False)
+    assert plotter.off_screen
+    html = pv_plotter_pyleecan.to_html(plotter)
+    assert html.lstrip().lower().startswith("<!doctype html") or "<html" in html.lower()
+
+
+def test_plot_shown_follows_pyvista():
+    """A plot to show keeps the default of PyVista: no window in the tests (PYVISTA_OFF_SCREEN of the conftest).
+
+    An explicit off_screen=False opened the windows of the animations, waiting for the user ("press Q").
+    """
+    from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import pv_plotter_pyleecan
+
+    plotter, _ = pv_plotter_pyleecan.configure_plot(None, "shown")
+    assert plotter.off_screen

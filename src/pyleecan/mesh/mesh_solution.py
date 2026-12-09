@@ -1094,7 +1094,7 @@ class MeshSolution(PyleecanModel):
         title: str = "",
         pv_plotter: Plotter | None = None,
         colormap: str | None = None,
-    ) -> None:
+    ) -> Plotter:
         """Plot the contour of a field on a mesh using pyvista plotter.
 
         Parameters
@@ -1129,6 +1129,12 @@ class MeshSolution(PyleecanModel):
             Pyvista plotter
         colormap : str
             Name of the colormap to use (default is from config_dict)
+
+        Returns
+        -------
+        pv_plotter : pyvista.Plotter
+            Plotter of the plot (without window when is_show_fig is False: ``pv_plotter_pyleecan.to_html`` shows it
+            in a notebook)
         """
 
         # Init figure
@@ -1145,7 +1151,9 @@ class MeshSolution(PyleecanModel):
                 title = win_title
 
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
-                pv_plotter=pv_plotter, win_title=win_title or ""
+                pv_plotter=pv_plotter,
+                win_title=win_title or "",
+                off_screen=not is_show_fig,
             )
 
             pv_plotter.add_text(
@@ -1264,6 +1272,7 @@ class MeshSolution(PyleecanModel):
                 pv_plotter.show()
             elif save_path is not None:
                 pv_plotter.show(interactive=False, screenshot=save_path)
+        return pv_plotter
 
     def plot_deflection(
         self,
@@ -1340,7 +1349,9 @@ class MeshSolution(PyleecanModel):
                 title = win_title
 
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
-                pv_plotter=pv_plotter, win_title=win_title or ""
+                pv_plotter=pv_plotter,
+                win_title=win_title or "",
+                off_screen=not is_show_fig,
             )
 
             pv_plotter.add_text(
@@ -1537,7 +1548,9 @@ class MeshSolution(PyleecanModel):
                 title = win_title
 
             pv_plotter, _ = pv_plotter_pyleecan.configure_plot(
-                pv_plotter=pv_plotter, win_title=win_title or ""
+                pv_plotter=pv_plotter,
+                win_title=win_title or "",
+                off_screen=not is_show_fig,
             )
 
             pv_plotter.add_text(
@@ -1682,6 +1695,7 @@ class MeshSolution(PyleecanModel):
                 pv_plotter=pv_plotter,
                 win_title=win_title or "",
                 is_show_axes=is_show_axes,
+                off_screen=not is_show_fig,
             )
         else:
             is_show_fig = False

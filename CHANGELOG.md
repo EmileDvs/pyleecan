@@ -43,6 +43,11 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Plots of the meshes in a notebook**: `MeshSolution.plot_contour`, `plot_mesh`, `plot_glyph`, `plot_deflection`,
+  `Output.plot_B_mesh` and `OutLossModel.plot_mesh` create their plotter without window when `is_show_fig=False`, and
+  return it (`plot_contour`, `plot_B_mesh` and `OutLossModel.plot_mesh` returned nothing); `pv_plotter_pyleecan.to_html`
+  gives its interactive scene (vtk.js) for a notebook: `mo.iframe(pv_plotter_pyleecan.to_html(plotter))` in marimo.
+  The extra `mesh` installs trame-pyvista and nest-asyncio2 for it.
 - `OptiBayesAlgSmoot.random_state`: the seed of the random draws of smoot (initial points, genetic part).
 - **`XOutput.plot_compare`**: a data keeper (or parameter) against another for several multi-simulations, one curve
   per XOutput (the machines of a comparison on the same operating points), with their legends.

@@ -33,6 +33,7 @@ class pv_plotter_pyleecan:
         pv_plotter: Any,
         win_title: str,
         is_show_axes: bool = True,
+        off_screen: bool = False,
     ) -> tuple[Any, dict[str, Any]]:
         """Configure a pyvista plot. If the plotter doesn't exist, create one depending on available package: PyVista or PyVistaQt.
 
@@ -44,6 +45,8 @@ class pv_plotter_pyleecan:
             title of the window
         is_show_axes : bool
             True to show the axes
+        off_screen : bool
+            True for a plotter without window (a plot saved, exported or shown in a notebook)
 
         Returns
         -------
@@ -57,6 +60,9 @@ class pv_plotter_pyleecan:
             # Instantiate pv_plotter
             pv_plotter = pv.plotting.Plotter(
                 notebook=False,
+                off_screen=True
+                if off_screen
+                else None,  # None: the default of PyVista (PYVISTA_OFF_SCREEN)
                 title=win_title,
                 theme=pv.plotting.themes.DocumentTheme(),
             )
@@ -242,3 +248,35 @@ class pv_plotter_pyleecan:
             clim=clim,
             scalar_bar_args=sargs,
         )
+
+    @staticmethod
+    def to_html(pv_plotter: Any) -> str:
+        """Interactive scene of a plotter as a standalone HTML page (vtk.js), to show in a notebook.
+
+        In a marimo notebook: ``mo.iframe(pv_plotter_pyleecan.to_html(meshsol.plot_contour(..., is_show_fig=False)))``.
+        It needs trame-pyvista (extra ``mesh``).
+
+        Parameters
+        ----------
+        pv_plotter : pyvista.Plotter
+            Plotter of a plot of pyleecan (``plot_contour``, ``plot_mesh``... with ``is_show_fig=False``)
+
+        Returns
+        -------
+        html : str
+            HTML page of the scene
+        """
+        # Local imports: trame-pyvista registers the trame component of the plotters, an optional dependency
+        import tempfile
+        from pathlib import Path
+
+        try:
+            import trame_pyvista  # noqa: F401
+        except ImportError as error:
+            raise missing_module("trame_pyvista", "mesh") from error
+
+        # Export the scene to a file (the only output of trame-pyvista), then read it
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scene.html"
+            pv_plotter.trame.export_html(str(path))
+            return path.read_text(encoding="utf-8")

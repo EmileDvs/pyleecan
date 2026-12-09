@@ -1536,7 +1536,7 @@ pyleecan.mesh.MeshSolution.label: str
 pyleecan.mesh.MeshSolution.mesh: Mesh
 pyleecan.mesh.MeshSolution.path: str | None
 pyleecan.mesh.MeshSolution.perm_coord(self, perm_coord_list: list | None = None) -> None
-pyleecan.mesh.MeshSolution.plot_contour(self, *args: str, label: str | None = None, indices: list | None = None, is_surf: bool = False, is_radial: bool = False, is_center: bool = False, clim: list | None = None, field_name: str | None = None, save_path: str | None = None, is_show_fig: bool = True, win_title: str | None = None, is_animated: bool = False, title: str = '', pv_plotter: Plotter | None = None, colormap: str | None = None) -> None
+pyleecan.mesh.MeshSolution.plot_contour(self, *args: str, label: str | None = None, indices: list | None = None, is_surf: bool = False, is_radial: bool = False, is_center: bool = False, clim: list | None = None, field_name: str | None = None, save_path: str | None = None, is_show_fig: bool = True, win_title: str | None = None, is_animated: bool = False, title: str = '', pv_plotter: Plotter | None = None, colormap: str | None = None) -> Plotter
 pyleecan.mesh.MeshSolution.plot_deflection(self, *args: str, label: str | None = None, indices: list | None = None, clim: list | None = None, factor: float | None = None, field_name: str | None = None, save_path: str | None = None, title: str = '', win_title: str = '', is_surf: bool = True, is_show_fig: bool = True, pv_plotter: Plotter | None = None, sargs: dict | None = None, is_animated: bool = False, phase: complex = 1, is_return_plot_args: bool = False) -> Plotter | tuple
 pyleecan.mesh.MeshSolution.plot_glyph(self, *args: str, label: str | None = None, indices: list | None = None, factor: float | None = None, field_name: str | None = None, save_path: str | None = None, is_point_arrow: bool = False, is_show_fig: bool = True, pv_plotter: Plotter | None = None, win_title: str = '', title: str = '', is_animated: bool = False, phase: complex = 1, is_return_plot_args: bool = False) -> Plotter | tuple
 pyleecan.mesh.MeshSolution.plot_mesh(self, pv_plotter: Plotter | None = None, indices: list | None = None, save_path: str | None = None, is_show_axes: bool = False, is_show_fig: bool = True, is_show_grid: bool = False, win_title: str | None = None) -> Plotter
@@ -1835,7 +1835,7 @@ pyleecan.output.OutLossModel.loss_data: DataND | None
 pyleecan.output.OutLossModel.loss_density: ndarray | None
 pyleecan.output.OutLossModel.loss_model: str | None
 pyleecan.output.OutLossModel.name: str
-pyleecan.output.OutLossModel.plot_mesh(self, group_names: list | None = None, save_path: str | None = None, *, out_loss: OutLoss, output: Output) -> None
+pyleecan.output.OutLossModel.plot_mesh(self, group_names: list | None = None, save_path: str | None = None, is_show_fig: bool = True, *, out_loss: OutLoss, output: Output) -> Plotter
 pyleecan.output.OutLossModel.scalar_value: float | None
 pyleecan.output.OutMag(PyleecanModel)
 pyleecan.output.OutMag.B: VectorField | None
@@ -1899,7 +1899,7 @@ pyleecan.output.Output.loss: OutLoss
 pyleecan.output.Output.mag: OutMag
 pyleecan.output.Output.mech: OutMech
 pyleecan.output.Output.path_result: str
-pyleecan.output.Output.plot_B_mesh(self, *args: str, indices: list | None = None, is_surf: bool = False, is_radial: bool = False, is_center: bool = False, clim: list | None = None, field_name: str | None = None, group_names: list | None = None, save_path: str | None = None, is_show_fig: bool = True, win_title: str | None = None, is_animated: bool = False, title: str = '', pv_plotter: Plotter | None = None, is_contour: bool = True, is_2D: bool = False) -> None
+pyleecan.output.Output.plot_B_mesh(self, *args: str, indices: list | None = None, is_surf: bool = False, is_radial: bool = False, is_center: bool = False, clim: list | None = None, field_name: str | None = None, group_names: list | None = None, save_path: str | None = None, is_show_fig: bool = True, win_title: str | None = None, is_animated: bool = False, title: str = '', pv_plotter: Plotter | None = None, is_contour: bool = True, is_2D: bool = False) -> Plotter
 pyleecan.output.Output.post: OutPost
 pyleecan.output.Output.print_memory(self, tab_level: int = 0, detail_level: int = 1, is_print: bool = True) -> str | None
 pyleecan.output.Output.simu: Simulation

@@ -13,6 +13,8 @@ from pyleecan.scidatatool.data_nd import DataND
 from pyleecan.scidatatool.data_time import DataTime
 
 if TYPE_CHECKING:
+    from pyvista import Plotter
+
     from pyleecan.output.out_loss import OutLoss
     from pyleecan.output.output import Output
 
@@ -404,10 +406,11 @@ class OutLossModel(PyleecanModel):
         self,
         group_names: list | None = None,
         save_path: str | None = None,
+        is_show_fig: bool = True,
         *,
         out_loss: OutLoss,
         output: Output,
-    ) -> None:
+    ) -> Plotter:
         """Plot the losses on the mesh solution.
 
         Parameters
@@ -416,10 +419,18 @@ class OutLossModel(PyleecanModel):
             a list of str corresponding to group name(s)
         save_path : str
             path to save the figure
+        is_show_fig : bool
+            True to show the plot in a window
         out_loss : OutLoss
             OutLoss holding the model
         output : Output
             Output of the simulation
+
+        Returns
+        -------
+        pv_plotter : pyvista.Plotter
+            Plotter of the plot (without window when is_show_fig is False: ``pv_plotter_pyleecan.to_html`` shows it
+            in a notebook)
         """
         # Restrict the losses to the groups (all the mesh without groups)
         meshsol = self.get_mesh_solution(out_loss=out_loss, output=output)
@@ -427,6 +438,9 @@ class OutLossModel(PyleecanModel):
             meshsol = meshsol.get_group(group_names)
 
         # Plot the loss density summed over the frequencies
-        meshsol.plot_contour(
-            "freqs=sum", label=f"{self.name} loss density", save_path=save_path
+        return meshsol.plot_contour(
+            "freqs=sum",
+            label=f"{self.name} loss density",
+            save_path=save_path,
+            is_show_fig=is_show_fig,
         )

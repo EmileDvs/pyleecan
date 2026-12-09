@@ -3846,6 +3846,7 @@ all = [
     { name = "gmsh" },
     { name = "imageio" },
     { name = "meshio" },
+    { name = "nest-asyncio2" },
     { name = "openpyxl" },
     { name = "pyfemm" },
     { name = "pymoo" },
@@ -3855,6 +3856,7 @@ all = [
     { name = "scikit-learn" },
     { name = "smt" },
     { name = "sympy" },
+    { name = "trame-pyvista" },
     { name = "xlrd" },
 ]
 excel = [
@@ -3877,8 +3879,10 @@ gui = [
 ]
 mesh = [
     { name = "meshio" },
+    { name = "nest-asyncio2" },
     { name = "pyuff" },
     { name = "pyvista" },
+    { name = "trame-pyvista" },
 ]
 motorcad = [
     { name = "sympy" },
@@ -3936,6 +3940,8 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.7" },
     { name = "meshio", marker = "extra == 'all'", specifier = ">=5.3.5" },
     { name = "meshio", marker = "extra == 'mesh'", specifier = ">=5.3.5" },
+    { name = "nest-asyncio2", marker = "extra == 'all'", specifier = ">=1.7.4" },
+    { name = "nest-asyncio2", marker = "extra == 'mesh'", specifier = ">=1.7.4" },
     { name = "numpy", specifier = ">=2" },
     { name = "openpyxl", marker = "extra == 'all'", specifier = ">=3.1.5" },
     { name = "openpyxl", marker = "extra == 'excel'", specifier = ">=3.1.5" },
@@ -3961,6 +3967,8 @@ requires-dist = [
     { name = "smt", marker = "extra == 'optimization'", specifier = ">=2.15.0" },
     { name = "sympy", marker = "extra == 'all'", specifier = ">=1.14.0" },
     { name = "sympy", marker = "extra == 'motorcad'", specifier = ">=1.14.0" },
+    { name = "trame-pyvista", marker = "extra == 'all'", specifier = ">=0.2.1" },
+    { name = "trame-pyvista", marker = "extra == 'mesh'", specifier = ">=0.2.1" },
     { name = "xlrd", marker = "extra == 'all'", specifier = ">=2.0.1" },
     { name = "xlrd", marker = "extra == 'excel'", specifier = ">=2.0.1" },
     { name = "xlrd", marker = "extra == 'gui'", specifier = ">=2.0.1" },

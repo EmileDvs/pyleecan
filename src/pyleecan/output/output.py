@@ -608,7 +608,7 @@ class Output(PyleecanModel):
         pv_plotter: Plotter | None = None,
         is_contour: bool = True,
         is_2D: bool = False,
-    ) -> None:
+    ) -> Plotter:
         """Plot the contour of a field on a mesh using pyvista plotter.
 
         Parameters
@@ -646,6 +646,12 @@ class Output(PyleecanModel):
             mesh solution: ``solution_list`` of MagFEMM)
         is_2D : bool
             True plot in 2 dimensions (view on XY)
+
+        Returns
+        -------
+        pv_plotter : pyvista.Plotter
+            Plotter of the plot (without window when is_show_fig is False: ``pv_plotter_pyleecan.to_html`` shows it
+            in a notebook)
         """
         # Local import: circular import with the class module
         from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import (
@@ -670,6 +676,7 @@ class Output(PyleecanModel):
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
                 pv_plotter=pv_plotter,
                 win_title=win_title or "",
+                off_screen=not is_show_fig,
             )
 
             pv_plotter.add_text(
@@ -827,6 +834,7 @@ class Output(PyleecanModel):
             elif save_path is not None:
                 pv_plotter.reset_camera()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
                 pv_plotter.show(interactive=False, screenshot=save_path)
+        return pv_plotter
 
     def print_memory(
         self, tab_level: int = 0, detail_level: int = 1, is_print: bool = True

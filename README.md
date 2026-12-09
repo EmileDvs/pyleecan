@@ -112,7 +112,7 @@ a missing one is named by the error):
 |---|---|---|
 | `gui` | PySide6, openpyxl, xlrd | the graphical interface (`pyleecan` command) |
 | `femm` | pyfemm | the magnetic simulations with FEMM (`MagFEMM`) |
-| `mesh` | PyVista (VTK), meshio, pyuff | the plots of the meshes and fields, VTK and UNV files, Elmer |
+| `mesh` | PyVista (VTK), trame-pyvista, meshio, pyuff | the plots of the meshes and fields (interactive in a notebook), VTK and UNV files, Elmer |
 | `excel` | openpyxl, xlrd | the Excel inputs (`ImportMatrixXls`) |
 | `gif` | imageio | the animated plots saved as GIF |
 | `motorcad` | sympy | the conversion of Motor-CAD files |
