@@ -585,27 +585,3 @@ class EEC_SCIM(EEC):
             raise FieldMissingError("LUT must contains Lm/Im tables to solve EEC_SCIM")
         self.Lm_table = eec_ref.Lm_table / Xke_skinS_ref * self.Xke_skinS
         self.Im_table = eec_ref.Im_table
-
-    def _comp_Lm_FEA(
-        self, machine: Machine, K21Z: float, Xke_skinS: float
-    ) -> tuple[float, float]:
-        """Calculate magnetizing flux (not used).
-
-        Parameters
-        ----------
-        machine: Machine
-            A Machine object
-        K21Z: float
-            Stator to rotor impedance ratio
-        Xke_skinS: float
-            Skin effect on stator inductance
-
-        Returns
-        -------
-        Phi_s : float
-            Stator magnetizing flux [Wb]
-        I_m : float
-            Stator magnetizing current [A]
-        """
-
-        raise NotImplementedError("EEC_SCIM._comp_Lm_FEA is not finished (as in v1)")

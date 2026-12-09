@@ -85,6 +85,10 @@ with FEMM 5.0, `OutElec.Pj_losses` after the losses split between the electrical
 
 Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 
+- [ ] **`UseCaseLUTslip`** (`use_case/use_case_lut_slip.py`, maintainer 2026-12-09): the calculation of a `LUTslip`,
+      as `UseCaseLUTdq` for a `LUTdq`, including the series of FEMM simulations which give the magnetizing inductance
+      of the SCIM against its magnetizing current (`EEC_SCIM.Lm_table`, `Im_table`, given by hand today). The
+      unfinished `EEC_SCIM._comp_Lm_FEA` (v1, `NotImplementedError`) was deleted 2026-12-09.
 - **SCIM from a slip table given by hand** (2026-12-07): `test_femm_loss_scim_lut_univ.py::test_FEMM_loss_SCIM_with_param`
   (skipped) gives 142 Arms and 15.6 kW of stator Joule losses at its first point (202.5 V, 728.7 rpm, slip 0.284),
   where its parameters say 9 A, 24.6 N.m, 50 W (MotorAnalysis): its equivalent circuit (`R2` 1.4 µOhm, `L2` 44 nH,
@@ -151,8 +155,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
       with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
       they bring it in).
-- [ ] `EEC_SCIM._comp_Lm_FEA`: unfinished in v1 (`NotImplementedError`): finish or delete (`EEC_LSRPM` deleted
-      2026-12-02).
 - [ ] Not implemented (None): `jacobian`, `get_ref_point` of `RefLine3`, `RefQuad4`, `RefQuad9`, `RefTriangle6`.
 
 ## Bugs and small fixes
