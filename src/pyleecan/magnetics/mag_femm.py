@@ -80,7 +80,7 @@ class MagFEMM(Magnetics):
     nb_worker : int or None, default None
         Number of FEMM processes solving the time steps (or the slices of a skew) in parallel; None: the logical cores of the computer (FEMM gains from hyper-threading)
     Rag_enforced : float or None, default None
-        To enforce a different radius value for air-gap outputs [m]
+        Radius of the air-gap flux density, without sliding band (is_sliding_band=False; ignored with the band, a warning) [m]
     is_set_previous : bool, default True
         True set previous .ans result file in current .fem to use it as initialization and speed up calculation time
     is_fast_draw : bool, default True
@@ -583,6 +583,12 @@ class MagFEMM(Magnetics):
             raise InputError(
                 f"{type(self).__name__}: is_sliding_band=False turns the rotor in FEMM, it needs the whole machine:"
                 " set is_periodicity_a=False"
+            )
+        if self.is_sliding_band and self.Rag_enforced is not None:
+            # The flux density of the air gap is the one of the sliding band, at its own radius
+            logger.warning(
+                f"{type(self).__name__}: Rag_enforced ({self.Rag_enforced:g} m) is ignored with the sliding band (the"
+                " flux density of the air gap is the one of the band): set is_sliding_band=False (whole machine)"
             )
 
         # Import angular vector from Data object

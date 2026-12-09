@@ -372,3 +372,17 @@ def test_plots(tmp_path):
         and output.mag.Tem is None
     )
     assert output.mag.Tem_av is not None
+
+
+@pytest.mark.femm
+def test_rag_enforced_with_sliding_band(caplog):
+    """Rag_enforced is ignored with the sliding band (the flux density of the band): said by a warning."""
+    simu = Simu1(name="rag_sliding_band", machine=load_machine("Toyota_Prius"))
+    simu.input = InputCurrent(
+        OP=OPdq(N0=1000, Id_ref=0, Iq_ref=0), Nt_tot=1, Na_tot=512
+    )
+    simu.mag = MagFEMM(
+        is_periodicity_a=True, is_periodicity_t=False, Rag_enforced=0.0805
+    )
+    simu.run()
+    assert "Rag_enforced (0.0805 m) is ignored with the sliding band" in caplog.text

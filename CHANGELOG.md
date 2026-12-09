@@ -687,6 +687,8 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `MagFEMM.Rag_enforced` was silently ignored with the sliding band (the flux density of the air gap is the one of the
+  band): a warning says to set `is_sliding_band=False` (whole machine).
 - `XOutput.get_pareto_index` failed (the validity of the individuals read on the data keeper instead of its results)
   and returned positions among the valid individuals: it returns their indices in the output; without validity keeper
   (Bayesian optimization) all the individuals are valid.
