@@ -16,7 +16,9 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       position at t = 0): with the defaults the torque is against the rotation (a generator) while `Pem_av` is
       positive. Also, the radial flux density on the d-axis of the stator at t = 0 (the d-axis of the rotor on it) is
       -1.86 T: the first magnet "+" sends its flux inward? To decide: the meaning of `Tem` (in the direction of
-      `rot_dir`?) and of `Pem_av`, the sign of the d-axis; then the conventions page says it.
+      `rot_dir`?) and of `Pem_av`, the sign of the d-axis; then the conventions page says it. The equivalent circuit
+      at the same point (2000 rpm, 250 A peak at 140 degrees, `docs/getting_started/05_electrical_model.py`) gives
+      Ud = -201.4 V, Uq = -13.0 V: the voltage of the magnets on d, where Uq would be expected (a d-axis turned?).
 - [ ] **Default of `Magnet.Lmag`: 0.95 m** (2026-12-09, found converting the tutorial of the machine): a magnet whose
       length is not given is 0.95 m long whatever its lamination (the tutorial of v1 defined the Toyota Prius with
       magnets 11 times too long: 14.0 kg instead of 1.24 kg). None already means the length of the lamination
@@ -25,8 +27,8 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
 - [ ] **Tests duplicated by the test cells of the notebooks of `docs`** (2026-12-09, flagged while converting the
       tutorials; to delete or reduce once the notebooks run in the CI):
   - `electrical/test_eec_pmsm_femm.py::test_torque_yang`: its FEMM half (the torque of the Prius at 13 current angles
-    within 25 N.m of Yang et al.) is `test_torque_of_yang` of `docs/getting_started/04_operating_points.py`; its
-    equivalent circuit half is not.
+    within 25 N.m of Yang et al.) is `test_torque_of_yang` of `docs/getting_started/04_operating_points.py`, its
+    equivalent circuit half the one of `05_electrical_model.py` (run in one process there).
   - `simulation/test_var_load_current.py::test_varload`: the same multi-simulation of the Prius on the current angles
     of Yang et al. (every fourth one, the data keepers of I0 and Phi0), with no reference checked.
 - [ ] **`VarLoadCurrent` given to a use case with its matrix** (2026-12-09, converting the tutorial of the operating
@@ -34,6 +36,12 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       of the matrix: `InputCurrent.OP` without current fails, "InputCurrent.Is, InputCurrent.OP.Id_ref, and
       InputCurrent.OP.Iq_ref missing"); in v1, `set_OP_array(..., simu=simu)` set it. The multi-simulation could take
       the first row of its matrix itself.
+- [ ] **The flux linkages of an equivalent circuit in parallel workers** (2026-12-09, converting the tutorial of the
+      electrical model): a `VarLoadCurrent` of an `Electrical(EEC_PMSM(fluxlink=MagFEMM(...)))` without magnetic model
+      of the simulation, in processes (`nb_worker` > 1), fails: every worker draws its flux linkages in the same files
+      (`results/<machine>_FluxLinkFEMM/Femm/<machine>_model_0.fem`), locked or overwritten by the others ("meshing
+      failed", "Failed to open"). With the magnetic model too (`test_torque_yang`) it passes. The notebook runs in one
+      process. The notebook itself to rework with `ElecLUTdq` (maintainer, 2026-12-09).
 - [ ] Steinmetz coefficients fitted on the loss data of the lamination of `SCIM_5kw_Zaheer`: `alpha_f` 0.13 and
       `alpha_B` 0.98 (usually about 1 and 2); summed over the harmonics of each slice, the rotor core loss at slip 0
       is 175 W (2.7 W from the flux density averaged along z before 2026-12-07; `test_femm_loss_scim_lut_univ`):
