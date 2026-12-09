@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 from numpy import array, mean, ones, pi
 from numpy.testing import assert_array_almost_equal
@@ -125,3 +126,19 @@ def test_var_load_without_OP_matrix():
 
 
 # To run it without pytest
+
+
+def test_set_OP_array_keeps_the_array():
+    """The array given is not changed (its I0 and Phi0 were converted in place to Id and Iq).
+
+    Two matrices built from the same array (or from slices of it, its views) got the conversion twice.
+    """
+    I0, Phi0 = 100, np.pi / 3
+    array = np.array([[2000.0, I0, Phi0], [3000.0, I0, Phi0]])
+    first = OPMatrix()
+    first.set_OP_array(array[:1], "N0", "I0", "Phi0")
+    second = OPMatrix()
+    second.set_OP_array(array, "N0", "I0", "Phi0")
+    np.testing.assert_array_equal(array[:, 1:], [[I0, Phi0], [I0, Phi0]])
+    np.testing.assert_allclose(second.Id_ref, I0 * np.cos(Phi0))
+    np.testing.assert_allclose(second.Iq_ref, I0 * np.sin(Phi0))

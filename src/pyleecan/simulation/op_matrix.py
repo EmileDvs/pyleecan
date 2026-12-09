@@ -294,6 +294,9 @@ class OPMatrix(PyleecanModel):
             arguments to specify the OP_matrix columns name
         """
 
+        # Work on a copy: the conversions of the columns (I0/Phi0, U0/UPhi0) must not change the array of the user
+        OP_matrix = np.array(OP_matrix, dtype=float)
+
         # Clean previous data (keep is_output_power)
         for name, info in type(self).model_fields.items():
             if name != "is_output_power":

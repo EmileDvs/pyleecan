@@ -695,6 +695,9 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `OPMatrix.set_OP_array` (`VarLoad.set_OP_array`) converted the columns I0 and Phi0 (U0 and UPhi0) to Id and Iq in
+  the array given: two matrices built from the same array, or from its slices (views), got the conversion twice
+  (operating points of another amplitude and angle); the array of the user is no longer changed.
 - `XOutput.plot_generation` returned None when it created its figure (its axes only when given): it returns its
   axes, and shows the figure it created.
 - `MagFEMM.Rag_enforced` was silently ignored with the sliding band (the flux density of the air gap is the one of the
