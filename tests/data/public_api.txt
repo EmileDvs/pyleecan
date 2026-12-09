@@ -1740,7 +1740,6 @@ pyleecan.output.LUT.get_eec(self) -> EEC | None
 pyleecan.output.LUT.get_index_OP(self, OP: OP, *, is_speed: bool = False) -> int | None
 pyleecan.output.LUT.get_phase_dir(self) -> int | None
 pyleecan.output.LUT.is_same_OP(self, OP: OP, *, is_speed: bool = False) -> bool
-pyleecan.output.LUT.set_default_simulation(self, machine: Machine, OP_matrix: OPMatrix | np.ndarray | None = None, name: str | None = None) -> None
 pyleecan.output.LUTdq(LUT)
 pyleecan.output.LUTdq.Id: ndarray | None
 pyleecan.output.LUTdq.Iq: ndarray | None
@@ -1842,7 +1841,6 @@ pyleecan.output.OutLoss.Tmech_av: float | None
 pyleecan.output.OutLoss.axes_dict: dict[str, Data] | None
 pyleecan.output.OutLoss.comp_power(self, *, output: Output) -> None
 pyleecan.output.OutLoss.efficiency: float | None
-pyleecan.output.OutLoss.get_loss_density_ag(self, *, output: Output) -> float
 pyleecan.output.OutLoss.get_loss_overall(self) -> float
 pyleecan.output.OutLoss.get_meshsolution(self, output: Output | None = None) -> MeshSolution
 pyleecan.output.OutLoss.get_power_dict(self, *, output: Output) -> dict[str, float | None]
@@ -2033,9 +2031,9 @@ pyleecan.scidatatool.DataND.FTparameters: dict[str, Any]
 pyleecan.scidatatool.DataND.axes: list[Data]
 pyleecan.scidatatool.DataND.change_periodicity(self, per_a_new: int, per_t_new: int, is_aper_a_new: bool | None = None, is_aper_t_new: bool = False, axes_list_new: list[Data] | None = None, arg_list: list[str] | None = None) -> tuple[DataND, list[Data], list[str]]
 pyleecan.scidatatool.DataND.change_referential(self, rotation_speed: float, is_waveform: bool, atol: float = 1e-09, axes_list_change: list[Data] | None = None, arg_list: list | None = None, freqs_new: np.ndarray = ..., I1: np.ndarray = ..., Irf_un: np.ndarray = ..., sym_t_new: dict | None = None, ta_in: tuple = ..., ta_out: tuple = ..., atol_freq: float = 1e-06) -> tuple[DataND, list[Data], list, np.ndarray, np.ndarray, np.ndarray, tuple, tuple]
-pyleecan.scidatatool.DataND.compare_along(self, *args: str, data_list: list | None = None, unit: str = 'SI', is_norm: bool = False) -> dict
-pyleecan.scidatatool.DataND.compare_magnitude_along(self, *args: str, unit: str = 'SI', data_list: list | None = None, is_norm: bool = False) -> dict
-pyleecan.scidatatool.DataND.compare_phase_along(self, *args: str, unit: str = 'SI', data_list: list | None = None, is_norm: bool = False) -> dict
+pyleecan.scidatatool.DataND.compare_along(self, *args: str, data_list: list[DataND] | None = None, unit: str = 'SI', is_norm: bool = False) -> dict
+pyleecan.scidatatool.DataND.compare_magnitude_along(self, *args: str, data_list: list[DataND] | None = None, unit: str = 'SI', is_norm: bool = False) -> dict
+pyleecan.scidatatool.DataND.compare_phase_along(self, *args: str, data_list: list[DataND] | None = None, unit: str = 'SI', is_norm: bool = False) -> dict
 pyleecan.scidatatool.DataND.export_along(self, *args: str, is_2D: bool = True, unit: str = 'SI', save_path: str, file_name: str | None = None, file_format: str = 'csv', is_multiple_files: bool = False, plot_options: dict | None = None, CHAR_LIST: list[str] | None = None) -> None
 pyleecan.scidatatool.DataND.filter_spectral_leakage(self, freqs_th: np.ndarray, axes_list_filt: list[Data] | None = None, arg_list: list | None = None, Wmatf: np.ndarray = ..., If: np.ndarray = ..., is_return_calc_data: bool = False) -> Any
 pyleecan.scidatatool.DataND.format_matrix(a: np.ndarray, char_list: list[str]) -> np.ndarray [staticmethod]

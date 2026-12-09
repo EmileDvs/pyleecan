@@ -144,32 +144,6 @@ class OutLoss(PyleecanModel):
         self.efficiency = float(comp_efficiency(self.P_in, self.P_out))
         self.Tmech_av = self.P_out / (2 * np.pi * OP.get_N0() / 60)
 
-    def get_loss_density_ag(self, *, output: Output) -> float:
-        """Get loss density in the airgap.
-
-        Parameters
-        ----------
-        output : Output
-            Output of the simulation holding the object
-
-        Returns
-        -------
-        loss_density_ag : float
-            airgap loss density [W/m^2]
-
-        """
-
-        loss = self.get_loss_overall()
-
-        machine = output.simu.machine
-
-        Rag = machine.comp_Rgap_mec()
-        Sag = 2 * np.pi * Rag * machine.stator.L1
-
-        loss_density_ag = loss / Sag
-
-        return loss_density_ag
-
     def get_loss_overall(self) -> float:
         """Get overall loss by summing all losses in OutLoss.
 

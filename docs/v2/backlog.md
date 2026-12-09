@@ -148,9 +148,9 @@ classes shipped with the package, Step 15 before the release.
 Each item deleted, or wired and tested when it is a feature to keep (Step 16 of the plan). Found by the audit of
 the fields accepting None (2026-12-05) and before.
 
-- [ ] [coverage.md](coverage.md): of the 37 functions never used, tested or deleted 2026-12-09; left to decide (keep
-      and test, or delete): `DataND.compare_magnitude_along` and
-      `compare_phase_along`, `OutMag.get_demag`, `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
+- [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
+      with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
+      they bring it in).
 - [ ] Fields never computed nor read: `OutElec.Arms`, `OutElec.Erms`, `OutLossModel.loss_data`,
       `DataKeeper.physic`.
 - [ ] Fields read but never computed: `OutGeoLam.per_t`, `OutGeoLam.is_antiper_t` (one reading each),

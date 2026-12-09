@@ -14398,11 +14398,6 @@
    }
   },
   "OutLoss": {
-   "get_loss_density_ag": {
-    "added": [
-     "output"
-    ]
-   },
    "get_meshsolution": {
     "added": [
      "output"

@@ -381,7 +381,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 ### Removed
 
 - Methods never called (Step 16): `MeshSolution.pop_solution` (`solution_dict.pop(label)`),
-  `ElmerResults.load_columns` (empty), `ClassInfo.get_prop_types`, and private ones of `EEC_SCIM`, `RuleComplex` and
+  `ElmerResults.load_columns` (empty), `ClassInfo.get_prop_types`, `OutLoss.get_loss_density_ag`,
+  `LUT.set_default_simulation` (a FEMM simulation of a table: the use cases build it, `UseCaseLUTdq`), and private ones of `EEC_SCIM`, `RuleComplex` and
   the GUI.
 - `UnknowInitDictKeyError`: never raised (pydantic refuses an unknown field with a `ValidationError`).
 - Class generator, CSV files, parent links, imports of v1.

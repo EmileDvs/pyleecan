@@ -498,18 +498,18 @@ class DataND(Data):
     def compare_along(
         self,
         *args: str,
-        data_list: list | None = None,
+        data_list: list[DataND] | None = None,
         unit: str = "SI",
         is_norm: bool = False,
     ) -> dict:
-        """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
+        """Return the values of the field and of the fields of data_list, interpolated on common axes.
 
         Parameters
         ----------
-        *args: list of strings
-            List of axes requested by the user, their units and values (optional)
+        *args: str
+            Axes requested by the user, their units and values (optional)
         data_list: list
-            list of Data objects to compare
+            DataND objects to compare (None: the values of the field only, as get_along)
         unit: str
             Unit requested by the user ("SI" by default)
         is_norm: bool
@@ -517,76 +517,29 @@ class DataND(Data):
 
         Returns
         -------
-        list of 1Darray of axis values, ndarrays of fields
+        return_dict : dict
+            Values of the common axes (by axis name), of the field (its symbol) and of each field of data_list
+            (symbol_index), "axes_list" and "axes_dict_other" of the field
         """
-        if data_list is None:
-            data_list = []
-        if data_list == []:
-            return self.get_along(*args, unit=unit, is_norm=is_norm)
-        else:
-            # Extract requested axes + field values
-            results = self.get_along(*args, unit=unit, is_norm=is_norm)
-            values = results.pop(self.symbol)
-            axes_list = results.pop("axes_list")
-            axes_dict_other = results.pop("axes_dict_other")
-            axes = results
-            data_axis_values = []
-            data_values = []
-            return_dict = {}
-            for data in data_list:
-                results = data.get_along(*args, unit=unit, is_norm=is_norm)
-                data_values.append(results.pop(data.symbol))
-                data_axis_values.append(results)
-            # Get the common bases
-            common_axis_values = {}
-            # Index of the current axis in each array (single-value axes squeezed)
-            index = 0
-            data_index = [0] * len(data_list)
-            for axis in axes.keys():
-                common_axis_values[axis] = axes[axis]
-                for i in range(len(data_list)):
-                    common_axis_values[axis] = get_common_base(
-                        common_axis_values[axis], data_axis_values[i][axis]
-                    )
-                # Interpolate over common axis values
-                if len(axes[axis]) > 1:
-                    values = get_interpolation(
-                        values, axes[axis], common_axis_values[axis], index
-                    )
-                    index += 1
-                for i in range(len(data_list)):
-                    if len(data_axis_values[i][axis]) > 1:
-                        data_values[i] = get_interpolation(
-                            data_values[i],
-                            data_axis_values[i][axis],
-                            common_axis_values[axis],
-                            data_index[i],
-                        )
-                        data_index[i] += 1
-                return_dict[axis] = common_axis_values[axis]
-            # Return axis and values
-            return_dict[self.symbol] = values
-            return_dict["axes_list"] = axes_list
-            return_dict["axes_dict_other"] = axes_dict_other
-            for i, data in enumerate(data_list):
-                return_dict[data.symbol + "_" + str(i)] = data_values[i]
-            return return_dict
+        return self._compare_along(
+            "get_along", *args, data_list=data_list, unit=unit, is_norm=is_norm
+        )
 
     def compare_magnitude_along(
         self,
         *args: str,
+        data_list: list[DataND] | None = None,
         unit: str = "SI",
-        data_list: list | None = None,
         is_norm: bool = False,
     ) -> dict:
-        """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
+        """Return the magnitude of the spectrum of the field and of the fields of data_list, interpolated on common axes.
 
         Parameters
         ----------
-        *args: list of strings
-            List of axes requested by the user, their units and values (optional)
+        *args: str
+            Axes requested by the user, their units and values (optional)
         data_list: list
-            list of Data objects to compare
+            DataND objects to compare (None: the values of the field only, as get_magnitude_along)
         unit: str
             Unit requested by the user ("SI" by default)
         is_norm: bool
@@ -594,76 +547,33 @@ class DataND(Data):
 
         Returns
         -------
-        list of 1Darray of axis values, ndarrays of fields
+        return_dict : dict
+            Values of the common axes (by axis name), of the field (its symbol) and of each field of data_list
+            (symbol_index), "axes_list" and "axes_dict_other" of the field
         """
-        if data_list is None:
-            data_list = []
-        if data_list == []:
-            return self.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
-        else:
-            # Extract requested axes + field values
-            results = self.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
-            values = results.pop(self.symbol)
-            axes_list = results.pop("axes_list")
-            axes_dict_other = results.pop("axes_dict_other")
-            axes = results
-            data_axis_values = []
-            data_values = []
-            return_dict = {}
-            for data in data_list:
-                results = data.get_magnitude_along(*args, unit=unit, is_norm=is_norm)
-                data_values.append(results.pop(data.symbol))
-                data_axis_values.append(results)
-            # Get the common bases
-            common_axis_values = {}
-            # Index of the current axis in each array (single-value axes squeezed)
-            index = 0
-            data_index = [0] * len(data_list)
-            for axis in axes.keys():
-                common_axis_values[axis] = axes[axis]
-                for i in range(len(data_list)):
-                    common_axis_values[axis] = get_common_base(
-                        common_axis_values[axis], data_axis_values[i][axis]
-                    )
-                # Interpolate over common axis values
-                if len(axes[axis]) > 1:
-                    values = get_interpolation(
-                        values, axes[axis], common_axis_values[axis], index
-                    )
-                    index += 1
-                for i in range(len(data_list)):
-                    if len(data_axis_values[i][axis]) > 1:
-                        data_values[i] = get_interpolation(
-                            data_values[i],
-                            data_axis_values[i][axis],
-                            common_axis_values[axis],
-                            data_index[i],
-                        )
-                        data_index[i] += 1
-                return_dict[axis] = common_axis_values[axis]
-            # Return axis and values
-            return_dict[self.symbol] = values
-            return_dict["axes_list"] = axes_list
-            return_dict["axes_dict_other"] = axes_dict_other
-            for i, data in enumerate(data_list):
-                return_dict[data.symbol + "_" + str(i)] = data_values[i]
-            return return_dict
+        return self._compare_along(
+            "get_magnitude_along",
+            *args,
+            data_list=data_list,
+            unit=unit,
+            is_norm=is_norm,
+        )
 
     def compare_phase_along(
         self,
         *args: str,
+        data_list: list[DataND] | None = None,
         unit: str = "SI",
-        data_list: list | None = None,
         is_norm: bool = False,
     ) -> dict:
-        """Returns the ndarrays of both fields interpolated in the same axes, using conversions and symmetries if needed.
+        """Return the phase of the spectrum of the field and of the fields of data_list, interpolated on common axes.
 
         Parameters
         ----------
-        *args: list of strings
-            List of axes requested by the user, their units and values (optional)
+        *args: str
+            Axes requested by the user, their units and values (optional)
         data_list: list
-            list of Data objects to compare
+            DataND objects to compare (None: the values of the field only, as get_phase_along)
         unit: str
             Unit requested by the user ("SI" by default)
         is_norm: bool
@@ -671,60 +581,13 @@ class DataND(Data):
 
         Returns
         -------
-        list of 1Darray of axis values, ndarrays of fields
+        return_dict : dict
+            Values of the common axes (by axis name), of the field (its symbol) and of each field of data_list
+            (symbol_index), "axes_list" and "axes_dict_other" of the field
         """
-        if data_list is None:
-            data_list = []
-        if data_list == []:
-            return self.get_phase_along(*args, unit=unit, is_norm=is_norm)
-        else:
-            # Extract requested axes + field values
-            results = self.get_phase_along(*args, unit=unit, is_norm=is_norm)
-            values = results.pop(self.symbol)
-            axes_list = results.pop("axes_list")
-            axes_dict_other = results.pop("axes_dict_other")
-            axes = results
-            data_axis_values = []
-            data_values = []
-            return_dict = {}
-            for data in data_list:
-                results = data.get_phase_along(*args, unit=unit, is_norm=is_norm)
-                data_values.append(results.pop(data.symbol))
-                data_axis_values.append(results)
-            # Get the common bases
-            common_axis_values = {}
-            # Index of the current axis in each array (single-value axes squeezed)
-            index = 0
-            data_index = [0] * len(data_list)
-            for axis in axes.keys():
-                common_axis_values[axis] = axes[axis]
-                for i in range(len(data_list)):
-                    common_axis_values[axis] = get_common_base(
-                        common_axis_values[axis], data_axis_values[i][axis]
-                    )
-                # Interpolate over common axis values
-                if len(axes[axis]) > 1:
-                    values = get_interpolation(
-                        values, axes[axis], common_axis_values[axis], index
-                    )
-                    index += 1
-                for i in range(len(data_list)):
-                    if len(data_axis_values[i][axis]) > 1:
-                        data_values[i] = get_interpolation(
-                            data_values[i],
-                            data_axis_values[i][axis],
-                            common_axis_values[axis],
-                            data_index[i],
-                        )
-                        data_index[i] += 1
-                return_dict[axis] = common_axis_values[axis]
-            # Return axis and values
-            return_dict[self.symbol] = values
-            return_dict["axes_list"] = axes_list
-            return_dict["axes_dict_other"] = axes_dict_other
-            for i, data in enumerate(data_list):
-                return_dict[data.symbol + "_" + str(i)] = data_values[i]
-            return return_dict
+        return self._compare_along(
+            "get_phase_along", *args, data_list=data_list, unit=unit, is_norm=is_norm
+        )
 
     def export_along(
         self,
@@ -3999,6 +3862,82 @@ class DataND(Data):
                 self.axes[axis_requested.index], is_real=self.is_real
             )
         return axes_list, transforms
+
+    def _compare_along(
+        self,
+        getter: str,
+        *args: str,
+        data_list: list[DataND] | None = None,
+        unit: str = "SI",
+        is_norm: bool = False,
+    ) -> dict:
+        """Return the values given by a getter of the field and of the fields of data_list, on common axes.
+
+        Parameters
+        ----------
+        getter: str
+            Name of the method giving the values ("get_along", "get_magnitude_along", "get_phase_along")
+        *args: str
+            Axes requested by the user, their units and values (optional)
+        data_list: list
+            DataND objects to compare
+        unit: str
+            Unit requested by the user
+        is_norm: bool
+            Boolean indicating if the field must be normalized
+
+        Returns
+        -------
+        return_dict : dict
+            See compare_along
+        """
+        # Get the values of the field alone
+        results = getattr(self, getter)(*args, unit=unit, is_norm=is_norm)
+        if not data_list:
+            return results
+
+        # Extract the requested axes and values of the field, then of the other fields
+        values = results.pop(self.symbol)
+        axes_list = results.pop("axes_list")
+        axes_dict_other = results.pop("axes_dict_other")
+        axes = results
+        data_axis_values = []
+        data_values = []
+        for data in data_list:
+            results = getattr(data, getter)(*args, unit=unit, is_norm=is_norm)
+            data_values.append(results.pop(data.symbol))
+            data_axis_values.append(results)
+
+        # Interpolate every field on the common base of each axis
+        # (index of the current axis in each array: single-value axes squeezed)
+        return_dict = {}
+        index = 0
+        data_index = [0] * len(data_list)
+        for axis in axes:
+            common_values = axes[axis]
+            for axis_values in data_axis_values:
+                common_values = get_common_base(common_values, axis_values[axis])
+            if len(axes[axis]) > 1:
+                values = get_interpolation(values, axes[axis], common_values, index)
+                index += 1
+            for i in range(len(data_list)):
+                if len(data_axis_values[i][axis]) > 1:
+                    data_values[i] = get_interpolation(
+                        data_values[i],
+                        data_axis_values[i][axis],
+                        common_values,
+                        data_index[i],
+                    )
+                    data_index[i] += 1
+            return_dict[axis] = common_values
+
+        # Return the axes and values
+        return_dict[self.symbol] = values
+        return_dict["axes_list"] = axes_list
+        return_dict["axes_dict_other"] = axes_dict_other
+        for i, data in enumerate(data_list):
+            return_dict[data.symbol + "_" + str(i)] = data_values[i]
+        return return_dict
 
     def _convert(
         self, values: np.ndarray, unit: str, is_norm: bool, is_squeeze, axes_list

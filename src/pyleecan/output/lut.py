@@ -8,7 +8,6 @@ if TYPE_CHECKING:
     import numpy as np
 
     from pyleecan.electrical.eec import EEC
-    from pyleecan.machine.machine import Machine
     from pyleecan.simulation.op import OP
     from pyleecan.simulation.op_matrix import OPMatrix
 
@@ -118,58 +117,3 @@ class LUT(XOutput):
             True if the table has a simulation at the operating point
         """
         return self.get_index_OP(OP, is_speed=is_speed) is not None
-
-    def set_default_simulation(
-        self,
-        machine: Machine,
-        OP_matrix: OPMatrix | np.ndarray | None = None,
-        name: str | None = None,
-    ) -> None:
-        """Set the default simulation to compute the LUT.
-
-        Parameters
-        ----------
-        machine : Machine
-            The machine to use in the simulation
-        OP_matrix : OP_matrix/ndarray
-            OP_matrix to use for VarLoadCurrent
-        name : str
-            Name of the simulation
-        """
-
-        # Local import: avoids circular imports
-        from pyleecan.magnetics.mag_femm import MagFEMM
-        from pyleecan.post.post_lut import PostLUT
-        from pyleecan.simulation.input_current import InputCurrent
-        from pyleecan.simulation.op_dq import OPdq
-        from pyleecan.simulation.simu1 import Simu1
-        from pyleecan.simulation.var_load_current import VarLoadCurrent
-
-        if name is None:
-            name = "comp_LUT_" + machine.name
-        simu = Simu1(name=name, machine=machine)
-
-        # Definition of the input
-        simu.input = InputCurrent(
-            Nt_tot=8 * 12,
-            Na_tot=8 * 200,
-            OP=OPdq(N0=1000, Id_ref=0, Iq_ref=0),  # Will be overwritten
-        )
-
-        # Set varspeed simulation
-        simu.var_simu = VarLoadCurrent(
-            is_keep_all_output=True,
-            stop_if_error=True,
-        )
-        if OP_matrix is not None:
-            # Explicit conversion of an ndarray to an OPMatrix (Step 13)
-            simu.var_simu._set_OP_matrix(OP_matrix)
-
-        # Define second simu for FEMM comparison
-        simu.mag = MagFEMM(is_periodicity_a=True, is_periodicity_t=True, nb_worker=4)
-
-        # Postprocessing
-        simu.var_simu.postproc_list = [PostLUT(is_save_LUT=True)]
-
-        # Set simu in LUT
-        self.simu = simu
