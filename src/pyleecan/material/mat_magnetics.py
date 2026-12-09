@@ -59,7 +59,8 @@ class MatMagnetics(PyleecanModel):
 
         """
 
-        if self.BH_curve is not None:
+        # Read the B(H) curve given (the abstract ImportMatrix, default, is no curve)
+        if self.BH_curve is not None and type(self.BH_curve) is not ImportMatrix:
             BH = self.BH_curve.get_data()
 
             if len(BH.shape) != 2:

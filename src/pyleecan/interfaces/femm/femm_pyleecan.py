@@ -986,9 +986,10 @@ class femm_pyleecan:
                         0,
                         0,
                     )
-                    if wedge_mat.mag.BH_curve is not None and not isinstance(
-                        wedge_mat.mag.BH_curve,
-                        ImportMatrix,  # abstract class
+                    # Add the B(H) curve of the wedge if given (the abstract ImportMatrix is no curve)
+                    if (
+                        wedge_mat.mag.BH_curve is not None
+                        and type(wedge_mat.mag.BH_curve) is not ImportMatrix
                     ):
                         BH = wedge_mat.mag.BH_curve.get_data()
                         self.add_BH_curve(BH, wedge_mat.name)

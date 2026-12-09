@@ -816,6 +816,8 @@ Machine, slots and windings:
 - A class derived from `DataDual` (`get_along`) or `VarParamSweep` (`check_param`): infinite recursion.
 - `ElmerResultsVTU.build_meshsolution`: a scalar field read as a 1D array (`IndexError`); `MeshSolution.plot_glyph` of a
   field on the nodes with the arrows on the elements (attribute `vectors` refused by PyVista).
+- `MatMagnetics.get_BH` of a material without B(H) curve (the default `ImportMatrix`): an error instead of a linear
+  material (`Lamination.comp_output_geo`); the B(H) curve of the wedges never given to FEMM.
 - FEMM handler: `callfemm_noeval` (`TypeError`).
 - `get_data_along("time=antiderivate")` of an anti-periodic signal: an offset (the mean over half a period) and
   a wrong first value (the integral over the half period); the antiderivative is now anti-periodic too.
