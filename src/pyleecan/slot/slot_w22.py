@@ -220,7 +220,8 @@ class SlotW22(Slot):
                 surf_list.append(surface)
 
         # Correct bottom line for particular case (cf Tests\Validation\Magnetics\test_FEMM_fast_draw.py)
-        if (Ntan == 2 and Nrad == 1) and self.W0 != self.W2:
+        # (not for a closed slot, W0 = 0: no opening to cut at)
+        if (Ntan == 2 and Nrad == 1) and self.W0 != self.W2 and self.W0 > 0:
             # Cut Ox- surface
             surf_minus, surf_plus = surf_list[0], surf_list[1]
             assert isinstance(surf_minus, SurfLine)  # Built above

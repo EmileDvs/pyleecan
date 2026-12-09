@@ -52,7 +52,7 @@ class SlotWLSRPM(Slot):
         Damper winding height [m]
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("R1",)
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("R1", "H3")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W1: float = Field(default=0.008, ge=0)

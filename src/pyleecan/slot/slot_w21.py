@@ -61,7 +61,7 @@ class SlotW21(Slot):
         Slot bottom width [m]
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("W2", "H0")
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W2", "H0", "H2")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.003, ge=0)

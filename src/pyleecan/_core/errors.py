@@ -576,6 +576,10 @@ class S15InnerError(SlotCheckError):
     """SlotW15 can not be used on an inner lamination."""
 
 
+class S15FilletError(SlotCheckError):
+    """SlotW15: the corner of the opening is inside the fillet R1 of the tooth."""
+
+
 class S16AlphaT(SlotCheckError):
     """SlotW16: Tooth is larger than the slot pitch angle: reduce W3, H2 or Zs."""
 

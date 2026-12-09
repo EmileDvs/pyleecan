@@ -63,7 +63,7 @@ class HoleM60(HoleMag):
         Second Magnet
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "H0", "W0")
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "H0", "W0", "W1")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(ge=0)

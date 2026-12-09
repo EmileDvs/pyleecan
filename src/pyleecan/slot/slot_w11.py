@@ -428,6 +428,9 @@ class SlotW11(Slot):
                 line_dict["8-9"],
                 line_dict["9-2"],
             ]
+            # Skip the opening line of a closed slot (W0 = 0: points 2 and 9 are the same)
+            if self.W0 == 0:
+                curve_list.pop()
         curve_list = [line for line in curve_list if line is not None]
 
         # Only the closing arc (8-3) needs to be drawn (in FEMM)

@@ -764,8 +764,14 @@ Machine, slots and windings:
   `LamH.check` checks each hole. A null dimension that the geometry cannot draw (a segment or an arc of no length,
   e.g. `SlotW10.W0`, `SlotM12.W1`, `HoleM52.W0`, `Zh` of a hole) was accepted, then the drawing failed (FEMM,
   plots): refused by `check()` (`NullDimensionError`, the dimensions in the `NOT_NULL` of each class; a slot without
-  height, as the stator of `Slotless_CEFC`, stays accepted). `SlotW30.plot_schematics` without fillet (`R1` or `R2`
-  of 0): a `KeyError`.
+  height, as the stator of `Slotless_CEFC`, stays accepted; an active height, the width of a tooth or of a magnet at
+  0 too: `SlotW10.H2`, `SlotW21.H2`, `SlotW23.H2`/`W2`, `SlotW28.W3`/`H3`, `SlotW29.W2`, `SlotWLSRPM.H3`,
+  `HoleM60.W1`, `HoleM61.W3`). `SlotW30.plot_schematics` without fillet (`R1` or `R2` of 0): a `KeyError`.
+- Closed slots: `SlotW11` with `W0 = 0` and no wedge (`H1 = 0`) failed to draw (an opening line of no length), and
+  `SlotW22` with `W0 = 0` and the winding in two layers side by side (`IndexError`, the cut of the bottom line at an
+  opening that does not exist): both drawn.
+- `SlotW15` with the corner of the opening inside the fillet `R1` of the tooth (`H1 = 0` on `TESLA_S`, `AUDI_eTron`):
+  NaN points, then a split error or NaN lines; refused by `check()` (`S15FilletError`, new).
 - `machine.check()` accepted a slot wider than the slot pitch (`SlotW11.W1 = 0.1` on the Toyota Prius, a slot of
   62.8 deg for a pitch of 7.5 deg): the checks of a slot compare its own dimensions only. The lamination now
   compares the angle of its slots with the slot pitch (`LSC_OverlappingSlot`; touching slots accepted, as the

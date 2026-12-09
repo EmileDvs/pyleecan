@@ -62,7 +62,7 @@ class SlotW10(Slot):
         H1 unit, False for m, True for rad
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0", "H2")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)

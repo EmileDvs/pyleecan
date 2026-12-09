@@ -6,7 +6,7 @@ import pytest
 
 import pyleecan.slot as slot_package
 from pyleecan import load_machine
-from pyleecan.errors import NullDimensionError
+from pyleecan.errors import NullDimensionError, S15FilletError
 from pyleecan.machine.lam_hole import LamHole
 from pyleecan.machine.lam_slot_wind import LamSlotWind
 from pyleecan.slot import (
@@ -16,6 +16,7 @@ from pyleecan.slot import (
     HoleM62,
     HoleM63,
     SlotM11,
+    SlotW23,
     VentilationCirc,
     VentilationPolar,
     VentilationTrap,
@@ -44,6 +45,7 @@ CASES = {
         HoleM60(W0=0.02, W1=0.003, W2=0.002, W3=0.005, H0=0.02, H1=0.002),
         HoleM61(W0=0.02, W1=0.003, W2=0.002, W3=0.005, H0=0.02, H1=0.005, H2=0.002),
         HoleM62(W0=0.02, H0=0.005, H1=0.002),
+        SlotW23(W0=0.002, H0=0.001, H1=0.001, W1=0.004, H2=0.015, W2=0.005),
         HoleM63(W0=0.02, H0=0.005, H1=0.002),
     )
 }
@@ -52,8 +54,8 @@ CASES = {
 
 def test_not_null_listed():
     """The classes of slots and holes whose geometry fails with a null dimension list it."""
-    assert len(NOT_NULL) == 89
-    assert slot_package.SlotW10.NOT_NULL == ("W0",)
+    assert len(NOT_NULL) == 99
+    assert slot_package.SlotW10.NOT_NULL == ("W0", "H2")
     # A ventilation of Zh = 0: no duct
     assert "Zh" not in slot_package.VentilationTrap.NOT_NULL
 
@@ -110,3 +112,35 @@ def test_lamination_checks_its_holes():
     rotor.hole[0].Zh = 0
     with pytest.raises(NullDimensionError, match="HoleM50.Zh"):
         rotor.check()
+
+
+@pytest.mark.parametrize("H0", [0, 1e-3])
+def test_slot_w22_closed(H0):
+    """SlotW22 closed (W0 = 0), the winding in two layers side by side, draws (cut at the opening: IndexError)."""
+    stator = load_machine("Benchmark").stator
+    stator.slot.W0 = 0
+    stator.slot.H0 = H0
+    stator.check()
+    assert len(stator.build_geometry()) == len(
+        load_machine("Benchmark").stator.build_geometry()
+    )
+
+
+def test_slot_w11_closed_without_wedge():
+    """SlotW11 closed (W0 = 0) without wedge (H1 = 0) draws (its opening line had a null length)."""
+    stator = load_machine("Toyota_Prius").stator
+    assert stator.slot.H1 == 0
+    stator.slot.W0 = 0
+    stator.check()
+    surfaces = stator.build_geometry()
+    assert len(surfaces) == len(load_machine("Toyota_Prius").stator.build_geometry())
+
+
+@pytest.mark.parametrize("name", ["TESLA_S", "AUDI_eTron"])
+def test_slot_w15_opening_in_fillet(name):
+    """SlotW15: the corner of the opening inside the fillet R1 is refused (NaN points: a split error or NaN lines)."""
+    stator = load_machine(name).stator
+    stator.check()
+    stator.slot.H1 = 0
+    with pytest.raises(S15FilletError, match="inside the fillet R1"):
+        stator.slot.check(lam=stator)

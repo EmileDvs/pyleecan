@@ -163,15 +163,7 @@ the fields accepting None (2026-12-05) and before.
 
 ## Bugs and small fixes
 
-- [ ] Null dimensions left (`NOT_NULL`: the ones which fail at 0 on every case, refused by `check()`; probe of
-      2026-12-09: the library machines, the default schematics, the holes of `test_slot_null_dimension`, each lamination
-      also flipped inward/outward; the ventilations of `Zh` = 0 draw no duct). Left, the ones which draw on some cases
-      only, to refuse as a configuration in `check()` or to draw (a line of null length skipped): `SlotW21.H2` when
-      `W1 == W2` (Protean_InWheel), `SlotW22.W0` when `H0 == 0` (Benchmark, SPMSM_001: `IndexError`), `SlotW11.W0`
-      when `H1 == 0` (Toyota_Prius), `SlotW10.H2` when `W2 == W0` (Railway_Traction); without a rule found:
-      `SlotW15.H1` (TESLA_S, "Split Segment error"), `SlotW23.H2` and `W2` (the library cases fail, the schematics
-      draw), `SlotW28.W3` and `H3`, `SlotWLSRPM.H3` (LSRPM_001), `HoleM60.W1`, `HoleM61.W3` (outward), `SlotW29.W2`
-      (special cases with `H1 == 0` in its code; fails on its schematics). A slot without height (all its H at 0) is
+- [ ] Null dimensions, left (2026-12-09, the other cases refused or drawn): a slot without height (all its H at 0) is
       accepted as a slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its
       schematics never; the shapes of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused,
       though a magnet slot of `H1` or `W1` of 0 draws on its schematics only (refused as a slot, not as a notch?).

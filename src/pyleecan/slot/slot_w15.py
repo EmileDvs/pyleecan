@@ -6,7 +6,7 @@ import numpy as np
 from pydantic import Field
 
 from pyleecan._core.check import check_not_null
-from pyleecan._core.errors import ParentMissingError, S15InnerError
+from pyleecan._core.errors import ParentMissingError, S15FilletError, S15InnerError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
 from pyleecan.geometry.segment import Segment
@@ -117,6 +117,8 @@ class SlotW15(Slot):
         ------
         S15InnerError
             Slot Type 15 can't be used on inner lamination
+        S15FilletError
+            The corner of the opening is inside the fillet R1 of the tooth
         NullDimensionError
             A dimension of NOT_NULL is 0
         """
@@ -125,6 +127,14 @@ class SlotW15(Slot):
 
         if not self.is_outwards(lam=lam):
             raise S15InnerError("Slot Type 15 can't be used on inner lamination")
+
+        # Refuse an opening whose corner (Z12) is inside the fillet R1 of the tooth: no tangent line
+        if any(
+            np.isnan(point) for point in self._comp_point_coordinate(lam=lam).values()
+        ):
+            raise S15FilletError(
+                "SlotW15: the corner of the opening is inside the fillet R1 of the tooth: increase H1 or reduce R1 or W0"
+            )
 
     def comp_angle_opening(self, *, lam: Lamination) -> float:
         """Compute the average opening angle of the Slot.
