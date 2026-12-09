@@ -23,6 +23,7 @@ def test_change_matlib_dir(qapp, tmp_path, monkeypatch):
     # Open the machine setup and the library as the GUI does (one material dict)
     material_dict = load_matlib(is_library=True)
     machine = load_machine("Toyota_Prius")
+    machine.rotor.mat_type.name = "My_lamination"  # A material of the machine only
     setup = DMachineSetup(machine=machine, material_dict=material_dict)
     matlib = DMatLib(material_dict=material_dict)
     option = WGuiOption(machine_setup=setup, matlib=matlib)

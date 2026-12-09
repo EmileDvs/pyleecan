@@ -192,13 +192,13 @@ def test_new_version_keeps_the_files(v1_dir, monkeypatch):
 
 
 def test_old_v1_library_recognized(tmp_path):
-    """Line endings do not count."""
+    """Line endings do not count (Copper2.json: a file of the library unchanged since v1)."""
     v1, v2 = tmp_path / "v1", tmp_path / "v2"
     v1.mkdir()
     data = (
-        Path(library_path("material", "Copper1")).read_bytes().replace(b"\r\n", b"\n")
+        Path(library_path("material", "Copper2")).read_bytes().replace(b"\r\n", b"\n")
     )
-    (v1 / "Copper1.json").write_bytes(data.replace(b"\n", b"\r\n"))
+    (v1 / "Copper2.json").write_bytes(data.replace(b"\n", b"\r\n"))
     (v1 / "mine.json").write_bytes(data)
     assert copy_user_files(str(v1), str(v2)) == 1
     assert content(v2) == {"mine.json": data}

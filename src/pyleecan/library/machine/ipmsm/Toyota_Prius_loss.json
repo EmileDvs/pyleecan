@@ -3220,7 +3220,7 @@
           "is_isotropic": true,
           "mag": null,
           "name": "Copper1_old",
-          "path": "Copper1.json",
+          "path": "",
           "struct": {
             "Ex": 115000000000.0,
             "Ey": 115000000000.0,
@@ -3260,7 +3260,7 @@
           "is_isotropic": true,
           "mag": null,
           "name": "Insulator1_old",
-          "path": "Insulator1.json",
+          "path": "",
           "struct": {
             "Ex": null,
             "Ey": null,

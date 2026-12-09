@@ -258,9 +258,9 @@
       },
       "elec": {
         "__class__": "MatElectrical",
-        "alpha": 1,
+        "alpha": 0,
         "epsr": 1,
-        "rho": 1
+        "rho": 4.6e-07
       },
       "is_isotropic": false,
       "mag": {
@@ -753,7 +753,7 @@
         "Ex": 215000000000.0,
         "Ey": 215000000000.0,
         "Ez": 80000000000.0,
-        "Gxy": 82700000000.0,
+        "Gxy": 0.0,
         "Gxz": 2000000000.0,
         "Gyz": 2000000000.0,
         "__class__": "MatStructural",
@@ -864,9 +864,9 @@
       },
       "elec": {
         "__class__": "MatElectrical",
-        "alpha": 1,
+        "alpha": 0,
         "epsr": 1,
-        "rho": 1
+        "rho": 4.6e-07
       },
       "is_isotropic": false,
       "mag": {
@@ -1359,7 +1359,7 @@
         "Ex": 215000000000.0,
         "Ey": 215000000000.0,
         "Ez": 80000000000.0,
-        "Gxy": 82700000000.0,
+        "Gxy": 0.0,
         "Gxz": 2000000000.0,
         "Gyz": 2000000000.0,
         "__class__": "MatStructural",

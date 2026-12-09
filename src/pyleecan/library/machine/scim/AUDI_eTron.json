@@ -4746,12 +4746,12 @@
                         "__class__": "MatElectrical",
                         "alpha": 0.00393,
                         "epsr": 1,
-                        "rho": 1.7e-08
+                        "rho": 1.73e-08
                     },
                     "is_isotropic": true,
                     "mag": null,
                     "name": "Copper1",
-                    "path": "Copper1.json",
+                    "path": "",
                     "struct": {
                         "Ex": 115000000000.0,
                         "Ey": 115000000000.0,
@@ -4791,7 +4791,7 @@
                     "is_isotropic": true,
                     "mag": null,
                     "name": "Insulator1",
-                    "path": "Insulator1.json",
+                    "path": "",
                     "struct": {
                         "Ex": null,
                         "Ey": null,

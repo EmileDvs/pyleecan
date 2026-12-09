@@ -1,4 +1,4 @@
-﻿{
+{
   "__class__": "MachineIPMSM",
   "__save_date__": "2022_08_29 15h56min27s ",
   "__version__": "pyleecan_2.2.2.3",
@@ -350,16 +350,11 @@
             "is_isotropic": true,
             "mag": {
               "BH_curve": {
-                "__class__": "ImportMatrixVal",
-                "is_transpose": false,
-                "value": [
-                  [
-                    0,
-                    0
-                  ]
-                ]
+                "__class__": "ImportMatrix",
+                "is_transpose": false
               },
               "Brm20": 1.0,
+              "Hc": 757880.681389978,
               "LossData": {
                 "__class__": "ImportMatrix",
                 "is_transpose": false

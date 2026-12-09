@@ -242,6 +242,15 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- **Materials of the library machines aligned with the library**: in 35 of the 37 machines, materials named like a
+  library material (Copper1, Insulator1, M400-50A, M19, M530-65A, Magnet1, Magnet3, MagnetPrius, Steel1, Air,
+  Copper2) differed from it, and the GUI showed them as `<name>_old`. They are now the library materials (tested for
+  every machine). What changes results: the resistivity of Copper1 in AUDI_eTron (1.7e-8 to 1.73e-8 ohm.m), its
+  temperature coefficient in 7 machines (0.0038 to 0.00393 1/K), the resistivity of M400-50A in BMW_i3, LSRPM_001 and
+  Slotless_CEFC, the B(H) curve of M400-50A in SCIM_010 (29 to 44 points, same curve), and the loss data of the
+  laminations now in the machines (empty before). The copper of Railway_Traction keeps its values (those of its
+  reference, another code): renamed `Copper_Railway_Traction`. The library files of Copper1, Insulator1 and Magnet1
+  had a path of None, refused by a copy of the material: `""` as the other library materials.
 - The plots of an `XOutput` (`plot_multi`, `plot_generation`, `plot_compare`) refuse a symbol they do not have
   (`PlotError` with the symbols available) instead of plotting another quantity with a warning.
 - `RefTriangle3.is_inside`: its first parameter is `element_coordinate` (was `node`), as the other elements.

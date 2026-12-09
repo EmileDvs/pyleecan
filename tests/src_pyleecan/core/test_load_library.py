@@ -23,7 +23,10 @@ def test_machines(path):
 
 @pytest.mark.parametrize("path", sorted(Path(DATA_DIR, "material").rglob("*.json")))
 def test_materials(path):
-    assert isinstance(load_material(path.stem), Material)
+    material = load_material(path.stem)
+    assert isinstance(material, Material)
+    # A path of None was accepted by the file only: a copy of the material refused it
+    assert isinstance(material.path, str)
 
 
 def test_unknown():
@@ -95,19 +98,15 @@ def test_load_machine_kind():
 
 
 @pytest.mark.parametrize("path", library_files("machine"), ids=lambda p: Path(p).stem)
-def test_machine_magnet_grades(path):
-    """A magnet of a library machine named after a grade of the library has its values (the GUI renames it "_old").
-
-    The grades with a demagnetization curve (N42SH, N42UH); the other materials of most machines differ from the
-    library ones (backlog).
-    """
-    grades = {name: load_material(name) for name in ("N42SH", "N42UH")}
+def test_machine_materials_of_the_library(path):
+    """A material of a library machine named like a library material has its values (the GUI renames it "_old")."""
+    library = {name: load_material(name) for name in library_files("material")}
     different = [
         material.name
         for material in load_machine(path).get_material_dict().values()
-        if material.name in grades
+        if material.name in library
         and differences(
-            material, grades[material.name], ignore=["self.name", "self.path"]
+            material, library[material.name], ignore=["self.name", "self.path"]
         )
     ]
-    assert not different, f"grades differing from the library ones: {different}"
+    assert not different, f"materials differing from the library ones: {different}"

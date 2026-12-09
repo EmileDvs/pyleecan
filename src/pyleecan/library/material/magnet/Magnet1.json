@@ -47,7 +47,7 @@
         "mur_lin": 1.05
     },
     "name": "Magnet1",
-    "path": null,
+    "path": "",
     "struct": {
         "Ex": null,
         "Ey": null,
