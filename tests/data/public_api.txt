@@ -1660,6 +1660,7 @@ pyleecan.optimization.OptiBayesAlgSmoot.eval_const(self, constraint: OptiConstra
 pyleecan.optimization.OptiBayesAlgSmoot.evaluate(solver: OptiBayesAlgSmoot, input_x: np.ndarray) -> np.ndarray
 pyleecan.optimization.OptiBayesAlgSmoot.nb_gen: int
 pyleecan.optimization.OptiBayesAlgSmoot.plot_pareto(self, x_symbol: str, y_symbol: str, c_symbol: str | None = None, cmap: str | Colormap | None = None, ax: Axes | None = None, title: str | None = None, grid: bool = False, is_show_fig: bool = True, save_path: str | None = None) -> Axes | None
+pyleecan.optimization.OptiBayesAlgSmoot.random_state: int | None
 pyleecan.optimization.OptiBayesAlgSmoot.size_pop: int
 pyleecan.optimization.OptiBayesAlgSmoot.solve(self, xoutput: XOutput | None = None) -> XOutput
 pyleecan.optimization.OptiConstraint(DataKeeper)

@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import pytest
 
 from pyleecan.errors import PlotError
+from pyleecan.optimization.opti_objective import OptiObjective
 from pyleecan.output.output import Output
 from pyleecan.output.xoutput import XOutput
 from pyleecan.simulation.data_keeper import DataKeeper
@@ -122,3 +123,22 @@ def test_plot_compare_errors(xoutput):
     with pytest.raises(PlotError, match="no data of symbol"):
         xoutput.plot_multi("P", "Q", is_show_fig=False)
     plt.close("all")
+
+
+def test_get_pareto_index():
+    """The valid individuals dominated by no other one, by their index in the output (it failed on the keeper)."""
+    xoutput = XOutput(
+        xoutput_dict={
+            # Two objectives to minimize: individual 1 dominates 0, 2 and 3 are not dominated, 4 is invalid
+            "f1": OptiObjective(
+                name="f1", symbol="f1", result=[2.0, 1.0, 3.0, 0.5, 0.0]
+            ),
+            "f2": OptiObjective(
+                name="f2", symbol="f2", result=[2.0, 1.0, 0.5, 3.0, 0.0]
+            ),
+            "is_valid": DataKeeper(
+                name="is_valid", symbol="is_valid", result=[1, 1, 1, 1, 0]
+            ),
+        },
+    )
+    assert xoutput.get_pareto_index() == [1, 2, 3]

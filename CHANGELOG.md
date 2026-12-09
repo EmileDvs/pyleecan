@@ -40,6 +40,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- `OptiBayesAlgSmoot.random_state`: the seed of the random draws of smoot (initial points, genetic part).
 - **`XOutput.plot_compare`**: a data keeper (or parameter) against another for several multi-simulations, one curve
   per XOutput (the machines of a comparison on the same operating points), with their legends.
 - **Losses over time** (`LossModel.is_time_domain`, set by `Electrical.get_loss_models(is_time_domain=True)` and
@@ -686,6 +687,9 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `XOutput.get_pareto_index` failed (the validity of the individuals read on the data keeper instead of its results)
+  and returned positions among the valid individuals: it returns their indices in the output; without validity keeper
+  (Bayesian optimization) all the individuals are valid.
 - The log of a parameter sweep over objects (the variants of a use case: whole machines) wrote their whole
   description at each simulation (and failed on the console with a character outside its encoding): the variants are
   logged by their label (`ParamExplorerSet.value_labels`, expanded with the product of the axes).

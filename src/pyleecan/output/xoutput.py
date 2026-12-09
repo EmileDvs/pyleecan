@@ -169,33 +169,28 @@ class XOutput(Output):
             list of index of non dominated individuals
         """
 
-        # Gather fitness results
+        # Gather the fitness of the valid individuals (objectives in columns)
         data = [
             val.result
             for _, val in self.xoutput_dict.items()
             if isinstance(val, OptiObjective)
         ]
-        fitness = np.array(data).T
+        fitness = np.array(data, dtype=float).T
+        # Valid individuals (all of them without the keeper "is_valid": Bayesian optimization)
+        if "is_valid" in self.keys():
+            valid = np.flatnonzero(np.array(self["is_valid"].result, dtype=bool))
+        else:
+            valid = np.arange(fitness.shape[0])
 
-        # Get fitness values and ngen
-        is_valid = np.array(self["is_valid"])
-
-        # Keep only valid values
-        indx = np.where(is_valid)
-        fitness = fitness[indx]
-
-        # Get pareto front
-        pareto = fitness
-
-        # Get dominated values
-        idx_non_dom = list(range(len(pareto)))
-        N = len(pareto)
-        for i in range(N):
-            for j in idx_non_dom:
-                if all(pareto[j] <= pareto[i]) and any(pareto[j] < pareto[i]):
-                    idx_non_dom.remove(i)
-                    break
-
+        # Keep the individuals dominated by no other valid one (indices in the output)
+        idx_non_dom = []
+        for i in valid:
+            is_dominated = any(
+                np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i])
+                for j in valid
+            )
+            if not is_dominated:
+                idx_non_dom.append(int(i))
         return idx_non_dom
 
     def get_simu(self, index: int) -> Simulation:

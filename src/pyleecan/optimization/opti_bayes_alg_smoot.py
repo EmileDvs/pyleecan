@@ -37,10 +37,13 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
         Number of individuals for each generation
     nb_gen : int, default 100, minimum 1
         Number of generations for the genetic part
+    random_state : int or None, default None
+        Seed of the random draws of smoot (initial points, genetic part; None: different at each run); the fit of the surrogate models may still differ slightly between runs
     """
 
     size_pop: int = Field(default=40, ge=1)
     nb_gen: int = Field(default=100, ge=1)
+    random_state: int | None = None
 
     def check_optimization_input(self) -> None:
         """Check optimization parameters before solving the problem."""
@@ -363,6 +366,7 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
                 verbose=True,
                 n_gen=self.nb_gen,
                 pop_size=self.size_pop,
+                random_state=self.random_state,
             )
 
             moo.optimize(fun=self.evaluate)

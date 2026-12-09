@@ -54,6 +54,12 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
+- [ ] **Validation of the Bayesian optimizer** (`OptiBayesAlgSmoot`, 2026-12-09): the v1 benchmarks (Binh and Korn,
+      ZDT3) ran 10 or 300 starting points and 1 iteration, which is random sampling: on Binh and Korn its Pareto point
+      lies 0.04 to 5 % from the front depending on the run, as random feasible points (median 2.8 %); on ZDT3 one point
+      far from the front. Deleted; a case with enough iterations to show the optimization, with its spread (the fit of
+      the surrogate models of smt differs between runs even with `random_state`). NSGA-II:
+      `optimization/test_opti_gen_alg_nsga2_deap.py`.
 - [ ] **FEMM against the analytical models of MANATEE for three PMSMs** (`tests/validation/test_femm_compare.py`,
       2026-12-09, found when they were made use cases: only plotted before): the airgap flux density differs by 72 to
       209 % (largest difference over the largest value): `SIPMSM_001` (armature load), `SPMSM_003` (load), `SPMSM_015`
