@@ -589,7 +589,10 @@ v2 is faster.
   as the name of a file.
 - **Tests**: about 11000 fast tests (2 min 30 s), run on each push with the short FEMM tests (FEMM 5.0 built on
   Linux); coverage measured (80 % of the lines with all the tests but the very long and Elmer ones,
-  `docs/v2/coverage.md`). Every class is checked with the same contract (creation, copy, save, load,
+  `docs/v2/coverage.md`). The transfer of the airgap surface force to the stator bore (`Force.is_agsf_transfer`) is
+  checked against the force computed at the bore (`force/test_force_agsf_transfer.py`, 4 s with FEMM 5.0); the
+  parameter studies of `tests/validation` on it without any check (radius of the airgap, mesh, wavenumbers) are
+  deleted. Every class is checked with the same contract (creation, copy, save, load,
   limits), every converted GUI page too (empty, refused and valid value of each field); the FEMM interface with
   FEMM (`tests/src_pyleecan/interfaces/femm`: the topologies drawn on their symmetry and whole, the materials and
   sources, the mesh and solver settings, as variants of use cases) and MagFEMM as a magnetic model

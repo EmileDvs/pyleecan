@@ -59,7 +59,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       `test_loss_dq_prius`, 6 tests) still build `Loss(is_get_meshsolution=..., Tsta=...)`, refused since the loss
       models went to the physical models (2026-12-07): `Electrical.loss_dict` (Joule, `Tsta`) and
       `Magnetics.loss_dict` (cores, proximity, magnets), as `test_femm_loss_spmsm_18s16p`, when they run again. The magnetic cases
-      without a check (`test_femm_skew`, `test_compare_kmesh`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
+      without a check (`test_femm_skew`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
       only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
       since 2026-12-08): a check, or deleted.
 - [ ] `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
@@ -151,8 +151,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
       with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
       they bring it in).
-- [ ] Two parameter studies without any check (`test_agsf_rag_variation.py`, `test_compare_rag_var.py`): delete, or
-      keep as examples.
 - [ ] `EEC_SCIM._comp_Lm_FEA`: unfinished in v1 (`NotImplementedError`): finish or delete (`EEC_LSRPM` deleted
       2026-12-02).
 - [ ] Not implemented (None): `jacobian`, `get_ref_point` of `RefLine3`, `RefQuad4`, `RefQuad9`, `RefTriangle6`.
