@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
@@ -8,6 +8,9 @@ from pydantic import Field
 from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.lazy_modules import plt, scipy_integrate, scipy_signal
 from pyleecan.import_data.import_matrix import ImportMatrix
+
+if TYPE_CHECKING:
+    from pyleecan.scidatatool.data import Data
 
 
 class ImportGenPWM(ImportMatrix):
@@ -132,7 +135,11 @@ class ImportGenPWM(ImportMatrix):
         return Y
 
     def comp_voltage(
-        self, Tpwmu: np.ndarray, PF_angle: float = 0, is_sin: bool = True, is_norm=True
+        self,
+        Tpwmu: np.ndarray,
+        PF_angle: float = 0,
+        is_sin: bool = True,
+        is_norm: bool = True,
     ) -> tuple[np.ndarray, np.ndarray, float, np.ndarray]:
         """Generalized DPWM using numerical method according to: F.
 
@@ -417,7 +424,7 @@ class ImportGenPWM(ImportMatrix):
         return v_pwm, Vas, M_I, carrier
 
     def get_data(  # ty: ignore[invalid-method-override]
-        self, is_norm: bool = True, is_plot: bool = False, Time=None
+        self, is_norm: bool = True, is_plot: bool = False, Time: Data | None = None
     ) -> tuple[np.ndarray, np.ndarray, float, np.ndarray, np.ndarray]:
         """Generate the PWM matrix.
 

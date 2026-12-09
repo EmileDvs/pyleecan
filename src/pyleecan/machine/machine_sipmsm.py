@@ -66,7 +66,7 @@ class MachineSIPMSM(MachineSync):
         ):
             raise M2C_MagnetTooLarge("The airgap is too small for the magnet")
 
-    def get_machine_type(self):
+    def get_machine_type(self) -> str:
         """Return a string with the may information about the machine architecture.
 
         Returns

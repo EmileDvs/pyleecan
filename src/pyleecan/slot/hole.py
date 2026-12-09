@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from pyleecan.geometry.surface import Surface
     from pyleecan.machine.lamination import Lamination
     from pyleecan.machine.magnet import Magnet
+    from pyleecan.slot.hole_ud import HoleUD
 
 
 class Hole(PyleecanModel):
@@ -86,7 +87,9 @@ class Hole(PyleecanModel):
         (Rmin, Rmax) = self.comp_radius(lam=lam)
         return Rmax - Rmin
 
-    def comp_magnetization_dict(self, is_north=True, *, lam: Lamination) -> dict:
+    def comp_magnetization_dict(
+        self, is_north: bool = True, *, lam: Lamination
+    ) -> dict:
         """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad]).
 
         Mangetization angle with Hole centered on Ox axis.
@@ -113,7 +116,7 @@ class Hole(PyleecanModel):
         else:
             return {}
 
-    def comp_radius(self, *, lam: Lamination):
+    def comp_radius(self, *, lam: Lamination) -> tuple[float, float]:
         """Compute the radius of the min and max circle that contains the hole.
 
         Parameters
@@ -165,7 +168,7 @@ class Hole(PyleecanModel):
 
         return S
 
-    def convert_to_UD(self, lam_label: str | None = None, *, lam: Lamination):
+    def convert_to_UD(self, lam_label: str | None = None, *, lam: Lamination) -> HoleUD:
         """Convert the hole to HoleUD.
 
         Parameters
@@ -494,8 +497,8 @@ class Hole(PyleecanModel):
 
     @staticmethod
     def transform_hole_surf(
-        hole_surf_list,
-        Zh,
+        hole_surf_list: list[Surface],
+        Zh: int,
         sym: int,
         alpha: float,
         delta: complex,

@@ -14,7 +14,7 @@ class WindingSC(Winding):
     #       every bar could have its own unique current
     def comp_connection_mat(
         self, Zs: int | None = None, p: int | None = None, lam: Lamination | None = None
-    ):
+    ) -> np.ndarray:
         """Compute the winding matrix of a squirrel cage (winding type 10).
 
         Elementary circuit loop involving bar 1 and bar Zr for alphar0_rad=0 (Nlay_rad=Nlay_tan=1).
@@ -124,7 +124,7 @@ class WindingSC(Winding):
         else:
             return None, False
 
-    def get_dim_wind(self, lam: Lamination | None = None):
+    def get_dim_wind(self, lam: Lamination | None = None) -> tuple[int, int]:
         """Get the two first dimension of the winding matrix.
 
         Parameters

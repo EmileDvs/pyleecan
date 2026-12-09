@@ -46,7 +46,7 @@ class LamSlotMultiWind(LamSlotMulti):
 
     def build_geometry(
         self,
-        sym=1,
+        sym: int = 1,
         alpha: float = 0,
         delta: complex = 0,
         is_circular_radius: bool = False,
@@ -543,7 +543,7 @@ class LamSlotMultiWind(LamSlotMulti):
 
     def plot_mmf_unit(
         self,
-        r_max=100,
+        r_max: int = 100,
         fig: Figure | None = None,
         save_path: str | None = None,
         is_show_fig: bool = True,

@@ -123,12 +123,12 @@ class Arc(Line):
     def draw_FEMM(
         self,
         femm: femm_pyleecan,
-        nodeprop=None,
+        nodeprop: str | None = None,
         maxseg: float | None = None,
         element_size: float | None = None,
-        propname=None,
+        propname: str | None = None,
         hide: bool = False,
-        group=None,
+        group: int | None = None,
         is_draw: bool = True,
     ) -> None:
         """Draw the Arc object in FEMM and assign the property.
@@ -223,7 +223,7 @@ class Arc(Line):
         femm.handler.mi_setarcsegmentprop(maxseg, propname, hide, group)
         femm.handler.mi_clearselected()
 
-    def intersect_line(self, Z1, Z2) -> list:
+    def intersect_line(self, Z1: complex, Z2: complex) -> list:
         """Return the intersections of the arc with a line defined by two complex.
 
         A list of 0, 1 or 2 complex coordinates.
@@ -462,7 +462,7 @@ class Arc(Line):
         Z2: complex,
         is_join: bool = False,
         prop_dict_join: dict | None = None,
-    ):
+    ) -> tuple[list[Line], list[Line]]:
         """Cut the Arc according to a line defined by two complex.
 
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.
@@ -616,7 +616,7 @@ class Arc(Line):
             # If both intersection are Begin and end
             line4 = self.model_copy(deep=True)
             if is_join:
-                line_list = [line1, seg_join, line3]
+                line_list: list[Line] = [line1, seg_join, line3]
             else:
                 line_list = [line1, line3]
             if np.abs(Z_int[0] - self.get_begin()) < self.SPLIT_TOL:  # Begin==Int1
@@ -647,3 +647,4 @@ class Arc(Line):
                 return [line2], line_list
             else:
                 raise RuntimeError("Split Arc error (case 2 int)")
+        raise RuntimeError(f"Split Arc error ({len(Z_int)} intersections)")

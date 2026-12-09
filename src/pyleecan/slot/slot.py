@@ -92,7 +92,7 @@ class Slot(PyleecanModel):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> list[Surface]:
         """Split the slot active area in several zone.
 
         This method assume that the active area is centered on X axis and symmetrical. Otherwise a dedicated
@@ -160,6 +160,9 @@ class Slot(PyleecanModel):
             top_surf, bot_surf = surf_act.split_line(
                 0, 100, is_join=True, prop_dict_join=None
             )
+            assert (
+                top_surf is not None and bot_surf is not None
+            )  # Ox cuts the active surface
             tan_list.append(bot_surf)
             tan_list.append(top_surf)
         else:
@@ -179,6 +182,9 @@ class Slot(PyleecanModel):
                         is_join=True,
                         prop_dict_join=None,
                     )
+                    assert (
+                        top_surf is not None and bot_surf is not None
+                    )  # The radial cut crosses it
                     if self.is_outwards(lam=lam):
                         surf_list.append(top_surf)
                         surf = bot_surf
@@ -300,7 +306,7 @@ class Slot(PyleecanModel):
 
         return tooth_list
 
-    def check(self, *, lam: Lamination):
+    def check(self, *, lam: Lamination) -> None:
         """Check that the Slot object is correct.
 
         Parameters
@@ -437,7 +443,7 @@ class Slot(PyleecanModel):
             Ndisc=Ndisc, lam=lam
         )
 
-    def comp_radius(self, *, lam: Lamination):
+    def comp_radius(self, *, lam: Lamination) -> tuple[float, float]:
         """Compute the radius of the min and max circle that contains the slot.
 
         Parameters
@@ -670,7 +676,7 @@ class Slot(PyleecanModel):
         return new_slot
 
     @staticmethod
-    def get_color(wind_mat, Nrad, Ntan, Zs):
+    def get_color(wind_mat: np.ndarray, Nrad: int, Ntan: int, Zs: int) -> str:
         """Return the color (corresponding phase) for the zone (Nrad,Ntan,Zs).
 
         Parameters
@@ -1029,7 +1035,7 @@ class Slot(PyleecanModel):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> tuple[Figure, Axes]:
         """Plot the active area of the lamination according to the wind_mat.
 
         Parameters

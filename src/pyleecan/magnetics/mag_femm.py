@@ -309,7 +309,12 @@ class MagFEMM(Magnetics):
         out_dict["meshsolution"] = meshsolution
 
     def comp_flux_airgap(
-        self, femm, angle: np.ndarray, Rag: float, save_path: str, id_worker: int
+        self,
+        femm: femm_pyleecan,
+        angle: np.ndarray,
+        Rag: float,
+        save_path: str,
+        id_worker: int,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Flux density in the air gap, from the solution of FEMM (one time step).
 
@@ -348,7 +353,7 @@ class MagFEMM(Magnetics):
     def get_mesh_results(
         self,
         femm: femm_pyleecan,
-        FEMM_dict,
+        FEMM_dict: dict,
         save_path: str,
         j_t0: int,
         id_worker: int = 0,
@@ -523,7 +528,11 @@ class MagFEMM(Magnetics):
         return os.path.join(save_dir, file_name)
 
     def solve_slice(
-        self, output: Output, axes_dict: dict[str, Data], Is_val=None, Ir_val=None
+        self,
+        output: Output,
+        axes_dict: dict[str, Data],
+        Is_val: np.ndarray | None = None,
+        Ir_val: np.ndarray | None = None,
     ) -> dict:
         """Build and solve the FEMM model of a slice: magnetic quantities of all the time steps.
 
@@ -796,7 +805,12 @@ class MagFEMM(Magnetics):
         return out_dict_list
 
     def solve_timestep(
-        self, femm, ii: int, steps: _TimeSteps, id_worker: int, is_get_mesh: bool
+        self,
+        femm: femm_pyleecan,
+        ii: int,
+        steps: _TimeSteps,
+        id_worker: int,
+        is_get_mesh: bool,
     ) -> tuple[MeshMat | None, dict | None, dict[FEMMSolutionLabel, np.ndarray]] | None:
         """Solve one time step, and store its air gap flux density, torque and winding flux.
 
@@ -866,7 +880,7 @@ class MagFEMM(Magnetics):
 
     def solve_timesteps(
         self,
-        femm,
+        femm: femm_pyleecan,
         output: Output,
         out_dict: dict,
         FEMM_dict: dict,
@@ -1007,7 +1021,7 @@ class MagFEMM(Magnetics):
 
     def solve_worker(
         self,
-        femm,
+        femm: femm_pyleecan,
         file: str,
         indices: np.ndarray,
         steps: _TimeSteps,

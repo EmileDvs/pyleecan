@@ -59,7 +59,7 @@ class LamSlotM(LamSlot):
 
         return angle
 
-    def get_dim_active(self):
+    def get_dim_active(self) -> tuple[int, int]:
         """Return the dimension of the active part of the lamination (Nrad, Ntan).
 
         Returns

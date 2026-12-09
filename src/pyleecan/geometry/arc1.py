@@ -92,7 +92,7 @@ class Arc1(Arc):
 
         return abs(self.radius)  # Radius of the arc
 
-    def discretize(self, nb_point=Arc.ARC_NPOINT_D) -> list:
+    def discretize(self, nb_point: int = Arc.ARC_NPOINT_D) -> list:
         """Return the discretize version of the Arc.
 
         Begin and end are always returned.

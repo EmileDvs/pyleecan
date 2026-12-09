@@ -765,7 +765,7 @@ class Winding(PyleecanModel):
             wind_mat = self.permute_B_C(wind_mat)
         return wind_mat
 
-    def get_dim_wind(self, lam: Lamination | None = None):
+    def get_dim_wind(self, lam: Lamination | None = None) -> tuple[int, int]:
         """Get the two first dimension of the winding matrix.
 
         Parameters
@@ -876,7 +876,7 @@ class Winding(PyleecanModel):
         machine: Machine | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> tuple[Figure, Axes]:
         """Plots the winding linear pattern. Method based on plot_overhang method of swat-em module.
 
         Parameters

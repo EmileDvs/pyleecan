@@ -2400,7 +2400,7 @@ pyleecan.slot.HoleM50.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM50.has_magnet(self)
 pyleecan.slot.HoleM50.magnet_0: Magnet | None
 pyleecan.slot.HoleM50.magnet_1: Magnet | None
-pyleecan.slot.HoleM50.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM50.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM50.remove_magnet(self)
 pyleecan.slot.HoleM51(HoleMag)
 pyleecan.slot.HoleM51.H0: float
@@ -2425,7 +2425,7 @@ pyleecan.slot.HoleM51.has_magnet(self)
 pyleecan.slot.HoleM51.magnet_0: Magnet | None
 pyleecan.slot.HoleM51.magnet_1: Magnet | None
 pyleecan.slot.HoleM51.magnet_2: Magnet | None
-pyleecan.slot.HoleM51.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM51.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM51.remove_magnet(self)
 pyleecan.slot.HoleM52(HoleMag)
 pyleecan.slot.HoleM52.H0: float
@@ -2443,7 +2443,7 @@ pyleecan.slot.HoleM52.comp_surface(self, *, lam)
 pyleecan.slot.HoleM52.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM52.has_magnet(self)
 pyleecan.slot.HoleM52.magnet_0: Magnet | None
-pyleecan.slot.HoleM52.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM52.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM52.remove_magnet(self)
 pyleecan.slot.HoleM52R(HoleMag)
 pyleecan.slot.HoleM52R.H0: float
@@ -2462,7 +2462,7 @@ pyleecan.slot.HoleM52R.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM52R.get_height_magnet_id(self, index)
 pyleecan.slot.HoleM52R.has_magnet(self)
 pyleecan.slot.HoleM52R.magnet_0: Magnet | None
-pyleecan.slot.HoleM52R.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, lam=None)
+pyleecan.slot.HoleM52R.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, lam=None)
 pyleecan.slot.HoleM52R.remove_magnet(self)
 pyleecan.slot.HoleM53(HoleMag)
 pyleecan.slot.HoleM53.H0: float
@@ -2483,7 +2483,7 @@ pyleecan.slot.HoleM53.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM53.has_magnet(self)
 pyleecan.slot.HoleM53.magnet_0: Magnet | None
 pyleecan.slot.HoleM53.magnet_1: Magnet | None
-pyleecan.slot.HoleM53.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM53.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM53.remove_magnet(self)
 pyleecan.slot.HoleM54(Hole)
 pyleecan.slot.HoleM54.H0: float
@@ -2495,7 +2495,7 @@ pyleecan.slot.HoleM54.check(self, *, lam)
 pyleecan.slot.HoleM54.comp_magnetization_dict(self, is_north=True, *, lam)
 pyleecan.slot.HoleM54.comp_radius(self, *, lam)
 pyleecan.slot.HoleM54.comp_surface(self, *, lam)
-pyleecan.slot.HoleM54.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM54.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM57(HoleMag)
 pyleecan.slot.HoleM57.H1: float
 pyleecan.slot.HoleM57.H2: float
@@ -2512,7 +2512,7 @@ pyleecan.slot.HoleM57.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM57.has_magnet(self)
 pyleecan.slot.HoleM57.magnet_0: Magnet | None
 pyleecan.slot.HoleM57.magnet_1: Magnet | None
-pyleecan.slot.HoleM57.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM57.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM57.remove_magnet(self)
 pyleecan.slot.HoleM58(HoleMag)
 pyleecan.slot.HoleM58.H0: float
@@ -2530,7 +2530,7 @@ pyleecan.slot.HoleM58.comp_radius(self, *, lam)
 pyleecan.slot.HoleM58.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM58.has_magnet(self)
 pyleecan.slot.HoleM58.magnet_0: Magnet | None
-pyleecan.slot.HoleM58.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM58.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM58.remove_magnet(self)
 pyleecan.slot.HoleM60(HoleMag)
 pyleecan.slot.HoleM60.H0: float
@@ -2547,7 +2547,7 @@ pyleecan.slot.HoleM60.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM60.has_magnet(self)
 pyleecan.slot.HoleM60.magnet_0: Magnet | None
 pyleecan.slot.HoleM60.magnet_1: Magnet | None
-pyleecan.slot.HoleM60.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM60.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM60.remove_magnet(self)
 pyleecan.slot.HoleM61(HoleMag)
 pyleecan.slot.HoleM61.H0: float
@@ -2567,7 +2567,7 @@ pyleecan.slot.HoleM61.magnet_0: Magnet | None
 pyleecan.slot.HoleM61.magnet_1: Magnet | None
 pyleecan.slot.HoleM61.magnet_2: Magnet | None
 pyleecan.slot.HoleM61.magnet_3: Magnet | None
-pyleecan.slot.HoleM61.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM61.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM61.remove_magnet(self)
 pyleecan.slot.HoleM62(HoleMag)
 pyleecan.slot.HoleM62.H0: float
@@ -2582,8 +2582,8 @@ pyleecan.slot.HoleM62.comp_surface(self, *, lam)
 pyleecan.slot.HoleM62.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM62.has_magnet(self)
 pyleecan.slot.HoleM62.magnet_0: Magnet | None
-pyleecan.slot.HoleM62.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
-pyleecan.slot.HoleM62.plot_schematics_radial(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM62.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM62.plot_schematics_radial(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM62.remove_magnet(self)
 pyleecan.slot.HoleM63(HoleMag)
 pyleecan.slot.HoleM63.H0: float
@@ -2597,8 +2597,8 @@ pyleecan.slot.HoleM63.comp_surface(self, *, lam)
 pyleecan.slot.HoleM63.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleM63.has_magnet(self)
 pyleecan.slot.HoleM63.magnet_0: Magnet | None
-pyleecan.slot.HoleM63.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
-pyleecan.slot.HoleM63.plot_schematics_top_flat(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM63.plot_schematics(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleM63.plot_schematics_top_flat(self, is_return_default=False, is_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleM63.remove_magnet(self)
 pyleecan.slot.HoleM63.top_flat: bool
 pyleecan.slot.HoleMLSRPM(HoleMag)
@@ -2618,7 +2618,7 @@ pyleecan.slot.HoleMLSRPM.comp_surface_magnet_id(self, index, *, lam)
 pyleecan.slot.HoleMLSRPM.comp_volume_magnet(self, *, lam)
 pyleecan.slot.HoleMLSRPM.has_magnet(self)
 pyleecan.slot.HoleMLSRPM.magnet_0: Magnet | None
-pyleecan.slot.HoleMLSRPM.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.HoleMLSRPM.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.HoleMLSRPM.remove_magnet(self)
 pyleecan.slot.HoleMag(Hole)
 pyleecan.slot.HoleMag.comp_mass_magnet_id(self, index, *, lam)
@@ -2696,7 +2696,7 @@ pyleecan.slot.SlotCirc.convert_to_H0_bore(self, *, lam)
 pyleecan.slot.SlotCirc.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotCirc.get_surface_opening(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotCirc.is_H0_bore: bool
-pyleecan.slot.SlotCirc.plot_schematics(self, is_default=False, is_return_default=False, is_enforce_default_H0_bore=None, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=0, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotCirc.plot_schematics(self, is_default=0, is_return_default=False, is_enforce_default_H0_bore=None, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=0, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotDC(Slot)
 pyleecan.slot.SlotDC.D1: float
 pyleecan.slot.SlotDC.D2: float
@@ -2728,7 +2728,7 @@ pyleecan.slot.SlotM10.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM10.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM10.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM10.is_airgap_active(self, *, lam)
-pyleecan.slot.SlotM10.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM10.plot_schematics(self, is_default=0, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM11(Slot)
 pyleecan.slot.SlotM11.H0: float
 pyleecan.slot.SlotM11.H1: float
@@ -2744,7 +2744,7 @@ pyleecan.slot.SlotM11.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM11.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM11.is_airgap_active(self, *, lam)
 pyleecan.slot.SlotM11.is_full_pitch_active(self)
-pyleecan.slot.SlotM11.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM11.plot_schematics(self, is_default=0, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM12(Slot)
 pyleecan.slot.SlotM12.H0: float
 pyleecan.slot.SlotM12.H1: float
@@ -2759,7 +2759,7 @@ pyleecan.slot.SlotM12.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM12.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM12.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM12.is_airgap_active(self, *, lam)
-pyleecan.slot.SlotM12.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM12.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM13(Slot)
 pyleecan.slot.SlotM13.H0: float
 pyleecan.slot.SlotM13.H1: float
@@ -2775,7 +2775,7 @@ pyleecan.slot.SlotM13.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM13.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM13.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM13.is_airgap_active(self, *, lam)
-pyleecan.slot.SlotM13.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM13.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM14(Slot)
 pyleecan.slot.SlotM14.H0: float
 pyleecan.slot.SlotM14.H1: float
@@ -2792,7 +2792,7 @@ pyleecan.slot.SlotM14.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM14.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM14.is_airgap_active(self, *, lam)
 pyleecan.slot.SlotM14.is_full_pitch_active(self)
-pyleecan.slot.SlotM14.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM14.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM15(Slot)
 pyleecan.slot.SlotM15.H0: float
 pyleecan.slot.SlotM15.H1: float
@@ -2808,7 +2808,7 @@ pyleecan.slot.SlotM15.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM15.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM15.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM15.is_airgap_active(self, *, lam)
-pyleecan.slot.SlotM15.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM15.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM16(Slot)
 pyleecan.slot.SlotM16.H0: float
 pyleecan.slot.SlotM16.H1: float
@@ -2822,7 +2822,7 @@ pyleecan.slot.SlotM16.comp_height_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM16.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM16.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM16.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
-pyleecan.slot.SlotM16.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM16.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM17(Slot)
 pyleecan.slot.SlotM17.build_geometry(self, *, lam)
 pyleecan.slot.SlotM17.check(self, *, lam)
@@ -2834,7 +2834,7 @@ pyleecan.slot.SlotM17.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM17.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM17.is_airgap_active(self, *, lam)
 pyleecan.slot.SlotM17.is_full_pitch_active(self)
-pyleecan.slot.SlotM17.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM17.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM18(Slot)
 pyleecan.slot.SlotM18.H0: float
 pyleecan.slot.SlotM18.build_geometry(self, *, lam)
@@ -2847,7 +2847,7 @@ pyleecan.slot.SlotM18.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM18.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM18.is_airgap_active(self, *, lam)
 pyleecan.slot.SlotM18.is_full_pitch_active(self)
-pyleecan.slot.SlotM18.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM18.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM18_2(Slot)
 pyleecan.slot.SlotM18_2.H0_bore: float
 pyleecan.slot.SlotM18_2.H0_gap: float
@@ -2862,7 +2862,7 @@ pyleecan.slot.SlotM18_2.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM18_2.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
 pyleecan.slot.SlotM18_2.is_airgap_active(self, *, lam)
 pyleecan.slot.SlotM18_2.is_full_pitch_active(self)
-pyleecan.slot.SlotM18_2.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM18_2.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotM19(Slot)
 pyleecan.slot.SlotM19.H0: float
 pyleecan.slot.SlotM19.W0: float
@@ -2875,7 +2875,7 @@ pyleecan.slot.SlotM19.comp_height_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM19.comp_surface(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM19.comp_surface_active(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotM19.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
-pyleecan.slot.SlotM19.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotM19.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.SlotUD(Slot)
 pyleecan.slot.SlotUD.build_geometry(self, *, lam)
 pyleecan.slot.SlotUD.check(self, *, lam)
@@ -3336,7 +3336,7 @@ pyleecan.slot.SlotWLSRPM.comp_height(self, Ndisc=200, *, lam)
 pyleecan.slot.SlotWLSRPM.comp_height_damper(self)
 pyleecan.slot.SlotWLSRPM.comp_height_wind(self)
 pyleecan.slot.SlotWLSRPM.get_surface_active(self, alpha=0, delta=0, lam_label=None, *, lam)
-pyleecan.slot.SlotWLSRPM.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.SlotWLSRPM.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.VentilationCirc(Hole)
 pyleecan.slot.VentilationCirc.D0: float
 pyleecan.slot.VentilationCirc.H0: float
@@ -3345,7 +3345,7 @@ pyleecan.slot.VentilationCirc.check(self, *, lam)
 pyleecan.slot.VentilationCirc.comp_radius(self, *, lam)
 pyleecan.slot.VentilationCirc.comp_surface(self, *, lam)
 pyleecan.slot.VentilationCirc.get_center(self)
-pyleecan.slot.VentilationCirc.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.VentilationCirc.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.VentilationPolar(Hole)
 pyleecan.slot.VentilationPolar.D0: float
 pyleecan.slot.VentilationPolar.H0: float
@@ -3355,7 +3355,7 @@ pyleecan.slot.VentilationPolar.check(self, *, lam)
 pyleecan.slot.VentilationPolar.comp_radius(self, *, lam)
 pyleecan.slot.VentilationPolar.comp_surface(self, *, lam)
 pyleecan.slot.VentilationPolar.get_center(self)
-pyleecan.slot.VentilationPolar.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.VentilationPolar.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.slot.VentilationTrap(Hole)
 pyleecan.slot.VentilationTrap.D0: float
 pyleecan.slot.VentilationTrap.H0: float
@@ -3366,7 +3366,7 @@ pyleecan.slot.VentilationTrap.check(self, *, lam)
 pyleecan.slot.VentilationTrap.comp_radius(self, *, lam)
 pyleecan.slot.VentilationTrap.comp_surface(self, *, lam)
 pyleecan.slot.VentilationTrap.get_center(self)
-pyleecan.slot.VentilationTrap.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=True, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
+pyleecan.slot.VentilationTrap.plot_schematics(self, is_default=False, is_return_default=False, is_add_point_label=False, is_add_schematics=True, is_add_main_line=True, type_add_active=1, save_path=None, is_show_fig=True, fig=None, ax=None, lam=None)
 pyleecan.use_case
 pyleecan.use_case.Reference(PyleecanModel)
 pyleecan.use_case.Reference.atol: float

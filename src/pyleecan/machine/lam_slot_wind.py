@@ -1425,7 +1425,7 @@ class LamSlotWind(LamSlot):
         save_path: str | None = None,
         win_title: str | None = None,
         machine: Machine | None = None,
-    ):
+    ) -> tuple[Figure, Axes]:
         """Plot the Winding in a matplotlib fig.
 
         Parameters

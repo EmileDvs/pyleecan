@@ -112,7 +112,7 @@ class SlotW21(Slot):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> list[Surface]:
         """Split the slot winding area in several zone.
 
         Parameters
@@ -211,15 +211,18 @@ class SlotW21(Slot):
         # Correct bottom line for particular case (cf Tests\Validation\Magnetics\test_FEMM_fast_draw.py)
         if Ntan == 2 and Nrad == 1 and self.W1 != self.W0 and self.H1 == 0:
             # Cut Ox- surface
-            arc_to_cut = surf_list[0].line_list[0]
+            surf_minus, surf_plus = surf_list[0], surf_list[1]
+            assert isinstance(surf_minus, SurfLine)  # Built above
+            assert isinstance(surf_plus, SurfLine)  # Built above
+            arc_to_cut = surf_minus.line_list[0]
             arc1, arc2 = arc_to_cut.split_line(Z1=0, Z2=Z2)
-            surf_list[0].line_list = [arc1[0], arc2[0]] + surf_list[0].line_list[1:]
-            surf_list[0].line_list[1].prop_dict = {DRAW_PROP_LAB: False}
+            surf_minus.line_list = [arc1[0], arc2[0]] + surf_minus.line_list[1:]
+            surf_minus.line_list[1].prop_dict = {DRAW_PROP_LAB: False}
             # Cut Ox+ surface
-            arc_to_cut = surf_list[1].line_list[0]
+            arc_to_cut = surf_plus.line_list[0]
             arc1, arc2 = arc_to_cut.split_line(Z1=0, Z2=Z7)
-            surf_list[1].line_list = [arc1[0], arc2[0]] + surf_list[1].line_list[1:]
-            surf_list[1].line_list[0].prop_dict = {DRAW_PROP_LAB: False}
+            surf_plus.line_list = [arc1[0], arc2[0]] + surf_plus.line_list[1:]
+            surf_plus.line_list[0].prop_dict = {DRAW_PROP_LAB: False}
 
         for surf in surf_list:
             surf.rotate(alpha)

@@ -92,7 +92,7 @@ class StressElmer(Stress):
     transform_list: list[Any] = Field(default_factory=list)
     include_magnets: bool = True
 
-    def gen_case(self, output, mesh_names, *, simu: Simulation) -> None:
+    def gen_case(self, output: Output, mesh_names: dict, *, simu: Simulation) -> None:
         """Setup the Elmer Case file (.sif file).
 
         Parameters
@@ -412,7 +412,7 @@ class StressElmer(Stress):
         with open(sif_file, "w", encoding="locale") as f:
             sif.write(f)
 
-    def gen_mesh(self, output: Output):
+    def gen_mesh(self, output: Output) -> dict:
         """Initialize the FEA simulation model.
 
         Parameters
@@ -481,7 +481,7 @@ class StressElmer(Stress):
 
         return names
 
-    def get_meshsolution(self, output) -> bool:
+    def get_meshsolution(self, output: Output) -> bool:
         """Get and set the mesh data and solution data.
 
         Parameters
@@ -555,12 +555,12 @@ class StressElmer(Stress):
 
     def process_mesh(
         self,
-        file_in,
-        file_out,
+        file_in: str,
+        file_out: str,
         is_get_lam: bool = True,
         is_get_magnet: bool = False,
         is_hole_air: bool = True,
-    ):
+    ) -> tuple[Any, list, list[str]]:
         """Preprocess the GMSH model, i.e. remove unused parts, rename boundaries, ..."""
         # TODO utilize 'translation' dict
 
@@ -850,7 +850,7 @@ class StressElmer(Stress):
         # Post processing
         self.get_meshsolution(output)
 
-    def solve_FEA(self, output) -> None:
+    def solve_FEA(self, output: Output) -> None:
         """Solve the FEA simulation.
 
         Parameters

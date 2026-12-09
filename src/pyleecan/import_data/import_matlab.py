@@ -23,7 +23,7 @@ class ImportMatlab(ImportMatrix):
     file_path: str = ""
     var_name: str = ""
 
-    def get_data(self):
+    def get_data(self) -> np.ndarray:
         """Return the value from the .mat file.
 
         Returns

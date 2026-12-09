@@ -280,7 +280,7 @@ class Skew(PyleecanModel):
         self,
         fig: Figure | None = None,
         ax: Axes | None = None,
-        lam_name="",
+        lam_name: str = "",
         is_show_fig: bool = False,
         save_path: str | None = None,
         win_title: str | None = None,

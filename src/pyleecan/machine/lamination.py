@@ -53,6 +53,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from pyleecan.geometry.line import Line
+    from pyleecan.geometry.surface import Surface
 
 
 class Lamination(PyleecanModel):
@@ -159,7 +160,7 @@ class Lamination(PyleecanModel):
         delta: complex = 0,
         is_circular_radius: bool = False,
         machine: Machine | None = None,
-    ):
+    ) -> list[Surface]:
         """Build the geometry of the Lamination.
 
         Parameters
@@ -616,13 +617,13 @@ class Lamination(PyleecanModel):
     def build_yoke_side_line(
         self,
         sym: int,
-        vent_surf_list,
+        vent_surf_list: list[Surface],
         ZBR: complex | None = None,
         ZTR: complex | None = None,
         ZBL: complex | None = None,
         ZTL: complex | None = None,
         machine: Machine | None = None,
-    ):
+    ) -> tuple[list[Line], list[Line]]:
         """Define the Yoke Side lines of a Lamination by taking into account sym and vent.
 
         Parameters
@@ -670,6 +671,7 @@ class Lamination(PyleecanModel):
             ZTR = self.Rext
             ZBL = ZBR * np.exp(1j * alpha)
             ZTL = ZTR * np.exp(1j * alpha)
+        assert ZTR is not None and ZBL is not None and ZTL is not None  # Given with ZBR
 
         lam_lab = self.get_label(machine=machine)
         if self.is_internal:
@@ -963,7 +965,7 @@ class Lamination(PyleecanModel):
 
         return per_a, is_antiper_a
 
-    def comp_point_ref(self, sym: int = 1):
+    def comp_point_ref(self, sym: int = 1) -> complex:
         """Compute coordinates of a point in the lamination to assign property in FEA software.
 
         Account for slot, notches and ventilations (TODO).
@@ -1180,7 +1182,9 @@ class Lamination(PyleecanModel):
             return []
         return gen_name(self.winding.qs)
 
-    def get_notches_surf(self, sym: int, machine: Machine | None = None):
+    def get_notches_surf(
+        self, sym: int, machine: Machine | None = None
+    ) -> list[Surface]:
         """Return the list of surfaces for notches.
 
         Parameters
@@ -1372,7 +1376,9 @@ class Lamination(PyleecanModel):
         return not self.is_internal
 
     @staticmethod
-    def merge_line_list(Z1, Z2, label, inter_list):
+    def merge_line_list(
+        Z1: complex, Z2: complex, label: str, inter_list: list[Line]
+    ) -> list[Line]:
         """Merge the ventilation lines and the yoke side line."""
         is_int_to_ext = abs(Z1) < abs(Z2)
         #  Always number the lines from int to out (to match both sides)
@@ -1397,6 +1403,7 @@ class Lamination(PyleecanModel):
                 )
             )
             ii += 1
+            assert line.prop_dict is not None  # Lines found by their boundary label
             line.prop_dict[BOUNDARY_PROP_LAB] = label + "-" + str(ii)
             ii += 1
             Zb = line.get_end()

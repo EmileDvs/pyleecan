@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from pyleecan.geometry.line import Line
+    from pyleecan.geometry.surf_line import SurfLine
     from pyleecan.interfaces.femm.femm_pyleecan import femm_pyleecan
 
 
@@ -107,13 +108,13 @@ class Surface(PyleecanModel):
     def draw_FEMM(
         self,
         femm: femm_pyleecan,
-        nodeprop=None,
-        maxseg=None,
+        nodeprop: str | None = None,
+        maxseg: float | None = None,
         FEMM_dict: dict | None = None,
         hide: bool = False,
         BC_dict: dict | None = None,
         is_draw: bool = True,
-        type_set_BC=0,
+        type_set_BC: int = 0,
     ) -> None:
         """Draw the Surface in FEMM.
 
@@ -244,7 +245,7 @@ class Surface(PyleecanModel):
 
         return Z_list
 
-    def is_inside(self, Z: complex, if_online: bool = False):
+    def is_inside(self, Z: complex, if_online: bool = False) -> bool:
         """Determine if a given point is inside the surface.
 
         If the point is on the line defining the surface, by default it will be considered as outside.
@@ -315,7 +316,9 @@ class Surface(PyleecanModel):
         return is_top and is_left and is_right and is_bot
 
     @staticmethod
-    def join_surf_line(split_list, prop_dict_join):
+    def join_surf_line(
+        split_list: list[Line], prop_dict_join: dict | None
+    ) -> list[Line]:
         """Join the surface to make sur the the surface is closed."""
         final_list = []
         for ii in range(len(split_list) - 1):
@@ -344,7 +347,7 @@ class Surface(PyleecanModel):
         self,
         fig: Figure | None = None,
         ax: Axes | None = None,
-        color=PATCH_COLOR,
+        color: str | tuple = PATCH_COLOR,
         edgecolor: str | None = PATCH_EDGE,
         is_edge_only: bool = False,
         linestyle: str | None = None,
@@ -418,7 +421,7 @@ class Surface(PyleecanModel):
         Z2: complex,
         is_join: bool = False,
         prop_dict_join: dict | None = None,
-    ):
+    ) -> tuple[SurfLine | None, SurfLine | None]:
         """Cut the Surface in two parts according to a line defined by two complex.
 
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.

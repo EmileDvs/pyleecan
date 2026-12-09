@@ -73,7 +73,7 @@ class EEC(PyleecanModel):
     """Fields whose None (files of v1) is their default"""
 
     def comp_fluxlinkage(
-        self, machine: Machine, OP: _OP | None = None, Nt_tot=None
+        self, machine: Machine, OP: _OP | None = None, Nt_tot: int | None = None
     ) -> tuple[np.ndarray, DataND]:
         """Compute flux linkage using magnetic model in self.fluxlink.
 
@@ -160,7 +160,7 @@ class EEC(PyleecanModel):
             "EEC is an abstract class, please create one of its daughters."
         )
 
-    def comp_parameters(self, *, machine: Machine):
+    def comp_parameters(self, *, machine: Machine) -> None:
         """Compute and set the parameter attributes of the EEC that are not set.
 
         Parameters

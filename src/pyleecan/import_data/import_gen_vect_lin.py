@@ -39,7 +39,7 @@ class ImportGenVectLin(ImportMatrix):
         if self.endpoint is None:
             self.endpoint = True
 
-    def comp_step(self):
+    def comp_step(self) -> float:
         """Compute the Step between two points of the linspace."""
 
         self.check()

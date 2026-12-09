@@ -70,7 +70,14 @@ class EEC_PMSM(EEC):
         self.Xkr_skinR, self.Xke_skinR = 1, 1
 
     @staticmethod
-    def comp_BEMF_harmonics(Phi_A, Phi_B, Phi_C, delta, time, is_test=False):
+    def comp_BEMF_harmonics(
+        Phi_A: np.ndarray,
+        Phi_B: np.ndarray,
+        Phi_C: np.ndarray,
+        delta: np.ndarray,
+        time: np.ndarray,
+        is_test: bool = False,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """
         Compute the back electromotive force harmonics from magnet fluxes (PMSM).
 

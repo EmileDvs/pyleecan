@@ -41,7 +41,7 @@ class BoreUD(Bore):
 
         return self.sym, False
 
-    def get_bore_line(self, label=None, *, lam: Lamination) -> list:
+    def get_bore_line(self, label: str | None = None, *, lam: Lamination) -> list:
         """Return the bore line description.
 
         Parameters

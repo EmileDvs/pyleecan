@@ -92,7 +92,7 @@ class Electrical(PyleecanModel):
             logger=get_logger(self),
         )
 
-    def comp_power(self, out_dict: dict, machine):
+    def comp_power(self, out_dict: dict, machine: Machine) -> dict:
         """Compute the electrical average power.
 
         Parameters
@@ -119,7 +119,7 @@ class Electrical(PyleecanModel):
 
         return out_dict
 
-    def comp_torque(self, out_dict: dict, N0):
+    def comp_torque(self, out_dict: dict, N0: float) -> dict:
         """Compute the electrical average torque from the power balance, (Pem_av - Pj_losses) / Omega.
 
         For the circuits without dq flux linkages (SCIM); a PMSM takes it from them (``EEC_PMSM.comp_torque``).

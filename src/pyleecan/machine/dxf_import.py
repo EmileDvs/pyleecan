@@ -25,7 +25,7 @@ class DXFImport(PyleecanModel):
     surf_dict: dict[Any, Any] = Field(default_factory=dict)
     BC_list: list[Any] = Field(default_factory=list)
 
-    def get_surfaces(self):
+    def get_surfaces(self) -> list[SurfLine]:
         """Convert surf_dict to a list of surfaces without lines."""
 
         surf_list = []

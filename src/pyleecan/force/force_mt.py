@@ -106,7 +106,7 @@ class ForceMT(Force):
 
         return out_dict
 
-    def comp_force_nodal(self, output: Output):
+    def comp_force_nodal(self, output: Output) -> None:
         """Compute the nodal air-gap surface force based on Maxwell Tensor (MT).
 
         Parameters

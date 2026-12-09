@@ -80,7 +80,7 @@ class SlotCirc(Slot):
         ]
         return [line for line in curve_list if line is not None]
 
-    def check(self, *, lam: Lamination):
+    def check(self, *, lam: Lamination) -> None:
         """Check that the SlotCirc object is correct.
 
         Parameters
@@ -352,7 +352,7 @@ class SlotCirc(Slot):
 
     def plot_schematics(
         self,
-        is_default=False,
+        is_default: int = 0,
         is_return_default: bool = False,
         is_enforce_default_H0_bore: bool | None = None,
         is_add_point_label: bool = False,

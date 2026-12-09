@@ -61,7 +61,7 @@ class SlotW16(Slot):
     H2: float = Field(default=0.0122, ge=0)
     R1: float = Field(default=0.001, ge=0)
 
-    def build_geometry(self, *, lam: Lamination):
+    def build_geometry(self, *, lam: Lamination) -> list[Line]:
         """Compute the curve (Line) needed to plot the Slot.
 
         The ending point of a curve is the starting point of the next curve in the list.

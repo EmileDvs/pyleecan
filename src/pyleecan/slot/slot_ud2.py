@@ -67,7 +67,7 @@ class SlotUD2(Slot):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> list[Surface]:
         """Split the slot active area in several zone.
 
         This method assume that the active area is centered on X axis and symmetrical. Otherwise a dedicated

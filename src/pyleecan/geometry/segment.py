@@ -144,7 +144,7 @@ class Segment(Line):
         return z1 - (z1 - z2) * t
 
     @staticmethod
-    def distance_numpy(A, B, P):
+    def distance_numpy(A: np.ndarray, B: np.ndarray, P: np.ndarray) -> float:
         # from: https://gist.github.com/nim65s/5e9902cd67f094ce65b0
         """Segment line AB, point P, where each one is an array([x, y])."""
         if all(A == P) or all(B == P):
@@ -170,12 +170,12 @@ class Segment(Line):
     def draw_FEMM(
         self,
         femm: femm_pyleecan,
-        nodeprop=None,
-        propname=None,
-        element_size=None,
-        automesh=None,
+        nodeprop: str | None = None,
+        propname: str | None = None,
+        element_size: float | None = None,
+        automesh: bool | None = None,
         hide: bool = False,
-        group=None,
+        group: int | None = None,
         is_draw: bool = True,
     ) -> None:
         """<   Draw the segment in FEMM and assign the property.
@@ -278,7 +278,7 @@ class Segment(Line):
             Zmid = 0
         return Zmid
 
-    def intersect_line(self, Z1, Z2) -> list:
+    def intersect_line(self, Z1: complex, Z2: complex) -> list:
         """Return the intersections of the segment with a line defined by two complex.
 
         A list of 0, 1 or 2 complex coordinates.
@@ -543,7 +543,7 @@ class Segment(Line):
         Z2: complex,
         is_join: bool = False,
         prop_dict_join: dict | None = None,
-    ):
+    ) -> tuple[list[Segment], list[Segment]]:
         """Cut the Segment according to a line defined by two complex.
 
         "Above" is in the coordinate system with Z1 in 0 and Z2 on the X>0 axis.
@@ -615,6 +615,7 @@ class Segment(Line):
         elif len(Z_int) == 2:
             # The segment is on the line => Copy the line twice
             return [self.model_copy(deep=True)], [self.model_copy(deep=True)]
+        raise RuntimeError(f"Split Segment error ({len(Z_int)} intersections)")
 
     def split_point(self, Z1: complex, is_begin: bool = True) -> None:
         """Cut the Segment according to a point on the segment.

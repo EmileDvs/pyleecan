@@ -81,7 +81,7 @@ class SlotM18(Slot):
 
         return curve_list
 
-    def check(self, *, lam: Lamination):
+    def check(self, *, lam: Lamination) -> None:
         """Check that the SlotM18 object is correct.
 
         Parameters
@@ -324,7 +324,7 @@ class SlotM18(Slot):
         is_add_point_label: bool = False,
         is_add_schematics: bool = True,
         is_add_main_line: bool = True,
-        type_add_active=True,
+        type_add_active: int = 1,
         save_path: str | None = None,
         is_show_fig: bool = True,
         fig: Figure | None = None,

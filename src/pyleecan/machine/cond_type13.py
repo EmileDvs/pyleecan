@@ -175,7 +175,7 @@ class CondType13(Conductor):
         is_show_fig: bool = True,
         fig: Figure | None = None,
         ax: Axes | None = None,
-    ):
+    ) -> None:
         """Plot a Conductor in a matplotlib fig.
 
         Parameters
@@ -205,7 +205,7 @@ class CondType13(Conductor):
         is_show_fig: bool = True,
         fig: Figure | None = None,
         ax: Axes | None = None,
-    ):
+    ) -> None:
         """Plot the schematics of the slot.
 
         Parameters

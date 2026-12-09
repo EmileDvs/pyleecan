@@ -131,7 +131,7 @@ class SurfRing(Surface):
 
     def get_patches(
         self,
-        color=Surface.PATCH_COLOR,
+        color: str | tuple = Surface.PATCH_COLOR,
         edgecolor: str | None = None,
         is_edge_only: bool = False,
         linestyle: str | None = None,

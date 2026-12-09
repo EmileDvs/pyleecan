@@ -902,7 +902,7 @@ class Machine(PyleecanModel):
         return label_list
 
     @staticmethod
-    def get_material(obj, path="self") -> dict:
+    def get_material(obj: PyleecanModel, path: str = "self") -> dict:
         """
         Get the dict of materials contained in a pyleecan object.
 

@@ -114,7 +114,7 @@ class SlotWLSRPM(Slot):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> list[Surface]:
         """Split the slot active area in several zone.
 
         Parameters
@@ -437,7 +437,7 @@ class SlotWLSRPM(Slot):
         is_add_point_label: bool = False,
         is_add_schematics: bool = True,
         is_add_main_line: bool = True,
-        type_add_active=True,
+        type_add_active: int = 1,
         save_path: str | None = None,
         is_show_fig: bool = True,
         fig: Figure | None = None,

@@ -66,7 +66,7 @@ class ForceTensor(Force):
 
         return out_dict
 
-    def comp_force_nodal(self, output: Output, axes_dict):
+    def comp_force_nodal(self, output: Output, axes_dict: dict[str, Data]) -> dict:
         """Run the nodal forces calculation based on a tensor.
 
         from publications:
@@ -209,9 +209,9 @@ class ForceTensor(Force):
     def comp_magnetostrictive_tensor(
         self,
         M: np.ndarray,
-        Nt_tot,
-        polynomial_coeffs=None,
-    ):
+        Nt_tot: int,
+        polynomial_coeffs: list | None = None,
+    ) -> np.ndarray:
         """Compute magnetostrictive tensor.
 
         From publications: L. Vandevelde, J. Gyselinck, M. A. C. De Wulf and J. A. A. Melkebeek, "Finite-element computation of the deformation of ferromagnetic material taking into account magnetic forces and magnetostriction," in IEEE Transactions on Magnetics, vol. 40, no. 2, pp. 565-568, March 2004, doi: 10.1109/TMAG.2004.824540.
@@ -270,7 +270,7 @@ class ForceTensor(Force):
         return magnetostric_tensor
 
     @staticmethod
-    def cross2d(a, b):
+    def cross2d(a: np.ndarray, b: np.ndarray) -> np.ndarray:
         """Z component of the cross product of two 2-D vectors.
 
         np.cross no longer accepts 2-D vectors since numpy 2.0.
@@ -280,14 +280,14 @@ class ForceTensor(Force):
     def element_loop(
         self,
         mesh: MeshMat,
-        B,
-        H,
-        mu,
-        indice,
-        dim,
-        Nt_tot,
+        B: np.ndarray,
+        H: np.ndarray,
+        mu: np.ndarray,
+        indice: list,
+        dim: int,
+        Nt_tot: int,
         polynomial_coeffs: list | None = None,
-    ):
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Compute nodal forces with a loop on elements and nodes.
 
         from publications:

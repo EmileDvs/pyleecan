@@ -145,7 +145,7 @@ class VentilationTrap(Hole):
         if not isinstance(self.Alpha0, float) and not isinstance(self.Alpha0, int):
             raise VentilationTrapInstanceError("Alpha0 must be a float or int")
 
-    def comp_radius(self, *, lam: Lamination):
+    def comp_radius(self, *, lam: Lamination) -> tuple[float, float]:
         """Compute the radius of the two circle that contains all the ventilation ducts.
 
         Parameters
@@ -215,7 +215,7 @@ class VentilationTrap(Hole):
         is_add_point_label: bool = False,
         is_add_schematics: bool = True,
         is_add_main_line: bool = True,
-        type_add_active=True,
+        type_add_active: int = 1,
         save_path: str | None = None,
         is_show_fig: bool = True,
         fig: Figure | None = None,

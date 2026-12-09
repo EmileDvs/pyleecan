@@ -118,7 +118,7 @@ class SlotW13(Slot):
         lam_label: str | None = None,
         *,
         lam: Lamination,
-    ):
+    ) -> list[Surface]:
         """Split the slot winding area in several zone.
 
         Parameters

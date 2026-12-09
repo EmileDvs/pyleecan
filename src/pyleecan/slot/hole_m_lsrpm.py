@@ -274,7 +274,9 @@ class HoleMLSRPM(HoleMag):
         elif self.magnet_0 is None:
             raise SLSRPM_NoneError("You must set magnet_0 !")
 
-    def comp_magnetization_dict(self, is_north=True, *, lam: Lamination) -> dict:
+    def comp_magnetization_dict(
+        self, is_north: bool = True, *, lam: Lamination
+    ) -> dict:
         """Compute the dictionary of the magnetization direction of the magnets (key=magnet_X, value=angle[rad]).
 
         Mangetization angle with Hole centered on Ox axis.
@@ -434,7 +436,7 @@ class HoleMLSRPM(HoleMag):
         is_add_point_label: bool = False,
         is_add_schematics: bool = True,
         is_add_main_line: bool = True,
-        type_add_active=True,
+        type_add_active: int = 1,
         save_path: str | None = None,
         is_show_fig: bool = True,
         fig: Figure | None = None,

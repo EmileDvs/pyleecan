@@ -314,7 +314,7 @@ class MagElmer(Magnetics):
         angle_rotor: np.ndarray,
         Is: np.ndarray | None,
         Ir: np.ndarray | None,
-    ):
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
         """Solve the Elmer model.
 
         Calculate the airgap flux density, the torque instantaneous/average/ripple values, the flux induced in the
@@ -340,7 +340,7 @@ class MagElmer(Magnetics):
         Returns
         -------
         Br, Bt, Bz, Tem, Phi_wind_stator : tuple
-            Flux density components, torque and winding flux (False if Elmer fails)
+            Flux density components, torque and winding flux
         """
 
         project_name = self.get_path_save_fea(output)
@@ -459,10 +459,9 @@ class MagElmer(Magnetics):
                 magnet_dict = machine.rotor.get_hole_list()[0].get_magnet_dict()
                 magnet_0 = magnet_dict["magnet_0"]
             else:
-                get_logger(self).info(
-                    "ElmerSolver [Error]: Unsupported Machine Geometry"
+                raise TypeError(
+                    f"MagElmer: unsupported machine {type(machine).__name__} (MachineSIPMSM or MachineIPMSM)"
                 )
-                return False
 
             surf_list = machine.build_geometry(sym=sym)
             pm_index = 6
@@ -1204,8 +1203,7 @@ class MagElmer(Magnetics):
         elmersolver.wait()
         get_logger(self).info(stdout.decode("UTF-8"))
         if elmersolver.returncode != 0:
-            get_logger(self).info("ElmerSolver [Error]: " + stderr.decode("UTF-8"))
-            return False
+            raise RuntimeError("ElmerSolver failed: " + stderr.decode("UTF-8"))
         elmersolver.terminate()
         get_logger(self).info("ElmerSolver call complete!")
 
@@ -1281,8 +1279,12 @@ class MagElmer(Magnetics):
         return Br, Bt, Bz, Tem, Phi_wind_stator
 
     def solve_slice(
-        self, output: Output, axes_dict: dict[str, Data], Is_val=None, Ir_val=None
-    ):
+        self,
+        output: Output,
+        axes_dict: dict[str, Data],
+        Is_val: np.ndarray | None = None,
+        Ir_val: np.ndarray | None = None,
+    ) -> dict:
         """Build and solve Elmer model to calculate and store magnetic quantities.
 
         Parameters
