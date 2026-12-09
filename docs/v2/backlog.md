@@ -148,8 +148,9 @@ classes shipped with the package, Step 15 before the release.
 Each item deleted, or wired and tested when it is a feature to keep (Step 16 of the plan). Found by the audit of
 the fields accepting None (2026-12-05) and before.
 
-- [ ] [coverage.md](coverage.md): the 37 functions never used (`VectorField.change_periodicity`,
-      `DataND.compare_*_along`, `has_period`...): delete or test (the gaps of the tests: Step 12).
+- [ ] [coverage.md](coverage.md): of the 37 functions never used, tested or deleted 2026-12-09; left to decide (keep
+      and test, or delete): `VectorField.change_periodicity`, `DataND.compare_magnitude_along` and
+      `compare_phase_along`, `OutMag.get_demag`, `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
 - [ ] Fields never computed nor read: `OutElec.Arms`, `OutElec.Erms`, `OutLossModel.loss_data`,
       `DataKeeper.physic`.
 - [ ] Fields read but never computed: `OutGeoLam.per_t`, `OutGeoLam.is_antiper_t` (one reading each),
@@ -167,6 +168,10 @@ the fields accepting None (2026-12-05) and before.
       accepted as a slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its
       schematics never; the shapes of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused,
       though a magnet slot of `H1` or `W1` of 0 draws on its schematics only (refused as a slot, not as a notch?).
+- [ ] `BoreFlower` with a small `Rarc` (2026-12-09, found by the test of `Bore.comp_Rmax`): the flower arcs are only
+      right for `Rarc` near the bore radius (0.8 Rbo: tips on Rbo); its default 0.01 m on a bore of 20 mm or more gives
+      NaN points (`comp_flower_arc`: square root of a negative number), 0.05 m on 100 mm points inside 38 mm. A check
+      of `Rarc` (range to derive), or the arcs computed for any radius.
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
 - [ ] `Machine.check` refuses 5 of the 37 machines of the library (`REFUSED` in

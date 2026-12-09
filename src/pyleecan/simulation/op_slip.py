@@ -207,12 +207,12 @@ class OPslip(OP):
             self.IPhi0_ref = np.angle(Z)
 
     def set_U0_UPhi0(self, U0: float, UPhi0: float) -> None:
-        """Set the value for I0 and IPhi0.
+        """Set the value for U0 and UPhi0.
 
         Parameters
         ----------
         U0 : float
-            U0 value to set [Arms]
+            U0 value to set [Vrms]
         UPhi0 : float
             UPhi0 value to set [rad]
         """
@@ -226,9 +226,9 @@ class OPslip(OP):
         Parameters
         ----------
         Ud : float
-            Ud value to set [Arms]
+            Ud value to set [Vrms]
         Uq : float
-            Uq value to set [Arms]
+            Uq value to set [Vrms]
         """
 
         if Ud == 0 and Uq == 0:

@@ -21,6 +21,7 @@ from pyleecan.scidatatool.utils.gen_name import gen_name
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
+    from PySide6.QtCharts import QChartView
 
     from pyleecan.machine.lamination import Lamination
     from pyleecan.machine.machine import Machine
@@ -1270,7 +1271,7 @@ class Winding(PyleecanModel):
 
         return fig, ax
 
-    def plot_radial(self, is_show_fig: bool = True, *, lam: Lamination) -> None:
+    def plot_radial(self, is_show_fig: bool = True, *, lam: Lamination) -> QChartView:
         """Plots the winding radial pattern.
 
         Parameters
@@ -1279,6 +1280,11 @@ class Winding(PyleecanModel):
             True to call fig.show
         lam : Lamination
             Lamination holding the winding
+
+        Returns
+        -------
+        view : QChartView
+            Qt chart of the pattern (swat_em)
 
         """
         # Local import: swat_em loaded by this method only
@@ -1317,8 +1323,9 @@ class Winding(PyleecanModel):
         # methods (lazy import)
         from pyleecan._vendor.swat_em import plots
 
-        plt = plots._polar_layout_plot(None, None, wdg)
-        plt.plot(show=is_show_fig, optimize_overhang=False)
+        plot = plots._polar_layout_plot(None, None, wdg)
+        plot.plot(show=is_show_fig, optimize_overhang=False)
+        return plot.fig
 
     @staticmethod
     def reverse_layer(wind_mat: np.ndarray) -> np.ndarray:

@@ -198,6 +198,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Changed
 
+- `Winding.plot_radial` returns its Qt chart (swat_em, a `QChartView`; None before).
 - **Misspelled errors renamed**: `ConvertionError` -> `ConversionError`, `S16OutterError` -> `S16OuterError`,
   `SLSRPMOutterError` -> `SLSRPMOuterError` (converted by `pyleecan-migrate`).
 - **SciDataTool, values of a time or angle axis** (`get_along("time=axis_data")`, `"angle=axis_data"`): given in SI or
@@ -372,6 +373,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Removed
 
+- Methods never called (Step 16): `MeshSolution.pop_solution` (`solution_dict.pop(label)`),
+  `ElmerResults.load_columns` (empty), `ClassInfo.get_prop_types`, and private ones of `EEC_SCIM`, `RuleComplex` and
+  the GUI.
 - `UnknowInitDictKeyError`: never raised (pydantic refuses an unknown field with a `ValidationError`).
 - Class generator, CSV files, parent links, imports of v1.
 - `.h5`, `.pkl` and `.json.gz` files are not written any more.
@@ -740,6 +744,8 @@ Files and configuration:
 
 Machine, slots and windings:
 
+- `HoleMag.comp_mass_magnet_id` returned the volume of the magnet (no density): its mass now, the one summed by
+  `comp_mass_magnets`.
 - MTPA below full load (`solve_MTPA` of v1): the torque asked was computed again on each refined grid (the maximum
   of the smaller grid), so the point gave 7 to 10 % less torque than asked (Toyota Prius table: 175.3 N.m for 187.8
   asked); near the voltage limit the refinement could leave the optimum. Now an optimization (`ElecLUTdq.solve`).

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from PySide6 import QtCore, QtWidgets
@@ -84,10 +83,6 @@ class SidebarWindow(QtWidgets.QMainWindow):
         x = (geometry.width() - self.width()) // 2 + geometry.x()
         y = (geometry.height() - self.height()) // 2 + geometry.y()
         self.move(x, y)
-
-    def close_application(self):
-        """Close the application."""
-        sys.exit()
 
     def closeEvent(self, event):
         """Overload the method to call DesignWidget.closeEvent."""

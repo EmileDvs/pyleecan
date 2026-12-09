@@ -238,3 +238,12 @@ class Test_Hole52_meth:
         test_obj.hole = [HoleM52R(Zh=8, W0=99e-3, W1=1e-3, H0=12e-3, H1=18e-3, H2=2e-3)]
         with pytest.raises(S52R_widthCheckError):
             test_obj.hole[0].check(lam=test_obj)
+
+
+def test_get_height_magnet_id():
+    """The magnet fills the height H1 of the hole; no height without magnet or for another index."""
+    hole = HoleM52R(Zh=8, W0=30e-3, W1=1e-3, H0=12e-3, H1=18e-3, H2=2e-3)
+    assert hole.get_height_magnet_id(0) == 18e-3
+    assert hole.get_height_magnet_id(1) == 0
+    hole.magnet_0 = None
+    assert hole.get_height_magnet_id(0) == 0

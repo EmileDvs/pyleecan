@@ -46,10 +46,6 @@ class ElmerResults(Elmer):
         if not self.data:
             self.load_data()
 
-    def load_columns(self):
-        """Method to load the names of the columns data of the Elmer simulation results."""
-        pass
-
     def load_data(self) -> bool:
         """Method to load the Elmer simulation results (as an alternative for direct input).
 

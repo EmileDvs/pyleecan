@@ -1732,27 +1732,6 @@ class MeshSolution(PyleecanModel):
 
         return pv_plotter
 
-    def pop_solution(self, label: str) -> Solution:
-        """Pop a solution from its solution_dict.
-
-        Parameters
-        ----------
-        label : str
-            Label of the solution
-
-        Returns
-        -------
-        solution : Solution
-            Solution taken out of the dict
-
-        Raises
-        ------
-        ValueError
-            The solution label must be unique
-        """
-
-        return self.solution_dict.pop(label)
-
     def replace_solution(self, solution: Solution, label: str | None = "") -> None:
         """Replace the solution in the solution_didct.
 

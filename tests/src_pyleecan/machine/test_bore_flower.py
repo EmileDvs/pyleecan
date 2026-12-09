@@ -18,3 +18,13 @@ def test_bore_plot(is_stator):
     assert np.allclose(
         ax.patches[0].get_facecolor(), plt.matplotlib.colors.to_rgba(color)
     )
+
+
+@pytest.mark.parametrize("is_internal", [True, False])
+def test_comp_Rmax(is_internal):
+    """The tips of the flower arcs are on the bore radius: the maximum radius of the bore (stator or rotor)."""
+    lam = LamSlot(
+        Rint=0.02, Rext=0.1, is_internal=is_internal, is_stator=not is_internal
+    )
+    bore = BoreFlower(N=8, Rarc=0.8 * lam.get_Rbo(), alpha=0)
+    assert bore.comp_Rmax(lam=lam) == pytest.approx(lam.get_Rbo(), rel=1e-5)

@@ -580,34 +580,3 @@ class DMatLib(Ui_DMatLib, QDialog):
         self.edited_material_list = list()  # Material from library with modifications
 
 
-def update_text(label, name, value, unit):
-    """Update a Qlabel with the value if not None.
-
-    Parameters
-    ----------
-    label : QLabel
-        Qlabel to update
-    name : str, optional
-        Name of the variable
-    value : float, optional
-        Current value of the variable (can be None)
-    unit : str, optional
-        Variable unit (can be None)
-    """
-    if value is None:
-        val = "?"
-    else:
-        val = str(value)
-        if len(val) > 8:
-            val = format(value, "1.2e")  # formatting: 1.23e+08
-    if val[-2:] == ".0":  # Remove ".0" suffix
-        val = val[:-2]
-
-    if name is None:  # For E, G, nu table
-        txt = val
-    else:
-        if unit is None:
-            txt = name + " = " + val
-        else:
-            txt = name + " = " + val + " [" + unit + "]"
-    label.setText(txt)

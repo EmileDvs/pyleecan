@@ -184,7 +184,7 @@ class OPdq(OP):
         Parameters
         ----------
         U0 : float
-            U0 value to set [Arms]
+            U0 value to set [Vrms]
         UPhi0 : float
             UPhi0 value to set [rad]
         """

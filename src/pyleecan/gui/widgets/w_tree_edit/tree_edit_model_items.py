@@ -54,10 +54,6 @@ class ObjectItem:
         self._children.append(item)
         item._parent = self
 
-    def clearChildren(self):
-        """Remove the children."""
-        self._children = []
-
     def setObject(self, obj):
         """Replace the object of the item."""
         self._obj = obj

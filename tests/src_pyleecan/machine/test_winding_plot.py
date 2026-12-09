@@ -213,3 +213,15 @@ def test_plot_winding_many_phases():
         wind_mat[0, 0, phase, phase] = 1
     lam.plot_winding(wind_mat=wind_mat, all_slot=True, is_show_fig=False)
     assert len(lam.PHASE_COLORS) == n_colors
+
+
+@pytest.mark.gui
+def test_plot_radial():
+    """The radial winding pattern of the Prius stator is drawn (swat_em, Qt chart): curves and the slot numbers."""
+    stator = load_machine("Toyota_Prius").stator
+    view = stator.winding.plot_radial(is_show_fig=False, lam=stator)
+    assert view.chart().series()
+    slot_numbers = [item.toPlainText() for item in view._text_items]
+    assert [str(k) for k in range(1, stator.get_Zs() + 1)] == slot_numbers[
+        : stator.get_Zs()
+    ]

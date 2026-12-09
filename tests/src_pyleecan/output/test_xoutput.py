@@ -62,3 +62,8 @@ def test_failed_simulation_output():
     with pytest.raises(ValueError, match="simulation 1 failed"):
         xoutput.get_output(1)
     xoutput.print_memory(detail_level=3, is_print=False)  # Skips the failed one
+
+
+def test_get_symbol_list(xoutput):
+    """The symbols of the values kept, then of the parameters explored."""
+    assert xoutput.get_symbol_list() == ["T", "ngen", "is_valid", "P"]

@@ -32,15 +32,16 @@ class HoleMag(Hole):
         Returns
         -------
         Mmag: float
-            Mass of the Magnet [m**2]
+            Mass of the magnet [kg] (0 without magnet)
         """
 
-        mag_list = self.get_magnet_list()
-        if mag_list[index] is None:
+        magnet = self.get_magnet_list()[index]
+        if magnet is None:
             return 0
-        else:
-            Lmag = mag_list[index].comp_length(lam=lam)
-            return self.comp_surface_magnet_id(index, lam=lam) * Lmag
+
+        # Compute the volume of the magnet, then its mass from its material
+        Vmag = self.comp_surface_magnet_id(index, lam=lam) * magnet.comp_length(lam=lam)
+        return magnet.mat_type.comp_mass(Vmag)
 
     def comp_mass_magnets(self, *, lam: Lamination) -> float:
         """Compute the mass of the hole magnets (some of them may be missing).
@@ -56,14 +57,10 @@ class HoleMag(Hole):
             mass of the magnets [kg]
         """
 
-        M = 0
-        mag_list = self.get_magnet_list()
-        for ii, mag in enumerate(mag_list):
-            if mag is not None:
-                Smag = self.comp_surface_magnet_id(ii, lam=lam)
-                M += mag.mat_type.comp_mass(Smag * mag.comp_length(lam=lam))
-
-        return M
+        return sum(
+            self.comp_mass_magnet_id(ii, lam=lam)
+            for ii in range(len(self.get_magnet_list()))
+        )
 
     def comp_surface_magnets(self, *, lam: Lamination) -> float:
         """Compute the surface of all the magnet(s).

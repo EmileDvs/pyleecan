@@ -1,5 +1,6 @@
 import pytest
 
+from pyleecan import load_machine
 from pyleecan.machine.lam_slot_wind import LamSlotWind
 from pyleecan.slot.slot_w10 import SlotW10
 
@@ -43,3 +44,14 @@ class TestSlot:
         test_obj = LamSlotWind(Rint=0.1, Rext=0.2)
         test_obj.slot = setup
         assert test_obj.slot.get_Rbo(lam=test_obj) == 0.2
+
+
+def test_comp_height_opening():
+    """The opening of the Prius stator slot (SlotW11, no wedge) is its isthmus H0, measured radially."""
+    stator = load_machine("Toyota_Prius").stator
+    slot = stator.slot
+    H_opening = slot.comp_height_opening(lam=stator)
+    assert H_opening == pytest.approx(
+        slot.comp_height(lam=stator) - slot.comp_height_active(lam=stator)
+    )
+    assert H_opening == pytest.approx(slot.H0, rel=0.01)

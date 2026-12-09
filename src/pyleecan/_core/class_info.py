@@ -126,16 +126,6 @@ class ClassInfo:
 
         return mothers
 
-    def get_prop_types(self):
-        """Get a set of all defined property types of all classes."""
-        type_set = set()
-
-        for cls in self.class_dict.values():
-            for prop in cls["prop_dict"].values():
-                type_set.add(prop["type"])
-
-        return type_set
-
 
 @cache
 def _build_class_dict(package):

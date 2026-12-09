@@ -99,22 +99,21 @@ To add for the 3 types without a library machine: a `MachineDFIM`, a `MachineSRM
 
 Functions and methods whose name is used nowhere else (package, tests, tutorials): 125, all
 never run by the tests. 88 are pyfemm wrappers of `femm_handler.py` (kept: whole FEMM API).
-The 37 others, to delete or to test:
+The 37 others, sorted with the maintainer (Step 16, 2026-12-09):
 
-- `scidatatool`: `VectorField.change_periodicity` (151 lines), `DataND.compare_magnitude_along`,
-  `DataND.compare_phase_along` (70 each), `has_period` of `Data1D`, `DataLinspace`, `DataND`,
-  `DataPattern`, `Data._set_normalizations`, `DataND._set_values`;
-- `electrical`: `EEC_SCIM._comp_flux_mean` (90 lines);
-- `output`: `LUT.set_default_simulation`, `OutMag.get_demag`, `OutLoss.get_loss_density_ag`,
-  `XOutput.get_symbol_list`;
-- `simulation`: `OPdq.set_U0_UPhi0`, `OPslip.set_U0_UPhi0`;
-- `machine`, `slot`: `Winding.plot_radial`, `Bore.comp_Rmax`, `HoleM52R.get_height_magnet_id`,
-  `HoleMag.comp_mass_magnet_id`, `Slot.comp_height_opening`;
-- `mesh`: `MeshSolution.pop_solution`; `import_data`: `ImportGenVectLin.comp_step`;
-- `interfaces`: `ElmerResults.load_columns`, `RuleComplex._set_fct_name`;
-- `_core`: `ClassInfo.get_prop_types`, `is_complex_annotation`;
-- `gui`: `update_text` (`d_mat_lib.py`), `MPLCanvas.refresh_fig`, `SidebarWindow.close_application`,
-  `ObjectItem.clearChildren`, `CheckableComboBox.timerEvent`, `qCleanupResources` (generated).
+- Tested (they worked): `OPdq.set_U0_UPhi0`, `OPslip.set_U0_UPhi0`, `Slot.comp_height_opening`,
+  `HoleMag.comp_mass_magnet_id` (fixed: it returned a volume), `HoleM52R.get_height_magnet_id`, `Bore.comp_Rmax`,
+  `ImportGenVectLin.comp_step`, `XOutput.get_symbol_list`, `Winding.plot_radial` (returns its Qt chart now),
+  `has_period` of `Data1D`, `DataLinspace`, `DataND`, `DataPattern`.
+- Deleted: `EEC_SCIM._comp_flux_mean`, `RuleComplex._set_fct_name` (not a custom setter of its class),
+  `ClassInfo.get_prop_types`, `is_complex_annotation`, `ElmerResults.load_columns` (empty),
+  `MeshSolution.pop_solution`, the GUI `update_text` (`d_mat_lib.py`), `MPLCanvas.refresh_fig`,
+  `SidebarWindow.close_application`, `ObjectItem.clearChildren`.
+- Not unused: `Data._set_normalizations`, `DataND._set_values` (custom setters, called by name by
+  `_core/custom_setters.py`), `CheckableComboBox.timerEvent` (Qt override), `qCleanupResources` (generated).
+- To decide (features never tested): `VectorField.change_periodicity` (151 lines),
+  `DataND.compare_magnitude_along`, `DataND.compare_phase_along` (70 each), `OutMag.get_demag`,
+  `OutLoss.get_loss_density_ag`, `LUT.set_default_simulation`.
 
 Used by the tests only (34, public methods mostly): `DriveWave.get_wave`,
 `EEC_PMSM.comp_torque_sync_rel`, `Machine.plot_anim_rotor`, `DataND.plot_3D_Data_Animated`,

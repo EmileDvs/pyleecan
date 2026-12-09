@@ -54,11 +54,6 @@ def holds_pyleecan_objects(annotation):
     return any(holds_pyleecan_objects(argument) for argument in get_args(annotation))
 
 
-def is_complex_annotation(annotation):
-    """True for complex, complex | None or an Annotated complex."""
-    return _options(annotation) == [complex]
-
-
 def is_scalar(annotation):
     """True for a bool, a number or a text (or None)."""
     return all(

@@ -10,7 +10,3 @@ class MPLCanvas(FigureCanvas):
         self.axes = self.fig.add_subplot(111)
         super().__init__(self.fig)
 
-    def refresh_fig(self):
-        """Replace the figure by a new one."""
-        self.fig = Figure()
-        self.axes = self.fig.add_subplot(111)

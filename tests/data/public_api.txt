@@ -1248,7 +1248,7 @@ pyleecan.machine.Winding.p: int
 pyleecan.machine.Winding.per_a: int | None
 pyleecan.machine.Winding.permute_B_C(wind_mat: np.ndarray) -> np.ndarray [staticmethod]
 pyleecan.machine.Winding.plot_linear(self, fig: Figure | None = None, ax: Axes | None = None, is_max_sym: bool = True, is_show_fig: bool = True, save_path: str | None = None, win_title: str | None = None, is_legend: bool = True, machine: Machine | None = None, *, lam: Lamination) -> tuple[Figure, Axes]
-pyleecan.machine.Winding.plot_radial(self, is_show_fig: bool = True, *, lam: Lamination) -> None
+pyleecan.machine.Winding.plot_radial(self, is_show_fig: bool = True, *, lam: Lamination) -> QChartView
 pyleecan.machine.Winding.qs: int
 pyleecan.machine.Winding.reverse_layer(wind_mat: np.ndarray) -> np.ndarray [staticmethod]
 pyleecan.machine.Winding.reverse_wind_mat(wind_mat: np.ndarray) -> np.ndarray [staticmethod]
@@ -1548,7 +1548,6 @@ pyleecan.mesh.MeshSolution.plot_contour(self, *args: str, label: str | None = No
 pyleecan.mesh.MeshSolution.plot_deflection(self, *args: str, label: str | None = None, indices: list | None = None, clim: list | None = None, factor: float | None = None, field_name: str | None = None, save_path: str | None = None, title: str = '', win_title: str = '', is_surf: bool = True, is_show_fig: bool = True, pv_plotter: Plotter | None = None, sargs: dict | None = None, is_animated: bool = False, phase: complex = 1, is_return_plot_args: bool = False) -> Plotter | tuple
 pyleecan.mesh.MeshSolution.plot_glyph(self, *args: str, label: str | None = None, indices: list | None = None, factor: float | None = None, field_name: str | None = None, save_path: str | None = None, is_point_arrow: bool = False, is_show_fig: bool = True, pv_plotter: Plotter | None = None, win_title: str = '', title: str = '', is_animated: bool = False, phase: complex = 1, is_return_plot_args: bool = False) -> Plotter | tuple
 pyleecan.mesh.MeshSolution.plot_mesh(self, pv_plotter: Plotter | None = None, indices: list | None = None, save_path: str | None = None, is_show_axes: bool = False, is_show_fig: bool = True, is_show_grid: bool = False, win_title: str | None = None) -> Plotter
-pyleecan.mesh.MeshSolution.pop_solution(self, label: str) -> Solution
 pyleecan.mesh.MeshSolution.replace_solution(self, solution: Solution, label: str | None = '') -> None
 pyleecan.mesh.MeshSolution.solution_dict: dict[str, Solution]
 pyleecan.mesh.MeshSolution.values(self) -> ValuesView

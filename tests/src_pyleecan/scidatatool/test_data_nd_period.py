@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from numpy.testing import assert_array_almost_equal
 
 from pyleecan.scidatatool.data_1d import Data1D
@@ -352,3 +353,34 @@ def test_period_single():
     result = Field.get_along("time")
     assert_array_almost_equal(np.array([0, 3, 6, 9, 12, 15]), result["time"])
     assert_array_almost_equal(np.array([10, -10, 10, -10, 10, -10]), result["X"])
+
+
+@pytest.mark.parametrize(
+    "symmetries, expected",
+    [
+        ({}, False),
+        ({"period": 1}, False),
+        ({"period": 4}, True),
+        ({"antiperiod": 2}, True),
+    ],
+)
+def test_has_period(symmetries, expected):
+    """An axis has a period when it is reduced by a (anti-)periodicity above 1; a field when one of its axes is."""
+    time = DataLinspace(
+        name="time", unit="s", initial=0, final=1, number=10, symmetries=symmetries
+    )
+    angle = Data1D(
+        name="angle", unit="rad", values=np.linspace(0, 1, 10), symmetries=symmetries
+    )
+    assert time.has_period() is expected
+    assert angle.has_period() is expected
+
+    # A field is reduced by the symmetries of its axes (whatever their value)
+    field = DataTime(name="field", symbol="X", axes=[time], values=np.zeros(10))
+    assert field.has_period() is (symmetries != {})
+
+
+def test_has_period_pattern():
+    """A pattern has no period."""
+    slices = DataPattern(name="slice", unit="m", values=np.array([0.0]))
+    assert slices.has_period() is False
