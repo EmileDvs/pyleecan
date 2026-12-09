@@ -20,3 +20,4 @@ first_simulation
 | `06_forces.py` | Compute the magnetic forces: the airgap surface force of the Maxwell stress tensor after FEMM, its plots, and the torque it gives (the one of FEMM) |
 | `07_losses.py` | Compute the losses: the loss models of the physical models (cores, magnets, Joule, proximity), the SPMSM of the FEMM wiki against its losses, the losses over speed and on the mesh, the Toyota Prius with loss models built from its machine |
 | `08_multi_simulation.py` | Run multi-simulations: operating points (`VarLoadCurrent`, the outputs kept), a parameter sweep of the stator slot opening (the axis of a use case), and both nested (the operating points of each slot opening) |
+| `09_optimization.py` | Optimize a machine: objectives, design variables, constraint, the NSGA-II solver, as the multi-simulation (`VarOpti`) of a use case, and its individuals and Pareto front |

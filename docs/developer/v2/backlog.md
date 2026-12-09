@@ -32,6 +32,9 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
   - `magnetics/test_magnetics_losses_spmsm.py::test_losses_spmsm_femm_wiki`: the losses of the SPMSM of the FEMM wiki
     against the wiki (within 10 %) are `test_losses_of_the_wiki` of `docs/getting_started/07_losses.py` (at the fidelity
     "fast", 128 time steps); its references of a v2 run (within 1 %) are not.
+  - `optimization/test_var_opti.py::test_opti_varopti`: the same optimization of the Prius (2 generations of 4
+    individuals, the generations and objectives of every individual checked) is `test_optimization` of
+    `docs/getting_started/09_optimization.py` (a use case holding the VarOpti); its plots are checked there too.
   - `simulation/test_var_load_current.py::test_varload`: the same multi-simulation of the Prius on the current angles
     of Yang et al. (every fourth one, the data keepers of I0 and Phi0), with no reference checked.
 - [ ] **`VarLoadCurrent` given to a use case with its matrix** (2026-12-09, converting the tutorial of the operating
