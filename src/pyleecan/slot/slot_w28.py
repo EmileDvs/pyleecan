@@ -59,7 +59,7 @@ class SlotW28(Slot):
         Tooth height [m]
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0", "R1")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)

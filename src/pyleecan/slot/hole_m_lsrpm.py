@@ -58,7 +58,7 @@ class HoleMLSRPM(HoleMag):
         Magnet of the hole
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh",)
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("Zh", "W0", "R1", "R3")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     H1: float = Field(default=0.002373479, ge=0)

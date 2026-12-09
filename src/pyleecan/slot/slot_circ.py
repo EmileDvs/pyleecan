@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import ParentMissingError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.geometry.arc1 import Arc1
@@ -48,6 +49,9 @@ class SlotCirc(Slot):
         True to define H0 from top of arc to bore radius, False top arc to middle of W0 segment
     """
 
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
+
     W0: float = Field(default=0.01, ge=0)
     H0: float = Field(default=0.03, ge=0)
     is_H0_bore: bool = True
@@ -87,7 +91,15 @@ class SlotCirc(Slot):
         Returns
         -------
         None
+
+        Raises
+        ------
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         pass
 
     def comp_angle_opening(self, *, lam: Lamination) -> float:

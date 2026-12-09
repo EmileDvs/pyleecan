@@ -221,6 +221,8 @@ class Lamination(PyleecanModel):
         vent_surf_list = []
         if self.axial_vent not in [None, []]:
             for vent in self.axial_vent:
+                if vent.Zh == 0:  # No duct
+                    continue
                 kwargs: dict[str, Any] = dict(alpha=0, delta=0)
                 vent_list = vent.build_geometry(lam=self, lam_label=label, **kwargs)
                 surf = Hole.transform_hole_surf(

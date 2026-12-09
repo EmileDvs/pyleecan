@@ -52,7 +52,7 @@ class SlotW16(Slot):
         Top radius [m]
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("H2", "W0")
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("H2", "W0", "H0", "R1")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.0122, ge=0)

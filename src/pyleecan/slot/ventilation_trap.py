@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     TrapezeBuildGeometryError,
@@ -50,6 +51,9 @@ class VentilationTrap(Hole):
         Hole large basis [m]
     """
 
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W1", "W2")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
+
     D0: float = Field(default=1, ge=0)
     H0: float = Field(default=1, ge=0)
     W1: float = Field(default=1, ge=0)
@@ -83,6 +87,8 @@ class VentilationTrap(Hole):
             A list of Trapeze
         """
 
+        if self.Zh == 0:  # No duct
+            return []
         if lam_label is None:
             lam_label = lam.get_label()
         R_id, surf_type = self.get_R_id(lam=lam)
@@ -121,7 +127,14 @@ class VentilationTrap(Hole):
         ----------
         lam : Lamination
             Lamination holding the hole
+
+        Raises
+        ------
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         if not isinstance(self.Zh, int):
             raise VentilationTrapInstanceError("Zh must be a integer")

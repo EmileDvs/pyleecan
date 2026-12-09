@@ -820,6 +820,7 @@ Machine, slots and windings:
   material (`Lamination.comp_output_geo`); the B(H) curve of the wedges never given to FEMM.
 - GUI: another folder of materials in the options (`WGuiOption.change_matlib_dir`) was an error (methods of v1 which
   did not exist): the library of the folder is loaded in the machine setup and the material dialog.
+- A ventilation of `Zh` = 0 (no duct) was a division by zero when drawn.
 - FEMM handler: `callfemm_noeval` (`TypeError`).
 - `get_data_along("time=antiderivate")` of an anti-periodic signal: an offset (the mean over half a period) and
   a wrong first value (the integral over the half period); the antiderivative is now anti-periodic too.

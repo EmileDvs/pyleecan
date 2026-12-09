@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S22_A02CheckError,
@@ -53,6 +54,9 @@ class SlotW22(Slot):
     W2 : float, default 0.08725, minimum 0
         Angle between slot edges [rad]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("H2",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W0: float = Field(default=0.043633, ge=0)
     H0: float = Field(default=0.006, ge=0)
@@ -251,7 +255,12 @@ class SlotW22(Slot):
             You must have W0 <= W2
         S22_SpCheckError
             You must have W2 < 2*pi/Zs
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         if self.W2 < self.W0:
             raise S22_A02CheckError("You must have W0 <= W2")
 

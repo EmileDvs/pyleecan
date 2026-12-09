@@ -9,7 +9,17 @@ from pyleecan import load_machine
 from pyleecan.errors import NullDimensionError
 from pyleecan.machine.lam_hole import LamHole
 from pyleecan.machine.lam_slot_wind import LamSlotWind
-from pyleecan.slot import Hole, HoleM60, HoleM61, HoleM62, HoleM63, SlotM11
+from pyleecan.slot import (
+    Hole,
+    HoleM60,
+    HoleM61,
+    HoleM62,
+    HoleM63,
+    SlotM11,
+    VentilationCirc,
+    VentilationPolar,
+    VentilationTrap,
+)
 
 
 def heights(cls):
@@ -42,10 +52,20 @@ CASES = {
 
 def test_not_null_listed():
     """The classes of slots and holes whose geometry fails with a null dimension list it."""
-    assert len(NOT_NULL) == 65
+    assert len(NOT_NULL) == 89
     assert slot_package.SlotW10.NOT_NULL == ("W0",)
     # A ventilation of Zh = 0: no duct
-    assert slot_package.VentilationCirc.NOT_NULL == ()
+    assert "Zh" not in slot_package.VentilationTrap.NOT_NULL
+
+
+@pytest.mark.parametrize("cls", [VentilationCirc, VentilationPolar, VentilationTrap])
+def test_ventilation_without_duct(cls):
+    """A ventilation of Zh = 0 has no duct: nothing drawn (was a division by zero)."""
+    stator = load_machine("Toyota_Prius").stator
+    surfaces = stator.build_geometry()
+    stator.axial_vent = [cls(Zh=0)]
+    stator.check()
+    assert len(stator.build_geometry()) == len(surfaces)
 
 
 @pytest.mark.parametrize("cls, name", NOT_NULL)

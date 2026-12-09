@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S24_HWCheckError,
@@ -48,6 +49,9 @@ class SlotW24(Slot):
     H2 : float, default 0.003, minimum 0
         Slot height [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("H2",)
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W3: float = Field(default=0.003, ge=0)
     H2: float = Field(default=0.003, ge=0)
@@ -214,7 +218,12 @@ class SlotW24(Slot):
             The teeth are too wide, reduce Zs or W3
         S24_HWCheckError
             The teeth are too wide, reduce Zs, H2 or W3
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
+
         Rbo = self.get_Rbo(lam=lam)
 
         if 2 * np.arcsin(self.W3 / (2 * Rbo)) > 2 * np.pi / self.Zs:

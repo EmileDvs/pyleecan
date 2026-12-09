@@ -163,13 +163,18 @@ the fields accepting None (2026-12-05) and before.
 
 ## Bugs and small fixes
 
-- [ ] Null dimensions left (the ones which fail on every lamination of the test cases are refused by `check()`
-      since 2026-12-08, `NOT_NULL`): the ones which draw on some cases only (HoleM60.W1, HoleM61.W1 and W2,
-      SlotW14.H3 and W0, SlotW23.H2: which configurations?); a slot without height (all its H at 0) is accepted as a
-      slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its schematics never;
-      the classes without test cases not probed (HoleMLSRPM R1 and W0, SlotWLSRPM, the ventilations); the shapes
-      of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused, though a magnet slot of
-      `H1` or `W1` of 0 does not draw (refused as a slot, not as a notch?).
+- [ ] Null dimensions left (`NOT_NULL`: the ones which fail at 0 on every case, refused by `check()`; probe of
+      2026-12-09: the library machines, the default schematics, the holes of `test_slot_null_dimension`, each lamination
+      also flipped inward/outward; the ventilations of `Zh` = 0 draw no duct). Left, the ones which draw on some cases
+      only, to refuse as a configuration in `check()` or to draw (a line of null length skipped): `SlotW21.H2` when
+      `W1 == W2` (Protean_InWheel), `SlotW22.W0` when `H0 == 0` (Benchmark, SPMSM_001: `IndexError`), `SlotW11.W0`
+      when `H1 == 0` (Toyota_Prius), `SlotW10.H2` when `W2 == W0` (Railway_Traction); without a rule found:
+      `SlotW15.H1` (TESLA_S, "Split Segment error"), `SlotW23.H2` and `W2` (the library cases fail, the schematics
+      draw), `SlotW28.W3` and `H3`, `SlotWLSRPM.H3` (LSRPM_001), `HoleM60.W1`, `HoleM61.W3` (outward), `SlotW29.W2`
+      (special cases with `H1 == 0` in its code; fails on its schematics). A slot without height (all its H at 0) is
+      accepted as a slotless lamination but draws on the stator of `Slotless_CEFC` only (SlotM11, SlotM18), its
+      schematics never; the shapes of the notches (SlotM10, SlotM11, SlotM19: a null magnet is no key) not refused,
+      though a magnet slot of `H1` or `W1` of 0 draws on its schematics only (refused as a slot, not as a notch?).
 - [ ] `MagElmer`: the phases D to F (more than 3 phases) get body forces 8 to 13, which are never written (only A to
       C): an error of Elmer (v1 too).
 - [ ] `Machine.check` refuses 5 of the 37 machines of the library (`REFUSED` in

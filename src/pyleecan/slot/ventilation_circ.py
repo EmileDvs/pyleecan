@@ -77,6 +77,8 @@ class VentilationCirc(Hole):
             A list of Circle
 
         """
+        if self.Zh == 0:  # No duct
+            return []
         if lam_label is None:
             lam_label = lam.get_label()
         R_id, surf_type = self.get_R_id(lam=lam)

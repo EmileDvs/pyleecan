@@ -64,7 +64,7 @@ class SlotW27(Slot):
         If True, split the winding on the trapezium bases. Else split at the middle height as usual
     """
 
-    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0",)
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("W0", "H0")
     """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     H0: float = Field(default=0.003, ge=0)

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from pydantic import Field
 
+from pyleecan._core.check import check_not_null
 from pyleecan._core.errors import (
     ParentMissingError,
     S60_InnerCheckError,
@@ -65,6 +66,9 @@ class SlotW60(Slot):
     W3 : float, default 0, minimum 0
         Edge Distance Ploe-coil [m]
     """
+
+    NOT_NULL: ClassVar[tuple[str, ...]] = ("H1", "R1")
+    """Dimensions which cannot be 0 (checked by check(): their lines cannot be drawn)"""
 
     W1: float = Field(default=0.02, ge=0)
     W2: float = Field(default=0.03, ge=0)
@@ -231,7 +235,11 @@ class SlotW60(Slot):
         S60_WindWError
             You must have W3 < (W1-W2)/2
 
+        NullDimensionError
+            A dimension of NOT_NULL is 0
         """
+        # Refuse the null dimensions which cannot be drawn
+        check_not_null(self)
 
         if self.is_outwards(lam=lam):
             raise S60_InnerCheckError("Slot 60 is for inner lamination only")
