@@ -131,7 +131,7 @@ class VarSimu(PyleecanModel):
         )
         return deepcopy(simu, memo)
 
-    def gen_datakeeper_list(self, ref_simu) -> None:
+    def gen_datakeeper_list(self, ref_simu: Simulation) -> None:
         """Generate default DataKeepers according the reference simulation type."""
         # Local import: avoids circular imports
         from pyleecan.simulation.input_current import InputCurrent
@@ -626,7 +626,7 @@ class VarSimu(PyleecanModel):
 
     @staticmethod
     def log_step_simu(
-        index: int, nb_simu: int, paramexplorer_list: list, logger: Logger, layer
+        index: int, nb_simu: int, paramexplorer_list: list, logger: Logger, layer: int
     ) -> None:
         """Add in the log some information about the simulation about to run.
 
@@ -691,7 +691,7 @@ class VarSimu(PyleecanModel):
         logger.info(msg)
 
     @staticmethod
-    def print_progress_bar(Nsimu: int, index: int, layer) -> None:
+    def print_progress_bar(Nsimu: int, index: int, layer: int) -> None:
         """Print the progress bar Ex: "[=========================                         ]  50%".
 
         Parameters
@@ -716,7 +716,7 @@ class VarSimu(PyleecanModel):
             + f"] {(100 * index) // (Nsimu):3d}%"
         )
 
-    def run(self, *, simu: Simulation, xoutput: XOutput) -> None:
+    def run(self, *, simu: Simulation, xoutput: XOutput) -> XOutput | None:
         """Run the multi-simulation.
 
         The VarSimu object must be in a Simulation object (and not a VarSimu one).

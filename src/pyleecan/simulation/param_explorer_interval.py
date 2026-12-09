@@ -68,7 +68,7 @@ class ParamExplorerInterval(ParamExplorer):
 
         return self.N
 
-    def get_value(self):
+    def get_value(self) -> np.ndarray:
         """Return parameters values."""
         assert self.min_value < self.max_value
 

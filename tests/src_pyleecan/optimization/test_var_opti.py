@@ -14,11 +14,13 @@ import pytest
 
 from pyleecan import load_machine
 from pyleecan.magnetics.mag_femm import MagFEMM
+from pyleecan.optimization.opti_bayes_alg_smoot import OptiBayesAlgSmoot
 from pyleecan.optimization.opti_constraint import OptiConstraint
 from pyleecan.optimization.opti_design_var_interval import OptiDesignVarInterval
 from pyleecan.optimization.opti_design_var_set import OptiDesignVarSet
 from pyleecan.optimization.opti_gen_alg_nsga2_deap import OptiGenAlgNsga2Deap
 from pyleecan.optimization.opti_objective import OptiObjective
+from pyleecan.output.xoutput import XOutput
 from pyleecan.simulation.input_current import InputCurrent
 from pyleecan.simulation.op_dq import OPdq
 from pyleecan.simulation.simu1 import Simu1
@@ -175,3 +177,21 @@ def test_opti_varopti(tmp_path):
     fig.tight_layout()
 
     fig.savefig(join(tmp_path, "test_opti_varopti.png"))
+
+
+def test_varopti_run_bayes_solver(monkeypatch):
+    """VarOpti gives its output to the Bayesian solver too (solve had no xoutput: TypeError)."""
+
+    class Checked(Exception):
+        """Raised once the solver started (the optimization itself is not run)."""
+
+    def check(solver):
+        raise Checked(solver.xoutput)
+
+    monkeypatch.setattr(OptiBayesAlgSmoot, "check_optimization_input", check)
+    simu = Simu1(machine=load_machine("Toyota_Prius"))
+    xoutput = XOutput(simu=simu)
+    var_opti = VarOpti(solver=OptiBayesAlgSmoot())
+
+    with pytest.raises(Checked):
+        var_opti.run(simu=simu, xoutput=xoutput)

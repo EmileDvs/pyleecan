@@ -22,7 +22,10 @@ from pyleecan.simulation.data_keeper import DataKeeper
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+
+    from pyleecan.optimization.opti_constraint import OptiConstraint
 
 
 class OptiBayesAlgSmoot(OptiBayesAlg):
@@ -123,7 +126,7 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
                     )
                     raise OptimizationAttributeError(mess)
 
-    def eval_const(self, constraint, input_x):
+    def eval_const(self, constraint: OptiConstraint, input_x: np.ndarray) -> list:
         """
         Evaluate the constraint at given points x.
         """
@@ -145,7 +148,7 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
 
         return constraint_values
 
-    def evaluate(solver, input_x):
+    def evaluate(solver: OptiBayesAlgSmoot, input_x: np.ndarray) -> np.ndarray:
         """Run the simulation of each point and return the values of the objectives."""
         # Clean previous obj value
         for obj in solver.problem.obj_func:
@@ -179,13 +182,13 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
         x_symbol: str,
         y_symbol: str,
         c_symbol: str | None = None,
-        cmap=None,
+        cmap: str | Colormap | None = None,
         ax: Axes | None = None,
-        title=None,
+        title: str | None = None,
         grid: bool = False,
         is_show_fig: bool = True,
         save_path: str | None = None,
-    ):
+    ) -> Axes | None:
         """Plot the pareto front for 2 objective functions.
 
         Parameters
@@ -286,13 +289,18 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
         else:
             show_fig(fig)
 
-    def solve(self):
+    def solve(self, xoutput: XOutput | None = None) -> XOutput:
         """Method to perform Bayesian optimization using Smoot tools.
+
+        Parameters
+        ----------
+        xoutput : XOutput, optional
+            Output of the optimization (a new one when None)
 
         Returns
         -------
-        multi_output : OutputMultiOpti
-            class containing the results
+        xoutput : XOutput
+            Results of the optimization
         """
 
         logger = get_logger(self)
@@ -308,7 +316,8 @@ class OptiBayesAlgSmoot(OptiBayesAlg):
         )
 
         # Add the reference output to multi_output (returned when the user interrupts the optimization)
-        xoutput = XOutput(simu=self.problem.simu)
+        if xoutput is None:
+            xoutput = XOutput(simu=self.problem.simu)
         self.xoutput = xoutput
 
         try:

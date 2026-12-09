@@ -28,6 +28,8 @@ from pyleecan.scidatatool.plot import fft_dict
 from pyleecan.simulation.simulation import Simulation
 
 if TYPE_CHECKING:
+    from pyvista import Plotter
+
     from pyleecan.mesh.mesh_solution import MeshSolution
     from pyleecan.scidatatool.data import Data
     from pyleecan.scidatatool.data_nd import DataND
@@ -131,7 +133,7 @@ class Output(PyleecanModel):
         return angle_rotor
 
     @staticmethod
-    def detail_prop(self, prop_name, tab_level=1):
+    def detail_prop(self, prop_name: str, tab_level: int = 1) -> str:
         """Detail the content of the property."""
 
         tab = ""
@@ -590,7 +592,7 @@ class Output(PyleecanModel):
 
     def plot_B_mesh(
         self,
-        *args,
+        *args: str,
         indices: list | None = None,
         is_surf: bool = False,
         is_radial: bool = False,
@@ -601,9 +603,9 @@ class Output(PyleecanModel):
         save_path: str | None = None,
         is_show_fig: bool = True,
         win_title: str | None = None,
-        is_animated=False,
-        title="",
-        pv_plotter=None,
+        is_animated: bool = False,
+        title: str = "",
+        pv_plotter: Plotter | None = None,
         is_contour: bool = True,
         is_2D: bool = False,
     ) -> None:
@@ -659,9 +661,10 @@ class Output(PyleecanModel):
 
         # Init figure
         if pv_plotter is None:
-            if title != "" and win_title == "":
+            # Use the title for the window, or the window title for the plot
+            if title and not win_title:
                 win_title = title
-            elif win_title != "" and title == "":
+            elif win_title and not title:
                 title = win_title
 
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
@@ -712,7 +715,7 @@ class Output(PyleecanModel):
 
         if is_2D:
             # 2D view
-            pv_plotter.view_xy()
+            pv_plotter.view_xy()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
 
         pv_plotter_pyleecan.plot_mesh_field(
             pv_plotter,
@@ -748,6 +751,8 @@ class Output(PyleecanModel):
         ###########
         # Internal animation (cannot be combined with other plots)
         if is_animated:
+            if save_path is None:
+                raise ValueError("An animation is saved as a gif: give its save_path")
             pv_plotter.add_text(
                 'Adjust 3D view and press "Q"',
                 position="lower_edge",
@@ -820,7 +825,7 @@ class Output(PyleecanModel):
             if save_path is None and is_show_fig:
                 pv_plotter.show()
             elif save_path is not None:
-                pv_plotter.reset_camera()
+                pv_plotter.reset_camera()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
                 pv_plotter.show(interactive=False, screenshot=save_path)
 
     def print_memory(

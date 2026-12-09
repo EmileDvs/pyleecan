@@ -102,7 +102,7 @@ class VarLoadCurrent(VarLoad):
 
         return dk_list
 
-    def get_input_list(self, *, simu: Simulation):
+    def get_input_list(self, *, simu: Simulation) -> list:
         """Return a list of InputCurrent to set the Operating point.
 
         Parameters

@@ -193,7 +193,9 @@ class LUTdq(LUT):
 
         return index
 
-    def get_interp_weights(self, Id, Iq) -> dict[int, np.ndarray]:
+    def get_interp_weights(
+        self, Id: float | np.ndarray, Iq: float | np.ndarray
+    ) -> dict[int, np.ndarray]:
         """Weights of the simulations of the table interpolating the operating points (Id, Iq).
 
         Linearly on the grid: the (at most) 4 corners of the cell of each point.
@@ -531,7 +533,13 @@ class LUTdq(LUT):
 
         return self.Phi_dqh_mean
 
-    def interp(self, name: str, Id, Iq, method: Literal["linear", "spline"] = "linear"):
+    def interp(
+        self,
+        name: str,
+        Id: float | np.ndarray,
+        Iq: float | np.ndarray,
+        method: Literal["linear", "spline"] = "linear",
+    ) -> float | np.ndarray:
         """Value of a quantity of the grid at (Id, Iq), interpolated (NaN out of the grid).
 
         The grid is computed from the simulations of the table when it is not set (``comp_grid``); for many

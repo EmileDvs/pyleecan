@@ -34,7 +34,9 @@ class RefLine3(RefElement):
         # TODO
         return None
 
-    def get_ref_point(self, element_coordinate, point: np.ndarray) -> np.ndarray | None:
+    def get_ref_point(
+        self, element_coordinate: np.ndarray, point: np.ndarray
+    ) -> np.ndarray | None:
         """Return the coordinate of the equivalent point in the ref element.
 
         Parameters
@@ -52,7 +54,7 @@ class RefLine3(RefElement):
         # TODO
         return None
 
-    def grad_shape_function(self, point):
+    def grad_shape_function(self, point: np.ndarray) -> None:
         """Return the gradient of linear shape functions in reference triangle for a given point."""
         # TODO
         return None
@@ -83,7 +85,7 @@ class RefLine3(RefElement):
         # TODO
         return None
 
-    def jacobian(self, point, nodes):
+    def jacobian(self, point: np.ndarray, nodes: np.ndarray) -> tuple[None, None]:
         """Compute jacobian, jacobian determinant and jacobian derivatives for linear triangle.
 
         Parameters
@@ -101,7 +103,7 @@ class RefLine3(RefElement):
         # TODO
         return None, None
 
-    def shape_function(self, points):
+    def shape_function(self, points: np.ndarray) -> tuple[None, None]:
         """Return the values of linear shape functions in reference triangle for a given point."""
         # TODO
         return None, None

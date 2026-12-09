@@ -162,7 +162,7 @@ class VarOpti(VarParam):
         solver = self.get_full_solver(simu=simu)
         solver.check_optimization_input()
 
-    def get_full_solver(self, *, simu: Simulation):
+    def get_full_solver(self, *, simu: Simulation) -> OptiSolver:
         """Method to return a fully set solver.
 
         Parameters
@@ -199,7 +199,7 @@ class VarOpti(VarParam):
 
         return solver
 
-    def run(self, *, simu: Simulation, xoutput: XOutput):
+    def run(self, *, simu: Simulation, xoutput: XOutput) -> XOutput:
         """Run method for VarOpti to solve the problem.
 
         Parameters

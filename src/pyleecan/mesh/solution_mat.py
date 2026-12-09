@@ -29,7 +29,7 @@ class SolutionMat(Solution):
     axis_name: list[Any] | None = None
     axis_size: list[Any] | None = None
 
-    def get_axes_list(self, *args) -> tuple[list | None, list | None]:
+    def get_axes_list(self, *args: str) -> tuple[list | None, list | None]:
         """Get the value of variables stored in Solution.
 
         Parameters
@@ -57,7 +57,11 @@ class SolutionMat(Solution):
         return axis_name, axis_size
 
     def get_field(
-        self, *args, is_squeeze: bool = False, node=None, is_rthetaz: bool = False
+        self,
+        *args: str,
+        is_squeeze: bool = False,
+        node: np.ndarray | None = None,
+        is_rthetaz: bool = False,
     ) -> np.ndarray:
         """Get the value of variables stored in Solution.
 
@@ -127,7 +131,7 @@ class SolutionMat(Solution):
 
         return field_new
 
-    def get_solution(self, indice=None) -> SolutionMat:
+    def get_solution(self, indice: list | np.ndarray | None = None) -> SolutionMat:
         """Return a copy of the solution with the option to only include specified indices.
 
         Parameters

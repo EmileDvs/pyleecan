@@ -33,7 +33,7 @@ class Reference(PyleecanModel):
     source: str = ""
     fidelity: Literal["full", "fast"] | None = None
 
-    def error(self, value) -> float:
+    def error(self, value: float | np.ndarray) -> float:
         """Largest relative difference between a value and the expected one.
 
         Parameters
@@ -48,7 +48,7 @@ class Reference(PyleecanModel):
         """
         return relative_error(value, self.value)
 
-    def is_close(self, value) -> bool:
+    def is_close(self, value: float | np.ndarray) -> bool:
         """True if a value is the expected one, within the tolerances (``numpy.allclose``).
 
         Parameters

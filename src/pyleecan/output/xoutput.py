@@ -19,7 +19,10 @@ from pyleecan.simulation.param_explorer import ParamExplorer
 from pyleecan.simulation.simulation import Simulation
 
 if TYPE_CHECKING:
+    from collections.abc import ItemsView, KeysView
+
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
     from pyleecan.optimization.opti_solver import OptiSolver
@@ -97,11 +100,11 @@ class XOutput(Output):
         else:
             return self.xoutput_dict.__setitem__(key, value)
 
-    def append(self, elem):
+    def append(self, elem: Output) -> None:
         """Method to behave like a list and access quickly to output_list."""
         return self.output_list.append(elem)
 
-    def count(self, x):
+    def count(self, x: Output) -> int:
         """
         Return the number of times x appears in the list.
         """
@@ -128,7 +131,7 @@ class XOutput(Output):
             )
         return output
 
-    def get_param_simu(self, idx):
+    def get_param_simu(self, idx: int) -> list:
         """
         Return the list of parameter values for a specific simulation.
         """
@@ -139,7 +142,7 @@ class XOutput(Output):
 
         return param_value
 
-    def get_paramexplorer(self, symbol: str):
+    def get_paramexplorer(self, symbol: str) -> ParamExplorer:
         """Get the ParamExplorer with symbol.
 
         Parameters
@@ -229,7 +232,7 @@ class XOutput(Output):
 
         return simu
 
-    def get_symbol_list(self):
+    def get_symbol_list(self) -> list[str]:
         """
         Return the list of the symbol of the DataKeeper and ParamExplorer.
         """
@@ -252,7 +255,7 @@ class XOutput(Output):
         else:
             return self.xoutput_ref
 
-    def insert(self, i, x):
+    def insert(self, i: int, x: Output) -> None:
         """
         Insert an item at a given position.
 
@@ -261,19 +264,21 @@ class XOutput(Output):
         """
         return self.output_list.insert(i, x)
 
-    def items(self):
+    def items(self) -> ItemsView[str, DataKeeper]:
         """Returns self.xoutput_dict.items to behave like a dict."""
 
         return self.xoutput_dict.items()
 
-    def keys(self):
+    def keys(self) -> KeysView[str] | list:
         """Return xoutput_dict keys to behave like a dict."""
         if self.xoutput_dict is None:
             return []
         else:
             return self.xoutput_dict.keys()
 
-    def plot_generation(self, x_symbol, y_symbol, ax: Axes | None = None):
+    def plot_generation(
+        self, x_symbol: str, y_symbol: str, ax: Axes | None = None
+    ) -> Axes | None:
         """Plot every fitness values according to the two fitness.
 
         Parameters
@@ -358,7 +363,7 @@ class XOutput(Output):
         x_symbol: str,
         y_symbol: str,
         c_symbol: str | None = None,
-        cmap=None,
+        cmap: str | Colormap | None = None,
         plot_type: str = "point",
         idx: slice | None = None,
         fig: Figure | None = None,
@@ -464,15 +469,15 @@ class XOutput(Output):
         x_symbol: str,
         y_symbol: str,
         c_symbol: str | None = None,
-        cmap=None,
+        cmap: str | Colormap | None = None,
         ax: Axes | None = None,
-        title=None,
+        title: str | None = None,
         grid: bool = False,
         is_show_fig: bool = True,
         save_path: str | None = None,
         *,
         solver: OptiSolver,
-    ):
+    ) -> Axes | None:
         """Plot the pareto front for 2 objective functions (computed by the solver).
 
         Parameters
@@ -517,7 +522,7 @@ class XOutput(Output):
             save_path,
         )
 
-    def pop(self, i):
+    def pop(self, i: int) -> Output | None:
         """
         Remove the item at the given position in the list, and return it.
 
@@ -599,7 +604,7 @@ class XOutput(Output):
         else:
             return mem_str
 
-    def remove(self, x):
+    def remove(self, x: Output) -> None:
         """
         Remove the first item from the list whose value is equal to x.
 
@@ -614,7 +619,7 @@ class XOutput(Output):
             values = np.array(data.result)[index]
         elif symbol in [pe.symbol for pe in self.paramexplorer_list]:
             data = self.get_paramexplorer(symbol)
-            values = np.array(data.value)[index]
+            values = np.array(getattr(data, "value"))[index]  # ParamExplorerSet (sweep)
         else:
             symbol_ = next(iter(self.keys()))
             get_logger(self).warning(

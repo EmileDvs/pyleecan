@@ -38,7 +38,10 @@ tools = OptionalModule("deap.tools", "optimization")
 """deap.tools, imported when it is used (extra optimization)"""
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -195,7 +198,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
                     raise OptimizationAttributeError(mess)
 
     @staticmethod
-    def choseDCD(indiv_1, indiv_2):
+    def choseDCD(indiv_1: Any, indiv_2: Any) -> Any:
         """Chose between two individuals.
 
         Parameters
@@ -238,7 +241,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
                 return choice([indiv_1, indiv_2])
 
     @staticmethod
-    def create_indiv(create, output: Output, design_var_list: list):
+    def create_indiv(create: Callable, output: Output, design_var_list: list) -> list:
         """Create individual using DEAP tools.
 
         Parameters
@@ -322,7 +325,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             "population", tools.initRepeat, list, self.toolbox.individual
         )
 
-    def cross(self, indiv1, indiv2) -> bool:
+    def cross(self, indiv1: Any, indiv2: Any) -> bool:
         """Perform the crossover (One crossover by default).
 
         Parameters
@@ -513,7 +516,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
 
         return evaluation_failure
 
-    def mutate(self, indiv) -> bool:
+    def mutate(self, indiv: Any) -> bool:
         """Mutate the design variables of the individual according to their types.
 
         - interval: Polynomial Bounded mutation or user defined
@@ -567,13 +570,13 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
         x_symbol: str,
         y_symbol: str,
         c_symbol: str | None = None,
-        cmap=None,
+        cmap: str | Colormap | None = None,
         ax: Axes | None = None,
-        title=None,
+        title: str | None = None,
         grid: bool = False,
         is_show_fig: bool = True,
         save_path: str | None = None,
-    ):
+    ) -> Axes | None:
         """Plot the pareto front for 2 objective functions.
 
         Parameters
@@ -761,7 +764,14 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             show_fig(fig)
 
     @staticmethod
-    def print_gen_simu(time, gen_id, simu_id, size_pop, nb_error, to_eval) -> None:
+    def print_gen_simu(
+        time: str,
+        gen_id: int,
+        simu_id: int,
+        size_pop: int,
+        nb_error: int,
+        to_eval: Any,
+    ) -> None:
         """Print the progress of a generation and the design variables of a simulation."""
         get_logger().info(
             f"{time}  gen {gen_id:>5}: simu {simu_id + 1}/{size_pop} ({(simu_id) * 100 / size_pop:>5.2f}%), {nb_error:>4} errors."
@@ -777,7 +787,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
         get_logger().info(msg[:-2])
 
     @staticmethod
-    def print_obj(obj_func, indiv) -> None:
+    def print_obj(obj_func: list, indiv: Any) -> None:
         """Print the objectives of an individual."""
         msg = "Objectives: "
         for ii in range(len(obj_func)):
@@ -789,7 +799,7 @@ class OptiGenAlgNsga2Deap(OptiGenAlg):
             )
         get_logger().info(msg[:-2])
 
-    def solve(self, xoutput=None):
+    def solve(self, xoutput: XOutput | None = None) -> XOutput:
         """Method to perform NSGA-II using DEAP tools.
 
         Parameters

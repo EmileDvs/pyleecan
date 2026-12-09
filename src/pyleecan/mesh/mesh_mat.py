@@ -76,7 +76,7 @@ class MeshMat(Mesh):
         else:
             return None
 
-    def clear_element(self):
+    def clear_element(self) -> None:
         """Remove non-used elements based on node indices."""
 
         # TODO
@@ -187,7 +187,9 @@ class MeshMat(Mesh):
 
         return mesh_vtk
 
-    def find_element(self, points: np.ndarray, normal_t=None) -> tuple[list, list]:
+    def find_element(
+        self, points: np.ndarray, normal_t: np.ndarray | None = None
+    ) -> tuple[list, list]:
         """Return the elements containing the target point(s).
 
         Parameters

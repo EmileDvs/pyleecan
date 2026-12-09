@@ -109,7 +109,7 @@ class RefSegmentP1(RefElement):
 
         return point_in_ref_elem
 
-    def grad_shape_function(self, points: np.ndarray):
+    def grad_shape_function(self, points: np.ndarray) -> np.ndarray:
         """Return the values of linear shape functions in reference triangle for a given point."""
 
         values = np.zeros([2, 2], dtype=float)

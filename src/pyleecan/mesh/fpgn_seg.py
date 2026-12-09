@@ -16,7 +16,7 @@ class FPGNSeg(GaussPoint):
 
     nb_gauss_point: int = 4
 
-    def get_gauss_points(self):
+    def get_gauss_points(self) -> tuple[np.ndarray, np.ndarray, int]:
         """Return the gauss points and weights for Segments."""
 
         nb_gauss_points = self.nb_gauss_point

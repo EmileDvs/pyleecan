@@ -57,6 +57,6 @@ class ParamExplorerSet(ParamExplorer):
 
         return len(self.value)
 
-    def get_value(self):
+    def get_value(self) -> list:
         """Return parameters values."""
         return self.value

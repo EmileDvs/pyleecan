@@ -874,12 +874,12 @@ class EEC_PMSM(EEC):
         # Flux linkages and inductances of the grid at the operating point
         Idq = OP.get_Id_Iq()
         Id, Iq = Idq["Id"], Idq["Iq"]
-        self.Phid = LUT_ref.interp("phid", Id, Iq, method)
-        self.Phiq = LUT_ref.interp("phiq", Id, Iq, method)
-        self.Ld = LUT_ref.interp("Lds", Id, Iq, method)
-        self.Lq = LUT_ref.interp("Lqs", Id, Iq, method)
-        self.Ld_inc = LUT_ref.interp("Ldi", Id, Iq, method)
-        self.Lq_inc = LUT_ref.interp("Lqi", Id, Iq, method)
+        self.Phid = float(LUT_ref.interp("phid", Id, Iq, method))
+        self.Phiq = float(LUT_ref.interp("phiq", Id, Iq, method))
+        self.Ld = float(LUT_ref.interp("Lds", Id, Iq, method))
+        self.Lq = float(LUT_ref.interp("Lqs", Id, Iq, method))
+        self.Ld_inc = float(LUT_ref.interp("Ldi", Id, Iq, method))
+        self.Lq_inc = float(LUT_ref.interp("Lqi", Id, Iq, method))
         # Flux linkage of the magnets (open circuit)
         self.Phid_mag = LUT_ref.phidm
         self.Phiq_mag = 0

@@ -64,7 +64,7 @@ class OP(PyleecanModel):
 
         def get_slip(self, *args: Any, **kwargs: Any) -> float: ...
 
-    def get_OP_array(self, *arg_list) -> np.ndarray:
+    def get_OP_array(self, *arg_list: str | tuple[str, ...]) -> np.ndarray:
         """Get the OP_matrix by identifying the columns.
 
         Ex: get_OP_array("N0", "Iq", "Iq", "Tem")
@@ -81,71 +81,71 @@ class OP(PyleecanModel):
             Single line OP_matrix with the selected columns
         """
 
-        # Extract arg_list it the function called from another script with *arg_list
-        if len(arg_list) == 1 and type(arg_list[0]) is tuple:
-            arg_list = arg_list[0]
-        arg_list = list(arg_list)
+        # Unpack the names given as one tuple (get_OP_array(("N0", "Id")))
+        names: list[str] = []
+        for arg in arg_list:
+            names.extend(arg if isinstance(arg, tuple) else [arg])
 
         # Setup default argument (N0, Id, Iq, Tem, Pem)
         Idq_dict = self.get_Id_Iq()
-        if len(arg_list) == 0:
+        if len(names) == 0:
             if self.N0 is not None:
-                arg_list.append("N0")
+                names.append("N0")
             if Idq_dict["Id"] is not None:
-                arg_list.append("Id")
+                names.append("Id")
             if Idq_dict["Iq"] is not None:
-                arg_list.append("Iq")
+                names.append("Iq")
             if self.Tem_av_ref is not None:
-                arg_list.append("Tem")
+                names.append("Tem")
             if self.Pem_av_ref is not None:
-                arg_list.append("Pem")
+                names.append("Pem")
 
         # Init OP_matrix
-        OP_matrix = np.zeros((1, len(arg_list)))
+        OP_matrix = np.zeros((1, len(names)))
 
-        # Set column by column according to arg_list
+        # Set column by column according to names
         I0_dict = self.get_I0_Phi0()
         Udq_dict = self.get_Ud_Uq()
         U0_dict = self.get_U0_UPhi0()
-        for ii in range(len(arg_list)):
+        for ii in range(len(names)):
             # N0
-            if arg_list[ii].lower() in ["n0", "no", "0n", "on"]:
+            if names[ii].lower() in ["n0", "no", "0n", "on"]:
                 OP_matrix[0, ii] = self.N0
             # Id/Iq
-            elif arg_list[ii].lower() in ["id", "di", "id_ref"]:
+            elif names[ii].lower() in ["id", "di", "id_ref"]:
                 OP_matrix[0, ii] = Idq_dict["Id"]
-            elif arg_list[ii].lower() in ["iq", "qi", "iq_ref"]:
+            elif names[ii].lower() in ["iq", "qi", "iq_ref"]:
                 OP_matrix[0, ii] = Idq_dict["Iq"]
             # I0/Phi0
-            elif arg_list[ii].lower() in ["i0", "0i", "i0_ref"]:
+            elif names[ii].lower() in ["i0", "0i", "i0_ref"]:
                 OP_matrix[0, ii] = I0_dict["I0"]
-            elif arg_list[ii].lower() in ["iphi0", "phi0", "phio"]:
+            elif names[ii].lower() in ["iphi0", "phi0", "phio"]:
                 OP_matrix[0, ii] = I0_dict["Phi0"]
             # Tem
-            elif arg_list[ii].lower() in ["tem", "t", "tem_av", "tem_av_ref"]:
+            elif names[ii].lower() in ["tem", "t", "tem_av", "tem_av_ref"]:
                 OP_matrix[0, ii] = self.Tem_av_ref
             # Pem
-            elif arg_list[ii].lower() in ["pem", "p", "pem_av", "pem_av_ref"]:
+            elif names[ii].lower() in ["pem", "p", "pem_av", "pem_av_ref"]:
                 OP_matrix[0, ii] = self.Pem_av_ref
             # Ud/Uq
-            elif arg_list[ii].lower() in ["ud", "du", "ud_ref"]:
+            elif names[ii].lower() in ["ud", "du", "ud_ref"]:
                 OP_matrix[0, ii] = Udq_dict["Ud"]
-            elif arg_list[ii].lower() in ["uq", "qu", "uq_ref"]:
+            elif names[ii].lower() in ["uq", "qu", "uq_ref"]:
                 OP_matrix[0, ii] = Udq_dict["Uq"]
             # U0/UPhi0
-            elif arg_list[ii].lower() in ["u0", "0u", "u0_ref"]:
+            elif names[ii].lower() in ["u0", "0u", "u0_ref"]:
                 OP_matrix[0, ii] = U0_dict["U0"]
-            elif arg_list[ii].lower() in ["uphi0", "uphio"]:
+            elif names[ii].lower() in ["uphi0", "uphio"]:
                 OP_matrix[0, ii] = U0_dict["UPhi0"]
             # If
-            elif arg_list[ii].lower() in ["if", "fi"]:
+            elif names[ii].lower() in ["if", "fi"]:
                 OP_matrix[0, ii] = self.If_ref
             else:
                 raise OPMatrixException(
                     "Error in OP_matrix.get_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
-                    + str(arg_list)
+                    + str(names)
                 )
 
         return OP_matrix

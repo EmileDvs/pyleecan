@@ -41,7 +41,7 @@ def _instance_of(get_class):
 
 
 if TYPE_CHECKING:
-    from pyvista import PolyData
+    from pyvista import PolyData, UnstructuredGrid
     from vtkmodules.vtkCommonDataModel import vtkPointSet
 else:
     PolyData = Annotated[Any, _instance_of(lambda: pv.PolyData)]
@@ -177,7 +177,9 @@ class MeshVTK(Mesh):
 
         return new_mesh
 
-    def get_element(self, indices: list | None = None):
+    def get_element(
+        self, indices: list | None = None
+    ) -> tuple[dict[str, np.ndarray], int, dict]:
         """Return the elements (connectivities).
 
         Parameters
@@ -241,7 +243,9 @@ class MeshVTK(Mesh):
 
         return surf.compute_element_sizes(area=True)["Area"]
 
-    def get_mesh_pv(self, indices: np.typing.ArrayLike | None = None):
+    def get_mesh_pv(
+        self, indices: np.typing.ArrayLike | None = None
+    ) -> UnstructuredGrid:
         """Return the pyvista mesh object (or submesh).
 
         Parameters
@@ -257,16 +261,14 @@ class MeshVTK(Mesh):
 
         # Already available => Return
         if self.mesh is not None:
+            mesh: Any = self.mesh  # A pyvista mesh (read by pyvista or given)
             # Extract submesh
             if indices is not None:
-                mesh: Any = self.mesh
                 mesh["mask"] = np.zeros(mesh.points.shape)
                 mesh["mask"][indices] = 1
                 mesh.set_active_scalars("mask")
                 thresh = mesh.threshold(1)
                 mesh = thresh
-            else:
-                mesh = self.mesh
             return mesh
 
         # Read mesh file
@@ -391,7 +393,7 @@ class MeshVTK(Mesh):
 
         return os.path.join(self.path, filename).replace("\\", "/")
 
-    def get_surf(self, indices: list | None = None):
+    def get_surf(self, indices: list | None = None) -> PolyData:
         """Return the surf object if it was already extracted, or extracts it from the mesh.
 
         Parameters

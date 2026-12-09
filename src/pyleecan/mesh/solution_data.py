@@ -78,7 +78,7 @@ class SolutionData(Solution):
 
         return SolutionData(field=data, label=symbol, type_element=type_element)
 
-    def get_axes_list(self, *args) -> tuple[list, list]:
+    def get_axes_list(self, *args: str) -> tuple[list, list]:
         """Get the axis of variables stored in Solution.
 
         Parameters
@@ -144,7 +144,11 @@ class SolutionData(Solution):
         return ax_name, ax_size
 
     def get_field(
-        self, *args, is_squeeze: bool = False, node=None, is_rthetaz: bool = False
+        self,
+        *args: str,
+        is_squeeze: bool = False,
+        node: np.ndarray | None = None,
+        is_rthetaz: bool = False,
     ) -> np.ndarray:
         """Get the value of variables stored in Solution.
 

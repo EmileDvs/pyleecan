@@ -110,7 +110,7 @@ class SolutionVector(Solution):
 
         return solution
 
-    def get_axes_list(self, *args) -> tuple[list, list]:
+    def get_axes_list(self, *args: str) -> tuple[list, list]:
         """Get the axis of variables stored in Solution.
 
         Parameters
@@ -150,7 +150,11 @@ class SolutionVector(Solution):
         return ax_name, ax_size
 
     def get_field(
-        self, *args, is_squeeze: bool = False, node=None, is_rthetaz: bool = False
+        self,
+        *args: str,
+        is_squeeze: bool = False,
+        node: np.ndarray | None = None,
+        is_rthetaz: bool = False,
     ) -> np.ndarray:
         """Get the value of variables stored in Solution.
 
@@ -212,7 +216,7 @@ class SolutionVector(Solution):
 
         return field
 
-    def get_solution(self, indice=None) -> SolutionVector:
+    def get_solution(self, indice: list | np.ndarray | None = None) -> SolutionVector:
         """Return a copy of the solution with the option to only include specified indices.
 
         Parameters

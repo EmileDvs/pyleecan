@@ -162,10 +162,10 @@ class SliceModel(PyleecanModel):
 
     def plot(
         self,
-        skew_axis=None,
+        skew_axis: Axes | None = None,
         fig: Figure | None = None,
         ax: Axes | None = None,
-        lam_name="",
+        lam_name: str = "",
         is_show_fig: bool = False,
         save_path: str | None = None,
         win_title: str | None = None,

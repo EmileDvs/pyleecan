@@ -33,7 +33,7 @@ PATH_KEY = "MATLIB_PATH"
 def load(source: str | dict) -> PyleecanModel: ...
 @overload
 def load(source: str | dict, kind: type[T]) -> T: ...
-def load(source: str | dict, kind: type | None = None):
+def load(source: str | dict, kind: type | None = None) -> PyleecanModel:
     """Load a pyleecan object.
 
     Parameters
@@ -113,7 +113,7 @@ def library_path(folder: str, name: str) -> str:
 def load_machine(name: str) -> Machine: ...
 @overload
 def load_machine(name: str, kind: type[M]) -> M: ...
-def load_machine(name: str, kind: type[Machine] | None = None):
+def load_machine(name: str, kind: type[Machine] | None = None) -> Machine:
     """Load a machine of the library of pyleecan.
 
     Parameters

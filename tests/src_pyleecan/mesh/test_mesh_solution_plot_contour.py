@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 
 from pyleecan._core.lazy_modules import pv
+from pyleecan.interfaces.pyvista.pv_plotter_pyleecan import pv_plotter_pyleecan
 from pyleecan.mesh.element_mat import ElementMat
 from pyleecan.mesh.mesh_mat import MeshMat
 from pyleecan.mesh.mesh_solution import MeshSolution
@@ -108,3 +110,51 @@ def test_plot_contour_2group(tmp_path):
         "plot_mesh.png",
         "plot_mesh_stator.png",
     }
+
+
+def _mesh_solution():
+    """MeshSolution of 3 triangles with a scalar field on 5 time steps."""
+    mesh = MeshMat(dimension=3)
+    mesh.node = NodeMat()
+    for point in [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 0], [2, 1, 0]]:
+        mesh.node.add_node(point)
+    mesh.element_dict["triangle"] = ElementMat(nb_node_per_element=3)
+    for element in [[0, 1, 2], [1, 2, 3], [2, 3, 4]]:
+        mesh.add_element(element, "triangle")
+    mesh.element_dict["triangle"].indice = np.array([11, 12, 13])
+    solution = SolutionMat(
+        field=np.array([[1, 2, 3], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4]]),
+        axis_name=["time", "indice"],
+        axis_size=[5, 3],
+        indice=np.array([11, 12, 13]),
+        type_element="triangle",
+        label="B",
+    )
+    return MeshSolution(mesh=mesh, solution_dict={"B": solution})
+
+
+def test_plot_contour_animated_without_path():
+    """An animation is saved as a gif: its path is needed."""
+    with pytest.raises(ValueError, match="give its save_path"):
+        _mesh_solution().plot_contour(is_animated=True, is_show_fig=False)
+
+
+@pytest.mark.parametrize(
+    "title, win_title, expected",
+    [("Flux", None, "Flux"), ("", None, ""), ("", "B", "B")],
+)
+def test_plot_contour_titles(monkeypatch, title, win_title, expected):
+    """The title names the window when it has no title (it had none)."""
+
+    class Configured(Exception):
+        """Raised once the plotter is configured."""
+
+    def configure_plot(pv_plotter=None, win_title=""):
+        raise Configured(win_title)
+
+    monkeypatch.setattr(pv_plotter_pyleecan, "configure_plot", configure_plot)
+    with pytest.raises(Configured) as error:
+        _mesh_solution().plot_contour(
+            title=title, win_title=win_title, is_show_fig=False
+        )
+    assert error.value.args[0] == expected

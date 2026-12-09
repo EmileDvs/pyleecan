@@ -407,7 +407,7 @@ class OutLossModel(PyleecanModel):
         *,
         out_loss: OutLoss,
         output: Output,
-    ):
+    ) -> None:
         """Plot the losses on the mesh solution.
 
         Parameters
@@ -420,18 +420,13 @@ class OutLossModel(PyleecanModel):
             OutLoss holding the model
         output : Output
             Output of the simulation
-
-        Returns
-        -------
-        pv_plotter : pyvista.Plotter
-            Plotter of the losses
         """
-        return (
-            self.get_mesh_solution(out_loss=out_loss, output=output)
-            .get_group(group_names)
-            .plot_contour(
-                "freqs=sum",
-                label=f"{self.name} loss density",
-                save_path=save_path,
-            )
+        # Restrict the losses to the groups (all the mesh without groups)
+        meshsol = self.get_mesh_solution(out_loss=out_loss, output=output)
+        if group_names is not None:
+            meshsol = meshsol.get_group(group_names)
+
+        # Plot the loss density summed over the frequencies
+        meshsol.plot_contour(
+            "freqs=sum", label=f"{self.name} loss density", save_path=save_path
         )

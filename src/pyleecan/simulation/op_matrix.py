@@ -120,7 +120,7 @@ class OPMatrix(PyleecanModel):
 
         return OP
 
-    def get_OP_array(self, *arg_list) -> np.ndarray:
+    def get_OP_array(self, *arg_list: str | tuple[str, ...]) -> np.ndarray:
         """Get the OP_matrix by identifying the columns.
 
         Ex: get_OP_array("N0", "Iq", "Iq", "Tem")
@@ -137,46 +137,46 @@ class OPMatrix(PyleecanModel):
             Operating point matrix with the selected columns (Array (N_OP, len(arg_list)))
         """
 
-        # Extract arg_list it the function called from another script with *arg_list
-        if len(arg_list) == 1 and type(arg_list[0]) is tuple:
-            arg_list = arg_list[0]
-        arg_list = list(arg_list)
+        # Unpack the names given as one tuple (get_OP_array(("N0", "Id")))
+        names: list[str] = []
+        for arg in arg_list:
+            names.extend(arg if isinstance(arg, tuple) else [arg])
 
         # "all" returns all the columns set by the latest set_OP_array
-        if len(arg_list) == 1 and arg_list[0].lower() in ["all", "al", "a"]:
+        if len(names) == 1 and names[0].lower() in ["all", "al", "a"]:
             if self.col_names:
-                arg_list = self.col_names
+                names = self.col_names
             else:
-                arg_list = []
+                names = []
                 if self.N0 is not None:
-                    arg_list.append("N0")
+                    names.append("N0")
                 if self.Id_ref is not None:
-                    arg_list.append("Id")
+                    names.append("Id")
                 if self.Iq_ref is not None:
-                    arg_list.append("Iq_ref")
+                    names.append("Iq_ref")
                 if self.Tem_av_ref is not None:
-                    arg_list.append("Tem")
+                    names.append("Tem")
                 if self.Pem_av_ref is not None:
-                    arg_list.append("Pem")
+                    names.append("Pem")
 
         # Setup default argument (N0, Id, Iq, Tem, Pem)
-        if len(arg_list) == 0:
+        if len(names) == 0:
             if self.N0 is not None:
-                arg_list.append("N0")
+                names.append("N0")
             if self.Id_ref is not None:
-                arg_list.append("Id")
+                names.append("Id")
             if self.Iq_ref is not None:
-                arg_list.append("Iq")
+                names.append("Iq")
             if self.Tem_av_ref is not None:
-                arg_list.append("Tem")
+                names.append("Tem")
             if self.Pem_av_ref is not None:
-                arg_list.append("Pem")
+                names.append("Pem")
 
         # Init OP_matrix
         N_OP = self.get_N_OP()
-        OP_matrix = np.zeros((N_OP, len(arg_list)))
+        OP_matrix = np.zeros((N_OP, len(names)))
 
-        arg_list_lower = [arg.lower() for arg in arg_list]
+        arg_list_lower = [arg.lower() for arg in names]
         # Conversion I0/Phi0 to Id/Iq will be done later (their columns)
         I_columns = None
         if "i0" in arg_list_lower and (
@@ -188,8 +188,8 @@ class OPMatrix(PyleecanModel):
             else:
                 Phi0_index = arg_list_lower.index("iphi0")
             I_columns = (I0_index, Phi0_index)
-            arg_list[I0_index] = "Id"
-            arg_list[Phi0_index] = "Iq"
+            names[I0_index] = "Id"
+            names[Phi0_index] = "Iq"
         # Conversion U0/UPhi0 to Ud/Uq (their columns)
         U_columns = None
         if "u0" in arg_list_lower and "uphi0" in arg_list_lower:
@@ -198,23 +198,23 @@ class OPMatrix(PyleecanModel):
                 arg_list_lower.index("uphi0"),
             )
             U_columns = (U0_index, UPhi0_index)
-            arg_list[U0_index] = "Ud"
-            arg_list[UPhi0_index] = "Uq"
+            names[U0_index] = "Ud"
+            names[UPhi0_index] = "Uq"
 
-        # Set column by column according to arg_list
-        for ii in range(len(arg_list)):
-            name = _COLUMNS.get(arg_list[ii].lower())
+        # Set column by column according to names
+        for ii in range(len(names)):
+            name = _COLUMNS.get(names[ii].lower())
             if name is None:
                 raise OPMatrixException(
                     "Error in OP_matrix.get_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
-                    + str(arg_list)
+                    + str(names)
                 )
             column = getattr(self, name)
             if column is None:
                 raise OPMatrixException(
-                    f"OPMatrix.{name} is not set: column {arg_list[ii]} cannot be returned"
+                    f"OPMatrix.{name} is not set: column {names[ii]} cannot be returned"
                 )
             OP_matrix[:, ii] = column[:]
 
@@ -277,7 +277,9 @@ class OPMatrix(PyleecanModel):
 
         return self.Tem_av_ref is not None
 
-    def set_OP_array(self, OP_matrix: np.ndarray, *arg_list) -> None:
+    def set_OP_array(
+        self, OP_matrix: np.ndarray, *arg_list: str | tuple[str, ...]
+    ) -> None:
         """Set the OP_matrix by identifying the columns.
 
         Ex: set_OP_array(OP_matrix, "N0", "Iq", "Iq", "Tem")
@@ -297,37 +299,37 @@ class OPMatrix(PyleecanModel):
             if name != "is_output_power":
                 setattr(self, name, info.get_default(call_default_factory=True))
 
-        # Extract arg_list it the function called from another script with *arg_list
-        if len(arg_list) == 1 and type(arg_list[0]) is tuple:
-            arg_list = arg_list[0]
-        arg_list = list(arg_list)
+        # Unpack the names given as one tuple (get_OP_array(("N0", "Id")))
+        names: list[str] = []
+        for arg in arg_list:
+            names.extend(arg if isinstance(arg, tuple) else [arg])
 
         # Setup default argument (N0, Id, Iq, Tem, Pem)
-        if len(arg_list) == 0:
+        if len(names) == 0:
             N = OP_matrix.shape[1]
             if N > 0:
-                arg_list.append("N0")
+                names.append("N0")
             if N > 1:
-                arg_list.append("Id")
+                names.append("Id")
             if N > 2:
-                arg_list.append("Iq")
+                names.append("Iq")
             if N > 3:
-                arg_list.append("Tem")
+                names.append("Tem")
             if N > 4:
-                arg_list.append("Pem")
-        if len(arg_list) == 3 and OP_matrix.shape[1] >= 4:
-            arg_list.append("Tem")
-        if len(arg_list) == 4 and OP_matrix.shape[1] == 5:
-            arg_list.append("Pem")
-        if len(arg_list) != OP_matrix.shape[1]:
+                names.append("Pem")
+        if len(names) == 3 and OP_matrix.shape[1] >= 4:
+            names.append("Tem")
+        if len(names) == 4 and OP_matrix.shape[1] == 5:
+            names.append("Pem")
+        if len(names) != OP_matrix.shape[1]:
             raise OPMatrixException(
                 "Error missing column name for OP_matrix.set_OP_array, "
                 + str(OP_matrix.shape[1])
                 + " expected "
-                + str(arg_list)
+                + str(names)
             )
 
-        arg_list_lower = [arg.lower() for arg in arg_list]
+        arg_list_lower = [arg.lower() for arg in names]
         # Conversion I0/Phi0 to Id/Iq
         if "i0" in arg_list_lower and (
             "phi0" in arg_list_lower or "iphi0" in arg_list_lower
@@ -342,13 +344,13 @@ class OPMatrix(PyleecanModel):
             Z = I0 * np.exp(1j * Phi0)
             OP_matrix[:, I0_index] = Z.real
             OP_matrix[:, Phi0_index] = Z.imag
-            arg_list[I0_index] = "Id"
-            arg_list[Phi0_index] = "Iq"
+            names[I0_index] = "Id"
+            names[Phi0_index] = "Iq"
         # Conversion I0 to Id (assume Phi0=0)
         elif "i0" in arg_list_lower and "phi0" not in arg_list_lower:
             OP_matrix = np.hstack((OP_matrix, np.zeros((OP_matrix.shape[0], 1))))
-            arg_list[arg_list_lower.index("i0")] = "Id"
-            arg_list.append("Iq")
+            names[arg_list_lower.index("i0")] = "Id"
+            names.append("Iq")
 
         # Conversion U0/UPhi0 to Ud/Uq
         if "u0" in arg_list_lower and "uphi0" in arg_list_lower:
@@ -361,44 +363,44 @@ class OPMatrix(PyleecanModel):
             Z = U0 * np.exp(1j * UPhi0)
             OP_matrix[:, U0_index] = Z.real
             OP_matrix[:, UPhi0_index] = Z.imag
-            arg_list[U0_index] = "Ud"
-            arg_list[UPhi0_index] = "Uq"
+            names[U0_index] = "Ud"
+            names[UPhi0_index] = "Uq"
         # Conversion U0 to Ud (assume UPhi0=0)
         elif "u0" in arg_list_lower and "uphi0" not in arg_list_lower:
             OP_matrix = np.hstack((OP_matrix, np.zeros((OP_matrix.shape[0], 1))))
-            arg_list[arg_list_lower.index("u0")] = "Ud"
-            arg_list.append("Uq")
+            names[arg_list_lower.index("u0")] = "Ud"
+            names.append("Uq")
 
-        # Set column by column according to arg_list
+        # Set column by column according to names
         for ii in range(OP_matrix.shape[1]):
-            if arg_list[ii].lower() in ["n0", "no", "0n", "on"]:
+            if names[ii].lower() in ["n0", "no", "0n", "on"]:
                 self.N0 = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["id", "di", "id_ref"]:
+            elif names[ii].lower() in ["id", "di", "id_ref"]:
                 self.Id_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["iq", "qi", "iq_ref"]:
+            elif names[ii].lower() in ["iq", "qi", "iq_ref"]:
                 self.Iq_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["tem", "t", "tem_av", "tem_av_ref", "torque"]:
+            elif names[ii].lower() in ["tem", "t", "tem_av", "tem_av_ref", "torque"]:
                 self.Tem_av_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["pem", "p", "pem_av", "pem_av_ref", "power"]:
+            elif names[ii].lower() in ["pem", "p", "pem_av", "pem_av_ref", "power"]:
                 self.Pem_av_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["ud", "du", "ud_ref"]:
+            elif names[ii].lower() in ["ud", "du", "ud_ref"]:
                 self.Ud_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["uq", "qu", "uq_ref"]:
+            elif names[ii].lower() in ["uq", "qu", "uq_ref"]:
                 self.Uq_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["slip", "slip_ref"]:
+            elif names[ii].lower() in ["slip", "slip_ref"]:
                 self.slip_ref = OP_matrix[:, ii]
-            elif arg_list[ii].lower() in ["if", "fi"]:
+            elif names[ii].lower() in ["if", "fi"]:
                 self.If_ref = OP_matrix[:, ii]
             else:
                 raise OPMatrixException(
                     "Error in OP_matrix.set_OP_array, unknown column name for index "
                     + str(ii)
                     + " in "
-                    + str(arg_list)
+                    + str(names)
                 )
 
         # Store column names for get_OP_array("all")
-        self.col_names = arg_list
+        self.col_names = names
 
 
 _COLUMNS = {

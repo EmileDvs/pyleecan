@@ -33,3 +33,27 @@ def test_loss_without_density():
 def test_loss_scalar_without_felec():
     with pytest.raises(ValueError, match="needs felec"):
         OutLossModel(coeff_dict={"1": 2.0}).get_loss_scalar()
+
+
+@pytest.mark.parametrize("group_names", [None, ["stator core"]])
+def test_plot_mesh_groups(monkeypatch, group_names):
+    """The losses of all the mesh without groups (an empty group was plotted)."""
+    calls = []
+
+    class MeshSol:
+        """Mesh solution recording the calls."""
+
+        def get_group(self, names):
+            calls.append(("get_group", names))
+            return self
+
+        def plot_contour(self, *args, **kwargs):
+            calls.append(("plot_contour", args))
+
+    monkeypatch.setattr(
+        OutLossModel, "get_mesh_solution", lambda self, **kwargs: MeshSol()
+    )
+    OutLossModel(name="a").plot_mesh(group_names, out_loss=None, output=None)
+
+    expected = [] if group_names is None else [("get_group", group_names)]
+    assert calls == expected + [("plot_contour", ("freqs=sum",))]

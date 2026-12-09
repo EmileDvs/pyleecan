@@ -76,7 +76,7 @@ class Input(PyleecanModel):
         self,
         axes_list: list,
         machine: Machine | None = None,
-        axes_dict_in=None,
+        axes_dict_in: dict[str, Data] | None = None,
         is_periodicity_a: bool | None = None,
         is_periodicity_t: bool | None = None,
         per_a: int | None = None,
@@ -242,7 +242,7 @@ class Input(PyleecanModel):
                 Phase_in = None
 
             # Calculate stator phase axis
-            Phase = self.comp_axis_phase(machine.stator, Phase_in)
+            Phase = self.comp_axis_phase(machine.stator, Phase_in=Phase_in)
 
             if Phase is not None:
                 # Store phase axis in dict
@@ -350,7 +350,7 @@ class Input(PyleecanModel):
         self,
         lamination: Lamination,
         per_a: int | None = None,
-        is_apera=None,
+        is_apera: bool | None = None,
         Phase_in: Data | None = None,
     ) -> Data | None:
         """Compute phase axes for given lamination.

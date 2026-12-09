@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from pyleecan.mesh.gauss_point import GaussPoint
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 class FPGNTri(GaussPoint):
@@ -14,7 +19,7 @@ class FPGNTri(GaussPoint):
 
     nb_gauss_point: int = 3
 
-    def get_gauss_points(self):
+    def get_gauss_points(self) -> tuple[np.ndarray, np.ndarray, int]:
         """Return the gauss points and weights for Triangle3 element."""
 
         raise NotImplementedError(

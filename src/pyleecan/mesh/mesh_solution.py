@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import ItemsView, Iterator, KeysView, ValuesView
-from typing import Any, ClassVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import numpy as np
 from pydantic import Field
@@ -25,6 +25,9 @@ from pyleecan.scidatatool.utils.conversions import (
 from pyleecan.scidatatool.utils.conversions import (
     pol2cart_points as pol2cart,
 )
+
+if TYPE_CHECKING:
+    from pyvista import Plotter, UnstructuredGrid
 
 
 class MeshSolution(PyleecanModel):
@@ -126,23 +129,23 @@ class MeshSolution(PyleecanModel):
     @staticmethod
     def apply_normal_center_surf_vectorfield(
         field: np.ndarray,
-        ind_otherdim,
-        shape_otherdim,
+        ind_otherdim: list,
+        shape_otherdim: list,
         is_center: bool,
         is_normal: bool,
         is_surf: bool,
         is_rms: bool,
         is_rthetaz: bool,
         is_radial: bool,
-        is_pol2cart,
-        mesh_pv,
-        normals,
-        points,
-        cell_area,
-        shape_result,
-        dtype,
+        is_pol2cart: bool,
+        mesh_pv: UnstructuredGrid,
+        normals: np.ndarray | None,
+        points: np.ndarray | None,
+        cell_area: np.ndarray | None,
+        shape_result: list,
+        dtype: np.dtype,
         indices: list | None,
-        ind_indices,
+        ind_indices: int,
     ) -> np.ndarray:
         """Perform the required operation on the input field by performing a recursive call on all axes.
 
@@ -232,10 +235,12 @@ class MeshSolution(PyleecanModel):
 
             # Project on normals if necessary
             if is_normal:
+                assert normals is not None  # Computed by the caller with is_normal
                 # Without axial component: 0
                 field = np.einsum("ij,ij->i", normals[:, : field.shape[1]], field)
             # rms computation
             if is_rms:
+                assert cell_area is not None  # Computed by the caller with is_rms
                 field = np.sqrt(
                     np.sum(np.abs(field**2) * cell_area) / np.sum(cell_area)
                 )
@@ -286,7 +291,7 @@ class MeshSolution(PyleecanModel):
             return result
 
     @staticmethod
-    def del_value_None(mesh_dict: dict):
+    def del_value_None(mesh_dict: dict) -> dict:
         """Delete value set at None in dict.
 
         Parameters
@@ -389,8 +394,12 @@ class MeshSolution(PyleecanModel):
         return msh.get_element_area(indices=indices).sum()
 
     def get_deflection(
-        self, *args, label: str | None, indices: list | None, field_name: str | None
-    ):
+        self,
+        *args: str,
+        label: str | None,
+        indices: list | None,
+        field_name: str | None,
+    ) -> tuple[np.ndarray, np.ndarray, str, UnstructuredGrid]:
         """Get the vector field, the field name and the corresponding pyvista mesh in format adapted to a glyph plot.
 
         Parameters
@@ -463,7 +472,7 @@ class MeshSolution(PyleecanModel):
 
     def get_field(
         self,
-        *args_list,
+        *args_list: str,
         label: str | None = None,
         indices: list | None = None,
         is_rthetaz: bool = False,
@@ -681,8 +690,12 @@ class MeshSolution(PyleecanModel):
         return result
 
     def get_glyph(
-        self, *args, label: str | None, indices: list | None, field_name: str | None
-    ):
+        self,
+        *args: str,
+        label: str | None,
+        indices: list | None,
+        field_name: str | None,
+    ) -> tuple[np.ndarray, str, UnstructuredGrid, bool]:
         """Get the vector field, the field name and the corresponding pyvista mesh in format adapted to a glyph plot.
 
         Parameters
@@ -736,7 +749,7 @@ class MeshSolution(PyleecanModel):
 
         return vect_field, field_name, mesh_pv, is_2D
 
-    def get_group(self, group_names) -> MeshSolution:
+    def get_group(self, group_names: str | list[str]) -> MeshSolution:
         """Return a MeshSolution with only the elements, nodes and solutions of the group.
 
         Parameters
@@ -876,13 +889,14 @@ class MeshSolution(PyleecanModel):
         min_value : float
             min. field magnitude (over time)
 
-        Return
-        ------
-        area : float
-            surface area of the specified groups and indices
+        Returns
+        -------
+        inds : ndarray or list
+            Indices of the triangles whose magnitude reaches max_value or min_value
 
         """
-        grp = self.get_group(group_names=group_names)
+        # Restrict to the groups (all the mesh without groups)
+        grp = self if group_names is None else self.get_group(group_names=group_names)
         msh = grp.mesh
 
         indices = msh.element_dict["triangle"].indice
@@ -908,7 +922,7 @@ class MeshSolution(PyleecanModel):
 
     def get_mesh_field_pv(
         self,
-        *args,
+        *args: str,
         label: str | None = None,
         indices: list | None = None,
         is_surf: bool = False,
@@ -917,7 +931,7 @@ class MeshSolution(PyleecanModel):
         is_normal: bool = False,
         field_name: str | None = None,
         itimefreq: int = 0,
-    ):
+    ) -> tuple[UnstructuredGrid, np.ndarray, str]:
         """Return the mesh and field adapted to pyvista plots.
 
         Parameters
@@ -1065,7 +1079,7 @@ class MeshSolution(PyleecanModel):
 
     def plot_contour(
         self,
-        *args,
+        *args: str,
         label: str | None = None,
         indices: list | None = None,
         is_surf: bool = False,
@@ -1078,7 +1092,7 @@ class MeshSolution(PyleecanModel):
         win_title: str | None = None,
         is_animated: bool = False,
         title: str = "",
-        pv_plotter=None,
+        pv_plotter: Plotter | None = None,
         colormap: str | None = None,
     ) -> None:
         """Plot the contour of a field on a mesh using pyvista plotter.
@@ -1124,10 +1138,11 @@ class MeshSolution(PyleecanModel):
         )
 
         if pv_plotter is None:
-            if title != "" and win_title == "":
+            # Use the title for the window, or the window title for the plot
+            if title and not win_title:
                 win_title = title
-            elif win_title != "" and title == "":
-                title = str(win_title)
+            elif win_title and not title:
+                title = win_title
 
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
                 pv_plotter=pv_plotter, win_title=win_title or ""
@@ -1181,11 +1196,13 @@ class MeshSolution(PyleecanModel):
 
         if self.dimension:
             # 2D view
-            pv_plotter.view_xy()
+            pv_plotter.view_xy()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
 
         ###########
         # Internal animation (cannot be combined with other plots)
         if is_animated:
+            if save_path is None:
+                raise ValueError("An animation is saved as a gif: give its save_path")
             pv_plotter.add_text(
                 'Adjust 3D view and press "Q"',
                 position="lower_edge",
@@ -1204,7 +1221,7 @@ class MeshSolution(PyleecanModel):
                 is_time = True
             else:
                 nframe = 25
-                mesh_pv_B, field_B, field_name_B = self.get_mesh_field_pv(args)
+                mesh_pv_B, field_B, field_name_B = self.get_mesh_field_pv(*args)
                 is_time = False
 
             # Fractions of the period of the frames (complex field turned by its phase)
@@ -1250,23 +1267,23 @@ class MeshSolution(PyleecanModel):
 
     def plot_deflection(
         self,
-        *args,
+        *args: str,
         label: str | None = None,
         indices: list | None = None,
         clim: list | None = None,
         factor: float | None = None,
         field_name: str | None = None,
         save_path: str | None = None,
-        title="",
+        title: str = "",
         win_title: str = "",
         is_surf: bool = True,
         is_show_fig: bool = True,
-        pv_plotter=None,
-        sargs=None,
+        pv_plotter: Plotter | None = None,
+        sargs: dict | None = None,
         is_animated: bool = False,
-        phase=1,
+        phase: complex = 1,
         is_return_plot_args: bool = False,
-    ):
+    ) -> Plotter | tuple:
         """Plot the operational deflection shape using pyvista plotter.
 
         Parameters
@@ -1316,10 +1333,11 @@ class MeshSolution(PyleecanModel):
         )
 
         if pv_plotter is None:
-            if title != "" and win_title == "":
+            # Use the title for the window, or the window title for the plot
+            if title and not win_title:
                 win_title = title
-            elif win_title != "" and title == "":
-                title = str(win_title)
+            elif win_title and not title:
+                title = win_title
 
             pv_plotter, sargs = pv_plotter_pyleecan.configure_plot(
                 pv_plotter=pv_plotter, win_title=win_title or ""
@@ -1386,6 +1404,8 @@ class MeshSolution(PyleecanModel):
 
         # Internal animation (cannot be combined with other plots)
         if is_animated:
+            if save_path is None:
+                raise ValueError("An animation is saved as a gif: give its save_path")
             pv_plotter.add_text(
                 'Adjust 3D view and press "Q"',
                 position="lower_edge",
@@ -1450,7 +1470,7 @@ class MeshSolution(PyleecanModel):
 
     def plot_glyph(
         self,
-        *args,
+        *args: str,
         label: str | None = None,
         indices: list | None = None,
         factor: float | None = None,
@@ -1458,13 +1478,13 @@ class MeshSolution(PyleecanModel):
         save_path: str | None = None,
         is_point_arrow: bool = False,
         is_show_fig: bool = True,
-        pv_plotter=None,
+        pv_plotter: Plotter | None = None,
         win_title: str = "",
-        title="",
+        title: str = "",
         is_animated: bool = False,
-        phase=1,
+        phase: complex = 1,
         is_return_plot_args: bool = False,
-    ):
+    ) -> Plotter | tuple:
         """Plot the vector field as a glyph (or quiver) over the mesh.
 
         Parameters
@@ -1510,10 +1530,11 @@ class MeshSolution(PyleecanModel):
         )
 
         if pv_plotter is None:
-            if title != "" and win_title == "":
+            # Use the title for the window, or the window title for the plot
+            if title and not win_title:
                 win_title = title
-            elif win_title != "" and title == "":
-                title = str(win_title)
+            elif win_title and not title:
+                title = win_title
 
             pv_plotter, _ = pv_plotter_pyleecan.configure_plot(
                 pv_plotter=pv_plotter, win_title=win_title or ""
@@ -1555,10 +1576,12 @@ class MeshSolution(PyleecanModel):
         )
 
         if is_2D:
-            pv_plotter.view_xy()
+            pv_plotter.view_xy()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
 
         # Internal animation (cannot be combined with other plots)
         if is_animated:
+            if save_path is None:
+                raise ValueError("An animation is saved as a gif: give its save_path")
             pv_plotter.add_text(
                 'Adjust 3D view and press "Q"',
                 position="lower_edge",
@@ -1616,14 +1639,14 @@ class MeshSolution(PyleecanModel):
 
     def plot_mesh(
         self,
-        pv_plotter=None,
+        pv_plotter: Plotter | None = None,
         indices: list | None = None,
         save_path: str | None = None,
         is_show_axes: bool = False,
         is_show_fig: bool = True,
         is_show_grid: bool = False,
         win_title: str | None = None,
-    ):
+    ) -> Plotter:
         """Plot the mesh using pyvista plotter.
 
         Parameters
@@ -1682,13 +1705,13 @@ class MeshSolution(PyleecanModel):
         )
 
         if is_show_grid:
-            pv_plotter.show_grid()
+            pv_plotter.show_grid()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
         if self.dimension == 2:
             # 2D view
-            pv_plotter.view_xy()
+            pv_plotter.view_xy()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
         else:
             # isometric view with z towards left
-            pv_plotter.view_isometric()
+            pv_plotter.view_isometric()  # ty: ignore[missing-argument]  # pyvista decorator misread by ty
             pv_plotter.camera_position = [
                 pv_plotter.camera_position[0],
                 (

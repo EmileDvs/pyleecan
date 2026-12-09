@@ -23,7 +23,7 @@
 
 from copy import deepcopy
 from operator import itemgetter
-from typing import Annotated, Any, ClassVar
+from typing import Annotated, Any, ClassVar, NoReturn, Self
 
 import numpy as np
 from pydantic import (
@@ -221,14 +221,14 @@ class PyleecanModel(BaseModel, PyleecanBase):
         """Size of the object with its fields."""
         return object.__sizeof__(self) + sum(map(size_of, self.__dict__.values()))
 
-    def copy(self, *args, **kwargs):
+    def copy(self, *args: Any, **kwargs: Any) -> NoReturn:
         """The copy of pydantic is shallow, the one of v1 was deep."""
         raise AttributeError(
             f"{type(self).__name__}.copy() does not exist: use model_copy(deep=True)"
         )
 
     @classmethod
-    def from_object(cls, other):
+    def from_object(cls, other: Any) -> Self:
         """Object of this class with the fields it shares with another object.
 
         To change the class of an object (``Lamination.from_object(lam_slot)``); the
@@ -239,7 +239,7 @@ class PyleecanModel(BaseModel, PyleecanBase):
         with incomplete_allowed():  # The other object can be incomplete
             return cls(**values)
 
-    def model_dump_json(self, *, indent=None):  # ty: ignore[invalid-method-override]
+    def model_dump_json(self, *, indent: int | None = None) -> str:  # ty: ignore[invalid-method-override]
         """JSON text of the object, exact (NaN, arrays...: ``io/encoding``)."""
         import orjson
 
@@ -248,7 +248,7 @@ class PyleecanModel(BaseModel, PyleecanBase):
         option = orjson.OPT_INDENT_2 if indent else 0
         return orjson.dumps(encode(self), option=option).decode()
 
-    def model_post_init(self, context):
+    def model_post_init(self, context: Any) -> None:
         """Run the custom setters on the values which are not given."""
         deferred = _DEFERRED_SETTERS.get()
         for name in self._custom_setters:
@@ -256,14 +256,16 @@ class PyleecanModel(BaseModel, PyleecanBase):
                 call_custom_setter(self, name, getattr(self, name))
 
     @classmethod
-    def model_validate_json(cls, json_data):  # ty: ignore[invalid-method-override]
+    def model_validate_json(cls, json_data: str | bytes) -> Self:  # ty: ignore[invalid-method-override]
         """Object of a JSON text written by ``model_dump_json``."""
         from pyleecan._core.io.encoding import decode
         from pyleecan._core.io.loader import Loader
 
         return cls.model_validate(decode(Loader.parse(json_data)))
 
-    def save(self, save_path="", is_folder=False, type_handle_old=2):
+    def save(
+        self, save_path: str = "", is_folder: bool = False, type_handle_old: int = 2
+    ) -> None:
         """Save the object in a .json file.
 
         Parameters

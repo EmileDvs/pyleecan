@@ -84,7 +84,7 @@ class Simulation(PyleecanModel):
 
         def run_single(self, *args: Any, **kwargs: Any) -> None: ...
 
-    def get_OP_array(self, *arg_list) -> np.ndarray:
+    def get_OP_array(self, *arg_list: str) -> np.ndarray:
         """Return the OP matrix of the simulation.
 
         Single speed simulation return a single line matrix.
@@ -106,11 +106,11 @@ class Simulation(PyleecanModel):
                 raise InputError(
                     f"{type(self.input).__name__}.OP is not set: give the operating point to simulate"
                 )
-            return self.input.OP.get_OP_array(arg_list)
+            return self.input.OP.get_OP_array(*arg_list)
         else:
-            return var_load.get_OP_array(arg_list)
+            return var_load.get_OP_array(*arg_list)
 
-    def get_var_load(self):
+    def get_var_load(self) -> VarLoad | None:
         """Return the VarLoad object from var_simu or var_simu.var_simu.
 
         Returns

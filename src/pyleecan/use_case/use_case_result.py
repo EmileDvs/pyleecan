@@ -185,7 +185,7 @@ class UseCaseResult(PyleecanModel):
         reference: str | None = None,
         save_path: str | None = None,
         is_show_fig: bool | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """Plot a quantity of the outputs of the variants.
 

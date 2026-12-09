@@ -1682,7 +1682,7 @@ pyleecan.optimization.OptiBayesAlgSmoot.evaluate(solver, input_x)
 pyleecan.optimization.OptiBayesAlgSmoot.nb_gen: int
 pyleecan.optimization.OptiBayesAlgSmoot.plot_pareto(self, x_symbol, y_symbol, c_symbol=None, cmap=None, ax=None, title=None, grid=False, is_show_fig=True, save_path=None)
 pyleecan.optimization.OptiBayesAlgSmoot.size_pop: int
-pyleecan.optimization.OptiBayesAlgSmoot.solve(self)
+pyleecan.optimization.OptiBayesAlgSmoot.solve(self, xoutput=None)
 pyleecan.optimization.OptiConstraint(DataKeeper)
 pyleecan.optimization.OptiConstraint.type_const: str
 pyleecan.optimization.OptiConstraint.value: float
@@ -1726,10 +1726,12 @@ pyleecan.optimization.OptiProblem.obj_func: list[OptiObjective]
 pyleecan.optimization.OptiProblem.preprocessing: Callable[..., Any] | None
 pyleecan.optimization.OptiProblem.simu: Simulation
 pyleecan.optimization.OptiSolver(PyleecanModel)
+pyleecan.optimization.OptiSolver.check_optimization_input(self)
 pyleecan.optimization.OptiSolver.is_keep_all_output: bool
 pyleecan.optimization.OptiSolver.logger_name: str
 pyleecan.optimization.OptiSolver.plot_pareto(self, x_symbol, y_symbol, c_symbol=None, cmap=None, ax=None, title=None, grid=False, is_show_fig=True, save_path=None)
 pyleecan.optimization.OptiSolver.problem: OptiProblem
+pyleecan.optimization.OptiSolver.solve(self, xoutput=None)
 pyleecan.optimization.OptiSolver.xoutput: XOutput
 pyleecan.output
 pyleecan.output.LUT(XOutput)

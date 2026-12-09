@@ -373,7 +373,7 @@ class UseCaseEfficiencyMap(UseCase):
         fig: Figure | None = None,
         ax: Axes | None = None,
         is_show_fig: bool | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> tuple[Figure, Axes]:
         """Map of a quantity in the dq plane at a speed of ``N0_dq``.
 
@@ -474,7 +474,7 @@ class UseCaseEfficiencyMap(UseCase):
         fig: Figure | None = None,
         ax: Axes | None = None,
         is_show_fig: bool | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> tuple[Figure, Axes]:
         """Map of a quantity in the torque-speed plane.
 

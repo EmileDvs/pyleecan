@@ -54,7 +54,7 @@ class LUT(XOutput):
                 return index
         return None
 
-    def get_OP_array(self, *arg_list) -> np.ndarray:
+    def get_OP_array(self, *arg_list: str) -> np.ndarray:
         """Get the Operating Point array.
 
         Parameters

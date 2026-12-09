@@ -57,7 +57,7 @@ class InputFlux(InputCurrent):
         *,
         simu: Simulation,
         output: Output,
-        VERBOSE_KEY=None,
+        VERBOSE_KEY: dict | None = None,
     ) -> None:
         """Generate the input for the force/stress module (magnetic output).
 

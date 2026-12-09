@@ -33,7 +33,7 @@ class VarLoad(VarSimu):
     _custom_setters: ClassVar[tuple[str, ...]] = ("OP_matrix",)
     """Fields set by a custom setter (_set_<field>)"""
 
-    def get_OP_array(self, *arg_list) -> np.ndarray:
+    def get_OP_array(self, *arg_list: str) -> np.ndarray:
         """Return the OP matrix.
 
         Parameters
@@ -88,7 +88,7 @@ class VarLoad(VarSimu):
     def set_OP_array(
         self,
         OP_matrix: np.ndarray,
-        *arg_list,
+        *arg_list: str,
         is_update_input: bool = True,
         input_index: int = 0,
         simu: Simulation | None = None,

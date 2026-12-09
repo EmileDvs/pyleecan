@@ -261,7 +261,9 @@ class OutMag(PyleecanModel):
 
         return Tem_slice
 
-    def get_demag(self, Hmax: float, group_name: str | None = None):
+    def get_demag(
+        self, Hmax: float, group_name: str | None = None
+    ) -> tuple[float | None, float | None, np.ndarray | list]:
         """Get the surface area of the magnets that exceed a given field strength H.
 
         Parameters
