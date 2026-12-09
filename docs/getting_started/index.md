@@ -14,3 +14,4 @@ first_simulation
 |---|---|
 | `01_machine.py` | Define a machine: load one of the library, or define it in a script (laminations, slots, winding, holes, materials), and what a script adds (more laminations, ducts, notches, bores) |
 | `02_magnetic_simulation.py` | Magnetic simulation with FEMM as a use case: the input, the settings of `MagFEMM` (B(H) curves, periodicities, workers, mesh solution), the airgap flux density, the torque, the fields in the stator |
+| `03_plots.py` | Plot the results: fields along an axis, periods, components and slices, spectra, units and normalizations, fields compared, 3D plots and 2D spectra (a load and an open circuit of FEMM, two variants of a use case) |
