@@ -16,7 +16,7 @@ def _(mo):
     mo.md(r"""
     # Surrogate-based (Bayesian) optimization, simply explained
 
-    How the Bayesian optimization of pyleecan (`OptiBayesAlgSmoot`, see `../use_cases/optimization_bayes_scim.py`) works,
+    How the Bayesian optimization of pyleecan (`OptiBayesAlgSmoot`, see `../how_to/optimization_bayes.py`) works,
     with numpy and matplotlib only, on the example of a cosine. Run it from the terminal with
     `uv run --group notebook marimo edit docs/explanation/bayesian_optimization.py`.
     """)
@@ -370,7 +370,7 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ### 3.4) Role of NSGA-II
-    Well, the previous paragraphes mentioned minimization. That's it, that's the role of NSGA-II.
+    Well, the previous paragraphs mentioned minimization. That's it, that's the role of NSGA-II.
     """)
 
 
