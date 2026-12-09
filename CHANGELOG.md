@@ -682,6 +682,12 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- A multi-simulation (`VarLoadCurrent`...) kept the losses, powers and efficiency of its points only with a `Loss`
+  object: also with the loss models of the electrical, magnetic and mechanical models (`loss_dict`), one keeper per
+  loss name (windage included).
+- The core loss models (Steinmetz, Bertotti) of a material without loss curves failed on `get_data` of the empty
+  `ImportMatrix`: the error names the material and what to give (`loss/utils/fitting.get_loss_data`). The laminations
+  (M400-50A) of `BMW_i3` and `Stellantis_IPMSM_test` get the loss curves of the material library (they had none).
 - A mesh of 9-node quadrangles (`RefQuad9`) converted to `MeshVTK` was written as 8-node quadratic cells of pyvista
   (`QUADRATIC_QUAD`: shifted nodes); now biquadratic ones (`BIQUADRATIC_QUAD`).
 - `ParamExplorerInterval` with random values (`type_value_gen=1`, not available yet): a `NotImplementedError` (was

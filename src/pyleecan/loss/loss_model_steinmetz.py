@@ -7,7 +7,7 @@ import numpy as np
 from pyleecan._core.errors import FieldMissingError
 from pyleecan._core.lazy_modules import plt
 from pyleecan.loss.loss_model import LossModel
-from pyleecan.loss.utils.fitting import fit_loss_coefficients
+from pyleecan.loss.utils.fitting import fit_loss_coefficients, get_loss_data
 from pyleecan.loss.utils.slices import get_slice_axis, get_slice_request, iter_slices
 from pyleecan.scidatatool.plot.figure import show_fig
 
@@ -64,7 +64,7 @@ class LossModelSteinmetz(LossModel):
         parameters = [getattr(self, name) for name in parameter_names]
         if None in parameters:
             parameters = fit_loss_coefficients(
-                self.comp_loss_val, parameters, material.mag.LossData.get_data()
+                self.comp_loss_val, parameters, get_loss_data(material)
             )
             for name, value in zip(parameter_names, parameters, strict=True):
                 setattr(self, name, value)
@@ -408,7 +408,7 @@ class LossModelSteinmetz(LossModel):
         """
 
         k_hy, k_ed, alpha_f, alpha_B = self.comp_coeff(material)
-        loss_data = material.mag.LossData.get_data()
+        loss_data = get_loss_data(material)
         f = loss_data[0]
         B = loss_data[1]
         loss = loss_data[2]
