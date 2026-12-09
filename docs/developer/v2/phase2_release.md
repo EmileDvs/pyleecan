@@ -1,7 +1,7 @@
 # Phase 2: the pyleecan v2 release
 
 Status: **in progress** (from 2026-11-28, branch `release_v2`).
-Overview: [roadmap.md](roadmap.md). Before: [phase1_benchmark.md](../../../tools/benchmark/phase1_benchmark.md).
+Overview: [roadmap.md](roadmap.md). Before: [phase1_benchmark.md](phase1_benchmark.md).
 Detailed tasks: [backlog.md](backlog.md#phase-2). Decisions still open:
 [backlog.md](backlog.md#open-decisions-for-the-v2-release).
 
@@ -823,7 +823,7 @@ use cases of Step 14) and many `.h5` result files (to check the migration tool).
 
 ## Decisions
 
-Decisions shared with Phase 1: [phase1_benchmark.md](../../../tools/benchmark/phase1_benchmark.md#decisions).
+Decisions shared with Phase 1: [phase1_benchmark.md](phase1_benchmark.md#decisions).
 
 | Decision | Choice |
 |---|---|

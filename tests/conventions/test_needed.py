@@ -1,7 +1,7 @@
 """No `needed(value, name)` and no `needed_*` methods.
 
 The types say which fields are always set, a method checks the others explicitly and says what to do
-(tools/migration/needed.md).
+(docs/developer/v2/needed.md).
 """
 
 import ast
