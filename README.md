@@ -156,7 +156,7 @@ uv run ty check                                                              # T
 The rules are in `pyproject.toml` and checked by the CI, whatever the editor. More:
 [docs/developer/setup.md](docs/developer/setup.md); the changes of pyleecan 2 in the [CHANGELOG](CHANGELOG.md); to
 migrate v1 code, the `pyleecan-migrate` tool of [tools/migration](tools/migration) and
-[docs/migration.md](docs/migration.md).
+[docs/how_to/migration.md](docs/how_to/migration.md).
 
 ### 3. Set up VS Code
 

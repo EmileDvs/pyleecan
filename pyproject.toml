@@ -136,7 +136,7 @@ docs = [
     "pydata-sphinx-theme>=0.24.0",
     "sphinx>=9.0.4",
 ]
-# Notebooks of the tutorials (marimo): uv run --group notebook marimo edit tutorials/<name>.py
+# Notebooks of the documentation (marimo): uv run --group notebook marimo edit docs/<kind>/<name>.py
 notebook = ["marimo>=0.26.1"]
 # Old tutorials (.ipynb), until they are converted to marimo: uv run --group jupyter ...
 jupyter = [
@@ -297,6 +297,6 @@ ban-relative-imports = "all"
 "src/pyleecan/_vendor/**" = ["TID252", "D", "F811", "F841", "E7", "B", "PLW2901", "RUF012", "RUF059", "T201", "BLE001", "I", "UP", "TRY002"]  # Vendored code: self-contained, edited as little as possible
 "**/ui_*.py" = ["D", "F811", "F841", "E7", "I", "UP"]  # Compiled from the .ui files
 "src/pyleecan/gui/**" = ["BLE001"]  # The GUI shows the error of any computation (dialog, "?") instead of stopping
-"{tutorials,docs/models}/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
+"{tutorials,docs/getting_started,docs/use_cases,docs/how_to,docs/models}/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
 "{tests,tools}/**" = ["T201"]  # Prints of the tests and of the command line tools
 "!{src/pyleecan/use_case,tests/src_pyleecan/use_case}/**" = ["N802", "N803", "N806"]  # Lowercase names: new modules

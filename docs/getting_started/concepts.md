@@ -80,7 +80,7 @@ print(load("my_machine.json") == machine)  # True
 ```
 
 The files are `.json` (arrays and complex numbers included, exact). `model_dump()` gives the values as a dict.
-Files saved by pyleecan v1 in `.json` load as they are; see [the migration guide](../migration.md) for the
+Files saved by pyleecan v1 in `.json` load as they are; see [the migration guide](../how_to/migration.md) for the
 other ones and for code written for v1.
 
 ## Library

@@ -1,7 +1,7 @@
 """Speed of a multi-simulation on a look-up table, one simulation after the other and in processes (v2 only).
 
 The MTPA of the Toyota Prius with all its magnetic losses (``UseCaseMTPA``, ``type_loss="all"``) on the table of the
-efficiency map tutorial (``tutorials/tuto_efficiency_map.py``, which computes it with FEMM into
+efficiency map tutorial (``docs/use_cases/efficiency_map.py``, which computes it with FEMM into
 ``<USER_DIR>/tutorials/LUT_Prius_losses.json``), 7 load rates by speed:
 
     python tools/benchmark/benchmark_processes.py                       # 350 points, 1, 4, 6 and 8 processes
@@ -174,7 +174,7 @@ def main():
 
     lut = args.lut or default_lut()
     if not lut.is_file():
-        parser.error(f"{lut}: run tutorials/tuto_efficiency_map.py first (or --lut)")
+        parser.error(f"{lut}: run docs/use_cases/efficiency_map.py first (or --lut)")
     logging.disable(logging.INFO)  # The results only
 
     if args.profile:

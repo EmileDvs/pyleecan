@@ -27,8 +27,8 @@ def _(mo):
 
     A use case is called at a fidelity: `"full"` (the settings of the study) or `"fast"` (fewer time steps, to check the
     workflow). Run it from the terminal with
-    `uv run --group notebook marimo edit tutorials/tuto_ev_motors_comparison.py`; for the efficiency map of one of these
-    machines, see `tuto_efficiency_map.py`.
+    `uv run --group notebook marimo edit docs/use_cases/ev_motors_comparison.py`; for the efficiency map of one of these
+    machines, see `efficiency_map.py`.
     """)
     return
 
@@ -79,7 +79,7 @@ def _(mo):
     `Irms_max` (for the moment a 400 V bus and 250 Arms for every machine: change them in the cell below). The
     operating points of each machine: its maximum current at the current angles `Phi0` (90° is the q axis, the
     angles above it weaken the flux), at the speeds `N0`. The current is imposed: the voltage is not limited (the
-    efficiency map of `tuto_efficiency_map.py` limits it to `Vdc / sqrt(6)`).
+    efficiency map of `efficiency_map.py` limits it to `Vdc / sqrt(6)`).
     """)
     return
 

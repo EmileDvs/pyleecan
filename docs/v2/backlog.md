@@ -86,7 +86,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       of the SIPMSM case of v1) is ignored. Private fields, or an input applied on top of the skew.
 - [ ] The marimo notebooks tested by pytest (2026-12-09; `tests/tutorials` deleted, it imported the Jupyter
       notebooks and ran the numbered ones, which all become marimo notebooks): `test_` cells in the tutorials
-      (`tuto_efficiency_map`, `tuto_ev_motors_comparison`, `tuto_mtpa_pmsm`) and in the notebooks of `docs/models`
+      (`docs/use_cases`: `efficiency_map`, `ev_motors_comparison`, `mtpa_pmsm`) and in the notebooks of `docs/models`
       (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), collected by pytest (`testpaths` of `pyproject.toml`
       is `tests` only; markers `femm`, `very_slow` for their simulations); they are run by hand today. The notebooks
       of `docs/models` also published by Sphinx (export of marimo).
@@ -168,7 +168,7 @@ Rework of the look-up tables, before the release (maintainer, 2026-12-02):
   models take `Tsta` and `Trot` in place of the `Loss` object (they only read its temperatures; the checks of
   `is_get_meshsolution` removed: `Output.get_frame_meshsolution` checks the mesh solution).
 
-- [ ] **Physical issues of the loss tutorials** (`tuto_ev_motors_comparison.py`, `tuto_efficiency_map.py`; 2026-12-09,
+- [ ] **Physical issues of the loss tutorials** (`docs/use_cases/ev_motors_comparison.py`, `efficiency_map.py`; 2026-12-09,
       to look at with the maintainer before the release; "fast" fidelity, 250 Arms and 400 Vdc for every machine):
   - `Tesla_model_3`: phase resistance 1.08 Ohm at 20 degC (1 parallel path, 15 turns per coil, conductor of
     0.58 mm2): 281 kW of Joule losses at 250 Arms, efficiency 33 % at 2000 rpm; its winding data to check (hairpins).

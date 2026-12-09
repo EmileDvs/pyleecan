@@ -1,4 +1,6 @@
-# User guide
+# Getting started
+
+Learn pyleecan step by step: its concepts, then a first simulation.
 
 ```{toctree}
 :maxdepth: 1

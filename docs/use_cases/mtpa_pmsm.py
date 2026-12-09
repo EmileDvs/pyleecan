@@ -25,7 +25,7 @@ def _(mo):
 
     A use case is called at a fidelity: `"full"` (the settings of the study, minutes with FEMM) or `"fast"` (a coarse
     grid, fewer time steps and speeds, to check the workflow). Run it from the terminal with
-    `uv run --group notebook marimo edit tutorials/tuto_mtpa_pmsm.py`.
+    `uv run --group notebook marimo edit docs/use_cases/mtpa_pmsm.py`.
     """)
     return
 

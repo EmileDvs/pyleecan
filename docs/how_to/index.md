@@ -8,4 +8,5 @@ Short recipes for one task each.
 modify_machine
 operating_points
 femm
+migration
 ```

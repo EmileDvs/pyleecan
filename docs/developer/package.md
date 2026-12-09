@@ -1,6 +1,7 @@
 # The package
 
-Source in `src/pyleecan/`, tests in `tests/`, tutorials in `tutorials/`.
+Source in `src/pyleecan/`, tests in `tests/`, documentation and its notebooks in `docs/` (the old Jupyter tutorials
+in `tutorials/`, until they are converted).
 
 | Folder | Role |
 |---|---|

@@ -172,7 +172,7 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   (`type_loss_model_core`, `is_stacking_factor`, the coefficients `k_hy`, `k_ed`, `k_ex`, `alpha_B`, `alpha_f`, `k_p`:
   `Magnetics.get_loss_models`, which takes them too); `plot_map` (speed and torque) and
   `plot_dq_map` (the feasible currents, the voltage and current limits) with SciDataTool (marimo tutorial
-  `tutorials/tuto_efficiency_map.py`, replacing the notebook of v1);
+  `docs/use_cases/efficiency_map.py`, replacing the notebook of v1);
   `UseCaseSimu`: the objects given, for any other study); a use case is an object of it. `UseCase`, the engine shared by all of them: the
   machines (objects or names of library machines), the variants compared (several machines, magnetic models, or
   `axes` of changes of the simulation: a `VarParamSweep` around the multi-simulation of the study, each variant

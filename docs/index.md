@@ -36,10 +36,11 @@ set, saves itself in a `.json` file (`machine.save("my_machine.json")`) and load
 ```{toctree}
 :maxdepth: 2
 
-user_guide/index
+getting_started/index
+use_cases/index
 how_to/index
+models/index
 developer/index
-migration
 api
 changelog
 ```

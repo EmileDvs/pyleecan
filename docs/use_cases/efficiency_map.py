@@ -31,7 +31,7 @@ def _(mo):
 
     A use case is called at a fidelity: `"full"` (the settings of the study, a few minutes with FEMM) or `"fast"` (a
     coarse grid, fewer time steps and speeds, to check the workflow); one machine is studied at a time. Run it from the terminal with
-    `uv run --group notebook marimo edit tutorials/tuto_efficiency_map.py`.
+    `uv run --group notebook marimo edit docs/use_cases/efficiency_map.py`.
     """)
     return
 

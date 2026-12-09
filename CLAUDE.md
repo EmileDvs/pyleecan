@@ -10,7 +10,8 @@ electrical machine design and simulation (machines, slots, windings, magnetics
 with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
 
 - Python 3.11 to 3.14 (tests: `uvx --with tox-uv tox -e 3.11`), managed with `uv` (`uv.lock`), build backend `uv_build`.
-- Source in `src/pyleecan/`, tests in `tests/`, tutorials in `tutorials/`.
+- Source in `src/pyleecan/`, tests in `tests/`, documentation and its notebooks in `docs/` (the old Jupyter
+  tutorials in `tutorials/`, until they are converted).
 - Pyleecan v2: the classes are pydantic models, with their methods, written by hand
   (no generator, no CSV). v1 is in the branch `legacy`.
 - Plan: [docs/v2/phase2_release.md](docs/v2/phase2_release.md), overview
@@ -29,8 +30,11 @@ with FEMM, forces, losses, mechanics, optimization, GUI in PySide6).
   `tools/docs/write_attributes.py` writes the line of the field (type, default, limits: `attributes_section`,
   `_core/class_info.py`) and keeps the descriptions (checked by `tests/conventions/test_attributes_sections.py`).
   At run time the descriptions (GUI help texts, `ClassInfo`) are read from this section
-  (`_core/docstring_sections.py`), not from the source. Pages written by hand: `user_guide/`,
-  `how_to/`, `developer/`; their code runs in `tests/docs/test_pages.py`.
+  (`_core/docstring_sections.py`), not from the source. Pages written by hand: `getting_started/`,
+  `how_to/`, `developer/`; their code runs in `tests/docs/test_pages.py`. Four kinds (Diataxis), one folder
+  each, Markdown pages and marimo notebooks side by side (2026-12-09): `getting_started/` (learning path, in order),
+  `use_cases/` (complete studies), `how_to/` (one task: a Markdown page, a notebook when the reader should try
+  values), `models/` (models and methods: insight and limits); the reference is the API (`api.md`).
 
 ## Package layout (`src/pyleecan/`)
 
@@ -86,11 +90,11 @@ uv run pytest -m "not slow and not very_slow and not femm and not elmer" -n auto
   non-regression tests, short: the smallest simulation showing the feature, a checked value; `_core` ->
   `core`, `_vendor` -> `vendor`), `tools/` (mirror of `tools/`), `docs/` (the Python blocks of the
   pages, run in order), `conventions/` (rules over the whole code), `packaging/` (the wheel), `data/`; apart: `to_check/`
-  (tests to classify, when there are some). The marimo notebooks (`tutorials/`, `docs/models/`) are tested by
+  (tests to classify, when there are some). The marimo notebooks of `docs/` are tested by
   pytest on their own `test_` cells, not from `tests/`.
 - Validation cases (2026-12-09; no `tests/validation`): a case validating a model goes to the test module of
   that model, with an assert against its reference (publication, other code, analytical); a case showing the features
-  goes to a tutorial (marimo); a case giving physical insight into a model, its limits, goes to a marimo notebook
+  goes to a use case notebook (`docs/use_cases/`); a case giving physical insight into a model, its limits, goes to a marimo notebook
   documenting it (`docs/models/`). A case is written as a use case with its references (`Reference`, `check()`) or
   its variants (`compare_variants`, `check_variants`), not hand-written asserts. Figures only, or values of an earlier run, are not a validation.
 - Names: `test_<module>[_<feature>].py`, after the module tested (`magnetics/test_mag_femm_parallel.py`,
