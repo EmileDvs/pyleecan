@@ -1,5 +1,6 @@
 """SliceModel: slices computed by the magnetic model."""
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
@@ -22,6 +23,12 @@ def test_slices_not_set():
 
 
 def test_plot_slice_model():
-    """SliceModel.comp_pattern does not exist."""
+    """The skew angle of each slice against its axial position, in degrees (SliceModel.comp_pattern does not exist)."""
     model = SliceModel(z_list=[0, 1], angle_rotor=np.array([0, 0.1]))
-    model.plot(is_show_fig=False)
+    fig, ax = plt.subplots()
+    model.plot(fig=fig, ax=ax, is_show_fig=False)
+    np.testing.assert_allclose(
+        ax.get_lines()[0].get_xydata(), [[0, 0], [1, np.degrees(0.1)]]
+    )
+    assert ax.get_xlabel() == "Axial direction [m]"
+    plt.close("all")

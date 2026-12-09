@@ -386,8 +386,8 @@ class XOutput(Output):
 
     def plot_generation(
         self, x_symbol: str, y_symbol: str, ax: Axes | None = None
-    ) -> Axes | None:
-        """Plot every fitness values according to the two fitness.
+    ) -> Axes:
+        """Plot every fitness values according to the two fitness (a new figure is shown).
 
         Parameters
         ----------
@@ -425,46 +425,27 @@ class XOutput(Output):
         x_values, x_label = self._get_symbol_data_(x_symbol, indx)
         y_values, y_label = self._get_symbol_data_(y_symbol, indx)
 
+        # Plot the fitness values of each individual, colored by generation, in new axes if none given
+        fig = None
         if ax is None:
             fig, ax = plt.subplots()
+        scatter = ax.scatter(x_values, y_values, s=8, c=ngen, cmap=cm)
 
-            # Plot fitness values
-            scatter = ax.scatter(x_values, y_values, s=8, c=ngen, cmap=cm)
+        # Add the legend of the generations, the x limits extended to give it room
+        legend1 = ax.legend(
+            *scatter.legend_elements(), loc="upper right", title="Generation"
+        )
+        ax.add_artist(legend1)
+        left, right = ax.get_xlim()
+        ax.set_xlim(left, right + 0.2 * abs(right - left))
+        ax.set_xlabel(x_label)
+        ax.set_ylabel(y_label)
+        ax.set_title("Fitness values for each individual")
 
-            # Add legend
-            legend1 = ax.legend(
-                *scatter.legend_elements(), loc="upper right", title="Generation"
-            )
-            ax.add_artist(legend1)
-
-            # Extend xlim to give some space to the legend
-            left, right = ax.get_xlim()
-            ax.set_xlim(left, right + 0.2 * abs(right - left))
-
-            ax.set_xlabel(x_label)
-            ax.set_ylabel(y_label)
-            ax.set_title("Fitness values for each individual")
+        # Show a new figure
+        if fig is not None:
             show_fig(fig)
-
-        else:
-            # Plot fitness values
-            scatter = ax.scatter(x_values, y_values, s=8, c=ngen, cmap=cm)
-
-            # Add legend
-            legend1 = ax.legend(
-                *scatter.legend_elements(), loc="upper right", title="Generation"
-            )
-            ax.add_artist(legend1)
-
-            # Extend xlim to give some space to the legend
-            left, right = ax.get_xlim()
-            ax.set_xlim(left, right + 0.2 * abs(right - left))
-
-            ax.set_xlabel(x_label)
-            ax.set_ylabel(y_label)
-            ax.set_title("Fitness values for each individual")
-
-            return ax
+        return ax
 
     def plot_multi(
         self,

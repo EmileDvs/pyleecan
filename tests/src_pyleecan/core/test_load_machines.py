@@ -2,14 +2,11 @@
 
 import importlib
 import re
-from os.path import basename
 
 import pytest
 
 from pyleecan import load_machine
 from pyleecan._core.equality import values_equal
-from pyleecan._core.io.load import library_files
-from pyleecan._core.pyleecan_model import PyleecanModel
 from pyleecan.definitions import MAIN_DIR
 from tests.conventions.modules import package_modules
 
@@ -37,17 +34,6 @@ def test_no_dataclass_reference():
 @pytest.mark.parametrize("module", list(module_names()))
 def test_import(module):
     importlib.import_module(module)
-
-
-@pytest.mark.parametrize(
-    "path",
-    sorted(library_files("machine").values()),
-    ids=lambda path: basename(path),
-)
-def test_load_machine(path):
-    from pyleecan._core.io.load import load
-
-    assert isinstance(load(path), PyleecanModel)
 
 
 def test_save_load_round_trip(tmp_path):

@@ -687,6 +687,8 @@ Bugs of v1 fixed in v2.
 
 Simulations:
 
+- `XOutput.plot_generation` returned None when it created its figure (its axes only when given): it returns its
+  axes, and shows the figure it created.
 - `MagFEMM.Rag_enforced` was silently ignored with the sliding band (the flux density of the air gap is the one of the
   band): a warning says to set `is_sliding_band=False` (whole machine).
 - `XOutput.get_pareto_index` failed (the validity of the individuals read on the data keeper instead of its results)

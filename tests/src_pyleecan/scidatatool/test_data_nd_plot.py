@@ -78,3 +78,7 @@ def test_labels_without_delimiter(field):
         values=field.values.T,
     )
     swapped.plot_3D_Data("loadcases", "freqs", annotation_delim="#", is_show_fig=False)
+
+    # The labels kept whole on the axis (no "#" to split them)
+    ax = plt.gcf().axes[0]
+    assert [label.get_text() for label in ax.get_xticklabels()] == ["a_1", "b_2", "c_3"]

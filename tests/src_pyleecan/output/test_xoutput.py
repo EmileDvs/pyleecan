@@ -34,9 +34,19 @@ def test_list(xoutput):
 
 
 def test_plots(xoutput):
-    xoutput.plot_multi("P", "T", is_show_fig=False)
-    xoutput.plot_multi("P", "T", c_symbol="T", is_show_fig=False)
-    xoutput.plot_generation("P", "T")
+    """The values of the keepers against the parameter, labelled with their units; the generations in a scatter."""
+    _, ax = xoutput.plot_multi("P", "T", is_show_fig=False)
+    assert [line.get_xydata().tolist() for line in ax.get_lines()] == [[[1, 3], [2, 4]]]
+    assert (ax.get_xlabel(), ax.get_ylabel()) == ("P", "T [N.m]")
+
+    # Colored by a keeper: its symbol in the legend
+    _, ax = xoutput.plot_multi("P", "T", c_symbol="T", is_show_fig=False)
+    assert [text.get_text() for text in ax.get_legend().get_texts()] == ["T"]
+
+    # Generations: one point per individual, returned axes (None before when it made the figure)
+    ax = xoutput.plot_generation("P", "T")
+    assert ax.collections[0].get_offsets().tolist() == [[1, 3], [2, 4]]
+    assert ax.get_title() == "Fitness values for each individual"
     plt.close("all")
 
 
