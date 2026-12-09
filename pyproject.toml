@@ -297,6 +297,6 @@ ban-relative-imports = "all"
 "src/pyleecan/_vendor/**" = ["TID252", "D", "F811", "F841", "E7", "B", "PLW2901", "RUF012", "RUF059", "T201", "BLE001", "I", "UP", "TRY002"]  # Vendored code: self-contained, edited as little as possible
 "**/ui_*.py" = ["D", "F811", "F841", "E7", "I", "UP"]  # Compiled from the .ui files
 "src/pyleecan/gui/**" = ["BLE001"]  # The GUI shows the error of any computation (dialog, "?") instead of stopping
-"tutorials/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
+"{tutorials,docs/models}/**" = ["B018", "T201"]  # marimo: the expression ending a cell is shown; prints for the reader
 "{tests,tools}/**" = ["T201"]  # Prints of the tests and of the command line tools
 "!{src/pyleecan/use_case,tests/src_pyleecan/use_case}/**" = ["N802", "N803", "N806"]  # Lowercase names: new modules
