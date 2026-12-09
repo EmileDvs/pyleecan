@@ -17,6 +17,7 @@ from pyleecan_migration.convert import (  # noqa: E402
     convert_notebook,
     convert_source,
 )
+from pyleecan_migration.to_marimo import marimo_pitfalls  # noqa: E402
 
 MAP = MigrationMap()
 
@@ -184,6 +185,9 @@ def convert(source):
             "import pyleecan\nP, coeff, f = model.comp_loss_freq(Tsta=20, Trot=20, output=out)\n",
             "import pyleecan\nP, coeff, f = model.comp_loss(Tsta=20, Trot=20, output=out)\n",
         ),
+        # PySide2 (the GUI of v1) becomes PySide6
+        ("from PySide2.QtWidgets import *\n", "from PySide6.QtWidgets import *\n"),
+        ("import PySide2.QtCore\n", "import PySide6.QtCore\n"),
         # Nothing to do
         (
             "import numpy as np\nx = np.array([1])\n",
@@ -226,6 +230,13 @@ def test_convert(source, expected):
             "constructor",
         ),
         ("import pyleecan\nprint(out.struct.meshsolution)\n", "attribute"),
+        # Same code, another meaning in v2: an initial rotor angle of 0, the groups of plot_contour
+        ("import pyleecan\nInputCurrent(angle_rotor_initial=0)\n", "behaviour"),
+        ("import pyleecan\nsimu.input.angle_rotor_initial = 0\n", "behaviour"),
+        (
+            "import pyleecan\nms.plot_contour(label='B', group_names='stator core')\n",
+            "behaviour",
+        ),
     ],
 )
 def test_reported(source, kind):
@@ -320,3 +331,95 @@ def test_diff_crlf(tmp_path, capsys):
         "-from pyleecan.Functions.load import load\n+from pyleecan import load\n" in out
     )
     assert "\r" not in out
+
+
+MARIMO_NOTEBOOK = '''import marimo
+
+app = marimo.App()
+
+
+@app.cell
+def _():
+    from pyleecan.machine import LamSlotWind
+
+    stator = LamSlotWind()
+    holes = []
+    return holes, stator
+
+
+@app.cell
+def _(holes, stator):
+    stator.slot = None
+    holes.append(1)
+    total = len(holes)
+    return
+
+
+@app.cell
+def _():
+    # magic command not supported in marimo; please file an issue to add support
+    # %run -m pyleecan
+    return
+
+
+app._unparsable_cell(
+    r"""
+    !pip install pyleecan
+    """,
+    name="_",
+)
+'''
+"""A marimo notebook converted from Jupyter: objects completed in another cell, a magic, an unparsable cell"""
+
+
+def test_marimo_pitfalls():
+    """What marimo runs differently: the objects of another cell modified, the magics, the cells not parsed."""
+    items = marimo_pitfalls(MARIMO_NOTEBOOK)
+    lines = MARIMO_NOTEBOOK.splitlines()
+    assert [lines[item["line"] - 1].strip() for item in items] == [
+        "stator.slot = None",
+        "holes.append(1)",
+        "# %run -m pyleecan",
+        "app._unparsable_cell(",
+    ]
+    assert items[0]["message"].startswith("stator is made in another cell")
+    assert items[1]["message"].startswith("holes is made in another cell")
+    assert items[2]["message"] == "IPython magic, not run by marimo: %run -m pyleecan"
+    assert {item["kind"] for item in items} == {"marimo"}
+
+
+def test_marimo_command(tmp_path, capsys):
+    """A Jupyter notebook of v1 written as a marimo notebook of v2, what is left reported."""
+    pytest.importorskip("marimo")
+
+    # Write a notebook of v1: a load, then its machine renamed in another cell
+    def code(*source):
+        return {
+            "cell_type": "code",
+            "metadata": {},
+            "execution_count": None,
+            "outputs": [],
+            "source": list(source),
+        }
+
+    notebook = {
+        "cells": [
+            {"cell_type": "markdown", "metadata": {}, "source": ["# Title"]},
+            code(
+                "from pyleecan.Functions.load import load\n", "machine = load('m.json')"
+            ),
+            code("machine.name = 'other'"),
+        ],
+        "metadata": {},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+    path = tmp_path / "study.ipynb"
+    path.write_text(json.dumps(notebook), encoding="utf-8")
+
+    # Convert it: the code of v2 in a marimo notebook, the cell modifying the machine reported
+    assert command.main(["marimo", str(path), "--output", str(tmp_path / "out")]) == 0
+    written = (tmp_path / "out" / "study.py").read_text(encoding="utf-8")
+    assert "from pyleecan import load" in written
+    assert "@app.cell" in written
+    assert "machine is made in another cell" in capsys.readouterr().out

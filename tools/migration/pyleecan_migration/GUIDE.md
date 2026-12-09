@@ -148,6 +148,22 @@ slot.
 - **Functions stored in files** (`ParamExplorer`, `DataKeeper`, `PostFunction`: lambda
   source or `.py` file) are code too: convert the `.py` files with the tool.
 
+## Jupyter notebooks to marimo
+
+`pyleecan-migrate marimo NOTEBOOK...` (needs marimo: `uvx --with marimo ...`) converts the code cells from v1 to v2,
+writes a marimo notebook (`marimo convert`, `--output` for its folder), and reports what marimo runs differently:
+
+- **A cell modifying an object made in another cell** (`stator.slot = ...`, `machine.rotor.hole.append(...)`): marimo
+  runs a cell with the cells whose names it reads, so such a cell is skipped when the object is read elsewhere (a
+  test cell, `marimo run`, a cell rerun). Complete the object in the cell which creates it: build the lamination with
+  its slot, winding and materials in one cell, then plot it in the next ones.
+- **The IPython magics** (`%run`, `!pip`): not run; `%matplotlib` is not needed.
+- **The cells marimo could not parse**: rewrite them.
+
+Then, in the notebook: `fig, ax = obj.plot(is_show_fig=False)` and `fig` as the last expression of the cell shows the
+figure; a long simulation behind a `mo.ui.run_button` (`mo.stop(not button.value)`); the simulation as a use case
+(`UseCaseSimu`, its references checked by a cell named `test_*`, which pytest runs).
+
 ## Your own classes (CSV files)
 
 v2 has no class generator. The tool converts a class written with a CSV file and a

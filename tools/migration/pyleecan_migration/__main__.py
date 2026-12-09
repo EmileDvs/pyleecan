@@ -7,6 +7,7 @@ pyleecan-migrate classes MySlot.csv --methods Methods/ --output my_package/
 pyleecan-migrate my_scripts/ --classes MySlot.csv --package my_package
                                         # scripts using these classes
 pyleecan-migrate files my_results/      # .h5 files -> .json
+pyleecan-migrate marimo my_notebooks/   # Jupyter notebooks -> marimo notebooks of v2 (needs marimo)
 pyleecan-migrate --guide                # guide for the rest (people, AI agents)
 pyleecan-migrate --lookup pyleecan.Functions.load
 """
@@ -14,6 +15,7 @@ pyleecan-migrate --lookup pyleecan.Functions.load
 import argparse
 import difflib
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -21,6 +23,7 @@ from pathlib import Path
 from pyleecan_migration import files
 from pyleecan_migration.classes import ClassConverter, convert_classes
 from pyleecan_migration.convert import MigrationMap, convert_file
+from pyleecan_migration.to_marimo import convert_to_marimo
 
 GUIDE = Path(__file__).with_name("GUIDE.md")
 SKIPPED = {".git", ".venv", "venv", "__pycache__", ".ipynb_checkpoints", "node_modules"}
@@ -121,12 +124,56 @@ def convert_files(argv):
     return 1 if failed else 0
 
 
+def convert_marimo(argv):
+    """Convert Jupyter notebooks of a user to marimo notebooks of v2."""
+    parser = argparse.ArgumentParser(
+        prog="pyleecan-migrate marimo",
+        description="Convert Jupyter notebooks (.ipynb) using pyleecan v1 to marimo notebooks (.py) of v2"
+        " (needs marimo), and report what is left to do.",
+    )
+    parser.add_argument("paths", nargs="+", help=".ipynb files, or folders")
+    parser.add_argument(
+        "--output",
+        help="folder of the marimo notebooks (default: next to each notebook)",
+    )
+    args = parser.parse_args(argv)
+    notebooks = [
+        file
+        for path in map(Path, args.paths)
+        for file in (sorted(path.rglob("*.ipynb")) if path.is_dir() else [path])
+        if not SKIPPED & set(file.parts)
+    ]
+    failed = 0
+    for notebook in notebooks:
+        output = None
+        if args.output:
+            output = Path(args.output) / notebook.with_suffix(".py").name
+        try:
+            written, report = convert_to_marimo(notebook, output)
+        except RuntimeError as error:  # marimo missing
+            print(error)
+            return 2
+        except (subprocess.CalledProcessError, SyntaxError, ValueError) as error:
+            failed += 1
+            print(f"{notebook}: not converted, {error}")
+            continue
+        print(
+            f"{notebook} -> {written}: {report.changes} changes, {len(report.todo)} to check"
+        )
+        for item in report.todo:
+            where = "marimo line" if item["kind"] == "marimo" else "line"
+            print(f"  {where} {item['line']} [{item['kind']}] {item['message']}")
+    return 1 if failed else 0
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["classes"]:
         return classes(argv[1:])
     if argv[:1] == ["files"]:
         return convert_files(argv[1:])
+    if argv[:1] == ["marimo"]:
+        return convert_marimo(argv[1:])
     parser = argparse.ArgumentParser(
         prog="pyleecan-migrate", description="Convert code using pyleecan v1 to v2."
     )

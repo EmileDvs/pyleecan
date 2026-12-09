@@ -11,7 +11,7 @@ Until the release of pyleecan 2, from a clone of its repository: `uvx --from too
 
 Nothing is written without `--write`. What cannot be converted safely is reported;
 `pyleecan-migrate --guide` explains what to do with the report, for people and AI
-agents.
+agents. Jupyter notebooks become marimo notebooks of v2 with `pyleecan-migrate marimo my_notebooks/` (needs marimo).
 
 Tutorial (`.h5` files, user classes and the scripts using them):
 `tutorials/tuto_migration_v1.ipynb`.

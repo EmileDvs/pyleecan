@@ -229,6 +229,9 @@ class _Converter:
     # --- imports
     def convert_import_from(self, node):
         module = node.module or ""
+        if module.split(".")[0] == "PySide2":
+            self.convert_pyside2(node)
+            return
         if node.level or module.split(".")[0] not in ("pyleecan", "SciDataTool"):
             return
         if module in ("pyleecan.definitions", "pyleecan"):
@@ -431,6 +434,9 @@ class _Converter:
         return True
 
     def convert_import(self, node):
+        if any(alias.name.split(".")[0] == "PySide2" for alias in node.names):
+            self.convert_pyside2(node)
+            return
         for alias in node.names:
             name = alias.name
             if name.split(".")[0] not in ("pyleecan", "SciDataTool") or "." not in name:
@@ -440,6 +446,11 @@ class _Converter:
             self.todo(
                 node, "import", f"import {name}: write it as 'from ... import ...'"
             )
+
+    def convert_pyside2(self, node):
+        """PySide2 (Qt 5, the GUI of v1) becomes PySide6 (Qt 6, the GUI of v2)."""
+        text = self.text(node)
+        self.edit(self.start(node), self.end(node), text.replace("PySide2", "PySide6"))
 
     def is_free(self, name):
         """True when a name is not used by the module yet."""
@@ -905,6 +916,9 @@ class _Converter:
         for node in nodes:
             if isinstance(node, ast.Call):
                 self.convert_call(node)
+                self.check_call_behaviours(node)
+            elif isinstance(node, ast.Assign):
+                self.check_assign_behaviours(node)
             elif isinstance(node, ast.Name):
                 self.convert_name(node)
             elif isinstance(node, ast.Attribute):
@@ -917,6 +931,35 @@ class _Converter:
                 self.convert_loss_keys(node)
         self.add_imports()
         return self.apply(), self.report
+
+    def check_call_behaviours(self, node):
+        """Report the calls whose meaning changed in v2 with the same code."""
+        if not self.uses_pyleecan:
+            return
+        for keyword in node.keywords:
+            if keyword.arg == "angle_rotor_initial" and is_zero(keyword.value):
+                self.todo(node, "behaviour", ANGLE_ROTOR_INITIAL)
+        method = node.func.attr if isinstance(node.func, ast.Attribute) else None
+        if method == "plot_contour" and any(
+            k.arg == "group_names" for k in node.keywords
+        ):
+            self.todo(
+                node,
+                "behaviour",
+                "plot_contour has no group_names in v2: select the group first,"
+                " meshsolution.get_group(group_names).plot_contour(...)",
+            )
+
+    def check_assign_behaviours(self, node):
+        """Report the assignments whose meaning changed in v2 with the same code."""
+        if not self.uses_pyleecan or not is_zero(node.value):
+            return
+        for target in node.targets:
+            if (
+                isinstance(target, ast.Attribute)
+                and target.attr == "angle_rotor_initial"
+            ):
+                self.todo(node, "behaviour", ANGLE_ROTOR_INITIAL)
 
     def add_imports(self):
         """Imports of the classes holding the former functions and constants."""
@@ -1004,6 +1047,22 @@ def convert_source(source, migration_map=None, path="", passes=3, known=None):
         converted = again
     ast.parse(converted)  # The result is valid
     return converted.replace("\n", newline), report
+
+
+ANGLE_ROTOR_INITIAL = (
+    "angle_rotor_initial=0: v1 put the rotor at 0, v2 computes the angle of the machine"
+    " (0 is the default); for a rotor at 0 give a whole period: 2 * pi"
+)
+"""Message of an initial rotor angle of 0"""
+
+
+def is_zero(node):
+    """The expression is the number 0."""
+    return (
+        isinstance(node, ast.Constant)
+        and not isinstance(node.value, bool)
+        and node.value == 0
+    )
 
 
 def convert_notebook(text, migration_map=None, path=""):
