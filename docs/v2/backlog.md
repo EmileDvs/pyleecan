@@ -54,6 +54,11 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] CI: the job `femm` runs all the non-regression FEMM tests of `tests/src_pyleecan` (81 tests, 4 min on
       Windows, of which about 95 s for the FEMM 4.2 variants of `test_mag_femm_parallel`, gone at the release);
       its duration on Linux measured.
+- [ ] **Airgap flux density of an eccentric rotor** (`magnetics/test_mag_femm_transform.py`, 2026-12-09): the rotor of
+      SPMSM_015 translated by 75 % of the airgap (`transform_list`, value > 0) gives a weaker flux density around the
+      angle 0 than around pi (ratio 0.57), not the stronger one expected on the side of the smaller airgap: the
+      direction of the translation, or the circle of the centered airgap passing in the rotor there, to study (a
+      notebook of `docs/models` on the limits of the airgap flux density, with the AGSF cases).
 - [ ] **Validation of the Bayesian optimizer** (`OptiBayesAlgSmoot`, 2026-12-09): the v1 benchmarks (Binh and Korn,
       ZDT3) ran 10 or 300 starting points and 1 iteration, which is random sampling: on Binh and Korn its Pareto point
       lies 0.04 to 5 % from the front depending on the run, as random feasible points (median 2.8 %); on ZDT3 one point
