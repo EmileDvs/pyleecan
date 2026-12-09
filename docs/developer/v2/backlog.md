@@ -29,6 +29,9 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
   - `electrical/test_eec_pmsm_femm.py::test_torque_yang`: its FEMM half (the torque of the Prius at 13 current angles
     within 25 N.m of Yang et al.) is `test_torque_of_yang` of `docs/getting_started/04_operating_points.py`, its
     equivalent circuit half the one of `05_electrical_model.py` (run in one process there).
+  - `magnetics/test_magnetics_losses_spmsm.py::test_losses_spmsm_femm_wiki`: the losses of the SPMSM of the FEMM wiki
+    against the wiki (within 10 %) are `test_losses_of_the_wiki` of `docs/getting_started/07_losses.py` (at the fidelity
+    "fast", 128 time steps); its references of a v2 run (within 1 %) are not.
   - `simulation/test_var_load_current.py::test_varload`: the same multi-simulation of the Prius on the current angles
     of Yang et al. (every fourth one, the data keepers of I0 and Phi0), with no reference checked.
 - [ ] **`VarLoadCurrent` given to a use case with its matrix** (2026-12-09, converting the tutorial of the operating
