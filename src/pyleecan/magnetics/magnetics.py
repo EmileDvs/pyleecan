@@ -63,8 +63,6 @@ class Magnetics(PyleecanModel):
         To enforce number of slices in slice model
     type_distribution_enforced : str or None, default None
         To enforce type of slice distribution to use for rotor skew if linear and continuous ("uniform", "gauss", "user-defined")
-    is_current_harm : bool, default True
-        False To compute only the airgap flux from fundamental current harmonics
     T_mag : float, default 20
         Permanent magnet temperature to adapt magnet remanent flux density [deg Celsius]
     is_periodicity_rotor : bool, default False
@@ -93,7 +91,6 @@ class Magnetics(PyleecanModel):
     Slice_enforced: SliceModel | None = None
     Nslices_enforced: int | None = None
     type_distribution_enforced: str | None = None
-    is_current_harm: bool = True
     T_mag: float = 20
     is_periodicity_rotor: bool = False
     is_get_meshsolution: bool = False

@@ -62,8 +62,6 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
       without a check (`test_femm_skew`, `test_em_bh_model_001`, `test_agsf_slotless`: figures
       only; `test_femm_torque`: its Syr-e curve plotted, 4 of its points checked by `test_mag_femm::test_synrm_torque`
       since 2026-12-08): a check, or deleted.
-- [ ] `MagFEMM.is_save_meshsolution_as_file` (set by the GUI only) and `Magnetics.is_current_harm` (read nowhere):
-      delete or apply.
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
       explain (`tools/femm/troubleshooting.md`, "Open").

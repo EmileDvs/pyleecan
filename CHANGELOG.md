@@ -388,7 +388,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 ### Removed
 
 - Fields never computed nor read (Step 16): `OutElec.Arms`, `OutElec.Erms`, `OutGeoLam.per_t`,
-  `OutGeoLam.is_antiper_t`, `DataKeeper.physic`; `MagElmer.rotor_dxf` and `stator_dxf`, never applied (the mesh of Elmer
+  `OutGeoLam.is_antiper_t`, `DataKeeper.physic`, `Magnetics.is_current_harm`, `MagFEMM.is_save_meshsolution_as_file`
+  (set by the GUI only); `MagElmer.rotor_dxf` and `stator_dxf`, never applied (the mesh of Elmer
   is built by gmsh from the geometry of pyleecan; the DXF laminations of `MagFEMM` are kept) (ignored in the files saved before; flagged by `pyleecan-migrate` in the
   constructors).
 - Methods never called (Step 16): `MeshSolution.pop_solution` (`solution_dict.pop(label)`),

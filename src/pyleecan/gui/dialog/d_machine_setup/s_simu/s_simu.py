@@ -553,7 +553,6 @@ class SSimu(Ui_SSimu, QWidget):
             self.add_field(self.simu.elec, "Tsta", "Tsta")
             self.add_field(self.simu.mag, "T_mag", "Trot")
             self.simu.mag.is_get_meshsolution = True
-            self.simu.mag.is_save_meshsolution_as_file = True
 
             self.is_mesh_sol.setChecked(True)
             self.is_mesh_sol.setDisabled(True)
@@ -581,12 +580,7 @@ class SSimu(Ui_SSimu, QWidget):
 
     def set_mesh_sol(self):
         """Update is_mesh_sol according to the widget."""
-        if self.is_mesh_sol.isChecked():
-            self.simu.mag.is_get_meshsolution = True
-            self.simu.mag.is_save_meshsolution_as_file = True
-        else:
-            self.simu.mag.is_get_meshsolution = False
-            self.simu.mag.is_save_meshsolution_as_file = False
+        self.simu.mag.is_get_meshsolution = self.is_mesh_sol.isChecked()
 
     def set_Na_tot(self):
         """Update Na_tot according to the widget."""

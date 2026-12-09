@@ -1298,7 +1298,6 @@ pyleecan.magnetics.MagFEMM.get_path_save_fem(self, output: Output) -> str
 pyleecan.magnetics.MagFEMM.import_file: str | None
 pyleecan.magnetics.MagFEMM.is_close_femm: bool
 pyleecan.magnetics.MagFEMM.is_fast_draw: bool
-pyleecan.magnetics.MagFEMM.is_save_meshsolution_as_file: bool
 pyleecan.magnetics.MagFEMM.is_set_previous: bool
 pyleecan.magnetics.MagFEMM.is_show_window: bool
 pyleecan.magnetics.MagFEMM.is_sliding_band: bool
@@ -1343,7 +1342,6 @@ pyleecan.magnetics.Magnetics.comp_axes(self, output: Output) -> dict[str, Data]
 pyleecan.magnetics.Magnetics.comp_losses(self, *, output: Output) -> None
 pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine: Machine, type_loss_model_core: str = 'Steinmetz', is_stacking_factor: bool = True, k_hy: float | None = None, k_ed: float | None = None, k_ex: float | None = None, alpha_B: float | None = None, alpha_f: float | None = None, k_p: float | None = None) -> dict[LossName, LossModel]
 pyleecan.magnetics.Magnetics.get_slice_model(self, *, machine: Machine) -> SliceModel
-pyleecan.magnetics.Magnetics.is_current_harm: bool
 pyleecan.magnetics.Magnetics.is_get_meshsolution: bool
 pyleecan.magnetics.Magnetics.is_mmfr: bool
 pyleecan.magnetics.Magnetics.is_mmfs: bool

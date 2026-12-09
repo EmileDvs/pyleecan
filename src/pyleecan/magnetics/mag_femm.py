@@ -63,8 +63,6 @@ class MagFEMM(Magnetics):
         Name of the file to save the FEMM model
     FEMM_dict_enforced : dict, default {}
         To enforce user-defined values for FEMM main parameters
-    is_save_meshsolution_as_file : bool, default False
-        To save FEA and mesh as h5 files to save memory
     is_sliding_band : bool, default True
         False to mesh the air gap and turn the rotor instead of a sliding band (the whole machine: is_periodicity_a False)
     transform_list : list, default []
@@ -108,7 +106,6 @@ class MagFEMM(Magnetics):
     type_calc_leakage: int = Field(default=0, ge=0, le=1)
     file_name: str = ""
     FEMM_dict_enforced: dict[str, Any] = Field(default_factory=dict)
-    is_save_meshsolution_as_file: bool = False
     is_sliding_band: bool = True
     transform_list: list[Any] = Field(default_factory=list)
     rotor_dxf: DXFImport | None = None

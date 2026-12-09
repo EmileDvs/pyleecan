@@ -9952,7 +9952,6 @@
     "Slice_enforced",
     "Nslices_enforced",
     "type_distribution_enforced",
-    "is_current_harm",
     "T_mag",
     "is_periodicity_rotor",
     "is_get_meshsolution",
@@ -9961,7 +9960,8 @@
    "renamed": {},
    "removed": [
     "rotor_dxf",
-    "stator_dxf"
+    "stator_dxf",
+    "is_current_harm"
    ]
   },
   "MagFEMM": {
@@ -9977,7 +9977,6 @@
     "type_calc_leakage",
     "file_name",
     "FEMM_dict_enforced",
-    "is_save_meshsolution_as_file",
     "is_sliding_band",
     "transform_list",
     "rotor_dxf",
@@ -10005,7 +10004,6 @@
     "Slice_enforced",
     "Nslices_enforced",
     "type_distribution_enforced",
-    "is_current_harm",
     "T_mag",
     "is_periodicity_rotor",
     "is_get_meshsolution",
@@ -10013,7 +10011,9 @@
    ],
    "renamed": {},
    "removed": [
-    "is_calc_torque_energy"
+    "is_calc_torque_energy",
+    "is_save_meshsolution_as_file",
+    "is_current_harm"
    ]
   },
   "Magnet": {
@@ -10052,14 +10052,15 @@
     "Slice_enforced",
     "Nslices_enforced",
     "type_distribution_enforced",
-    "is_current_harm",
     "T_mag",
     "is_periodicity_rotor",
     "is_get_meshsolution",
     "type_meshsolution"
    ],
    "renamed": {},
-   "removed": []
+   "removed": [
+    "is_current_harm"
+   ]
   },
   "MatEconomical": {
    "class": "MatEconomical",
