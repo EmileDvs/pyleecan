@@ -84,9 +84,12 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
 - [ ] `Magnetics.angle_stator_shift` and `angle_rotor_shift` (2026-12-09): public fields, but `Magnetics.run`
       overwrites them with the skew angles of the slices (0 without skew): a value given (`angle_stator_shift=-pi / 6`
       of the SIPMSM case of v1) is ignored. Private fields, or an input applied on top of the skew.
-- [ ] The notebooks of `docs/models` (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`; the cases of
-      `tests/validation` giving insight into a model, the folder dissolved 2026-12-09): published by Sphinx (export of
-      marimo) and run by a test (they are run by hand today).
+- [ ] The marimo notebooks tested by pytest (2026-12-09; `tests/tutorials` deleted, it imported the Jupyter
+      notebooks and ran the numbered ones, which all become marimo notebooks): `test_` cells in the tutorials
+      (`tuto_efficiency_map`, `tuto_ev_motors_comparison`, `tuto_mtpa_pmsm`) and in the notebooks of `docs/models`
+      (`skew_cogging`, `airgap_surface_force`, `bh_curve_models`), collected by pytest (`testpaths` of `pyproject.toml`
+      is `tests` only; markers `femm`, `very_slow` for their simulations); they are run by hand today. The notebooks
+      of `docs/models` also published by Sphinx (export of marimo).
 - [ ] LSRPM_001 at no load: a mean torque of 9.65 N.m at every rotor position (both torque methods, its symmetry
       and the whole machine alike), 0 with an infinite permeability: a torque without current averages to zero, to
       explain (`tools/femm/troubleshooting.md`, "Open").

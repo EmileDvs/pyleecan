@@ -7,8 +7,11 @@
 | `src_pyleecan/<package>` | unit and non-regression tests of `src/pyleecan/<package>` (`_core`: `core`): short, the smallest simulation showing the feature, with a checked value |
 | `conventions/` | rules over the whole code (layout, docstrings, imports, names) |
 | `docs/` | the code of the pages of this documentation |
-| `tools/`, `tutorials/`, `packaging/` | the tools (the images of the GUI drawn by `tools/gui` included), the tutorials, the wheel |
+| `tools/`, `packaging/` | the tools (the images of the GUI drawn by `tools/gui` included), the wheel |
 | `data/` | files and helpers of the tests (`from tests.data import TEST_DATA_DIR`) |
+
+The tutorials and the notebooks of the models (marimo, `tutorials/`, `docs/models/`) are tested by pytest on
+their own `test_` cells, not from `tests/`.
 
 A test module is named after the module it tests: `test_<module>[_<feature>].py`
 (`magnetics/test_mag_femm_parallel.py`).
