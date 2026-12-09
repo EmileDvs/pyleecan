@@ -31,6 +31,9 @@ def _(mo):
        at three radii of the airgap.
     2. **A SynRM** (`SynRM_001`, of the Syr-e r29 software): the AGSF of a slotted machine with currents, in space and
        in time.
+    3. **The Benchmark machine** (12 slots, 10 poles): the AGSF on the stator bore, transferred from the middle of the
+       airgap (R. Pile et al., "Analytical study of air-gap surface force: application to electrical machines", Open
+       Physics 18(1), 2020).
 
     Run it from the terminal with `uv run --group notebook marimo edit docs/explanation/airgap_surface_force.py`.
     """)
@@ -112,7 +115,49 @@ def _(ForceMT, InputCurrent, MagFEMM, OPdq, UseCaseSimu, cpu_count, load_machine
         nb_worker=cpu_count(),
         fast={"input": {"Nt_tot": 16}},
     )
-    return slotless, slotless_case, synrm, synrm_case
+
+    # Benchmark machine at no load: the AGSF at 99 % of the airgap, computed there (fine and coarse meshes) or
+    # transferred from the middle of the airgap (coarse mesh)
+    benchmark = load_machine("Benchmark")
+    R_bore = benchmark.rotor.Rext + 0.99 * (
+        benchmark.stator.Rint - benchmark.rotor.Rext
+    )
+    transfer = {
+        "is_agsf_transfer": True,
+        "Rsbo_enforced_transfer": R_bore,
+        "max_wavenumber_transfer": 100,
+    }
+    transfer_case = UseCaseSimu(
+        name="Benchmark_AGSF_transfer",
+        machines=[benchmark],
+        axes={
+            "method": {
+                "direct, fine mesh": {"mag": {"Rag_enforced": R_bore}},
+                "transferred, coarse mesh": {
+                    "mag": {"Kmesh_fineness": 1},
+                    "force": transfer,
+                },
+                "direct, coarse mesh": {
+                    "mag": {"Rag_enforced": R_bore, "Kmesh_fineness": 1}
+                },
+            }
+        },
+        input=InputCurrent(
+            OP=OPdq(N0=1200, Id_ref=0, Iq_ref=0), Na_tot=5 * 2**8, Nt_tot=2
+        ),
+        # The whole machine without the sliding band (the radius of the flux density), a fine mesh by default
+        mag=MagFEMM(
+            type_BH_stator=1,
+            type_BH_rotor=1,
+            is_sliding_band=False,
+            is_periodicity_a=False,
+            is_periodicity_t=False,
+            Kmesh_fineness=4,
+        ),
+        force=ForceMT(),
+        nb_worker=cpu_count(),
+    )
+    return slotless, slotless_case, synrm, synrm_case, transfer_case
 
 
 @app.cell
@@ -125,7 +170,7 @@ def _(mo):
 
 
 @app.cell
-def _(fidelity, mo, run_button, slotless_case, synrm_case):
+def _(fidelity, mo, run_button, slotless_case, synrm_case, transfer_case):
     # Wait for the button, then run both use cases (FEMM)
     mo.stop(
         not run_button.value,
@@ -133,7 +178,8 @@ def _(fidelity, mo, run_button, slotless_case, synrm_case):
     )
     slotless_result = slotless_case(fidelity=fidelity.value)
     synrm_result = synrm_case(fidelity=fidelity.value)
-    return slotless_result, synrm_result
+    transfer_result = transfer_case(fidelity=fidelity.value)
+    return slotless_result, synrm_result, transfer_result
 
 
 @app.cell
@@ -239,6 +285,47 @@ def _(plt, synrm_result):
     )
     fig_synrm.tight_layout()
     fig_synrm
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Benchmark: the AGSF on the stator bore, transferred
+
+    The finite elements are the most accurate in the middle of the airgap, the force acts on the stator bore. The
+    transfer law of Pile et al. (`ForceMT(is_agsf_transfer=True)`) computes the AGSF on the bore (radius
+    `Rsbo_enforced_transfer`, the bore by default) from the one of the middle of the airgap, wavenumber by wavenumber
+    (up to `max_wavenumber_transfer`). At 99 % of the airgap: the AGSF computed there on a fine mesh (the reference),
+    transferred from a coarse mesh, and computed there on the coarse mesh. The tangential component shows the
+    difference: the coarse mesh near the bore loses the slotting harmonics, the transfer from the middle of the airgap
+    keeps them, more and more as the wavenumber grows. (Its validation: `tests/src_pyleecan/force/test_force_agsf_transfer.py`.)
+    """)
+    return
+
+
+@app.cell
+def _(plt, transfer_result):
+    # Plot the spectrum of the tangential AGSF of the three methods, then up to the wavenumber 100
+    methods = transfer_result.variants
+    agsf_methods = [transfer_result.get_output(label).force.AGSF for label in methods]
+    fig_transfer, axes_transfer = plt.subplots(1, 2, figsize=(14, 4.5))
+    for ax_transfer, wavenumbers in zip(
+        axes_transfer, ("wavenumber=[0,22]", "wavenumber=[0,100]"), strict=True
+    ):
+        agsf_methods[0].plot_2D_Data(
+            wavenumbers,
+            "time[0]",
+            component_list=["tangential"],
+            data_list=agsf_methods[1:],
+            legend_list=methods,
+            is_auto_ticks=False,
+            fig=fig_transfer,
+            ax=ax_transfer,
+            is_show_fig=False,
+        )
+    fig_transfer.tight_layout()
+    fig_transfer
     return
 
 

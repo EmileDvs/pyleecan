@@ -66,7 +66,10 @@ A task done leaves this file: its change goes to the CHANGELOG when a user sees 
       TMAG 40(2), 2004): the code takes f = div T (kept, 2026-12-09), which stretches the iron along M with the
       coefficients of the article, and the reference forces of the Benchmark of v1 have its sign
       (`force/test_force_tensor_compforce.py`, cosine 0.957 on the teeth); the analytical values of the triangle of
-      v1 had the opposite sign (f = -div T), now asserted with the sign of the code.
+      v1 had the opposite sign (f = -div T), now asserted with the sign of the code. The reference
+      forces (`tests/data/Benchmark_model_stator_ms.csv`) were computed by L. Vandevelde himself (Ghent University,
+      first author of the article; the tutorial of v1, `docs/explanation/magnetostrictive_forces.py`): the sign of the
+      code is the one of the author, the article only to confirm it.
 - [ ] `StressElmer` (postponed by the user, 2026-12-09; the former `StructElmer`; 3 tests skipped; runs up to `process_mesh`): the contacts (`paired_bnds` of `gen_case`) and the
       mesh sizes name lines which the geometry does not have since v1 (`Magnet_0_Top`, `Hole_0_Left`...): contact
       pairs to define again (lines shared by a magnet and the lamination, per hole type), no reference for the
