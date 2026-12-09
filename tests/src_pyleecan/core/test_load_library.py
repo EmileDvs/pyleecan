@@ -7,6 +7,7 @@ import pytest
 
 import pyleecan
 from pyleecan import library_path, load_machine, load_material
+from pyleecan._core.equality import differences
 from pyleecan._core.errors import LoadWrongTypeError
 from pyleecan._core.io.load import library_files
 from pyleecan.definitions import DATA_DIR
@@ -91,3 +92,22 @@ def test_load_machine_kind():
         load_machine("Toyota_Prius", MachineSCIM)
     with pytest.raises(LoadWrongTypeError, match="a Machine expected"):
         pyleecan.load(library_path("material", "Copper1"), Machine)
+
+
+@pytest.mark.parametrize("path", library_files("machine"), ids=lambda p: Path(p).stem)
+def test_machine_magnet_grades(path):
+    """A magnet of a library machine named after a grade of the library has its values (the GUI renames it "_old").
+
+    The grades with a demagnetization curve (N42SH, N42UH); the other materials of most machines differ from the
+    library ones (backlog).
+    """
+    grades = {name: load_material(name) for name in ("N42SH", "N42UH")}
+    different = [
+        material.name
+        for material in load_machine(path).get_material_dict().values()
+        if material.name in grades
+        and differences(
+            material, grades[material.name], ignore=["self.name", "self.path"]
+        )
+    ]
+    assert not different, f"grades differing from the library ones: {different}"

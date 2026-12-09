@@ -125,8 +125,8 @@
                     "alpha_Br": -0.0011,
                     "mur_lin": 1.0277
                 },
-                "name": "N42UH",
-                "path": "N42UH.json",
+                "name": "Magnet_SPMSM_020",
+                "path": "",
                 "struct": {
                     "Ex": null,
                     "Ey": null,

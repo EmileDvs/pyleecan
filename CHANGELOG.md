@@ -50,7 +50,8 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
   density (`OutMag.demag_Brm_loss`: each element recoils from its worst point). The demagnetization curve of a magnet
   (`MatMagnetics.comp_polarization`, `get_Hcj`, `get_Hk`): its intrinsic coercivity at 20 degC (`Hcj20`), its
   temperature coefficient (`alpha_Hcj`) and the squareness of the curve (`Hk_ratio`). Library: the grades N42SH (new)
-  and N42UH (updated: minimum values of the grade, Hcj). Explanation notebook: `docs/explanation/demagnetization.py`.
+  and N42UH (updated: minimum values of the grade, Hcj; the magnets of the machine SPMSM_020 keep the former values,
+  their material renamed `Magnet_SPMSM_020`). Explanation notebook: `docs/explanation/demagnetization.py`.
   Replaces `OutMag.get_demag` (an area above a field given by the user, never called nor tested; reported by
   `pyleecan-migrate`).
 - **Plots of the meshes in a notebook**: `MeshSolution.plot_contour`, `plot_mesh`, `plot_glyph`, `plot_deflection`,

@@ -247,6 +247,10 @@ classes shipped with the package, Step 15 before the release.
 
 ## Bugs and small fixes
 
+- [ ] Materials of the library machines differing from the library materials of the same name (2026-12-09: 35 machines
+      of 37; M19, M400-50A, Copper1, Insulator1, MagnetPrius, Magnet1, Magnet3...): the GUI shows them as "<name>_old"
+      (`load_machine_materials`). Align the values (or rename the copies), then check every material as
+      `test_machine_magnet_grades` does for N42SH and N42UH (`tests/src_pyleecan/core/test_load_library.py`).
 - [ ] `OutMag.get_meshsolution` fails when the rotor frame keeps one time step per period (`AxisError: must provide
       delta for symmetries with one sample`; the Prius on 1/8 with `Nt_tot=8` and `is_periodicity_t`): found
       2026-12-09, `comp_demagnetization` reads the rotor frame directly.
