@@ -26,10 +26,6 @@ class OutGeoLam(PyleecanModel):
         Number of spatial periodicities of the lamination
     is_antiper_a : bool or None, default None
         True if an spatial anti-periodicity is possible after the periodicities
-    per_t : int or None, default None
-        Number of time periodicities of the lamination
-    is_antiper_t : bool or None, default None
-        True if an time anti-periodicity is possible after the periodicities
     """
 
     name_phase: list[Any] | None = None
@@ -40,5 +36,3 @@ class OutGeoLam(PyleecanModel):
     S_wind_act: float | None = None
     per_a: int | None = None
     is_antiper_a: bool | None = None
-    per_t: int | None = None
-    is_antiper_t: bool | None = None

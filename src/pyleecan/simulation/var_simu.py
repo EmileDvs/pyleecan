@@ -238,7 +238,6 @@ class VarSimu(PyleecanModel):
 
         dk_dict["Id"] = DataKeeper(
             name="Stator current along d-axis",
-            physic="elec",
             symbol="Id",
             unit="Arms",
             keeper=SourceFunction("lambda output: output.elec.OP.get_Id_Iq()['Id']"),
@@ -246,7 +245,6 @@ class VarSimu(PyleecanModel):
 
         dk_dict["Iq"] = DataKeeper(
             name="Stator current along q-axis",
-            physic="elec",
             symbol="Iq",
             unit="Arms",
             keeper=SourceFunction("lambda output: output.elec.OP.get_Id_Iq()['Iq']"),

@@ -1770,8 +1770,6 @@ pyleecan.output.LUTdq.phiq: ndarray | None
 pyleecan.output.LUTdq.set_grid(self, Id: np.ndarray, Iq: np.ndarray, *, phidm: float, phid: np.ndarray, phiq: np.ndarray, Tem_av: np.ndarray | None = None, Tem_rip_pp: np.ndarray | None = None) -> None
 pyleecan.output.LUTslip(LUT)
 pyleecan.output.OutElec(PyleecanModel)
-pyleecan.output.OutElec.Arms: float | None
-pyleecan.output.OutElec.Erms: float | None
 pyleecan.output.OutElec.Ir: DataND | None
 pyleecan.output.OutElec.Is: DataND | None
 pyleecan.output.OutElec.Jrms: float | None
@@ -1829,10 +1827,8 @@ pyleecan.output.OutGeoLam.S_slot: float | None
 pyleecan.output.OutGeoLam.S_slot_wind: float | None
 pyleecan.output.OutGeoLam.S_wind_act: float | None
 pyleecan.output.OutGeoLam.is_antiper_a: bool | None
-pyleecan.output.OutGeoLam.is_antiper_t: bool | None
 pyleecan.output.OutGeoLam.name_phase: list[Any] | None
 pyleecan.output.OutGeoLam.per_a: int | None
-pyleecan.output.OutGeoLam.per_t: int | None
 pyleecan.output.OutInternal(PyleecanModel)
 pyleecan.output.OutLoss(PyleecanModel)
 pyleecan.output.OutLoss.P_in: float | None
@@ -2133,7 +2129,6 @@ pyleecan.simulation.DataKeeper(PyleecanModel)
 pyleecan.simulation.DataKeeper.error_keeper: Callable[..., Any] | None
 pyleecan.simulation.DataKeeper.keeper: Callable[..., Any] | None
 pyleecan.simulation.DataKeeper.name: str
-pyleecan.simulation.DataKeeper.physic: str | None
 pyleecan.simulation.DataKeeper.result: list[Any]
 pyleecan.simulation.DataKeeper.result_ref: Any
 pyleecan.simulation.DataKeeper.symbol: str

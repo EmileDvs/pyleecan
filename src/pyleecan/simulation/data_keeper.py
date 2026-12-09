@@ -28,8 +28,6 @@ class DataKeeper(PyleecanModel):
         List containing datakeeper results for each simulation
     result_ref : Any, default None
         Result for the reference simulation
-    physic : str or None, default None
-        Physic of the tracked quantity
     """
 
     name: str = ""
@@ -39,7 +37,6 @@ class DataKeeper(PyleecanModel):
     error_keeper: Callable[..., Any] | None = None
     result: list[Any] = Field(default_factory=list)
     result_ref: Any = None
-    physic: str | None = None
 
     _custom_setters: ClassVar[tuple[str, ...]] = ("keeper",)
     """Fields set by a custom setter (_set_<field>)"""

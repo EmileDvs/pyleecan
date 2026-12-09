@@ -151,10 +151,6 @@ the fields accepting None (2026-12-05) and before.
 - [ ] `OutMag.get_demag` (the magnet area above a field strength, never called nor tested; kept 2026-12-09): to rework
       with a dedicated demagnetization use case, from the work of the private repository (with the maintainer, when
       they bring it in).
-- [ ] Fields never computed nor read: `OutElec.Arms`, `OutElec.Erms`, `OutLossModel.loss_data`,
-      `DataKeeper.physic`.
-- [ ] Fields read but never computed: `OutGeoLam.per_t`, `OutGeoLam.is_antiper_t` (one reading each),
-      `OutLossModel.loss_model` (never set by the loss models).
 - [ ] Parameters never applied: `MagElmer.rotor_dxf` and `stator_dxf` (only `MagFEMM` passes its own on).
 - [ ] Two parameter studies without any check (`test_agsf_rag_variation.py`, `test_compare_rag_var.py`): delete, or
       keep as examples.

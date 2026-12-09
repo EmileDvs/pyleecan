@@ -7788,11 +7788,12 @@
     "keeper",
     "error_keeper",
     "result",
-    "result_ref",
-    "physic"
+    "result_ref"
    ],
    "renamed": {},
-   "removed": []
+   "removed": [
+    "physic"
+   ]
   },
   "DataLinspace": {
    "class": "DataLinspace",
@@ -10802,12 +10803,13 @@
     "eec",
     "P_out",
     "Jrms",
-    "P_in",
-    "Arms",
-    "Erms"
+    "P_in"
    ],
    "renamed": {},
-   "removed": []
+   "removed": [
+    "Arms",
+    "Erms"
+   ]
   },
   "OutForce": {
    "class": "OutForce",
@@ -10863,12 +10865,13 @@
     "S_slot_wind",
     "S_wind_act",
     "per_a",
-    "is_antiper_a",
-    "per_t",
-    "is_antiper_t"
+    "is_antiper_a"
    ],
    "renamed": {},
-   "removed": []
+   "removed": [
+    "per_t",
+    "is_antiper_t"
+   ]
   },
   "OutInternal": {
    "class": "OutInternal",

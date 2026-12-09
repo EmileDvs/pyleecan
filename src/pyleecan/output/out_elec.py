@@ -65,10 +65,6 @@ class OutElec(PyleecanModel):
         RMS current density in slots [A/m2]
     P_in : float or None, default None
         Input power [W]
-    Arms : float or None, default None
-        RMS linear current density along airgap [A/m]
-    Erms : float or None, default None
-        RMS back-emf [V]
     """
 
     axes_dict: dict[str, Data] | None = None
@@ -90,8 +86,6 @@ class OutElec(PyleecanModel):
     P_out: float | None = None
     Jrms: float | None = Field(default=None, ge=0)
     P_in: float | None = None
-    Arms: float | None = None
-    Erms: float | None = None
 
     def comp_PWM_theoretical_frequencies(
         self, freq_max: float = 50e3

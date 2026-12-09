@@ -380,6 +380,9 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Removed
 
+- Fields never computed nor read (Step 16): `OutElec.Arms`, `OutElec.Erms`, `OutGeoLam.per_t`,
+  `OutGeoLam.is_antiper_t`, `DataKeeper.physic` (ignored in the files saved before; flagged by `pyleecan-migrate` in the
+  constructors).
 - Methods never called (Step 16): `MeshSolution.pop_solution` (`solution_dict.pop(label)`),
   `ElmerResults.load_columns` (empty), `ClassInfo.get_prop_types`, `OutLoss.get_loss_density_ag`,
   `LUT.set_default_simulation` (a FEMM simulation of a table: the use cases build it, `UseCaseLUTdq`), and private ones of `EEC_SCIM`, `RuleComplex` and
