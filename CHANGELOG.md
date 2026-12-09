@@ -694,12 +694,6 @@ Simulations:
 - `XOutput.get_pareto_index` failed (the validity of the individuals read on the data keeper instead of its results)
   and returned positions among the valid individuals: it returns their indices in the output; without validity keeper
   (Bayesian optimization) all the individuals are valid.
-- The log of a parameter sweep over objects (the variants of a use case: whole machines) wrote their whole
-  description at each simulation (and failed on the console with a character outside its encoding): the variants are
-  logged by their label (`ParamExplorerSet.value_labels`, expanded with the product of the axes).
-- A multi-simulation (`VarLoadCurrent`...) kept the losses, powers and efficiency of its points only with a `Loss`
-  object: also with the loss models of the electrical, magnetic and mechanical models (`loss_dict`), one keeper per
-  loss name (windage included).
 - The core loss models (Steinmetz, Bertotti) of a material without loss curves failed on `get_data` of the empty
   `ImportMatrix`: the error names the material and what to give (`loss/utils/fitting.get_loss_data`). The laminations
   (M400-50A) of `BMW_i3` and `Stellantis_IPMSM_test` get the loss curves of the material library (they had none).
