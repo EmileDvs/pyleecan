@@ -10,3 +10,4 @@ Open one with `uv run --group notebook marimo edit docs/explanation/<name>.py`.
 | `airgap_surface_force.py` | Airgap surface force by the Maxwell stress tensor: its dependence on the radius of the airgap, and its transfer to the stator bore (Benchmark: transferred from a coarse mesh against computed on it) |
 | `bh_curve_models.py` | B(H) curve of the laminations: measured curve, analytical models and constant permeability, at no load and under load |
 | `magnetostrictive_forces.py` | Magnetostrictive nodal forces (`ForceTensor`, the tensor of Vandevelde et al.): their model, on the stator of the Benchmark, against the forces computed by L. Vandevelde |
+| `bayesian_optimization.py` | Surrogate-based (Bayesian) optimization simply explained: Gaussian processes, prior and posterior, exploration |
