@@ -84,8 +84,7 @@ The tasks are in [phase2_release.md](phase2_release.md). Left for the next sessi
     one curve without legend (the header without the names of the orders; `"order[0,1]"` names them).
   - **Overlapping files**: `interfaces/gmsh/test_gmsh_pyleecan_3d` and `_2d` (no check, 4 machines);
     `core/test_save_load_array`, `core/test_copy` (`test_copy_out`, docstring "the compare method") next to
-    `test_save_load` and `test_every_class`; the `*_review.py` files left (written during the switch: `machine`, `slot`, and 3 of the GUI; `geometry`,
-    `core/test_small_packages`, `motorcad` split on 2026-12-08, `core/test_output_review`, `electrical`, `mesh` on 2026-12-09):
+    `test_save_load` and `test_every_class`; the 3 `*_review.py` files of the GUI (written during the switch; the others split on 2026-12-08 and 09):
     their tests to the file of the module they test.
   - **Outdated**: `slot/test_plot_schematics::test_slotCirc_old` ("old H0 definition" of v1);
     `mechanics/test_stress_elmer` (3 skipped):
