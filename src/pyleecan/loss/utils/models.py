@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 
 def get_loss_models_elec(
-    groups: Iterable[str], *, type_skin_effect: int = 1
+    groups: Iterable[str], *, type_skin_effect: int = 1, is_time_domain: bool = False
 ) -> dict[LossName, LossModel]:
     """Loss models of the electrical model: the Joule losses of the stator winding ("stator joule"), if any.
 
@@ -36,6 +36,8 @@ def get_loss_models_elec(
         Groups of the mesh or parts of the machine ("stator winding"...)
     type_skin_effect : int
         Skin effect of the resistance (0 to ignore it, 1 to consider it)
+    is_time_domain : bool
+        True to compute the losses over time (``comp_loss_time``, not validated yet), False in the frequency domain
 
     Returns
     -------
@@ -46,7 +48,9 @@ def get_loss_models_elec(
         return {}
     return {
         "stator joule": LossModelJoule(
-            group="stator winding", type_skin_effect=type_skin_effect
+            group="stator winding",
+            type_skin_effect=type_skin_effect,
+            is_time_domain=is_time_domain,
         )
     }
 
@@ -62,6 +66,7 @@ def get_loss_models_mag(
     alpha_B: float | None = None,
     alpha_f: float | None = None,
     k_p: float | None = None,
+    is_time_domain: bool = False,
 ) -> dict[LossName, LossModel]:
     """Loss models of the magnetic model, computed from the magnetic fields, for the groups present.
 
@@ -88,6 +93,8 @@ def get_loss_models_mag(
         Exponent of the frequency of the core losses (Steinmetz)
     k_p : float or None
         Proximity loss coefficient [W/(m3*T2*Hz2)]
+    is_time_domain : bool
+        True to compute the losses over time (``comp_loss_time``, not validated yet), False in the frequency domain
 
     Returns
     -------
@@ -110,6 +117,7 @@ def get_loss_models_mag(
                 k_ex=k_ex,
                 alpha_B=alpha_B,
                 is_stacking_factor=is_stacking_factor,
+                is_time_domain=is_time_domain,
             )
         return LossModelSteinmetz(
             group=group,
@@ -118,17 +126,22 @@ def get_loss_models_mag(
             alpha_f=alpha_f,
             alpha_B=alpha_B,
             is_stacking_factor=is_stacking_factor,
+            is_time_domain=is_time_domain,
         )
 
     models: dict[LossName, LossModel] = {}
     if "stator core" in groups:
         models["stator core"] = core("stator core")
     if "stator winding" in groups:
-        models["stator proximity"] = LossModelProximity(group="stator winding", k_p=k_p)
+        models["stator proximity"] = LossModelProximity(
+            group="stator winding", k_p=k_p, is_time_domain=is_time_domain
+        )
     if "rotor core" in groups:
         models["rotor core"] = core("rotor core")
     if "rotor magnets" in groups:
-        models["rotor magnets"] = LossModelMagnet(group="rotor magnets")
+        models["rotor magnets"] = LossModelMagnet(
+            group="rotor magnets", is_time_domain=is_time_domain
+        )
     return models
 
 

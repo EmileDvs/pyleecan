@@ -39,6 +39,16 @@ class LossModelFixed(LossModel):
         return np.zeros((1, 2)), {self.group + " losses": values}, np.array([0, 200])
 
 
+class LossModelFixedTime(LossModelFixed):
+    """Loss model giving fixed losses over time (4 time steps, 2 elements)."""
+
+    def comp_loss_time(self, axes_dict, is_mirror, *, Tsta, Trot, output):
+        self.temperatures = (Tsta, Trot)
+        density = np.array([[1.0, 2], [3, 4], [5, 6], [7, 8]])
+        values = np.array([10.0, 30, 50, 30])  # Mean 30 W
+        return density, {self.group + " losses": values, "hysteresis": values / 2}
+
+
 def output(loss_dict, **kwargs):
     """Output of a simulation after its magnetic model (mesh solution, electromagnetic power)."""
     simu = Simu1(
@@ -223,3 +233,99 @@ def test_comp_power_generator():
     assert out.loss.P_in == -1000
     assert out.loss.P_out == pytest.approx(-1040)
     assert out.loss.efficiency == pytest.approx(1000 / 1040)
+
+
+def test_comp_losses_time_domain():
+    """Losses computed over time (is_time_domain): averaged over time, kept over time; power balance without coefficients."""
+    out = output(
+        {
+            "stator core": LossModelFixedTime(group="stator core", is_time_domain=True),
+            "rotor magnets": LossModelFixed(group="rotor magnets"),
+        }
+    )
+    time = DataLinspace(
+        name="time", unit="s", initial=0, final=0.01, number=4, include_endpoint=False
+    )
+    out.mag.axes_dict = {"time": time}
+    out.simu.mag.comp_losses(output=out)
+
+    # Check the losses averaged over time, their density and their values over time
+    loss = out.loss.loss_dict["stator core"]
+    assert loss.scalar_value == pytest.approx(30)
+    assert loss.coeff_dict == {}
+    np.testing.assert_allclose(loss.loss_density, [[4, 5]])
+    result = loss.loss_data.get_along("time", "type[0]")
+    np.testing.assert_allclose(result["L"], [10, 30, 50, 30])
+    assert out.simu.mag.loss_dict["stator core"].temperatures == (80, 60)
+
+    # Sum the losses at the operating point for the power balance (30 W over time, 40 W from the frequencies)
+    out.loss.comp_power(output=out)
+    assert out.loss.overall.get_loss_scalar(FELEC) == pytest.approx(70)
+    assert out.loss.P_out == pytest.approx(1000 - 70)
+
+
+def test_time_domain_refused():
+    """A loss model without time domain model (windage) refuses is_time_domain."""
+    model = LossModelWindagePyrhonen(group="airgap", is_time_domain=True)
+    with pytest.raises(ValueError, match="no time domain model"):
+        model.comp_out_loss("windage", Tsta=20, Trot=20, output=output({}))
+
+
+def test_get_loss_models_time_domain():
+    """The loss models of the electrical and magnetic models computed over time, on demand."""
+    machine = load_machine("Toyota_Prius")
+    mag_models = MagFEMM().get_loss_models(machine=machine, is_time_domain=True)
+    elec_models = Electrical().get_loss_models(machine=machine, is_time_domain=True)
+    assert all(
+        model.is_time_domain for model in [*mag_models.values(), *elec_models.values()]
+    )
+    assert not any(
+        model.is_time_domain
+        for model in MagFEMM().get_loss_models(machine=machine).values()
+    )
+
+
+@pytest.mark.femm
+def test_femm_losses_time_domain():
+    """Losses of the Toyota Prius computed over time (is_time_domain, not validated yet).
+
+    Every model gives its losses over time on the time axis of the magnetic model; the Joule losses match the ones of
+    the frequency domain (within 2 %: the current sampled on 16 time steps). The validation of the others:
+    tests/validation/test_femm_loss_pmsm_prius.py (work in progress).
+    """
+    machine = load_machine("Toyota_Prius")
+    simu = Simu1(name="losses_time", machine=machine)
+    simu.input = InputCurrent(
+        OP=OPdq(N0=1200, Id_ref=-100, Iq_ref=150), Nt_tot=16 * 8, Na_tot=1024
+    )
+    simu.elec = Electrical(Tsta=100)
+    simu.elec.loss_dict = simu.elec.get_loss_models(machine=machine)
+    # The magnetic field H for the core losses over time
+    simu.mag = MagFEMM(
+        is_periodicity_a=True,
+        is_periodicity_t=True,
+        Kmesh_fineness=0.5,
+        solution_list=["B", "H", "A_z^{element}"],
+    )
+    simu.mag.loss_dict = simu.mag.get_loss_models(machine=machine)
+    out_freq = simu.run()
+
+    # Compute the same losses over time
+    simu_time = simu.model_copy(deep=True)
+    simu_time.elec.loss_dict = simu.elec.get_loss_models(
+        machine=machine, is_time_domain=True
+    )
+    simu_time.mag.loss_dict = simu.mag.get_loss_models(
+        machine=machine, is_time_domain=True
+    )
+    out_time = simu_time.run()
+    for name, loss in out_time.loss.loss_dict.items():
+        assert (
+            loss.loss_data.get_along("time[smallestperiod]", "type[0]")["L"].size == 16
+        ), name
+        assert loss.scalar_value > 0, name
+    joule_freq = out_freq.loss.loss_dict["stator joule"].scalar_value
+    assert out_time.loss.loss_dict["stator joule"].scalar_value == pytest.approx(
+        joule_freq, rel=0.02
+    )
+    assert out_time.loss.P_out is not None

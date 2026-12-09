@@ -83,6 +83,11 @@ with FEMM 5.0, `OutElec.Pj_losses` after the losses split between the electrical
 
 Rework of the look-up tables, before the release (maintainer, 2026-12-02):
 
+- [ ] **Losses over time** (`LossModel.is_time_domain`, 2026-12-09, maintainer): to validate against the frequency
+      domain (`tests/validation/test_femm_loss_pmsm_prius.py::test_loss_time_domain_Prius`, skipped "work in
+      progress"; Prius at 1200 rpm, Steinmetz: stator core 10.8 kW over time for 0.29 kW, the Joule losses equal).
+      The cores (Steinmetz, Bertotti: `comp_loss_time`), the proximity and magnet losses to check; then the
+      magnetic model could add `"H"` to its solutions when a core model computes over time.
 - [ ] **`UseCaseLUTslip`** (`use_case/use_case_lut_slip.py`, maintainer 2026-12-09): the calculation of a `LUTslip`,
       as `UseCaseLUTdq` for a `LUTdq`, including the series of FEMM simulations which give the magnetizing inductance
       of the SCIM against its magnetizing current (`EEC_SCIM.Lm_table`, `Im_table`, given by hand today). The

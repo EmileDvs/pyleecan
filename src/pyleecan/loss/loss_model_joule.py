@@ -253,16 +253,13 @@ class LossModelJoule(LossModel):
         # Get mesh spatial symmetries (including (anti)-periodicities)
         per_a = meshsol.mesh.sym
 
-        # Get stator currents over time and phases
+        # Get stator currents on the time steps of the losses (the current may have another time axis than the
+        # magnetic model: without its periodicity, or mirrored)
         Is = output.elec.get_Is(output=output)
-        if is_mirror:
-            # Rebuild mesh quantities on time steps given by axes_dict
-            time_val = axes_dict["time"].get_values(is_smallestperiod=True)
-            Is_val = Is.get_along(
-                "time=axis_data", "phase[]", axis_data={"time": time_val}
-            )[Is.symbol]
-        else:
-            Is_val = Is.get_along("time[smallestperiod]", "phase[]")[Is.symbol]
+        time_val = axes_dict["time"].get_values(is_smallestperiod=True)
+        Is_val = Is.get_along(
+            "time=axis_data", "phase[]", axis_data={"time": time_val}
+        )[Is.symbol]
 
         # Calculate Joule losses over time
         Pjoule = Rs * (1 + k) * np.sum(Is_val**2, axis=1)  # Sum over phases

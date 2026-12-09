@@ -98,19 +98,30 @@ class OutLoss(PyleecanModel):
             )
         felec = OP.get_felec()
 
-        # Sum the coefficients of the losses
+        # Sum the coefficients of the losses in the electrical frequency
         losses = self.loss_dict
         coeff_dict: dict[str, float] = {}
-        for name, loss in losses.items():
-            if not loss.coeff_dict:
-                raise ValueError(
-                    f"The losses {name!r} have no coefficients (OutLossModel.coeff_dict)"
-                )
-            for key, value in loss.coeff_dict.items():
-                coeff_dict[key] = coeff_dict.get(key, 0) + value
+        scalar_value = None
+        if all(loss.coeff_dict for loss in losses.values()):
+            for loss in losses.values():
+                for key, value in loss.coeff_dict.items():
+                    coeff_dict[key] = coeff_dict.get(key, 0) + value
+
+        # Sum the losses at the operating point when some have no coefficients (computed over time)
+        else:
+            scalar_value = 0.0
+            for name, loss in losses.items():
+                value = loss.get_loss_scalar(felec)
+                if value is None:
+                    raise ValueError(
+                        f"The losses {name!r} have neither coefficients nor value (OutLossModel.coeff_dict,"
+                        " scalar_value)"
+                    )
+                scalar_value += value
         overall = OutLossModel(
             name=" + ".join(losses),
             coeff_dict=coeff_dict,
+            scalar_value=scalar_value,
             group=" + ".join(loss.group for loss in losses.values()),
         )
         self.overall = overall
@@ -135,10 +146,10 @@ class OutLoss(PyleecanModel):
         for name in JOULE_LOSSES:
             if name in losses:
                 value = losses[name].get_loss_scalar(felec)
-                assert value is not None  # Given by coeff_dict
+                assert value is not None  # Given by coeff_dict or scalar_value
                 P_joule += value
         loss_overall = overall.get_loss_scalar(felec)
-        assert loss_overall is not None  # Given by coeff_dict
+        assert loss_overall is not None  # Given by coeff_dict or scalar_value
         self.P_in = Pem_av + P_joule
         self.P_out = self.P_in - loss_overall
         self.efficiency = float(comp_efficiency(self.P_in, self.P_out))

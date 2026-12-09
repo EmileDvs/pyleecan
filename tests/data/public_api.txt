@@ -114,7 +114,7 @@ pyleecan.electrical.Electrical.comp_torque(self, out_dict: dict, N0: float) -> d
 pyleecan.electrical.Electrical.eec: EEC | None
 pyleecan.electrical.Electrical.freq_max: float
 pyleecan.electrical.Electrical.gen_drive(self, output: Output) -> dict
-pyleecan.electrical.Electrical.get_loss_models(self, *, machine: Machine, type_skin_effect: int = 1) -> dict[LossName, LossModel]
+pyleecan.electrical.Electrical.get_loss_models(self, *, machine: Machine, type_skin_effect: int = 1, is_time_domain: bool = False) -> dict[LossName, LossModel]
 pyleecan.electrical.Electrical.is_skin_effect_inductance: bool
 pyleecan.electrical.Electrical.logger_name: str
 pyleecan.electrical.Electrical.loss_dict: dict[Literal['stator joule', 'rotor joule', 'stator proximity', 'stator core', 'rotor core', 'rotor magnets', 'windage', 'bearings'], LossModel]
@@ -678,6 +678,7 @@ pyleecan.loss.LossModel(PyleecanModel)
 pyleecan.loss.LossModel.coeff_dict: dict[str, Any]
 pyleecan.loss.LossModel.comp_out_loss(self, name: str, *, Tsta: float, Trot: float, output: Output) -> OutLossModel
 pyleecan.loss.LossModel.group: str
+pyleecan.loss.LossModel.is_time_domain: bool
 pyleecan.loss.LossModel.name: str
 pyleecan.loss.LossModelBertotti(LossModel)
 pyleecan.loss.LossModelBertotti.alpha_B: float | None
@@ -717,7 +718,6 @@ pyleecan.loss.LossModelSteinmetz.k_hy: float | None
 pyleecan.loss.LossModelSteinmetz.plot_fitting(self, material: Material, is_show_fig: bool = True) -> None
 pyleecan.loss.LossModelWindagePyrhonen(LossModel)
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss(self, *, Tsta: float, Trot: float, output: Output) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]
-pyleecan.loss.LossModelWindagePyrhonen.comp_loss_time(self, axes_dict: dict[str, Data], is_mirror: bool, *, Tsta: float, Trot: float, output: Output) -> tuple[np.ndarray, dict[str, np.ndarray]]
 pyleecan.loss.LossModelWindagePyrhonen.comp_loss_value(self, *, output: Output) -> float
 pyleecan.machine
 pyleecan.machine.Bore(PyleecanModel)
@@ -1336,7 +1336,7 @@ pyleecan.magnetics.Magnetics.build_MS_sliced(self, MS_sliced: MeshSolution, MS: 
 pyleecan.magnetics.Magnetics.comp_I_mag(self, output: Output, Time: Data) -> tuple[np.ndarray | None, np.ndarray | None]
 pyleecan.magnetics.Magnetics.comp_axes(self, output: Output) -> dict[str, Data]
 pyleecan.magnetics.Magnetics.comp_losses(self, *, output: Output) -> None
-pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine: Machine, type_loss_model_core: str = 'Steinmetz', is_stacking_factor: bool = True, k_hy: float | None = None, k_ed: float | None = None, k_ex: float | None = None, alpha_B: float | None = None, alpha_f: float | None = None, k_p: float | None = None) -> dict[LossName, LossModel]
+pyleecan.magnetics.Magnetics.get_loss_models(self, *, machine: Machine, type_loss_model_core: str = 'Steinmetz', is_stacking_factor: bool = True, k_hy: float | None = None, k_ed: float | None = None, k_ex: float | None = None, alpha_B: float | None = None, alpha_f: float | None = None, k_p: float | None = None, is_time_domain: bool = False) -> dict[LossName, LossModel]
 pyleecan.magnetics.Magnetics.get_slice_model(self, *, machine: Machine) -> SliceModel
 pyleecan.magnetics.Magnetics.is_get_meshsolution: bool
 pyleecan.magnetics.Magnetics.is_mmfr: bool

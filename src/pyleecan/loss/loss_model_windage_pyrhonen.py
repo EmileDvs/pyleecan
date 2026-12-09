@@ -9,7 +9,6 @@ from pyleecan.loss.loss_model import LossModel
 
 if TYPE_CHECKING:
     from pyleecan.output.output import Output
-    from pyleecan.scidatatool.data import Data
 
 
 class LossModelWindagePyrhonen(LossModel):
@@ -82,86 +81,6 @@ class LossModelWindagePyrhonen(LossModel):
         self.coeff_dict = {str(power): coeff}
 
         return Pwindage_density, Pwindage_dict, freqs
-
-    def comp_loss_time(
-        self,
-        axes_dict: dict[str, Data],
-        is_mirror: bool,
-        *,
-        Tsta: float,
-        Trot: float,
-        output: Output,
-    ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
-        """Calculate windage losses and assume they are constant over time.
-
-        Parameters
-        ----------
-        axes_dict: {Data}
-            Dict containing Time (including (anti-)periodicties) and Indices axes used in any Loss module
-        is_mirror : bool
-            True to mirror magnetic mesh quantities calculate in stator and rotor frames to get the same Time axis
-        Tsta : float
-            Temperature of the stator [deg Celsius]
-        Trot : float
-            Temperature of the rotor [deg Celsius]
-        output : Output
-            Output of the simulation
-
-        Returns
-        -------
-        Pwindage_density : ndarray
-            Windage loss density function of time and elements [W/m3]
-        Pwindage_dict: {ndarray}
-            Dict containing the array of windage losses over time
-        """
-
-        OP = output.elec.OP
-        if OP is None:
-            raise FieldMissingError(
-                "OutElec.OP is not set: generate the input first (gen_input)"
-            )
-        if output.elec is None:
-            raise ValueError("Cannot calculate windage losses if OutElec is None")
-
-        # Get magnetic meshsolution (airgap group contains elements of both stator and rotor frames)
-        meshsol, _ = output.get_frame_meshsolution(self.group, "windage losses")
-
-        Nt = axes_dict["time"].get_length(is_smallestperiod=True)
-
-        # Get element indices associated to airgap group
-        Igrp = list(meshsol.group[self.group])
-
-        # Get mesh spatial symmetries (including (anti)-periodicities)
-        per_a = meshsol.mesh.sym
-
-        machine = output.simu.machine
-        Lst = machine.stator.L1
-
-        # Get airgap windage losses
-        Ploss = self.comp_loss_value(output=output)
-
-        # Assign same airgap windage losses at every time step
-        Pwindage = Ploss * np.ones(Nt, dtype=float)
-
-        # Get surface and number of all elements
-        Se_all = meshsol.mesh.get_element_area()
-
-        # Get element surface associated to group
-        Se = Se_all[Igrp]
-
-        # Compute the loss density for each element
-        # When distributing windage losses on airgap elements, missing area of sliding band
-        Pwindage_density = Pwindage[:, None] / (per_a * Lst * Se.sum())
-
-        Pwindage_dict = {"Airgap windage losses": Pwindage}
-
-        # Get fundamental frequency
-        felec = OP.get_felec()
-
-        # Save coefficients to rebuild losses for same (Id,Iq) but at a different speed
-        self.coeff_dict = {"3": Ploss / felec**3}
-
-        return Pwindage_density, Pwindage_dict
 
     def comp_loss_value(self, *, output: Output) -> float:
         """Calculate Windage losses.

@@ -40,6 +40,14 @@ Differences between pyleecan v1 (1.5.2, branch `legacy`) and v2. How v2 was made
 
 ### Added
 
+- **Losses over time** (`LossModel.is_time_domain`, set by `Electrical.get_loss_models(is_time_domain=True)` and
+  `Magnetics.get_loss_models(is_time_domain=True)`; False by default: frequency domain): the Joule, core, proximity
+  and magnet losses computed on the time steps of the magnetic model (`comp_loss_time`), kept over time
+  (`OutLossModel.loss_data` on the time axis) and averaged; not validated yet (the core losses far from the ones of
+  the frequency domain: `tests/validation/test_femm_loss_pmsm_prius.py::test_loss_time_domain_Prius`, skipped).
+  The core losses over time need the magnetic field (`"H"` in `MagFEMM.solution_list`); the windage losses have no
+  time domain model. The power balance (`OutLoss.comp_power`) sums the losses at the operating point when some
+  have no coefficients in the electrical frequency.
 - **Geometry of the quadrangle, quadratic triangle and quadratic line elements** (`RefQuad4`, `RefQuad9`,
   `RefTriangle6`, `RefLine3`; their methods returned None): shape functions and gradients, real and reference points
   (Newton iterations on the curved elements), jacobian, inside test, area (Gauss quadrature, in the plane or in space),

@@ -281,7 +281,10 @@ class LossModelSteinmetz(LossModel):
         if "H" + suffix in meshsol:
             Hvect = meshsol["H" + suffix].field
         else:
-            raise ValueError("Cannot calculate core losses if H is not in meshsolution")
+            raise ValueError(
+                'The core losses over time need the magnetic field H in the mesh solution: add "H" to the'
+                " solutions of the magnetic model (MagFEMM.solution_list)"
+            )
 
         # Get mesh spatial symmetries (including (anti)-periodicities)
         per_a = meshsol.mesh.sym

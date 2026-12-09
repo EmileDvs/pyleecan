@@ -14176,13 +14176,6 @@
      "Trot",
      "output"
     ]
-   },
-   "comp_loss_time": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
    }
   },
   "LossModelJoule": {
@@ -14197,24 +14190,10 @@
      "Trot",
      "output"
     ]
-   },
-   "comp_loss_time": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
    }
   },
   "LossModelMagnet": {
    "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
-   "comp_loss_time": {
     "added": [
      "Tsta",
      "Trot",
@@ -14235,13 +14214,6 @@
      "Trot",
      "output"
     ]
-   },
-   "comp_loss_time": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
    }
   },
   "LossModelSteinmetz": {
@@ -14251,24 +14223,10 @@
      "Trot",
      "output"
     ]
-   },
-   "comp_loss_time": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
    }
   },
   "LossModelWindagePyrhonen": {
    "comp_loss": {
-    "added": [
-     "Tsta",
-     "Trot",
-     "output"
-    ]
-   },
-   "comp_loss_time": {
     "added": [
      "Tsta",
      "Trot",

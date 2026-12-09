@@ -261,7 +261,11 @@ class Electrical(PyleecanModel):
         return {"Us": Us_dt_simu.to_datadual(datafreq=Us_df)}
 
     def get_loss_models(
-        self, *, machine: Machine, type_skin_effect: int = 1
+        self,
+        *,
+        machine: Machine,
+        type_skin_effect: int = 1,
+        is_time_domain: bool = False,
     ) -> dict[LossName, LossModel]:
         """Loss models of the losses of the electrical model: the Joule losses of the stator winding, if any.
 
@@ -274,6 +278,9 @@ class Electrical(PyleecanModel):
             Machine of the simulation (its stator winding)
         type_skin_effect : int
             Skin effect of the resistance (0 to ignore it, 1 to consider it)
+        is_time_domain : bool
+            True to compute the losses over time (``comp_loss_time``, not validated yet), False in the frequency
+            domain
 
         Returns
         -------
@@ -285,7 +292,9 @@ class Electrical(PyleecanModel):
             if getattr(machine.stator, "winding", None) is not None
             else []
         )
-        models = get_loss_models_elec(groups, type_skin_effect=type_skin_effect)
+        models = get_loss_models_elec(
+            groups, type_skin_effect=type_skin_effect, is_time_domain=is_time_domain
+        )
         return models
 
     def run(self, *, output: Output) -> None:

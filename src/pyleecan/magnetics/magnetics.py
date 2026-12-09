@@ -498,6 +498,7 @@ class Magnetics(PyleecanModel):
         alpha_B: float | None = None,
         alpha_f: float | None = None,
         k_p: float | None = None,
+        is_time_domain: bool = False,
     ) -> dict[LossName, LossModel]:
         """Loss models of the magnetic losses of a machine, for ``loss_dict``.
 
@@ -526,6 +527,9 @@ class Magnetics(PyleecanModel):
             Exponent of the frequency of the core losses, Steinmetz (None: fitted)
         k_p : float or None
             Proximity loss coefficient (None: computed) [W/(m3*T2*Hz2)]
+        is_time_domain : bool
+            True to compute the losses over time (``comp_loss_time``, not validated yet), False in the frequency
+            domain
 
         Returns
         -------
@@ -548,6 +552,7 @@ class Magnetics(PyleecanModel):
             alpha_B=alpha_B,
             alpha_f=alpha_f,
             k_p=k_p,
+            is_time_domain=is_time_domain,
         )
         return models
 

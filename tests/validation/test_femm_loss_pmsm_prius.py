@@ -53,6 +53,61 @@ def comp_losses_again(out, type_core):
     return out_new
 
 
+@pytest.mark.femm
+@pytest.mark.slow
+@pytest.mark.very_slow
+@pytest.mark.skip(reason="work in progress")
+def test_loss_time_domain_Prius():
+    """Losses of the Toyota Prius computed over time (``is_time_domain``) against the frequency domain.
+
+    The time domain models (``comp_loss_time``) are not validated yet: with Steinmetz, the core losses over time are
+    far above the ones of the frequency domain (the losses of the cores, the magnets and the proximity losses to check);
+    the Joule losses match.
+    """
+    machine = load_machine("Toyota_Prius")
+    simu = Simu1(name="test_loss_time_domain_Prius", machine=machine)
+    Ic = 230 * np.exp(1j * 140 * np.pi / 180)
+    simu.input = InputCurrent(
+        Nt_tot=40 * 8,
+        Na_tot=200 * 8,
+        OP=OPdq(N0=1200, Id_ref=Ic.real, Iq_ref=Ic.imag),
+        is_periodicity_t=True,
+        is_periodicity_a=True,
+    )
+    simu.mag = MagFEMM(
+        is_periodicity_a=True,
+        is_periodicity_t=True,
+        nb_worker=cpu_count(),
+        is_get_meshsolution=True,
+        is_fast_draw=True,
+        solution_list=["B", "H", "\\mu", "A_z^{element}", "A_z"],
+    )
+
+    # Compute the losses in the frequency domain
+    simu.elec = Electrical(Tsta=100, type_skin_effect=1)
+    simu.elec.loss_dict = simu.elec.get_loss_models(machine=machine)
+    simu.mag.loss_dict = simu.mag.get_loss_models(machine=machine)
+    out = simu.run()
+
+    # Compute the same losses over time on the same magnetic solution
+    out_time = out.model_copy(deep=True)
+    out_time.simu.elec.loss_dict = simu.elec.get_loss_models(
+        machine=machine, is_time_domain=True
+    )
+    out_time.simu.mag.loss_dict = simu.mag.get_loss_models(
+        machine=machine, is_time_domain=True
+    )
+    out_time.loss = OutLoss()
+    for model in (out_time.simu.elec, out_time.simu.mag):
+        model.comp_losses(output=out_time)
+
+    # Compare the losses of both domains
+    for name, loss in out.loss.loss_dict.items():
+        assert out_time.loss.loss_dict[name].scalar_value == pytest.approx(
+            loss.scalar_value, rel=0.05
+        ), name
+
+
 @pytest.mark.slow
 @pytest.mark.femm
 @pytest.mark.skip(
